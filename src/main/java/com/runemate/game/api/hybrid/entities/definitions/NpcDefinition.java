@@ -1,0 +1,172 @@
+package com.runemate.game.api.hybrid.entities.definitions;
+
+import com.google.common.cache.*;
+import com.runemate.game.api.hybrid.cache.elements.*;
+import com.runemate.game.api.hybrid.cache.loaders.*;
+import com.runemate.game.api.hybrid.cache.materials.*;
+import com.runemate.game.api.hybrid.entities.attributes.*;
+import com.runemate.game.api.hybrid.entities.details.*;
+import com.runemate.game.api.hybrid.entities.status.*;
+import com.runemate.game.internal.exception.*;
+import com.runemate.game.cache.*;
+import java.awt.*;
+import java.io.*;
+import java.util.List;
+import java.util.*;
+import java.util.concurrent.*;
+import java.util.function.*;
+import javax.annotation.*;
+
+/**
+ * The definition of an npc
+ */
+public abstract class NpcDefinition implements Onymous, Identifiable {
+    private static final Cache<Integer, NpcDefinition> OSRS_CACHE =
+        CacheBuilder.newBuilder().expireAfterAccess(
+            1,
+            TimeUnit.MINUTES
+        ).build();
+    private static final Cache<Integer, NpcDefinition> RS3_CACHE =
+        CacheBuilder.newBuilder().expireAfterAccess(1, TimeUnit.MINUTES).build();
+    private static final NpcDefinitionLoader osrsDefLoader = new NpcDefinitionLoader(false, 2);
+    private static final NpcDefinitionLoader rs3DefLoader = new NpcDefinitionLoader(true, 18);
+
+    /**
+     * Gets a list of definitions within the range of [first, last]
+     */
+    public static List<NpcDefinition> get(final int first, final int last) {
+        return get(first, last, null);
+    }
+
+    /**
+     * Gets a list of definitions within the range of [first, last] that are accepted by the filter
+     */
+    public static List<NpcDefinition> get(
+        final int first, final int last,
+        final Predicate<NpcDefinition> filter
+    ) {
+        ArrayList<NpcDefinition> definitions = new ArrayList<>(last - first + 1);
+        for (int id = first; id <= last; ++id) {
+            final NpcDefinition definition = get(id);
+            if (definition != null && (filter == null || filter.test(definition))) {
+                definitions.add(definition);
+            }
+        }
+        definitions.trimToSize();
+        return definitions;
+    }
+
+    /**
+     * Gets the NpcDefinition for the npc with the specified id
+     *
+     * @return The definition if available, otherwise null
+     */
+
+    @Nullable
+    public static NpcDefinition get(final int id) {
+        if (id >= 0) {
+            try {
+                NpcDefinition def = OSRS_CACHE.getIfPresent(id);
+                if (def != null) {
+                    return def;
+                }
+                CacheNpcDefinition bdef =
+                    osrsDefLoader.load(JS5CacheController.getLargestJS5CacheController(), 9, id);
+                if (bdef != null) {
+                    def = bdef.toNpcDefinition();
+                    OSRS_CACHE.put(id, def);
+                    return def;
+                }
+            } catch (final IOException ioe) {
+                throw new UnableToParseBufferException(
+                    "Unable to load npc definition for " + id + ": \"" + ioe.getMessage() + '"',
+                    ioe
+                );
+            }
+        }
+        return null;
+    }
+
+    @Nonnull
+    @Override
+    public abstract String getName();
+
+    public abstract int getOverheadGaugeWidth();
+
+    public abstract boolean appearsOnMinimap();
+
+    /**
+     * Gets the powers of this npc
+     */
+    @Nonnull
+    public abstract List<String> getActions();
+
+    /**
+     * Gets a list of integers that are used to represent this entities appearance.
+     * Internally these are used to generate an Npc's Model.
+     */
+    @Nonnull
+    public abstract List<Integer> getAppearance();
+
+    @Nonnull
+    public abstract List<Integer> getChatHeadAppearance();
+
+    public abstract Attribute getAttribute(final long id);
+
+    @Nonnull
+    public abstract List<Attribute> getAttributes();
+
+    /**
+     * Gets a mapping of colors that are to be substituted in the base model.
+     */
+    @Nonnull
+    public abstract Map<Color, Color> getColorSubstitutions();
+
+    /**
+     * An id that can be used to identify this npc
+     */
+    public abstract int getId();
+
+    /**
+     * Gets this npc's level
+     */
+    public abstract int getLevel();
+
+    @Nullable
+    public abstract NpcDefinition getLocalState();
+
+    @Nonnull
+    public abstract Map<Material, Material> getMaterialSubstitutions();
+
+    public abstract int getMovementCapabilitiesFlag();
+
+    /**
+     * The icons above this npc
+     *
+     * @return a list of overhead icons
+     */
+    @Nonnull
+    public abstract List<OverheadIcon> getOverheadIcons();
+
+    @Nonnull
+    public abstract Collection<NpcDefinition> getTransformations();
+
+    public abstract boolean hasPrioritizedRendering();
+
+    /**
+     * Gets whether or not the npc with this definition can be interacted with.
+     */
+    public abstract boolean isClickable();
+
+    public abstract boolean isFollower();
+
+    @Override
+    public String toString() {
+        return "NpcDefinition(id: " + getId() + ", name: " + getName() + ", actions: " +
+            Arrays.toString(getActions().toArray()) + ')';
+    }
+
+    //public abstract boolean isHalfStepping();
+
+    public abstract int getAreaEdgeLength();
+}

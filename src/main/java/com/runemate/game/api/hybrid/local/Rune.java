@@ -1,0 +1,144 @@
+package com.runemate.game.api.hybrid.local;
+
+import com.runemate.game.api.hybrid.*;
+import com.runemate.game.api.hybrid.local.hud.interfaces.*;
+import com.runemate.game.api.hybrid.util.*;
+import com.runemate.game.api.osrs.local.*;
+import java.util.*;
+import java.util.function.*;
+import java.util.regex.*;
+import java.util.stream.*;
+
+
+public enum Rune {
+    AIR(1, 972, -1),
+    WATER(2, 973, -1),
+    EARTH(3, 974, -1),
+    FIRE(4, 975, -1),
+    MIND(5),
+    CHAOS(6),
+    DEATH(7),
+    BLOOD(8),
+    COSMIC(9),
+    NATURE(10),
+    LAW(11),
+    BODY(12),
+    SOUL(13),
+    ASTRAL(14),
+    MIST(15, AIR, WATER),
+    MUD(16, EARTH, WATER),
+    DUST(17, AIR, EARTH),
+    LAVA(18, EARTH, FIRE),
+    STEAM(19, WATER, FIRE),
+    SMOKE(20, FIRE, AIR),
+    WRATH(21);
+
+    private static final Pattern TOME_OF_FIRE = Regex.getPatternForExactString("Tome of fire");
+    public final int osrsPouchType;
+    private final String name;
+    private final int rs3AttributeId, osrsAttributeId;
+    private final Pattern staffPattern;
+    private final Rune[] replaces;
+
+    Rune(int osrsPouchType, int rs3AttributeId, int osrsAttributeId, Rune... replaces) {
+        this.osrsPouchType = osrsPouchType;
+        this.name = name().charAt(0) + name().substring(1).toLowerCase() + " rune";
+        this.replaces = replaces;
+        this.rs3AttributeId = rs3AttributeId;
+        this.osrsAttributeId = osrsAttributeId;
+        this.staffPattern =
+            Pattern.compile("(?=.*staff\\b)(?=.*" + name() + "\\b).*", Pattern.CASE_INSENSITIVE);
+    }
+
+    Rune(int osrsPouchType, Rune... replaces) {
+        this(osrsPouchType, -1, -1, replaces);
+    }
+
+    public String getName() {
+        return name;
+    }
+
+    private Predicate<SpriteItem> getSubstitutableEquipmentPredicate() {
+        Predicate<SpriteItem> substitutableEquipment = Items.getNamePredicate(staffPattern);
+        if (this == FIRE) {
+            substitutableEquipment =
+                substitutableEquipment.or(Items.getNamePredicate(TOME_OF_FIRE));
+        }
+        return substitutableEquipment;
+    }
+
+    /**
+     * @return true if this Rune replaces other Runes.
+     */
+    public boolean isCombinationRune() {
+        return replaces != null && replaces.length > 0;
+    }
+
+    /**
+     * Returns the quantity of the runes available from the players inventory, RunePouch, and equipment from staves.
+     * <p>
+     * This is a mildly expensive call.
+     *
+     * @param provider The List of SpriteItems to get the total quantity of
+     * @return the number of runes available for use or Integer.MAX_VALUE if using an item providing unlimited runes.
+     */
+    public int getQuantity(List<SpriteItem> provider) {
+        if (Items.contains(provider, item -> item.getOrigin() == SpriteItem.Origin.EQUIPMENT)) {
+            return Integer.MAX_VALUE;
+        }
+        int count = Items.getQuantity(provider, name);
+        if (Environment.isOSRS() && Items.contains(provider, "Rune pouch")) {
+            count += RunePouch.getQuantity(this);
+        }
+        if (!isCombinationRune()) {
+            for (final Rune rune : values()) {
+                if (rune.getReplacedRunes().contains(this)) {
+                    count += rune.getQuantity(provider);
+                }
+            }
+        }
+        return count;
+    }
+
+    public int getQuantity() {
+        return getQuantity(getDefaultProvider());
+    }
+
+    private List<SpriteItem> getDefaultProvider() {
+        final List<String> itemNames = new ArrayList<>();
+        Predicate<SpriteItem> predicate = getSubstitutableEquipmentPredicate();
+        for (final Rune replacer : getReplacingRunes()) {
+            itemNames.add(replacer.getName());
+            predicate = predicate.or(replacer.getSubstitutableEquipmentPredicate());
+        }
+        itemNames.add(name);
+        itemNames.add("Rune pouch");
+        final List<SpriteItem> items =
+            Inventory.newQuery().names(itemNames.toArray(new String[0])).results().asList();
+        items.addAll(Equipment.newQuery().filter(predicate).results().asList());
+        return items;
+    }
+
+    /**
+     * @return the runes that the rune instance replaces, empty if not a combo rune. eg. if this is a MIST rune, return Rune.AIR and Rune.WATER
+     */
+    public Set<Rune> getReplacedRunes() {
+        return replaces.length > 0 ? EnumSet.of(replaces[0], replaces) : EnumSet.noneOf(Rune.class);
+    }
+
+    /**
+     * @return the runes that replace the rune instance, empty if a combo rune or has no replacments. eg. if this is a WATER rune, return MIST, MUD and STEAM
+     */
+    public List<Rune> getReplacingRunes() {
+        if (isCombinationRune()) {
+            return Collections.emptyList();
+        }
+        return Arrays.stream(values()).filter(rune -> rune.getReplacedRunes().contains(this))
+            .collect(Collectors.toList());
+    }
+
+    @Override
+    public String toString() {
+        return "Rune." + name();
+    }
+}
