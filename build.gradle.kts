@@ -7,6 +7,7 @@ plugins {
     `maven-publish`
     kotlin("jvm") version "1.6.10"
     id("io.freefair.lombok") version "6.3.0"
+    id("org.jetbrains.dokka") version "1.6.10"
 }
 
 group = "com.runemate"
@@ -20,16 +21,18 @@ repositories {
 
 val bootClass by extra("com.runemate.client.boot.Boot")
 
+val externalRepositoryUrl: String by project
+val externalRepositoryPrivateToken: String? by project
+
 val runemate by configurations.creating {
     configurations["implementation"].extendsFrom(this)
 }
 
 dependencies {
     runemate(kotlin("stdlib"))
-    runemate("com.runemate:runemate-client:3.0.0.0-SNAPSHOT")
+    runemate("com.runemate:runemate-client:3.0.0.0")
     runemate("org.json:json:20211205")
-    runemate("org.ujmp:ujmp-complete:0.3.0")
-    runemate("org.jblas:jblas:1.2.4")
+    runemate("org.jblas:jblas:1.2.5")
 
     compileOnly("com.google.code.gson:gson:2.8.9")
     compileOnly("org.jetbrains:annotations:22.0.0")
@@ -51,7 +54,21 @@ tasks {
     java {
         sourceCompatibility = JavaVersion.VERSION_11
         targetCompatibility = JavaVersion.VERSION_11
+
+        withSourcesJar()
     }
+}
+
+val dokkaJavadocJar by tasks.register<Jar>("dokkaJavadocJar") {
+    dependsOn(tasks.dokkaJavadoc)
+    from(tasks.dokkaJavadoc.flatMap { it.outputDirectory })
+    archiveClassifier.set("javadoc")
+}
+
+val dokkaHtmlJar by tasks.register<Jar>("dokkaHtmlJar") {
+    dependsOn(tasks.dokkaHtml)
+    from(tasks.dokkaHtml.flatMap { it.outputDirectory })
+    archiveClassifier.set("html-doc")
 }
 
 task("launch", JavaExec::class) {
@@ -64,6 +81,19 @@ publishing {
     publications {
         register("mavenJava", MavenPublication::class) {
             from(components["java"])
+            artifact(dokkaJavadocJar)
+            artifact(dokkaHtmlJar)
+        }
+    }
+    repositories.maven {
+        name = "external"
+        url = uri(externalRepositoryUrl)
+        if (externalRepositoryPrivateToken != null) {
+            credentials(HttpHeaderCredentials::class) {
+                name = "Private-Token"
+                value = externalRepositoryPrivateToken
+            }
+            authentication.create<HttpHeaderAuthentication>("header")
         }
     }
 }
