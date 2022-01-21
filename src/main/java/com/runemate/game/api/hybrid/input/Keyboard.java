@@ -128,12 +128,10 @@ public final class Keyboard {
     @SneakyThrows(RemoteException.class)
     public static boolean pressKey(Key key) {
         OpenInput.pressKey(key.keycode, key.keychar, key.default_location, getModifiers(),
-            key.rawCode, key.primaryLevelUnicode, OperatingSystem.isWindows() ? key.scancode : 0
+            key.rawCode, key.primaryLevelUnicode, isWindows() ? key.scancode : 0
         );
         if (!key.isModifierKey() && !key.isActionKey()) {
-            OpenInput.typeKey(key.keychar, getModifiers(), key.rawCode, key.primaryLevelUnicode,
-                OperatingSystem.isWindows() ? key.scancode : 0
-            );
+            OpenInput.typeKey(key.keychar, getModifiers(), key.rawCode, key.primaryLevelUnicode, isWindows() ? key.scancode : 0);
         }
         return true;
     }
@@ -146,8 +144,7 @@ public final class Keyboard {
     public static boolean releaseKey(Key key) {
         try {
             OpenInput.releaseKey(key.keycode, key.keychar, key.default_location, getModifiers(),
-                key.rawCode, key.primaryLevelUnicode,
-                OperatingSystem.isWindows() ? key.scancode : 0
+                key.rawCode, key.primaryLevelUnicode, isWindows() ? key.scancode : 0
             );
         } catch (Throwable t) {
             if (t instanceof ConnectException) {
@@ -247,6 +244,10 @@ public final class Keyboard {
     public static void toggleInput() {
         Environment.getLogger().warn(
             "[Deprecated API Usage] Keyboard.toggleInput() is deprecated and could be removed at a later date.");
+    }
+
+    private static boolean isWindows() {
+        return System.getProperty("os.name").startsWith("Windows");
     }
 
     enum Key {
