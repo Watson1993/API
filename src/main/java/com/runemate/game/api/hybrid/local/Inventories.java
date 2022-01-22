@@ -50,7 +50,7 @@ public final class Inventories {
         if (!lookup.isEmpty()) {
             items.addAll(from(location, lookup));
             if (filter != null) {
-                items.removeIf(filter);
+                items.removeIf(filter.negate());
             }
         } else if (uid == Documented.BANK.getId() && Bank.isUsingCachedContents(Environment.getBot())) {
             return (SpriteItemQueryResults) OpenAccountDetails.getTraversalProfile().getCachedBankItems().stream()
