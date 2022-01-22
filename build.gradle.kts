@@ -80,7 +80,9 @@ task("launch", JavaExec::class) {
 
 tasks.shadowJar {
     dependencies {
-        exclude(dependency("com.runemate:runemate-client:3.0.0.6"))
+        runemate.dependencies.forEach {
+            exclude(dependency(it))
+        }
     }
 }
 
