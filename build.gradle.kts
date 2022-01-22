@@ -8,6 +8,7 @@ plugins {
     kotlin("jvm") version "1.6.10"
     id("io.freefair.lombok") version "6.3.0"
     id("org.jetbrains.dokka") version "1.6.10"
+    id("com.github.johnrengelman.shadow") version "7.1.2"
 }
 
 group = "com.runemate"
@@ -16,7 +17,7 @@ version = "1.0.0-SNAPSHOT"
 repositories {
     maven("https://gitlab.com/api/v4/projects/10471880/packages/maven")
     mavenCentral()
-    mavenLocal()
+//    mavenLocal()
 }
 
 val bootClass by extra("com.runemate.client.boot.Boot")
@@ -29,10 +30,10 @@ val runemate by configurations.creating {
 }
 
 dependencies {
-    runemate(kotlin("stdlib"))
-    runemate("com.runemate:runemate-client:3.0.0.0-SNAPSHOT")
-    runemate("org.json:json:20211205")
-    runemate("org.jblas:jblas:1.2.5")
+    compileOnly(kotlin("stdlib"))
+    compileOnly("com.runemate:runemate-client:3.0.0.1-SNAPSHOT")
+    implementation("org.json:json:20211205")
+    implementation("org.jblas:jblas:1.2.5")
 
     compileOnly("com.google.code.gson:gson:2.8.9")
     compileOnly("org.jetbrains:annotations:22.0.0")
@@ -77,10 +78,15 @@ task("launch", JavaExec::class) {
     mainClass.set(bootClass)
 }
 
+//tasks.shadowJar {
+//    archiveClassifier.set("shadow")
+//}
+
 publishing {
     publications {
         register("mavenJava", MavenPublication::class) {
             from(components["java"])
+//            artifact(tasks.shadowJar)
             artifact(dokkaJavadocJar)
             artifact(dokkaHtmlJar)
         }
