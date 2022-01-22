@@ -78,15 +78,10 @@ task("launch", JavaExec::class) {
     mainClass.set(bootClass)
 }
 
-//tasks.shadowJar {
-//    archiveClassifier.set("shadow")
-//}
-
 publishing {
     publications {
         register("mavenJava", MavenPublication::class) {
             from(components["java"])
-//            artifact(tasks.shadowJar)
             artifact(dokkaJavadocJar)
             artifact(dokkaHtmlJar)
         }
