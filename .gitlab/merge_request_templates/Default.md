@@ -5,8 +5,8 @@
 
 **Description of changes:**\
 <ENTER HERE>
----
 
+---
 
 **Smart commit messages:** [(?)](https://docs.gitlab.com/ee/user/project/issues/managing_issues.html#default-closing-pattern)  
 <ENTER HERE>
