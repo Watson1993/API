@@ -17,9 +17,9 @@ import com.runemate.game.api.rs3.location.navigation.web.vertex_types.teleports.
 import java.io.*;
 import java.util.*;
 import java.util.function.*;
-import org.apache.commons.lang3.*;
 
 public class SerializableWeb extends Web implements Externalizable {
+
     private static final short LATEST_PROTOCOL = 14;
     private static final int RESERVED_OPCODES = 1024;
     private SerializableWeb.ProgressListener progress_listener;
@@ -291,8 +291,7 @@ public class SerializableWeb extends Web implements Externalizable {
     public void readExternal(ObjectInput stream) throws IOException {
         int protocol = stream.readShort();
         if (protocol > LATEST_PROTOCOL) {
-            throw new SerializationException(
-                "The SerializableWeb being loaded is not supported by the parser.");
+            throw new IOException("The SerializableWeb being loaded is not supported by the parser.");
         }
         int verticeCount = stream.readInt();
         PairList<WebVertex, PairList<Integer, Double>> links = new PairList<>(verticeCount);
@@ -433,6 +432,7 @@ public class SerializableWeb extends Web implements Externalizable {
     }
 
     public interface ProgressListener {
+
         default void onRequirementSerialized(WebRequirement requirement) {
         }
 
