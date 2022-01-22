@@ -12,7 +12,7 @@ plugins {
 }
 
 group = "com.runemate"
-version = "1.0.4"
+version = "1.0.5"
 
 repositories {
     maven("https://gitlab.com/api/v4/projects/10471880/packages/maven")
@@ -31,7 +31,7 @@ val runemate by configurations.creating {
 
 dependencies {
     compileOnly(kotlin("stdlib"))
-    compileOnly("com.runemate:runemate-client:3.0.0.6")
+    runemate("com.runemate:runemate-client:3.0.0.6")
     implementation("org.json:json:20211205")
     implementation("org.jblas:jblas:1.2.5")
 
@@ -74,8 +74,16 @@ val dokkaHtmlJar by tasks.register<Jar>("dokkaHtmlJar") {
 
 task("launch", JavaExec::class) {
     group = "runemate"
-    classpath = files(runemate, tasks.jar)
+    classpath = files(runemate, tasks.shadowJar)
     mainClass.set(bootClass)
+}
+
+tasks.shadowJar {
+    dependencies {
+        runemate.dependencies.forEach {
+            exclude(dependency(it))
+        }
+    }
 }
 
 publishing {
