@@ -29,6 +29,7 @@ public final class Traversal {
     /**
      * Gets the default web for the current game mode.
      */
+    @Nullable
     public static Web getDefaultWeb() {
         if (defaultWeb != null) {
             return defaultWeb;
