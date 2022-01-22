@@ -12,11 +12,12 @@ plugins {
 }
 
 group = "com.runemate"
-version = "1.0.2"
+version = "1.0.3"
 
 repositories {
     maven("https://gitlab.com/api/v4/projects/10471880/packages/maven")
     mavenCentral()
+//    mavenLocal()
 }
 
 val bootClass by extra("com.runemate.client.boot.Boot")
@@ -30,7 +31,7 @@ val runemate by configurations.creating {
 
 dependencies {
     compileOnly(kotlin("stdlib"))
-    compileOnly("com.runemate:runemate-client:3.0.0.1")
+    compileOnly("com.runemate:runemate-client:3.0.0.6")
     implementation("org.json:json:20211205")
     implementation("org.jblas:jblas:1.2.5")
 

@@ -1,5 +1,6 @@
 package com.runemate.game.api.hybrid.location.navigation;
 
+import com.runemate.client.boot.*;
 import com.runemate.client.game.open.*;
 import com.runemate.game.api.hybrid.*;
 import com.runemate.game.api.hybrid.entities.*;
@@ -17,6 +18,7 @@ import java.util.regex.*;
 import javax.annotation.*;
 
 public final class Traversal {
+
     private static final Pattern STAMINA_ENHANCERS =
         Pattern.compile("^Stamina (mix|potion)\\([1-4]\\)$");
     private static Web defaultWeb;
@@ -31,7 +33,7 @@ public final class Traversal {
         if (defaultWeb != null) {
             return defaultWeb;
         }
-        final ServiceLoader<IWeb> iweb = ServiceLoader.load(IWeb.class);
+        final ServiceLoader<IWeb> iweb = ServiceLoader.load(IWeb.class, Boot.getResourceClassLoader());
         for (IWeb web : iweb) {
             defaultWeb = (Web) web;
         }
