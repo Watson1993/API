@@ -31,7 +31,7 @@ val runemate by configurations.creating {
 
 dependencies {
     compileOnly(kotlin("stdlib"))
-    runemate("com.runemate:runemate-client:3.0.0.6")
+    runemate("com.runemate:runemate-client:3.0.0.7")
     implementation("org.json:json:20211205")
     implementation("org.jblas:jblas:1.2.5")
 
@@ -84,6 +84,12 @@ tasks.shadowJar {
             exclude(dependency(it))
         }
     }
+}
+
+tasks.register("testJar", Jar::class) {
+    group = "build"
+    from(sourceSets.test.get().output)
+    archiveClassifier.set("test")
 }
 
 publishing {
