@@ -1,6 +1,7 @@
 package com.runemate.game.api.hybrid.cache.elements;
 
 import com.runemate.client.game.open.*;
+import com.runemate.game.api.hybrid.*;
 import com.runemate.game.api.hybrid.cache.materials.*;
 import com.runemate.game.api.hybrid.entities.attributes.*;
 import com.runemate.game.api.hybrid.entities.definitions.*;
@@ -8,6 +9,7 @@ import com.runemate.game.api.hybrid.local.hud.interfaces.*;
 import com.runemate.game.api.hybrid.util.*;
 import com.runemate.game.api.hybrid.util.collections.*;
 import com.runemate.game.api.script.annotations.*;
+import com.runemate.game.api.script.framework.core.*;
 import com.runemate.game.cache.io.*;
 import com.runemate.game.cache.item.*;
 import java.awt.*;
@@ -577,6 +579,11 @@ public class CacheItemDefinition extends IncrementallyDecodedItem {
         }
     }
 
+    private boolean isCurrentWorldMembersOnlyPlatformSafe() {
+        return !BotPlatform.isBotThread() || OpenClient.isMembersWorld();
+    }
+
+
     public Extended extended() {
         return new Extended();
     }
@@ -712,7 +719,7 @@ public class CacheItemDefinition extends IncrementallyDecodedItem {
         @Deprecated
         @Override
         public String[] getGroundActionArray() {
-            if (!ItemDefinition.p2pWorld && membersOnly) {
+            if (membersOnly && !isCurrentWorldMembersOnlyPlatformSafe()) {
                 if (osrs) {
                     return new String[0];
                 } else {
@@ -901,12 +908,12 @@ public class CacheItemDefinition extends IncrementallyDecodedItem {
                 * Assumption: must have a value == 0 or < 0
             * Jagex made some junk items untradeable due to them being used in scams.
             */
-            return (!membersOnly || ItemDefinition.p2pWorld) && stockMarket;
+            return (!membersOnly || isCurrentWorldMembersOnlyPlatformSafe()) && stockMarket;
         }
 
         @Override
         public boolean isTradeableOnMarket() {
-            return (!membersOnly || ItemDefinition.p2pWorld) && stockMarket;
+            return (!membersOnly || isCurrentWorldMembersOnlyPlatformSafe()) && stockMarket;
         }
 
         @RS3Only
@@ -946,7 +953,7 @@ public class CacheItemDefinition extends IncrementallyDecodedItem {
         @Nonnull
         @Override
         public String getName() {
-            return (!osrs || ItemDefinition.p2pWorld || !isMembersOnly()) ? name : "Members object";
+            return !osrs || !isMembersOnly() || isCurrentWorldMembersOnlyPlatformSafe() ? name : "Members object";
         }
 
         private CacheItemDefinition getParser() {
