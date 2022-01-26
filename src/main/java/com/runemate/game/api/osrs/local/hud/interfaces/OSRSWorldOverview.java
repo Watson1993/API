@@ -52,11 +52,7 @@ public class OSRSWorldOverview implements WorldOverview {
     @Override
     public boolean isMembersOnly() {
         final int type = getMarkerBits();
-        boolean membersOnly = type != -1 && (type & 0x1) != 0;
-        if (getId() == Worlds.getCurrent()) {
-            ItemDefinition.p2pWorld = membersOnly;
-        }
-        return membersOnly;
+        return type != -1 && (type & 0x1) != 0;
     }
 
     @Override

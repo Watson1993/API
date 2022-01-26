@@ -40,6 +40,6 @@ public final class InterfaceWindows {
 
     // TODO deprecate
     public static Openable getMinigames() {
-        return ControlPanelTab.MINIGAMES;
+        return ControlPanelTab.GROUPING;
     }
 }
