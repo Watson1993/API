@@ -97,7 +97,7 @@ public final class Chatbox {
                 if (startState == desiredState) {
                     return true;
                 }
-                if (ControlPanelTab.OPTIONS.open()) {
+                if (ControlPanelTab.SETTINGS.open()) {
                     //If the options tab is opened, or is opened successfully
                     InterfaceComponent chat =
                         Interfaces.newQuery().containers(261).types(InterfaceComponent.Type.SPRITE)

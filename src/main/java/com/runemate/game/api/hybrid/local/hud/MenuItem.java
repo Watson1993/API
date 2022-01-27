@@ -17,7 +17,7 @@ import java.util.*;
 import java.util.concurrent.*;
 import java.util.regex.*;
 import javafx.scene.canvas.*;
-import javax.annotation.*;
+import org.jetbrains.annotations.*;
 
 public class MenuItem implements Interactable, Renderable {
     private static final Interactable FAILED_TO_RESOLVE_TARGET_ENTITY = new Interactable() {
@@ -94,6 +94,7 @@ public class MenuItem implements Interactable, Renderable {
         );
     }
 
+    @Nullable
     public final String getAction() {
         return action;
     }
@@ -124,6 +125,7 @@ public class MenuItem implements Interactable, Renderable {
         return index;
     }
 
+    @Nullable
     public final String getTarget() {
         return target;
     }
@@ -269,7 +271,7 @@ public class MenuItem implements Interactable, Renderable {
         return false;
     }
 
-    @Nonnull
+    @NotNull
     @Override
     public final String toString() {
         return "MenuItem{" + index + " : \"" + action + "\" : \"" + target + "\" : "

@@ -151,7 +151,7 @@ public enum ControlPanelTab implements Tab {
     @Deprecated
     IGNORE_LIST(4685, 9, 6516, 1, "Ignore List"),
     ACCOUNT_MANAGEMENT(6517, 8, "Account Management"),
-    LOGOUT(4689, 10, "Logout") {
+    LOGOUT(4689, 10, "Logout", "Close") {
         @Override
         public boolean isOpen() {
             return super.isOpen() && !WORLD_HOP.isOpen();
@@ -329,9 +329,8 @@ public enum ControlPanelTab implements Tab {
             return true;
         }
         final InterfaceComponent component = getComponent();
-        System.out.println(component);
         return component != null
-            && component.interact(Regex.getPatternForExactStrings(actions))
+            && (component.interact(Regex.getPatternForExactStrings(actions)) || component.click())
             && Execution.delayUntil(this::isOpen, 600);
     }
 

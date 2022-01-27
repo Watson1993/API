@@ -28,7 +28,6 @@ public abstract class ItemDefinition implements Onymous, Identifiable {
         new ItemDefinitionLoader(Js5Cache.OSRSArchives.JS5_CONFIG, true);
     private static final Cache<Integer, ItemDefinition> osrs_cache =
         CacheBuilder.newBuilder().expireAfterAccess(1, TimeUnit.MINUTES).build();
-    public static boolean p2pWorld = true;
 
     /**
      * A list of definitions in the range [first, last]

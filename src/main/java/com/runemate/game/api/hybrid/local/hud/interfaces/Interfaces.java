@@ -437,15 +437,13 @@ public final class Interfaces {
             }
 
             if (Mouse.move(new InteractablePoint(x, y))) {
-                for (int i = 0; i < (scrollCount < totalScrolls ? scrollCount : totalScrolls);
-                     i++) {
+                for (int i = 0; i < (scrollCount < totalScrolls ? scrollCount : totalScrolls); i++) {
                     Mouse.scroll(
                         dist < 0,
                         (int) Random.nextGaussian(baseDelay * 0.8, baseDelay * 1.2)
                     );
                 }
-                Execution.delay(
-                    (int) Random.nextGaussian(postScrollDelay * 0.8D, postScrollDelay * 1.2D));
+                Execution.delay((int) Random.nextGaussian(postScrollDelay * 0.8D, postScrollDelay * 1.2D));
             }
             return getVisibility(child, viewport) > acceptable_visibility;
         }, 3000, 5000);
