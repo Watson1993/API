@@ -37,14 +37,12 @@ public abstract class InterfaceContainer implements Validatable, Renderable {
 
     @Override
     public void render(Graphics2D g2d) {
-        getComponents().parallelStream().filter(InterfaceComponent::isVisible)
-            .forEach(ic -> ic.render(g2d));
+        Parallelize.collect(getComponents(), InterfaceComponent::isVisible).forEach(ic -> ic.render(g2d));
     }
 
     @Override
     public void render(GraphicsContext gc) {
-        getComponents().parallelStream().filter(InterfaceComponent::isVisible)
-            .forEach(ic -> ic.render(gc));
+        Parallelize.collect(getComponents(), InterfaceComponent::isVisible).forEach(ic -> ic.render(gc));
     }
 
     @Override
