@@ -17,9 +17,9 @@
 <details>
 <summary>RuneMate Contributor Agreement</summary>
 This RuneMate Contributor Agreement (this "Agreement") applies to any Contributions you make to any Work.
-
+<br /><br />
 This is a binding legal agreement on you and any organization you represent. If you are signing this Agreement on behalf of your employer or other organization, you represent and warrant that you have the authority to agree to this Agreement on behalf of the organization.
-
+<br /><br />
 <b>1. Definitions.</b>
 
 "Contribution" means any original work, including any modification of or addition to any existing work, that you submit to RuneMate in any manner for inclusion in any Work.
