@@ -91,8 +91,8 @@ public class MakeAllInterface {
             }
         } else if (otherQuantityButton != null) {
             if (otherQuantityButton.click()
-                && Execution.delayUntil(EnterAmountDialog::isOpen, 600, 1200)) {
-                return EnterAmountDialog.enterAmount(quantity);
+                && Execution.delayUntil(InputDialog::isOpen, 600, 1200)) {
+                return InputDialog.enterAmount(quantity);
             }
         }
         return false;

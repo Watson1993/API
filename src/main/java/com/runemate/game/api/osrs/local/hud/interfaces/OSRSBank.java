@@ -84,8 +84,8 @@ public final class OSRSBank {
         }
         Environment.getLogger().fine("[Bank] Depositing with action: " + action);
         if (actions.contains(action) && item.interact(action)) {
-            if (manual && Execution.delayUntil(EnterAmountDialog::isOpen, 1400, 2200)) {
-                return EnterAmountDialog.enterAmount(amount) &&
+            if (manual && Execution.delayUntil(InputDialog::isOpen, 1400, 2200)) {
+                return InputDialog.enterAmount(amount) &&
                     Execution.delayWhile(item::isValid, 1400, 2200);
             }
             return Execution.delayWhile(item::isValid, 1400, 2200);
@@ -137,8 +137,8 @@ public final class OSRSBank {
             }
             Environment.getLogger().fine("[Bank] Withdrawing with action: " + action);
             if (actions.contains(action) && item.interact(action)) {
-                if (manual && Execution.delayUntil(EnterAmountDialog::isOpen, 1200, 2400)) {
-                    return EnterAmountDialog.enterAmount(quantityToWithdraw) &&
+                if (manual && Execution.delayUntil(InputDialog::isOpen, 1200, 2400)) {
+                    return InputDialog.enterAmount(quantityToWithdraw) &&
                         Execution.delayWhile(item::isValid, 1200, 2400);
                 }
                 return Execution.delayWhile(item::isValid, 1200, 2400);

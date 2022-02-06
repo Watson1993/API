@@ -814,17 +814,17 @@ public final class Bank {
         if (quantity == 0) {
             return setDefaultQuantity(DefaultQuantity.ALL);
         }
-        if (!EnterAmountDialog.isOpen()) {
+        if (!InputDialog.isOpen()) {
             final InterfaceComponent component = DefaultQuantity.X.getComponent();
             if (component == null || !(
                 component.interact("Set custom quantity") &&
-                    Execution.delayUntil(EnterAmountDialog::isOpen, 600, 1200)
+                    Execution.delayUntil(InputDialog::isOpen, 600, 1200)
             )) {
                 return false;
             }
         }
-        if (EnterAmountDialog.isOpen()) {
-            return EnterAmountDialog.enterAmount(quantity) &&
+        if (InputDialog.isOpen()) {
+            return InputDialog.enterAmount(quantity) &&
                 Execution.delayUntil(DefaultQuantity.X::isSelected, 600, 1200);
         }
         return false;
