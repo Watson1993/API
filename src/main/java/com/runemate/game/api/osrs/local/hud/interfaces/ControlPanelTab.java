@@ -174,6 +174,27 @@ public enum ControlPanelTab implements Tab {
             return super.getComponent();
         }
 
+        @Override
+        public boolean open(final boolean forceClick) {
+            if (isOpen()) {
+                return true;
+            }
+            Environment.getLogger().warn("Opening: " + name());
+            if (!isParentOpen()) {
+                if (!forceClick && LOGOUT.openWithHotkey() || LOGOUT.openWithClick()) {
+                    if (!Execution.delayUntil(this::isParentOpen, 600)) {
+                        Environment.getLogger().warn("Failed to open parent: " + name());
+                        return false;
+                    }
+                }
+                return isOpen();
+            }
+            final InterfaceComponent component = getComponent();
+            return component != null
+                && component.interact(Regex.getPatternForExactStrings(LOGOUT.actions))
+                && Execution.delayUntil(this::isOpen, 600);
+        }
+
     },
     /**
      * @deprecated This tab no longer exists.
