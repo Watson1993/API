@@ -338,7 +338,8 @@ public class MenuItem implements Interactable, Renderable {
 
     @Override
     public boolean interact(final Pattern action, final Pattern target) {
-        if (action.matcher(getAction()).find() && target.matcher(getTarget()).find()) {
+        if ((action == null || action.matcher(getAction()).find())
+                && (target == null ||target.matcher(getTarget()).find())) {
             return click();
         } else {
             final int size = OpenMenu.getSize();
