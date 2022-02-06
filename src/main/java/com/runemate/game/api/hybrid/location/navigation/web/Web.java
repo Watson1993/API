@@ -388,8 +388,7 @@ public class Web implements Renderable, IWeb {
     }
 
     public final int removeVertices(Predicate<WebVertex> removal_condition) {
-        Set<WebVertex> removable =
-            this.vertices.parallelStream().filter(removal_condition).collect(Collectors.toSet());
+        Set<WebVertex> removable = Parallelize.collect(vertices, removal_condition);
         removeVertices(removable);
         return removable.size();
     }
