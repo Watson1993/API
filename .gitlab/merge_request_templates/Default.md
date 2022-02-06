@@ -48,6 +48,6 @@ This is a binding legal agreement on you and any organization you represent. If 
 </details>
 </p>
 
- - [ ] I agree and accept the RuneMate Contributor Agreement on my behalf and on behalf of my organization, if applicable.
+ - [ ] I agree to and accept the RuneMate Contributor Agreement on my behalf and on behalf of my organization, if applicable.
 
 
