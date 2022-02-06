@@ -31,6 +31,9 @@ public final class Camera {
     private final static int FIXED_MIN_JAG_ZOOM = 181;
     private final static int RESIZABLE_MAX_JAG_ZOOM = 3190;
     private final static int RESIZABLE_MIN_JAG_ZOOM = 398;
+    //Varc values were taken from CS2-Script #42 (camera_do_zoom) and confirmed in-game
+    private final static int MIN_VARC_ZOOM = 128;
+    private final static int MAX_VARC_ZOOM = 896;
 
     private Camera() {
     }
@@ -101,15 +104,27 @@ public final class Camera {
     /**
      * Gets the zoom level on OSRS in the pure form used by the OSRS game engine.
      * Not normalized at all.
-     * In resizable mode, 3190 seems to be the furthest you can be zoomed in, 398 the furthest you can zoom out.
-     * Those extremes may not actually be correct though
+     * In resizable mode, the maximum and minimum values seem to depend on the screen height.
+     * Used for projection.
      *
      * @return
      */
     @OSRSOnly
-
     public static int getJagZoom() {
         return OpenCamera.getJagZoom();
+    }
+
+    /**
+     * Gets the zoom level as seen from the in-game zoom setting.
+     * Not normalized at all.
+     * Unlike JagZoom, the minimum and maximum values do not vary with the display mode.
+     *
+     * @return Zoom level. From 128 (fully zoomed out) to 896 (fully zoomed in).
+     */
+    @OSRSOnly
+    public static int getZoomSetting() {
+        //Varc74 could also be used, the two values seem to be always identical
+        return Varcs.getInt(73);
     }
 
     /**
@@ -119,22 +134,54 @@ public final class Camera {
      */
     @OSRSOnly
     public static double getZoom() {
-        int jagZoom = getJagZoom();
-        boolean resizable = OSRSInterfaceOptions.isViewportResizable();
-        return CommonMath.normalize(
-            jagZoom,
-            resizable ? RESIZABLE_MIN_JAG_ZOOM : FIXED_MIN_JAG_ZOOM,
-            resizable ? RESIZABLE_MAX_JAG_ZOOM : FIXED_MAX_JAG_ZOOM
-        );
+        return CommonMath.normalize(getZoomSetting(), MIN_VARC_ZOOM, MAX_VARC_ZOOM);
     }
 
+
+    /**
+     * @param zoom Normalized zoom between 0.0 and 1.0
+     * @param tolerance Tolerance of the provided zoom value
+     * @return True if the final zoom was within provided tolerance, false otherwise.
+     */
     @OSRSOnly
-    public static void setZoom(double zoom, double tolerance) {
-        boolean resizable = OSRSInterfaceOptions.isViewportResizable();
-        int minimumZoom = resizable ? RESIZABLE_MIN_JAG_ZOOM : FIXED_MIN_JAG_ZOOM;
-        int maximumZoom = resizable ? RESIZABLE_MAX_JAG_ZOOM : FIXED_MAX_JAG_ZOOM;
-        int zoomRange = maximumZoom - minimumZoom;
-        setJagZoom(minimumZoom + (int) (zoom * zoomRange), (int) (tolerance * zoomRange));
+    public static boolean setZoom(double zoom, double tolerance) {
+        int zoomRange = MAX_VARC_ZOOM - MIN_VARC_ZOOM;
+        return setZoomSetting(MIN_VARC_ZOOM + (int) (zoom * zoomRange), (int) (tolerance * zoomRange));
+    }
+
+    /**
+     * Tries to set the zoom value to the value provided.
+     * @param desiredZoom From 128 to 896
+     * @param tolerance Absolute tolerance
+     * @return True if the final zoom was within provided tolerance, false otherwise.
+     */
+    @OSRSOnly
+    public static boolean setZoomSetting(int desiredZoom, int tolerance) {
+        if (desiredZoom > MAX_VARC_ZOOM || desiredZoom < MIN_VARC_ZOOM) {
+            throw new IllegalArgumentException(
+                "The desired VarcZoom of " + desiredZoom + " is not valid"
+            );
+        }
+        int initial = getZoomSetting();
+        int offset = desiredZoom - initial;
+        long startTime = System.currentTimeMillis();
+        Shape viewport = Projection.getViewport();
+        if (viewport != null) {
+            Mouse.move(new InteractableShape(viewport));
+        }
+        int max_scroll_time = Random.nextInt(3000, 5000);
+        if (offset > 0) {
+            while (desiredZoom > getZoomSetting() &&
+                (System.currentTimeMillis() - startTime) < max_scroll_time) {
+                Mouse.scroll(false);
+            }
+        } else {
+            while (desiredZoom < getZoomSetting() &&
+                (System.currentTimeMillis() - startTime) < max_scroll_time) {
+                Mouse.scroll(true);
+            }
+        }
+        return Math.abs(getZoomSetting() - desiredZoom) <= tolerance;
     }
 
     @OSRSOnly
