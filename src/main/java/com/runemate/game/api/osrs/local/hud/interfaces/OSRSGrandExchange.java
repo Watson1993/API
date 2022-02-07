@@ -266,19 +266,19 @@ public final class OSRSGrandExchange {
             Environment.getLogger().info(
                 "[GrandExchange] Changing the current quantity from " + initialQuantity + " to " +
                     quantity);
-            if (!EnterAmountDialog.isOpen()) {
+            if (!InputDialog.isOpen()) {
                 final InterfaceComponent quantityButton = getEnterQuantityButton();
                 Environment.getLogger()
                     .info("[GrandExchange] Opening enter quantity dialog via " + quantityButton);
                 if (quantityButton == null || !quantityButton.interact("Enter quantity") ||
-                    !Execution.delayUntil(EnterAmountDialog::isOpen, 1200, 1800)) {
+                    !Execution.delayUntil(InputDialog::isOpen, 1200, 1800)) {
                     return false;
                 }
             }
             Environment.getLogger().info(
                 "[GrandExchange] Attempting to enter the amount of " + quantity +
                     " into the enter amount dialog.");
-            if (!EnterAmountDialog.enterAmount(quantity)) {
+            if (!InputDialog.enterAmount(quantity)) {
                 Environment.getLogger().info(
                     "[GrandExchange] Failed to enter the quantity amount of " + quantity + ".");
                 return false;
@@ -298,16 +298,16 @@ public final class OSRSGrandExchange {
             Environment.getLogger().info(
                 "[GrandExchange] Changing the current quantity from " + selectedPrice + " to " +
                     price + ".");
-            if (!EnterAmountDialog.isOpen()) {
+            if (!InputDialog.isOpen()) {
                 final InterfaceComponent priceButton = getEnterPriceButton();
                 Environment.getLogger()
                     .info("[GrandExchange] Opening enter price dialog via " + priceButton);
                 if (priceButton == null || !priceButton.interact("Enter price") ||
-                    !Execution.delayUntil(EnterAmountDialog::isOpen, 1200, 1800)) {
+                    !Execution.delayUntil(InputDialog::isOpen, 1200, 1800)) {
                     return false;
                 }
             }
-            if (!EnterAmountDialog.enterAmount(price)) {
+            if (!InputDialog.enterAmount(price)) {
                 Environment.getLogger()
                     .info("[GrandExchange] Failed to enter the price amount of " + price + ".");
                 return false;

@@ -45,7 +45,7 @@ public final class OSRSChatDialog {
 
     public static String getText() {
         InterfaceComponent component =
-            Interfaces.newQuery().containers(11, 162, 193, 217, 229, 231, 233)
+            Interfaces.newQuery().containers(11, 193, 217, 229, 231, 233)
                 .types(InterfaceComponent.Type.LABEL)
                 .textColors(Color.BLACK).grandchildren(false).visible().results().first();
         return component != null ? component.getText() : null;
@@ -54,7 +54,7 @@ public final class OSRSChatDialog {
 
     public static InterfaceComponent getContinueButton() {
         //grandchildren must be true for at least 193
-        return Interfaces.newQuery().containers(11, 162, 193, 217, 229, 231, 233)
+        return Interfaces.newQuery().containers(11, 193, 217, 229, 231, 233)
             .grandchildren(true)
             .texts("Click here to continue", "Click to continue", "Please wait...")
             .textColors(Color.BLUE, Color.WHITE, CLICK_TO_CONTINUE_COLOR)

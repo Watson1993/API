@@ -125,8 +125,8 @@ public final class DepositBox {
             Environment.getLogger().fine("[DepositBox] Depositing with action: " + action);
             if (actions.contains(action) && item.interact(action)) {
                 if (manual) {
-                    if (Execution.delayUntil(EnterAmountDialog::isOpen, 1400, 2200)) {
-                        return EnterAmountDialog.enterAmount(amount) && Execution.delayWhile(
+                    if (Execution.delayUntil(InputDialog::isOpen, 1400, 2200)) {
+                        return InputDialog.enterAmount(amount) && Execution.delayWhile(
                             item::isValid, 1400, 2200);
                     }
                 }

@@ -16,6 +16,7 @@ import com.runemate.game.api.hybrid.location.navigation.web.vertex_types.telepor
 import com.runemate.game.api.hybrid.player_sense.*;
 import com.runemate.game.api.hybrid.queries.results.*;
 import com.runemate.game.api.hybrid.region.*;
+import com.runemate.game.api.hybrid.util.*;
 import com.runemate.game.api.hybrid.util.Timer;
 import com.runemate.game.api.hybrid.util.calculations.*;
 import com.runemate.game.api.hybrid.util.collections.*;
@@ -262,7 +263,7 @@ public class WebPath extends Path {
             "[Web] Next step is " + current + " at distance " +
                 CommonMath.round(Distance.between(avatar, current), 2) +
                 " having scanned " + scanned + " vertices.");
-        steps.parallelStream().filter(FilterableVertex.class::isInstance)
+        Parallelize.collect(steps, FilterableVertex.class::isInstance)
             .forEach(v -> ((FilterableVertex) v).invalidateCache());
         return recommended;
     }

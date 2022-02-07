@@ -115,9 +115,7 @@ public abstract class Model implements LocatableEntity, Rotatable, Animable {
         triangles.sort(Comparator.comparingDouble(Triangle::getArea));
         if (triangles.get(triangles.size() - 1).getArea() == 0D) {
             //Remove the sides that have an invalid length
-            triangles =
-                triangles.parallelStream().filter(triangle -> triangle.getLongestSidesLength() > 0)
-                    .collect(Collectors.toList());
+            triangles = Parallelize.collectToList(triangles, t -> t.getLongestSidesLength() > 0);
             //If all lines are of a length 0 we can't do anything
             if (triangles.isEmpty()) {
                 if (Environment.isVerbose()) {

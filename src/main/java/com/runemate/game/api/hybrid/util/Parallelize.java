@@ -6,99 +6,74 @@ import java.util.*;
 import java.util.concurrent.*;
 import java.util.function.*;
 import java.util.stream.*;
+import org.jetbrains.annotations.*;
 
 public class Parallelize {
+
     public static final int MAX_PARALLELISM = 16;
     public static final ConcurrentMap<AbstractBot, ForkJoinPool> BOT_FORK_JOIN_POOLS = new ConcurrentHashMap<>();
 
-    public static <T> List<T> collectToList(Collection<T> collection, Predicate<T> callable) {
-        if (callable == null) {
+    @NotNull
+    public static <T> List<T> collectToList(Collection<T> collection, Predicate<T> predicate) {
+        if (predicate == null) {
             return collection instanceof List ? (List<T>) collection : new ArrayList<>(collection);
         }
-        AbstractBot bot = Environment.getBot();
-        if (bot == null) {
-            return collection instanceof List ? (List<T>) collection : new ArrayList<>(collection);
-        }
-        try {
-            Stream<T> stream = collection.parallelStream().filter(callable);
-            return BOT_FORK_JOIN_POOLS.computeIfAbsent(
-                    bot, abot -> new ForkJoinPool(Math.min(MAX_PARALLELISM, Runtime.getRuntime().availableProcessors())))
-                .submit(() -> stream.collect(Collectors.toList()))
-                .get();
-        } catch (InterruptedException | ExecutionException | CancellationException e) {
-            Environment.getLogger().debug("Parallel collect task were cancelled");
-            return new ArrayList<>(0);
-        }
+        final List<T> result = execute(collection, stream -> stream.filter(predicate).collect(Collectors.toList()));
+        return result != null ? result : Collections.emptyList();
     }
 
-    public static <T, R> List<R> mapAndCollectToList(
-        Collection<T> collection, Function<? super T, ? extends R> mapper
-    ) {
-        if (collection == null) {
-            return null;
-        }
-        final AbstractBot bot = Environment.getBot();
-        if (bot == null) {
-            return null;
-        }
-        try {
-            return BOT_FORK_JOIN_POOLS.computeIfAbsent(
-                bot, _bot -> new ForkJoinPool(Math.min(MAX_PARALLELISM, Runtime.getRuntime().availableProcessors()))).submit(() -> {
-                final Stream<R> stream = collection.parallelStream().map(mapper);
-                return stream.collect(Collectors.toList());
-            }).get();
-        } catch (InterruptedException | ExecutionException | CancellationException e) {
-            Environment.getLogger().debug("Parallel collect task were cancelled");
-            return Collections.emptyList();
-        }
+    @NotNull
+    public static <T, R> List<R> mapAndCollectToList(Collection<T> collection, Function<? super T, ? extends R> mapper) {
+        final List<R> result = execute(collection, stream -> stream.map(mapper).collect(Collectors.toList()));
+        return result != null ? result : Collections.emptyList();
     }
 
-    public static <T> Set<T> collect(Collection<T> collection, Predicate<T> callable) {
-        if (callable == null) {
+    @NotNull
+    public static <T> Set<T> collect(Collection<T> collection, Predicate<T> predicate) {
+        if (predicate == null) {
             return collection instanceof Set ? (Set<T>) collection : new HashSet<>(collection);
         }
-        AbstractBot bot = Environment.getBot();
-        if (bot == null) {
-            return collection instanceof Set ? (Set<T>) collection : new HashSet<>(collection);
-        }
-        try {
-            Stream<T> stream = collection.parallelStream().filter(callable);
-            return BOT_FORK_JOIN_POOLS.computeIfAbsent(
-                    bot, _bot -> new ForkJoinPool(Math.min(MAX_PARALLELISM, Runtime.getRuntime().availableProcessors())))
-                .submit(() -> stream.collect(Collectors.toSet()))
-                .get();
-        } catch (InterruptedException | ExecutionException | CancellationException e) {
-            Environment.getLogger().debug("Parallel collect task were cancelled");
-            return Collections.emptySet();
-        }
+        final Set<T> result = execute(collection, stream -> stream.filter(predicate).collect(Collectors.toSet()));
+        return result != null ? result : Collections.emptySet();
     }
 
-    public static <T> T findFirst(Collection<T> collection, Predicate<T> callable) {
+    @Nullable
+    public static <T> T findFirst(Collection<T> collection, Predicate<T> predicate) {
         if (collection.isEmpty()) {
             return null;
         }
-        if (callable == null) {
-            return collection.iterator().next();
-        }
-        AbstractBot bot = Environment.getBot();
-        if (bot == null) {
-            return collection.iterator().next();
-        }
-        try {
-            Stream<T> stream = collection.parallelStream().filter(callable);
-            return BOT_FORK_JOIN_POOLS.computeIfAbsent(
-                    bot, _bot -> new ForkJoinPool(Math.min(MAX_PARALLELISM, Runtime.getRuntime().availableProcessors())))
-                .submit(() -> stream.findFirst().orElse(null))
-                .get();
-        } catch (InterruptedException | ExecutionException | CancellationException e) {
-            Environment.getLogger().debug("Parallel findFirst task was cancelled");
-            return null;
-        }
+        return execute(collection, stream -> stream.filter(predicate).findFirst().orElse(null));
     }
 
-    public static <T, R> Set<R> mapAndCollect(
-        Collection<T> collection, Function<? super T, ? extends R> mapper
-    ) {
+    @NotNull
+    public static <T, R> Set<R> map(Collection<T> collection, Function<? super T, ? extends R> mapper) {
+        final Set<R> result = execute(collection, stream -> stream.map(mapper).collect(Collectors.toSet()));
+        return result != null ? result : Collections.emptySet();
+    }
+
+    public static <T> boolean anyMatch(Collection<T> collection, Predicate<T> predicate) {
+        final Boolean result = execute(collection, stream -> stream.anyMatch(predicate));
+        return result != null ? result : false;
+    }
+
+    public static <T> boolean allMatch(Collection<T> collection, Predicate<T> predicate) {
+        final Boolean result = execute(collection, stream -> stream.allMatch(predicate));
+        return result != null ? result : false;
+    }
+
+    public static <T> boolean noneMatch(Collection<T> collection, Predicate<T> predicate) {
+        final Boolean result = execute(collection, stream -> stream.noneMatch(predicate));
+        return result != null ? result : false;
+    }
+
+    public static <T> void forEach(Collection<T> collection, Consumer<T> action) {
+        execute(collection, (Function<Stream<T>, Void>) stream -> {
+            stream.forEach(action);
+            return null;
+        });
+    }
+
+    private static <T, R> R execute(Collection<T> collection, Function<Stream<T>, R> func) {
         if (collection == null) {
             return null;
         }
@@ -107,13 +82,19 @@ public class Parallelize {
             return null;
         }
         try {
-            return BOT_FORK_JOIN_POOLS.computeIfAbsent(
-                    bot, _bot -> new ForkJoinPool(Math.min(MAX_PARALLELISM, Runtime.getRuntime().availableProcessors())))
-                .submit(() -> collection.parallelStream().<R>map(mapper).collect(Collectors.toSet()))
+            return getForkJoinPool(bot)
+                .submit(() -> func.apply(collection.parallelStream()))
                 .get();
         } catch (InterruptedException | ExecutionException | CancellationException e) {
             Environment.getLogger().debug("Parallel collect task were cancelled");
-            return Collections.emptySet();
+            return null;
         }
+    }
+
+    private static ForkJoinPool getForkJoinPool(AbstractBot bot) {
+        return BOT_FORK_JOIN_POOLS.computeIfAbsent(
+            bot,
+            it -> new ForkJoinPool(Math.min(MAX_PARALLELISM, Runtime.getRuntime().availableProcessors()))
+        );
     }
 }
