@@ -144,9 +144,9 @@ public final class Camera {
      * @return True if the final zoom was within provided tolerance, false otherwise.
      */
     @OSRSOnly
-    public static boolean setZoom(double zoom, double tolerance) {
+    public static void setZoom(double zoom, double tolerance) {
         int zoomRange = MAX_VARC_ZOOM - MIN_VARC_ZOOM;
-        return setZoomSetting(MIN_VARC_ZOOM + (int) (zoom * zoomRange), (int) (tolerance * zoomRange));
+        setZoomSetting(MIN_VARC_ZOOM + (int) (zoom * zoomRange), (int) (tolerance * zoomRange));
     }
 
     /**
