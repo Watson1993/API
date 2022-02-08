@@ -38,7 +38,7 @@ public class InputDialog {
      * @return if successfully typed the amount, selected enter and confirmed the dialog has closed
      */
     public static boolean enterAmount(final int amount) {
-        return enterText(String.valueOf(amount), PlayerSense.getAsBoolean(PlayerSense.Key.USE_METRIC_FORMAT));
+        return enterAmount(amount, PlayerSense.getAsBoolean(PlayerSense.Key.USE_METRIC_FORMAT));
     }
 
     /**
