@@ -128,7 +128,7 @@ public final class OSRSGameObject extends OSRSEntity implements GameObject {
     @Override
     public byte getSpecializedTypeIndicator() {
         //TODO It appears placement is always -1 when the object isn't loaded. This could result in a faster isValid method. Analyze the data to confirm.
-        return (byte) (OpenGameObject.dynamicHash(resolvedClassName, uid) & 0x3f);
+        return (byte) (OpenGameObject.dynamicPlacement(resolvedClassName, uid) & 0x3f);
     }
 
     @Override
