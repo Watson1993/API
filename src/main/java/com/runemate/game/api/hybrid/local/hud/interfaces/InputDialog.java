@@ -17,7 +17,7 @@ public class InputDialog {
     private final static int OSRS_WIDGET = 162;
 
     private final static Pattern ENTER_AMOUNT_PATTERN =
-        Regex.getPatternContainingOneOf("Enter amount", "Enter name", "How many", "Set a price");
+        Regex.getPatternContainingOneOf("Enter amount", "Enter name", "How many", "Set a price", "How much");
 
     private InputDialog() {
     }
