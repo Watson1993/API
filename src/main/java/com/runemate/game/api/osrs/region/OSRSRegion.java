@@ -85,6 +85,9 @@ public final class OSRSRegion {
         }
         List<Entity> hoveredEntities = new ArrayList<>(hoveredEntityUidCount);
         long[] hoveredEntityUids = OpenClient.getHoveredEntityUids();
+        if (hoveredEntityUids == null) {
+            return Collections.emptyList();
+        }
         long previousHoveredEntityUID = -1;
         for (int index = 0; index < hoveredEntityUidCount; index++) {
             long hoveredEntityUid = hoveredEntityUids[index];
