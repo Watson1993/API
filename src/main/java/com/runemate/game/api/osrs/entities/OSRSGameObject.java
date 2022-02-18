@@ -322,12 +322,11 @@ public final class OSRSGameObject extends OSRSEntity implements GameObject {
     }
 
     @Override
-
     public Direction getDirection() {
         //placement is -1 when the object isn't loaded it appears!
         int placement = OpenGameObject.dynamicPlacement(resolvedClassName, uid);
         int cardinalDirection = placement >> 6;
-        if (cardinalDirection < 0) {
+        if (cardinalDirection < 0 || cardinalDirection >= Direction.values().length) {
             return null;
         }
         return Direction.values()[cardinalDirection];
