@@ -395,21 +395,29 @@ public abstract class InterfaceComponent
     }
 
     /**
-     * Gets the text of a label or tooltip interface component
+     * Gets the text of an InterfaceComponent with type LABEL or TOOLTIP with the "jagtags" (formatting tags) stripped.
+     *
+     * @return #getRawText() formatted with JagTags.remove()
+     */
+    @Nullable
+    public final String getText() {
+        var text = getRawText();
+        return text != null ? JagTags.remove(text) : null;
+    }
+
+    /**
+     * Gets the raw text of an InterfaceComponent with type LABEL or TOOLTIP
      *
      * @return a String if the interface component is one of the specified types and it has text, otherwise null.
      */
     @Nullable
-
-    public final String getText() {
-        Type type = getType();
+    public final String getRawText() {
+        var type = getType();
         if (!Type.LABEL.equals(type) && !Type.TOOLTIP.equals(type)) {
             return null;
         }
-        String text = component.getText();
-        return text != null ? JagTags.remove(text) : null;
+        return component.getText();
     }
-
 
     public final Color getTextColor() {
         return new Color(component().getColor());
