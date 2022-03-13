@@ -149,7 +149,7 @@ public final class OSRSShop {
             quantity = firstItem == null ? 0 : firstItem.getQuantity();
         }
         for (int retry = 0; retry < 10
-            && (amountToSell = (initialAmount + quantity) - Inventory.getQuantity(filter)) > 0
+            && (amountToSell = Inventory.getQuantity(filter) - (initialAmount - quantity)) > 0
             && (itemToSell = Inventory.getItems(filter).first()) != null &&
             itemToSell.getQuantity() > 0; retry++) {
             String action = null;
