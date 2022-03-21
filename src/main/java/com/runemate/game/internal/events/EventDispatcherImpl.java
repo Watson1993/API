@@ -208,13 +208,15 @@ public class EventDispatcherImpl extends EventDispatcher {
                             ((VarbitListener) listener).onValueChanged((VarbitEvent) event);
                         }
                     }
-                } else if (event instanceof LoggedMessageEvent) {
+                }
+                /* else if (event instanceof LoggedMessageEvent) {
                     for (final EventListener listener : listeners) {
                         if (listener instanceof BotLoggerListener) {
                             ((BotLoggerListener) listener).logged((LoggedMessageEvent) event);
                         }
                     }
-                } else if (event instanceof GrandExchangeEvent) {
+                } */
+                else if (event instanceof GrandExchangeEvent) {
                     for (final EventListener listener : listeners) {
                         if (listener instanceof GrandExchangeListener) {
                             ((GrandExchangeListener) listener).onSlotUpdated(
