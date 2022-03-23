@@ -72,18 +72,18 @@ public class DataLoader {
 
     public int[] groups(JS5CacheController js5) {
         if (js5 == null) {
-            return null;
+            return new int[0];
         }
         Js5IndexFile file = js5.getIndexFile(archive);
         if (file == null) {
-            return null;
+            return new int[0];
         }
         return file.getReferenceTable().groups();
     }
 
     public int[] files(JS5CacheController js5, int group) {
         if (js5 == null || group == -1) {
-            return null;
+            return new int[0];
         }
         Map<Integer, byte[]> cached = group_cache.getIfPresent(group);
         if (cached != null) {
@@ -91,12 +91,12 @@ public class DataLoader {
         }
         Js5IndexFile js5Idx = js5.getIndexFile(archive);
         if (js5Idx == null) {
-            return null;
+            return new int[0];
         }
         Map<Integer, byte[]> files = js5Idx.getReferenceTable().load(group);
         //crc is checked at the end of this stage
         if (files == null) {
-            return null;
+            return new int[0];
         }
         group_cache.put(group, files);
         return Ints.toArray(files.keySet());

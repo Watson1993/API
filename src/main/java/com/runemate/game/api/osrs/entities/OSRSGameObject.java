@@ -78,26 +78,37 @@ public final class OSRSGameObject extends OSRSEntity implements GameObject {
                 if (raw_appearance != null && raw_appearance.length == 1) {
                     int[] appearance = raw_appearance[0];
                     if (appearance.length > 0) {
-                        int index = -1;
+                        List<CacheModel> components = new ArrayList<>();
+                        int specializedType = getSpecializedTypeIndicator();
                         int[] modelTypes = definition.getModelTypes();
                         if (modelTypes == null) {
-                            index = 0;
+                            if(specializedType == 10 || specializedType == 11){
+                                for (int modelID : appearance) {
+                                    components.add(CacheModel.load(modelID));
+                                }
+                            } else {
+                                //For compatibility's sake. Client code simply returns null at this point
+                                components.add(CacheModel.load(appearance[0]));
+                            }
                         } else {
-                            int specializedType = getSpecializedTypeIndicator();
+                            int index = -1;
                             for (int i = 0; i < modelTypes.length; ++i) {
                                 if (modelTypes[i] == specializedType) {
                                     index = i;
                                     break;
                                 }
                             }
+                            if (index != -1 && index < appearance.length) {
+                                components.add(CacheModel.load(appearance[index]));
+                            } else if (backupModel == null && appearance.length == 1) {
+                                components.add(CacheModel.load(appearance[0]));
+                            }
                         }
-                        CacheModel component = null;
-                        if (index != -1 && index < appearance.length) {
-                            component = CacheModel.load(appearance[index]);
-                        } else if (backupModel == null && appearance.length == 1) {
-                            component = CacheModel.load(appearance[0]);
-                        }
-                        if (component != null) {
+
+                        //Null-check the models
+                        components.removeIf(Objects::isNull);
+
+                        if (!components.isEmpty()) {
                             int heightOffset =
                                 OpenGameObject.dynamicHeight(resolvedClassName, uid);
                             if (heightOffset == -1) {
@@ -105,7 +116,7 @@ public final class OSRSGameObject extends OSRSEntity implements GameObject {
                             }
                             CompositeCacheModel model =
                                 new CompositeCacheModel(this, /*heightOffset*/0,
-                                    Collections.singletonList(component)
+                                    components
                                 );
                             model.setScale(definition.getModelXScale(), definition.getModelYScale(),
                                 definition.getModelZScale()
