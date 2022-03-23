@@ -209,13 +209,6 @@ public class EventDispatcherImpl extends EventDispatcher {
                         }
                     }
                 }
-                /* else if (event instanceof LoggedMessageEvent) {
-                    for (final EventListener listener : listeners) {
-                        if (listener instanceof BotLoggerListener) {
-                            ((BotLoggerListener) listener).logged((LoggedMessageEvent) event);
-                        }
-                    }
-                } */
                 else if (event instanceof GrandExchangeEvent) {
                     for (final EventListener listener : listeners) {
                         if (listener instanceof GrandExchangeListener) {
