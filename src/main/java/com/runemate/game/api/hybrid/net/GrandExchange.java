@@ -628,7 +628,8 @@ public final class GrandExchange {
          * @return true if there is an active offer in the Slot
          */
         public boolean inUse() {
-            return getOffer() != null;
+            final Offer offer = getOffer();
+            return offer != null && offer.getItem() != null;
         }
 
         public int getIndex() {
