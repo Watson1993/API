@@ -565,8 +565,7 @@ public abstract class Area implements Locatable, Interactable, Renderable, Seria
                 if (lastPlane == -1) {
                     lastPlane = plane;
                 } else if (lastPlane != plane) {
-                    throw new IllegalArgumentException(
-                        "The coordinates that are used to build an Area.Polygonal must all exist on the same plane.");
+                    throw new IllegalArgumentException("The coordinates that are used to build an Area.Polygonal must all exist on the same plane.");
                 }
             }
             this.plane = lastPlane;
@@ -577,8 +576,7 @@ public abstract class Area implements Locatable, Interactable, Renderable, Seria
         public Area.Polygonal derive(int x, int y, int plane) {
             final Coordinate[] coordinates = new Coordinate[bounds.xpoints.length];
             for (int i = 0; i < bounds.xpoints.length; i++) {
-                coordinates[i] =
-                    new Coordinate(bounds.xpoints[i], bounds.ypoints[i], this.plane + plane);
+                coordinates[i] = new Coordinate(bounds.xpoints[i] + x, bounds.ypoints[i] + y, this.plane + plane);
             }
             return new Polygonal(coordinates);
         }
