@@ -202,15 +202,17 @@ public final class RegionPath extends CoordinatePath {
                     if (cost_to_successor_from_current == Double.POSITIVE_INFINITY) {
                         continue;
                     }
-                    if (region_base.getX() <= 0 || region_base.getX() >= 104 || region_base.getY() <= 0 || region_base.getY() >= 104) {
+                    var xd = successor.getX() - region_base.getX();
+                    var yd = successor.getY() - region_base.getY();
+                    if (xd <= 0 || xd >= 104 || yd <= 0 || yd >= 104) {
                         continue;
                     }
                     double estimated_cost_to_successor = cost_to_current + cost_to_successor_from_current;
-                    int successor_flag = flags2d[successor.getX() - region_base.getX()][successor.getY() - region_base.getY()];
-                    int northernFlag = flags2d[successor.getX() - region_base.getX()][successor.getY() - region_base.getY() + 1];
-                    int southernFlag = flags2d[successor.getX() - region_base.getX()][successor.getY() - region_base.getY() - 1];
-                    int easternFlag = flags2d[successor.getX() - region_base.getX() + 1][successor.getY() - region_base.getY()];
-                    int westernFlag = flags2d[successor.getX() - region_base.getX() - 1][successor.getY() - region_base.getY()];
+                    int successor_flag = flags2d[xd][yd];
+                    int northernFlag = flags2d[xd][yd + 1];
+                    int southernFlag = flags2d[xd][yd - 1];
+                    int easternFlag = flags2d[xd + 1][yd];
+                    int westernFlag = flags2d[xd - 1][yd];
                     if (CollisionUtils.hasBoundaryOnOneOrMoreSides(successor_flag, northernFlag, southernFlag, easternFlag, westernFlag)) {
                         //We have a wall nearby, let's avoid with a weight.
                         estimated_cost_to_successor += (cost_to_successor_from_current * PlayerSense.getAsDouble(WALL_AVOIDANCE_MODIFIER));
