@@ -52,7 +52,7 @@ public final class OSRSInventory {
         } else if (Trade.isOpen()) {
             component = Interfaces.getAt(TRADE_INDEX, 0);
         } else {
-            component = Interfaces.getAt(REGULAR_WIDGET_INDEX, 0);
+            component = Interfaces.getAt(REGULAR_WIDGET_INDEX, 0, 0);
         }
         if (component != null) {
             final Rectangle base = component.getBounds();
@@ -79,8 +79,7 @@ public final class OSRSInventory {
 
     public static SpriteItem getSelectedItem() {
         if (isItemSelected()) {
-            final SpriteItem item =
-                Inventory.getItemIn(OpenClient.getLastSelectedInventoryItemIndex());
+            final SpriteItem item = Inventory.getItemIn(OpenClient.getLastSelectedInventoryItemIndex());
             if (item != null && item.getId() == OpenClient.getLastSelectedInventoryItemId()) {
                 return item;
             }
