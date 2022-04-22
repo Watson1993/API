@@ -1,5 +1,6 @@
 package com.runemate.game.api.hybrid.local.hud.interfaces;
 
+import com.runemate.client.game.open.*;
 import com.runemate.game.api.hybrid.local.*;
 import com.runemate.game.api.hybrid.local.hud.*;
 import com.runemate.game.api.hybrid.queries.*;
@@ -14,6 +15,7 @@ import java.util.regex.*;
 import javax.annotation.*;
 
 public final class Inventory {
+
     public static final Pattern EQUIP_ACTIONS = Pattern.compile("^Equip|Wear|Wield|Carry$");
 
     private Inventory() {
@@ -417,8 +419,11 @@ public final class Inventory {
         return Items.getNamePredicate(acceptedNames);
     }
 
+    /**
+     * Technically relates to a selected item OR spell.
+     */
     public static boolean isItemSelected() {
-        return OSRSInventory.isItemSelected();
+        return OpenClient.isInterfaceSelected();
     }
 
     @Nullable
