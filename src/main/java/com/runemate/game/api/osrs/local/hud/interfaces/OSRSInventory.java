@@ -73,12 +73,8 @@ public final class OSRSInventory {
         return Collections.emptyList();
     }
 
-    public static boolean isItemSelected() {
-        return OpenClient.getInventoryItemSelectionState() == 1;
-    }
-
     public static SpriteItem getSelectedItem() {
-        if (isItemSelected()) {
+        if (Inventory.isItemSelected()) {
             final SpriteItem item = Inventory.getItemIn(OpenClient.getLastSelectedInventoryItemIndex());
             if (item != null && item.getId() == OpenClient.getLastSelectedInventoryItemId()) {
                 return item;
