@@ -155,7 +155,7 @@ public final class Interfaces {
 
     @Nullable
     public static InterfaceComponent getSelected() {
-        if (OpenClient.isInterfaceSelected()) {
+        if (isInterfaceSelected()) {
             int uid = OpenClient.getLastSelectedInterfaceUID();
             InterfaceComponent component = Interfaces.getAt(uid >>> 16, uid & 0xFFFF);
             if (component != null) {
@@ -167,6 +167,10 @@ public final class Interfaces {
             return component;
         }
         return null;
+    }
+
+    private static boolean isInterfaceSelected() {
+        return OpenClient.isInterfaceSelected();
     }
 
     public static Predicate<InterfaceComponent> getSizePredicate(
