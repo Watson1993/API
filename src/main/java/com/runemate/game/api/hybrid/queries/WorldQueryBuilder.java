@@ -2,11 +2,12 @@ package com.runemate.game.api.hybrid.queries;
 
 import com.runemate.game.api.hybrid.local.*;
 import com.runemate.game.api.hybrid.queries.results.*;
+import com.runemate.game.api.osrs.location.*;
 import java.util.*;
 import java.util.concurrent.*;
 
-public class WorldQueryBuilder
-    extends QueryBuilder<WorldOverview, WorldQueryBuilder, WorldQueryResults> {
+public class WorldQueryBuilder extends QueryBuilder<WorldOverview, WorldQueryBuilder, WorldQueryResults> {
+
     private Boolean membersOnly;
     private Boolean lootshare;
     private Boolean quickChat;
@@ -15,6 +16,8 @@ public class WorldQueryBuilder
     private Boolean lastManStanding;
     private Boolean pvp;
     private List<String> activities;
+    private Integer minPopulation, maxPopulation;
+    private WorldRegion region;
 
     public WorldQueryBuilder activity(String... activity) {
         return activity(Arrays.asList(activity));
@@ -60,6 +63,21 @@ public class WorldQueryBuilder
         return get();
     }
 
+    public WorldQueryBuilder region(WorldRegion region) {
+        this.region = region;
+        return get();
+    }
+
+    public WorldQueryBuilder minPopulation(int min) {
+        this.minPopulation = min;
+        return get();
+    }
+
+    public WorldQueryBuilder maxPopulation(int max) {
+        this.maxPopulation = max;
+        return get();
+    }
+
     @Deprecated
     public WorldQueryBuilder selectable(boolean selectable) {
         return get();
@@ -95,32 +113,34 @@ public class WorldQueryBuilder
                 return false;
             }
         }
-        if (membersOnly != null
-            && membersOnly != overview.isMembersOnly()) {
+        if (membersOnly != null && membersOnly != overview.isMembersOnly()) {
             return false;
         }
-        if (lootshare != null
-            && lootshare != overview.isLootShare()) {
+        if (lootshare != null && lootshare != overview.isLootShare()) {
             return false;
         }
-        if (quickChat != null
-            && quickChat != overview.isQuickChat()) {
+        if (quickChat != null && quickChat != overview.isQuickChat()) {
             return false;
         }
-        if (tournament != null
-            && tournament != overview.isTournament()) {
+        if (tournament != null && tournament != overview.isTournament()) {
             return false;
         }
-        if (deadman != null
-            && deadman != overview.isDeadman()) {
+        if (deadman != null && deadman != overview.isDeadman()) {
             return false;
         }
-        if (lastManStanding != null
-            && lastManStanding != overview.isLastManStanding()) {
+        if (lastManStanding != null && lastManStanding != overview.isLastManStanding()) {
             return false;
         }
-        if (pvp != null
-            && pvp != overview.isPVP()) {
+        if (pvp != null && pvp != overview.isPVP()) {
+            return false;
+        }
+        if (minPopulation != null && overview.getPopulation() < minPopulation) {
+            return false;
+        }
+        if (maxPopulation != null && overview.getPopulation() > maxPopulation) {
+            return false;
+        }
+        if (region != null && !Objects.equals(region, overview.getRegion())) {
             return false;
         }
         return super.accepts(overview);

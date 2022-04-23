@@ -15,10 +15,10 @@ import java.util.concurrent.*;
 import java.util.function.*;
 
 public final class OSRSWorldSelect {
-    public static final InteractableRectangle WORLD_SELECTOR_OPEN_RECTANGLE
-        = new InteractableRectangle(22, 463, 100, 35);
-    private static final ConcurrentMap<AbstractBot, Collection<WorldOverview>>
-        downloadedWorldOverviews = new MapMaker().initialCapacity(2).weakKeys().makeMap();
+
+    public static final InteractableRectangle WORLD_SELECTOR_OPEN_RECTANGLE = new InteractableRectangle(22, 463, 100, 35);
+    private static final ConcurrentMap<AbstractBot, Collection<WorldOverview>> downloadedWorldOverviews =
+        new MapMaker().initialCapacity(2).weakKeys().makeMap();
 
 
     public static boolean isOpen() {
@@ -32,9 +32,8 @@ public final class OSRSWorldSelect {
     }
 
     public static boolean open() {
-        return !RuneScape.isLoggedIn()
-            && WORLD_SELECTOR_OPEN_RECTANGLE.getInteractionPoint().click()
-            && Execution.delayUntil(OSRSWorldSelect::isOpen, 1200, 2400);
+        return !RuneScape.isLoggedIn() && WORLD_SELECTOR_OPEN_RECTANGLE.getInteractionPoint().click() && Execution.delayUntil(
+            OSRSWorldSelect::isOpen, 1200, 2400);
     }
 
     public static boolean isSelected(final int world) {
@@ -44,8 +43,7 @@ public final class OSRSWorldSelect {
 
 
     public static boolean select(final int id) {
-        Iterator<WorldOverview> iterator =
-            getWorlds(worldOverview -> worldOverview.getId() == id).iterator();
+        Iterator<WorldOverview> iterator = getWorlds(worldOverview -> worldOverview.getId() == id).iterator();
         if (!iterator.hasNext()) {
             return false;
         }
@@ -97,20 +95,17 @@ public final class OSRSWorldSelect {
                     int type = stream.readInt();
                     String address = stream.readCStyleLatin1String();
                     String activity = stream.readCStyleLatin1String();
-                    int location = stream.readUnsignedByte(); //TODO this is definitely worth using
-                    int population = stream.readUnsignedShort(); //TODO this is definitely worth using
-                    //System.out.println(id + " " + Integer.toBinaryString(type) + ' ' + activity);
-                    OSRSWorldOverview world = new OSRSWorldOverview(id, type, activity, address);
-                    downloadedWorldOverviews.computeIfAbsent(bot, list -> new ArrayList<>())
-                        .add(world);
+                    int location = stream.readUnsignedByte();
+                    int population = stream.readUnsignedShort();
+                    OSRSWorldOverview world = new OSRSWorldOverview(id, type, activity, address, location, population);
+                    downloadedWorldOverviews.computeIfAbsent(bot, list -> new ArrayList<>()).add(world);
                     if (filter == null || filter.test(world)) {
                         worlds.add(world);
                     }
                 }
             } catch (IOException e) {
                 e.printStackTrace();
-                Environment.getLogger()
-                    .fine("[WorldSelect] Failed to download and cache the world list.");
+                Environment.getLogger().fine("[WorldSelect] Failed to download and cache the world list.");
             }
         }
         return new WorldQueryResults(worlds, null);
