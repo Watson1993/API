@@ -80,7 +80,7 @@ public final class OSRSRegion {
 
     public static List<Entity> getHoveredEntities() {
         int hoveredEntityUidCount = OpenClient.getHoveredEntityCount();
-        if (hoveredEntityUidCount == 0) {
+        if (hoveredEntityUidCount <= 0) {
             return Collections.emptyList();
         }
         List<Entity> hoveredEntities = new ArrayList<>(hoveredEntityUidCount);
