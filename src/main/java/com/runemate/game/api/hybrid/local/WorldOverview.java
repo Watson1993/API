@@ -1,5 +1,6 @@
 package com.runemate.game.api.hybrid.local;
 
+import com.runemate.game.api.osrs.location.*;
 import com.runemate.game.api.script.annotations.*;
 
 public interface WorldOverview {
@@ -73,4 +74,8 @@ public interface WorldOverview {
 
     @OSRSOnly
     boolean isLeague();
+
+    int getPopulation();
+
+    WorldRegion getRegion();
 }

@@ -1,16 +1,19 @@
 package com.runemate.game.api.osrs.local.hud.interfaces;
 
 import com.runemate.client.game.open.*;
-import com.runemate.game.api.hybrid.entities.definitions.*;
 import com.runemate.game.api.hybrid.local.*;
+import com.runemate.game.api.osrs.location.*;
 import com.runemate.game.api.script.annotations.*;
 
 public class OSRSWorldOverview implements WorldOverview {
+
     private final long uid;
     private final int id;
     private final int type;
     private final String activity;
     private final String address;
+    private final int location;
+    private final int population;
 
     public OSRSWorldOverview(long uid) {
         this.uid = uid;
@@ -18,16 +21,29 @@ public class OSRSWorldOverview implements WorldOverview {
         this.type = -1;
         this.activity = null;
         this.address = null;
+        this.location = -1;
+        this.population = -1;
     }
 
-    public OSRSWorldOverview(int id, int type, String activity, String address) {
+    public OSRSWorldOverview(int id, int type, String activity, String address, int location, int population) {
         this.address = address;
         this.uid = -1;
         this.id = id;
         this.type = type;
         this.activity = activity;
+        this.location = location;
+        this.population = population;
     }
 
+    @Override
+    public int getPopulation() {
+        return population;
+    }
+
+    @Override
+    public WorldRegion getRegion() {
+        return WorldRegion.valueOf(location);
+    }
 
     @Override
     public int getId() {
@@ -89,15 +105,13 @@ public class OSRSWorldOverview implements WorldOverview {
     @OSRSOnly
     @Override
     public boolean isSkillTotal500() {
-        return hasSkillTotalRequirement() &&
-            Integer.parseInt(getActivity().replaceAll("[^0-9]", "")) == 500;
+        return hasSkillTotalRequirement() && Integer.parseInt(getActivity().replaceAll("[^0-9]", "")) == 500;
     }
 
     @OSRSOnly
     @Override
     public boolean isSkillTotal750() {
-        return hasSkillTotalRequirement() &&
-            Integer.parseInt(getActivity().replaceAll("[^0-9]", "")) == 750;
+        return hasSkillTotalRequirement() && Integer.parseInt(getActivity().replaceAll("[^0-9]", "")) == 750;
     }
 
     @RS3Only
@@ -160,33 +174,28 @@ public class OSRSWorldOverview implements WorldOverview {
     @OSRSOnly
     @Override
     public boolean isSkillTotal1250() {
-        return hasSkillTotalRequirement() &&
-            Integer.parseInt(getActivity().replaceAll("[^0-9]", "")) == 1250;
+        return hasSkillTotalRequirement() && Integer.parseInt(getActivity().replaceAll("[^0-9]", "")) == 1250;
     }
 
     @Override
     public boolean isSkillTotal1500() {
-        return hasSkillTotalRequirement() &&
-            Integer.parseInt(getActivity().replaceAll("[^0-9]", "")) == 1500;
+        return hasSkillTotalRequirement() && Integer.parseInt(getActivity().replaceAll("[^0-9]", "")) == 1500;
     }
 
     @OSRSOnly
     @Override
     public boolean isSkillTotal1750() {
-        return hasSkillTotalRequirement() &&
-            Integer.parseInt(getActivity().replaceAll("[^0-9]", "")) == 1750;
+        return hasSkillTotalRequirement() && Integer.parseInt(getActivity().replaceAll("[^0-9]", "")) == 1750;
     }
 
     @Override
     public boolean isSkillTotal2000() {
-        return hasSkillTotalRequirement() &&
-            Integer.parseInt(getActivity().replaceAll("[^0-9]", "")) == 2000;
+        return hasSkillTotalRequirement() && Integer.parseInt(getActivity().replaceAll("[^0-9]", "")) == 2000;
     }
 
     @Override
     public boolean isSkillTotal2200() {
-        return hasSkillTotalRequirement() &&
-            Integer.parseInt(getActivity().replaceAll("[^0-9]", "")) == 2200;
+        return hasSkillTotalRequirement() && Integer.parseInt(getActivity().replaceAll("[^0-9]", "")) == 2200;
     }
 
     public int getMarkerBits() {
