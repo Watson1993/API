@@ -282,11 +282,10 @@ public final class MenuItem implements Interactable, Renderable {
             if (size == 1 && OpenMenu.isOpen()) {
                 int height = OpenMenu.getHeight();
                 if (height > 37) {
-                    Environment.getLogger()
-                        .warn("Closing the menu in response to a bug in the game where the menu is " + "enlarged to a height of " + height
+                    log.warn("Closing the menu in response to a bug in the game where the menu is " + "enlarged to a height of " + height
                             + " yet only contains the Cancel option.");
                     if (!Menu.close()) {
-                        Environment.getLogger().warn("Failed to close the menu in response to the games enlarged menu bug.");
+                        log.warn("Failed to close the menu in response to the games enlarged menu bug.");
                     } else {
                         return interact(action, target);
                     }
