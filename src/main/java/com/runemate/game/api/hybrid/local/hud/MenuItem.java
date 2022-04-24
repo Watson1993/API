@@ -21,6 +21,7 @@ import lombok.*;
 import org.jetbrains.annotations.*;
 
 @CustomLog
+@Getter
 @ToString(of = { "index", "action", "target", "opcode", "arg0", "arg1", "arg2" })
 @EqualsAndHashCode(of = { "index", "action", "target", "opcode", "arg0", "arg1", "arg2" })
 public final class MenuItem implements Interactable, Renderable {
@@ -69,12 +70,9 @@ public final class MenuItem implements Interactable, Renderable {
     private static final Set<Integer> OSRS_UNSUPPORTED_OPCODES = ConcurrentHashMap.newKeySet();
     private static final int HEADER_HEIGHT = 19;
 
-    @Getter
     @NotNull
     private final String action, target;
-    @Getter
     private final int index, opcode, arg1, arg2;
-    @Getter
     private final long arg0;
 
     @Nullable
