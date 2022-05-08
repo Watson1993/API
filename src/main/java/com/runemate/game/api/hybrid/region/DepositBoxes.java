@@ -15,4 +15,8 @@ public class DepositBoxes {
     public static LocatableEntityQueryResults<GameObject> getLoaded() {
         return DEPOSIT_BOX_QUERY.results();
     }
+
+    public static DepositBoxQueryBuilder newQuery() {
+        return new DepositBoxQueryBuilder();
+    }
 }

@@ -5,8 +5,7 @@ import com.runemate.game.api.hybrid.region.*;
 import java.util.*;
 import java.util.concurrent.*;
 
-public class BankQueryBuilder
-    extends LocatableEntityQueryBuilder<LocatableEntity, BankQueryBuilder> {
+public class BankQueryBuilder extends LocatableEntityQueryBuilder<LocatableEntity, BankQueryBuilder> {
     @Override
     public BankQueryBuilder get() {
         return this;
