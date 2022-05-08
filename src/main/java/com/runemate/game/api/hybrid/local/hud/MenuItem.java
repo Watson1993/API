@@ -173,7 +173,7 @@ public final class MenuItem implements Interactable, Renderable {
         final Interactable actualTarget = getTargetEntity();
         if (actualTarget == FAILED_TO_RESOLVE_TARGET_ENTITY) {
             //Rather be safe than sorry...
-            log.debug("[Interaction] Failed to resolve target entity, " + "but interacting anyway");
+            log.debug("[Interaction] Failed to resolve target entity, but interacting anyway");
             return true;
         } else if (actualTarget instanceof InteractablePoint && desiredTarget instanceof Coordinate) {
             return desiredTarget.contains((InteractablePoint) actualTarget);
