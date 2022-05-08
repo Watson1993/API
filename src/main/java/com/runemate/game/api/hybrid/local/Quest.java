@@ -227,7 +227,9 @@ public interface Quest {
         IN_SEARCH_OF_KNOWLEDGE(3143, "In Search of Knowledge"),
         DADDYS_HOME(1688, "Daddy's Home"),
         THE_FROZEN_DOOR(3768, "The Frozen Door"),
-        HOPESPEARS_WILL(4136, "Hopespear's Will");
+        HOPESPEARS_WILL(4136, "Hopespear's Will"),
+        TEMPLE_OF_THE_EYE(4273, "Temple of the Eye"),
+        BENEATH_CURSED_SANDS(4287, "Beneath Cursed Sands");
 
         private final static int SCRIPT_ID = 4029;
         private final int id;
