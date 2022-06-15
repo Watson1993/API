@@ -39,7 +39,7 @@ public final class OSRSRunescape {
         return state == RuneScape.EngineState.LOADING_REGION.getValue()
             || state == RuneScape.EngineState.SESSION_LOADED.getValue()
             && (avatar = Players.getLocal()) != null
-            && avatar.getModel() instanceof OSRSModel;
+            && avatar.getModel() != null;
     }
 
     public static boolean logout() {
