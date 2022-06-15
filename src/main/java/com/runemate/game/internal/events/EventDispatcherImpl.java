@@ -2,6 +2,7 @@ package com.runemate.game.internal.events;
 
 import com.google.common.util.concurrent.*;
 import com.runemate.client.framework.open.*;
+import com.runemate.client.game.open.*;
 import com.runemate.game.api.hybrid.*;
 import com.runemate.game.api.hybrid.entities.*;
 import com.runemate.game.api.hybrid.entities.status.*;
@@ -344,14 +345,18 @@ public class EventDispatcherImpl extends EventDispatcher {
 
     @Override
     public void createMenuInteractionEvent(
-        int param1, int param2, int opcode, int param0,
-        @NotNull String action, @NotNull String target,
-        int mouseX, int mouseY
+        int param1,
+        int param2,
+        int opcode,
+        int param0,
+        @NotNull String action,
+        @NotNull String target,
+        int mouseX,
+        int mouseY
     ) {
         dispatchLater(
-            new MenuInteractionEvent(param1, param2, opcode, param0, action, target, mouseX,
-                mouseY
-            ));
+            new MenuInteractionEvent(param1, param2, opcode, param0, JagTags.remove(action), JagTags.remove(target), mouseX, mouseY)
+        );
     }
 
     @Override

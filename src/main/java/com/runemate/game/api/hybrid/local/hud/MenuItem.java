@@ -17,9 +17,15 @@ import java.util.*;
 import java.util.concurrent.*;
 import java.util.regex.*;
 import javafx.scene.canvas.*;
+import lombok.*;
 import org.jetbrains.annotations.*;
 
-public class MenuItem implements Interactable, Renderable {
+@CustomLog
+@Getter
+@ToString(of = { "index", "action", "target", "opcode", "arg0", "arg1", "arg2" })
+@EqualsAndHashCode(of = { "index", "action", "target", "opcode", "arg0", "arg1", "arg2" })
+public final class MenuItem implements Interactable, Renderable {
+
     private static final Interactable FAILED_TO_RESOLVE_TARGET_ENTITY = new Interactable() {
         @Override
         public boolean isVisible() {
@@ -64,20 +70,20 @@ public class MenuItem implements Interactable, Renderable {
     private static final Set<Integer> OSRS_UNSUPPORTED_OPCODES = ConcurrentHashMap.newKeySet();
     private static final int HEADER_HEIGHT = 19;
 
-    public final int opcode;
-    protected final int index;
-    private final String action;
+    @NotNull
+    private final String action, target;
+    private final int index, opcode, arg1, arg2;
     private final long arg0;
-    private final int arg1;
-    private final int arg2;
-    private final boolean rs3;
-    private final String target;
-    private Interactable entity = null;
 
-    public MenuItem(
-        int index, String action, String target, int opcode, long arg0, int arg1,
-        int arg2, boolean rs3
-    ) {
+    @Nullable
+    @Getter(lazy = true)
+    private final Interactable targetEntity = resolveTargetEntity();
+
+    @Nullable
+    @Getter(lazy = true)
+    private final Type targetType = Type.getByOpcode(opcode);
+
+    public MenuItem(int index, String action, String target, int opcode, long arg0, int arg1, int arg2) {
         this.index = index;
         this.action = JagTags.remove(action);
         this.target = JagTags.remove(target);
@@ -85,18 +91,14 @@ public class MenuItem implements Interactable, Renderable {
         this.arg0 = arg0;
         this.arg1 = arg1;
         this.arg2 = arg2;
-        this.rs3 = rs3;
+    }
+
+    public MenuItem(int index, String action, String target, int opcode, long arg0, int arg1, int arg2, boolean rs3) {
+        this(index, action, target, opcode, arg0, arg1, arg2);
     }
 
     public MenuItem(final OpenMenuItem item) {
-        this(item.getIndex(), item.getAction(), item.getTarget(), item.getOpcode(), item.getArg0(),
-            item.getArg1(), item.getArg2(), false
-        );
-    }
-
-    @Nullable
-    public final String getAction() {
-        return action;
+        this(item.getIndex(), item.getAction(), item.getTarget(), item.getOpcode(), item.getArg0(), item.getArg1(), item.getArg2(), false);
     }
 
     public InteractableRectangle getBounds() {
@@ -111,61 +113,13 @@ public class MenuItem implements Interactable, Renderable {
                 int itemHeight = (OpenMenu.getHeight() - HEADER_HEIGHT) / menuItemCount;
                 int itemWidth = OpenMenu.getWidth();
                 if (itemWidth > 0 && itemHeight > 1) {
-                    return new InteractableRectangle(OpenMenu.getX(),
-                        OpenMenu.getY() + HEADER_HEIGHT + (itemHeight * index), itemWidth,
+                    return new InteractableRectangle(OpenMenu.getX(), OpenMenu.getY() + HEADER_HEIGHT + (itemHeight * index), itemWidth,
                         itemHeight - 1
                     );
                 }
             }
         }
         return null;
-    }
-
-    public final int getIndex() {
-        return index;
-    }
-
-    @Nullable
-    public final String getTarget() {
-        return target;
-    }
-
-    public Interactable getTargetEntity() {
-        if (entity == null) {
-            entity = resolveTargetEntity();
-        }
-        return entity;
-    }
-
-    public final Type getTargetType() {
-        return Type.getByOpcode(opcode);
-    }
-
-    @Override
-    public int hashCode() {
-        int result = Boolean.hashCode(rs3);
-        result = 31 * result + Long.hashCode(arg0);
-        result = 31 * result + Integer.hashCode(opcode);
-        result = 31 * result + Integer.hashCode(arg1);
-        result = 31 * result + Integer.hashCode(arg2);
-        if (action != null) {
-            result = 31 * result + action.hashCode();
-        }
-        if (target != null) {
-            result = 31 * result + target.hashCode();
-        }
-        return result;
-    }
-
-    @Override
-    public boolean equals(Object o) {
-        if (o instanceof MenuItem) {
-            MenuItem item = (MenuItem) o;
-            return Objects.equals(item.action, action) && Objects.equals(item.target, target)
-                && item.opcode == opcode && item.arg0 == arg0 && item.arg1 == arg1
-                && item.arg2 == arg2;
-        }
-        return false;
     }
 
     @Override
@@ -189,11 +143,9 @@ public class MenuItem implements Interactable, Renderable {
             Type type = Type.getByOpcode(opcode);
             if (type == null) {
                 OSRS_UNSUPPORTED_OPCODES.add(opcode);
-                ClientAlarms.onClientWarn(
-                    "Unsupported Menu Opcode",
-                    "Revision=" + OpenClient.getRevision() + ", opcode=" + opcode + ", action="
-                        + action + ", target=" + target + ", arg0=" + arg0 + ", arg1= " + arg1
-                        + ", arg2=" + arg2
+                ClientAlarms.onClientWarn("Unsupported Menu Opcode",
+                    "Revision=" + OpenClient.getRevision() + ", opcode=" + opcode + ", action=" + action + ", target=" + target + ", arg0="
+                        + arg0 + ", arg1= " + arg1 + ", arg2=" + arg2
                 );
             } else {
                 try {
@@ -204,11 +156,9 @@ public class MenuItem implements Interactable, Renderable {
                 } catch (Exception e) {
                     e.printStackTrace(System.out);
                     OSRS_UNSUPPORTED_OPCODES.add(opcode);
-                    ClientAlarms.onClientWarn(
-                        "Error resolving menu target",
-                        "Revision=" + OpenClient.getRevision() + ", opcode=" + opcode
-                            + ", action=" + action + ", target=" + target + ", arg0=" + arg0
-                            + ", arg1= " + arg1 + ", arg2=" + arg2
+                    ClientAlarms.onClientWarn("Error resolving menu target",
+                        "Revision=" + OpenClient.getRevision() + ", opcode=" + opcode + ", action=" + action + ", target=" + target
+                            + ", arg0=" + arg0 + ", arg1= " + arg1 + ", arg2=" + arg2
                     );
                 }
             }
@@ -223,11 +173,9 @@ public class MenuItem implements Interactable, Renderable {
         final Interactable actualTarget = getTargetEntity();
         if (actualTarget == FAILED_TO_RESOLVE_TARGET_ENTITY) {
             //Rather be safe than sorry...
-            Environment.getLogger().debug(
-                "[Interaction] Failed to resolve target entity, " + "but interacting anyway");
+            log.debug("[Interaction] Failed to resolve target entity, but interacting anyway");
             return true;
-        } else if (!rs3 && actualTarget instanceof InteractablePoint
-            && desiredTarget instanceof Coordinate) {
+        } else if (actualTarget instanceof InteractablePoint && desiredTarget instanceof Coordinate) {
             return desiredTarget.contains((InteractablePoint) actualTarget);
         } else if (actualTarget instanceof InterfaceComponent) {
             if (desiredTarget instanceof InterfaceComponent) {
@@ -242,8 +190,7 @@ public class MenuItem implements Interactable, Renderable {
                     if (intBounds == null) {
                         return false;
                     }
-                    return entBounds.equals(intBounds) || entBounds.contains(intBounds)
-                        || intBounds.contains(entBounds);
+                    return entBounds.equals(intBounds) || entBounds.contains(intBounds) || intBounds.contains(entBounds);
                 }
             } else if (desiredTarget instanceof SpriteItem) {
                 int id = ((SpriteItem) desiredTarget).getId();
@@ -252,29 +199,18 @@ public class MenuItem implements Interactable, Renderable {
                 }
                 return Parallelize.anyMatch(((InterfaceComponent) actualTarget).getChildren(), ic -> ic.getContainedItemId() == id);
             } else {
-                Environment.getLogger().debug(
-                    "[DEBUG] Desired target was " + desiredTarget + " but actual target was "
-                        + actualTarget);
+                log.debug("[DEBUG] Desired target was " + desiredTarget + " but actual target was " + actualTarget);
             }
         } else {
             if (Objects.equals(actualTarget, desiredTarget)) {
                 return true;
-            } else if (Environment.isVerbose() && actualTarget.getClass()
-                .equals(desiredTarget.getClass())) {
-                Environment.getLogger().debug(
-                    "Bad equals on type " + actualTarget.getClass().getSimpleName()
-                        + " if identical objects (desired: " + desiredTarget + ", actual: "
-                        + actualTarget + ").");
+            } else if (Environment.isVerbose() && actualTarget.getClass().equals(desiredTarget.getClass())) {
+                log.debug(
+                    "Bad equals on type " + actualTarget.getClass().getSimpleName() + " if identical objects (desired: " + desiredTarget
+                        + ", actual: " + actualTarget + ").");
             }
         }
         return false;
-    }
-
-    @NotNull
-    @Override
-    public final String toString() {
-        return "MenuItem{" + index + " : \"" + action + "\" : \"" + target + "\" : "
-            + getTargetEntity() + "}";
     }
 
     @Override
@@ -339,21 +275,17 @@ public class MenuItem implements Interactable, Renderable {
 
     @Override
     public boolean interact(final Pattern action, final Pattern target) {
-        if ((action == null || action.matcher(getAction()).find())
-                && (target == null ||target.matcher(getTarget()).find())) {
+        if ((action == null || action.matcher(getAction()).find()) && (target == null || target.matcher(getTarget()).find())) {
             return click();
         } else {
             final int size = OpenMenu.getSize();
             if (size == 1 && OpenMenu.isOpen()) {
                 int height = OpenMenu.getHeight();
                 if (height > 37) {
-                    Environment.getLogger().warn(
-                        "Closing the menu in response to a bug in the game where the menu is "
-                            + "enlarged to a height of " + height
+                    log.warn("Closing the menu in response to a bug in the game where the menu is " + "enlarged to a height of " + height
                             + " yet only contains the Cancel option.");
                     if (!Menu.close()) {
-                        Environment.getLogger().warn(
-                            "Failed to close the menu in response to the games enlarged menu bug.");
+                        log.warn("Failed to close the menu in response to the games enlarged menu bug.");
                     } else {
                         return interact(action, target);
                     }
@@ -395,8 +327,7 @@ public class MenuItem implements Interactable, Renderable {
         ), //If it's > 2000, then it's attack
         PLAYER(
             new int[] {
-                14, 15, 44, 45, 46, 47, 48, 49, 50, 51, 2044, 2045, 2046, 2047, 2048, 2049,
-                2051
+                14, 15, 44, 45, 46, 47, 48, 49, 50, 51, 2044, 2045, 2046, 2047, 2048, 2049, 2051
             },
             //arg0 is uid/index
             //arg1 is flagX
@@ -430,12 +361,10 @@ public class MenuItem implements Interactable, Renderable {
             //arg2=id for opcodes 24, 28, 29
             //arg2=id, arg1=descendant || -1 for opcodes 25, 30
             (Integer opcode, Long arg0, Integer arg1, Integer arg2) ->
-                opcode == 24 || opcode == 26 || opcode == 28 || opcode == 29 || arg1 == -1 ?
-                    OSRSInterfaces.getAt(arg2 >> 16, arg2 & 0xffff) :
-                    OSRSInterfaces.getAt(arg2 >> 16, arg2 & 0xffff, arg1)
+                opcode == 24 || opcode == 26 || opcode == 28 || opcode == 29 || arg1 == -1 ? OSRSInterfaces.getAt(arg2 >> 16, arg2 & 0xffff)
+                    : OSRSInterfaces.getAt(arg2 >> 16, arg2 & 0xffff, arg1)
         ),
-        SPRITE_GRID(
-            new int[] { 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 1005 },
+        SPRITE_GRID(new int[] { 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 1005 },
             (Integer opcode, Long arg0, Integer arg1, Integer arg2) -> {
                 if (opcode == 31) {
                     //use item on item
@@ -479,9 +408,9 @@ public class MenuItem implements Interactable, Renderable {
             //opcode = 57 or 1007, arg0 = option_index
             //action_enabled = (cfg >> 1 + option_index & 1) != 0)
             //arg2 is interface uid, arg1 is child id if not -1
-            (opcode, arg0, arg1, arg2) -> arg1 == -1 ?
-                OSRSInterfaces.getAt(arg2 >> 16, arg2 & 0xffff) :
-                OSRSInterfaces.getAt(arg2 >> 16, arg2 & 0xffff, arg1)
+            (opcode, arg0, arg1, arg2) -> arg1 == -1
+                ? OSRSInterfaces.getAt(arg2 >> 16, arg2 & 0xffff)
+                : OSRSInterfaces.getAt(arg2 >> 16, arg2 & 0xffff, arg1)
         ),
         COORDINATE(new int[] { 59 }, (opcode, arg0, arg1, arg2) -> null),
         CANCEL(
