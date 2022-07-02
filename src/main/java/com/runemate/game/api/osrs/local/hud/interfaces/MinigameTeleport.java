@@ -70,7 +70,8 @@ public enum MinigameTeleport {
                         }
                     }
                     if (minigameButton != null && minigameButton.isVisible() &&
-                        minigameButton.click()) {
+                        Interfaces.scrollTo(minigameButton, minigameButton.getParentComponent())
+                        && minigameButton.click()) {
                         Execution.delayUntil(() -> getName().equals(dropdownMenu.getText()), 600,
                             1200
                         );
