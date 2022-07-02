@@ -31,5 +31,4 @@ public final class Quests {
     public static int getQuestPoints() {
         return Varps.getAt(101).getValue();
     }
-
 }
