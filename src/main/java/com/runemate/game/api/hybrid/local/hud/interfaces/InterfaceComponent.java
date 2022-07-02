@@ -30,29 +30,27 @@ public abstract class InterfaceComponent
     protected final long uid;
     private final int index;
     private final InterfaceComponent parent;
-    private final boolean rs3;
     private int cachedId = -1;
     private Optional<InterfaceComponent> cachedLayer;
     //private Integer cachedLayerId;
     private Type cachedType;
     private OpenInterfaceComponent component;
 
-    public InterfaceComponent(
-        final InterfaceContainer container, final long uid, final int index,
-        boolean rs3
-    ) {
+    public InterfaceComponent(final InterfaceContainer container, final long uid, final int index, boolean rs3) {
         this(container, null, uid, index, rs3);
     }
 
     public InterfaceComponent(
-        final InterfaceContainer container, final InterfaceComponent parent,
-        final long uid, final int index, boolean rs3
+        final InterfaceContainer container,
+        final InterfaceComponent parent,
+        final long uid,
+        final int index,
+        boolean rs3
     ) {
         this.container = container;
         this.parent = parent;
         this.uid = uid;
         this.index = index;
-        this.rs3 = rs3;
     }
 
     protected OpenInterfaceComponent component() {
