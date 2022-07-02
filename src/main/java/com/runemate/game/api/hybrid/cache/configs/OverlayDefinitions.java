@@ -1,5 +1,6 @@
 package com.runemate.game.api.hybrid.cache.configs;
 
+import com.runemate.game.api.hybrid.cache.*;
 import com.runemate.game.api.hybrid.cache.loaders.*;
 import com.runemate.game.internal.exception.*;
 import com.runemate.game.cache.*;
@@ -12,8 +13,7 @@ public class OverlayDefinitions {
 
     public static OverlayDefinition load(int id) {
         try {
-            OverlayDefinition definition =
-                LOADER.load(JS5CacheController.getLargestJS5CacheController(), 4, id);
+            OverlayDefinition definition = LOADER.load(ConfigType.OVERLAY, id);
             if (definition != null) {
                 return definition;
             }
@@ -35,7 +35,7 @@ public class OverlayDefinitions {
      * Loads all definitions that are accepted by the filter
      */
     public static List<OverlayDefinition> loadAll(final Predicate<OverlayDefinition> filter) {
-        int quantity = LOADER.getFiles(JS5CacheController.getLargestJS5CacheController(), 4).length;
+        int quantity = LOADER.getFiles(ConfigType.OVERLAY).length;
         ArrayList<OverlayDefinition> definitions = new ArrayList<>(quantity);
         for (int id = 0; id <= quantity; ++id) {
             final OverlayDefinition definition = load(id);

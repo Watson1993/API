@@ -1,6 +1,7 @@
 package com.runemate.game.api.hybrid.entities.definitions;
 
 import com.google.common.cache.*;
+import com.runemate.game.api.hybrid.cache.*;
 import com.runemate.game.api.hybrid.cache.elements.*;
 import com.runemate.game.api.hybrid.cache.loaders.*;
 import com.runemate.game.api.hybrid.cache.materials.*;
@@ -8,7 +9,6 @@ import com.runemate.game.api.hybrid.entities.attributes.*;
 import com.runemate.game.api.hybrid.entities.details.*;
 import com.runemate.game.api.hybrid.entities.status.*;
 import com.runemate.game.internal.exception.*;
-import com.runemate.game.cache.*;
 import java.awt.*;
 import java.io.*;
 import java.util.List;
@@ -21,15 +21,11 @@ import javax.annotation.*;
  * The definition of an npc
  */
 public abstract class NpcDefinition implements Onymous, Identifiable {
-    private static final Cache<Integer, NpcDefinition> OSRS_CACHE =
-        CacheBuilder.newBuilder().expireAfterAccess(
-            1,
-            TimeUnit.MINUTES
-        ).build();
-    private static final Cache<Integer, NpcDefinition> RS3_CACHE =
-        CacheBuilder.newBuilder().expireAfterAccess(1, TimeUnit.MINUTES).build();
-    private static final NpcDefinitionLoader osrsDefLoader = new NpcDefinitionLoader(false, 2);
-    private static final NpcDefinitionLoader rs3DefLoader = new NpcDefinitionLoader(true, 18);
+
+    private static final Cache<Integer, NpcDefinition> OSRS_CACHE = CacheBuilder.newBuilder()
+        .expireAfterAccess(1, TimeUnit.MINUTES)
+        .build();
+    private static final NpcDefinitionLoader osrsDefLoader = new NpcDefinitionLoader(CacheIndex.CONFIGS.getId());
 
     /**
      * Gets a list of definitions within the range of [first, last]
@@ -41,10 +37,7 @@ public abstract class NpcDefinition implements Onymous, Identifiable {
     /**
      * Gets a list of definitions within the range of [first, last] that are accepted by the filter
      */
-    public static List<NpcDefinition> get(
-        final int first, final int last,
-        final Predicate<NpcDefinition> filter
-    ) {
+    public static List<NpcDefinition> get(final int first, final int last, final Predicate<NpcDefinition> filter) {
         ArrayList<NpcDefinition> definitions = new ArrayList<>(last - first + 1);
         for (int id = first; id <= last; ++id) {
             final NpcDefinition definition = get(id);
@@ -70,8 +63,7 @@ public abstract class NpcDefinition implements Onymous, Identifiable {
                 if (def != null) {
                     return def;
                 }
-                CacheNpcDefinition bdef =
-                    osrsDefLoader.load(JS5CacheController.getLargestJS5CacheController(), 9, id);
+                CacheNpcDefinition bdef = osrsDefLoader.load(ConfigType.NPC, id);
                 if (bdef != null) {
                     def = bdef.toNpcDefinition();
                     OSRS_CACHE.put(id, def);

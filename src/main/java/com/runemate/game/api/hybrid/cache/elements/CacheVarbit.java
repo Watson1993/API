@@ -8,8 +8,8 @@ public class CacheVarbit extends IncrementallyDecodedItem {
     private final boolean rs3;
     public int typeId, varIndex, lsb, msb;
 
-    public CacheVarbit(boolean rs3) {
-        this.rs3 = rs3;
+    public CacheVarbit() {
+        this.rs3 = false;
     }
 
     @Override

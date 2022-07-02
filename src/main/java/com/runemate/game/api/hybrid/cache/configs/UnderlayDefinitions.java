@@ -1,5 +1,6 @@
 package com.runemate.game.api.hybrid.cache.configs;
 
+import com.runemate.game.api.hybrid.cache.*;
 import com.runemate.game.api.hybrid.cache.loaders.*;
 import com.runemate.game.internal.exception.*;
 import com.runemate.game.cache.*;
@@ -12,14 +13,12 @@ public class UnderlayDefinitions {
 
     public static UnderlayDefinition load(int id) {
         try {
-            UnderlayDefinition definition =
-                LOADER.load(JS5CacheController.getLargestJS5CacheController(), 1, id);
+            UnderlayDefinition definition = LOADER.load(ConfigType.UNDERLAY, id);
             if (definition != null) {
                 return definition;
             }
         } catch (IOException e) {
-            throw new UnableToParseBufferException(
-                "Failed to load OverlayDefinition with id " + id + "from the Js5Cache.", e);
+            throw new UnableToParseBufferException("Failed to load OverlayDefinition with id " + id + "from the Js5Cache.", e);
         }
         return null;
     }

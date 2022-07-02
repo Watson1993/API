@@ -4,13 +4,10 @@ import com.runemate.game.api.hybrid.cache.elements.*;
 import com.runemate.game.cache.item.*;
 import java.util.*;
 
-public class MaterialLoader
-    extends SerializedFileLoader<com.runemate.game.api.hybrid.cache.elements.CacheMaterial> {
-    private final boolean rs3;
+public class MaterialLoader extends SerializedFileLoader<CacheMaterial> {
 
-    public MaterialLoader(boolean rs3) {
+    public MaterialLoader() {
         super(9);
-        this.rs3 = rs3;
     }
 
     @Override

@@ -4,18 +4,13 @@ import com.runemate.game.api.hybrid.cache.elements.*;
 import com.runemate.game.cache.item.*;
 import java.util.*;
 
-public class IdentityKitLoader
-    extends SerializedFileLoader<com.runemate.game.api.hybrid.cache.elements.CacheIdentityKit> {
+public class IdentityKitLoader extends SerializedFileLoader<CacheIdentityKit> {
     public IdentityKitLoader(int archive, boolean rs3) {
         super(archive);
     }
 
     @Override
-    protected com.runemate.game.api.hybrid.cache.elements.CacheIdentityKit construct(
-        int entry,
-        int file,
-        Map<String, Object> arguments
-    ) {
+    protected CacheIdentityKit construct(int entry, int file, Map<String, Object> arguments) {
         return new CacheIdentityKit(file, false);
     }
 }

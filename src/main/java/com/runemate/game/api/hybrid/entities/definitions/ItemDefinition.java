@@ -24,8 +24,7 @@ import javax.annotation.*;
  */
 public abstract class ItemDefinition implements Onymous, Identifiable {
 
-    private static final ItemDefinitionLoader osrsDefLoader =
-        new ItemDefinitionLoader(Js5Cache.OSRSArchives.JS5_CONFIG, true);
+    private static final ItemDefinitionLoader osrsDefLoader = new ItemDefinitionLoader(CacheIndex.CONFIGS.getId());
     private static final Cache<Integer, ItemDefinition> osrs_cache =
         CacheBuilder.newBuilder().expireAfterAccess(1, TimeUnit.MINUTES).build();
 
@@ -80,9 +79,7 @@ public abstract class ItemDefinition implements Onymous, Identifiable {
                 if (def != null) {
                     return def;
                 }
-                CacheItemDefinition bdef =
-                    osrsDefLoader.load(JS5CacheController.getLargestJS5CacheController(), 10, id);
-
+                CacheItemDefinition bdef = osrsDefLoader.load(ConfigType.ITEM, id);
                 if (bdef != null) {
                     def = bdef.extended();
                     if (cache) {
