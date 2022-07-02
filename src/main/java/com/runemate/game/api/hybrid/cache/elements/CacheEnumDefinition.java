@@ -22,6 +22,7 @@ public class CacheEnumDefinition extends IncrementallyDecodedItem implements Enu
         this.id = id;
     }
 
+    @SuppressWarnings("deprecation")
     private static char replaceLatin1(byte b) {
         int c = b & 0xff;
         if (c == 0) {
