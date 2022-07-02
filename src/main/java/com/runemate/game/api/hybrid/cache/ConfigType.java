@@ -2,7 +2,6 @@ package com.runemate.game.api.hybrid.cache;
 
 import lombok.*;
 
-// Data from https://github.com/im-frizzy/OpenRS/blob/master/source/net/openrs/cache/type/ConfigArchive.java
 @AllArgsConstructor
 public enum ConfigType {
 
