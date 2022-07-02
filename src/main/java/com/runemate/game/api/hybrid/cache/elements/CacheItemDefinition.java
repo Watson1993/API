@@ -1,7 +1,6 @@
 package com.runemate.game.api.hybrid.cache.elements;
 
 import com.runemate.client.game.open.*;
-import com.runemate.game.api.hybrid.*;
 import com.runemate.game.api.hybrid.cache.materials.*;
 import com.runemate.game.api.hybrid.entities.attributes.*;
 import com.runemate.game.api.hybrid.entities.definitions.*;
@@ -19,6 +18,7 @@ import java.util.*;
 import javax.annotation.*;
 
 public class CacheItemDefinition extends IncrementallyDecodedItem {
+
     private static final String[] DEFAULT_GROUND_ACTIONS_OSRS =
         new String[] { null, null, "Take", null, null };
     private static final String[] DEFAULT_GROUND_ITEMS_RS3 =
@@ -96,17 +96,13 @@ public class CacheItemDefinition extends IncrementallyDecodedItem {
     private int womanwearyoff = 0;
     private int womanwearzoff = 0;
 
-    public CacheItemDefinition(int id, boolean osrs) {
+    public CacheItemDefinition(int id) {
         this.id = id;
-        this.osrs = osrs;
+        this.osrs = true;
         xModelScale = 128;
         yModelScale = 128;
         zModelScale = 128;
-        if (osrs) {
-            groundActions = DEFAULT_GROUND_ACTIONS_OSRS;
-        } else {
-            groundActions = DEFAULT_GROUND_ITEMS_RS3;
-        }
+        groundActions = DEFAULT_GROUND_ACTIONS_OSRS;
     }
 
     @Override
@@ -630,6 +626,7 @@ public class CacheItemDefinition extends IncrementallyDecodedItem {
     }
 
     public class Extended extends ItemDefinition {
+
         /**
          * Don't draw any border
          **/

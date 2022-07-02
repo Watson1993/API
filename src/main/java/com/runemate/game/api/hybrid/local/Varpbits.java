@@ -19,10 +19,10 @@ import java.util.concurrent.*;
  */
 @Deprecated
 public final class Varpbits {
-    private static final Cache<Integer, Varpbit> OSRS_CACHE =
+    private static final Cache<Integer, Varpbit> CACHE =
         CacheBuilder.newBuilder().expireAfterAccess(1, TimeUnit.MINUTES).build();
 
-    private static final VarbitLoader osrs_loader = new VarbitLoader(true);
+    private static final VarbitLoader LOADER = new VarbitLoader();
 
     private Varpbits() {
     }
@@ -37,7 +37,7 @@ public final class Varpbits {
             ArrayList<Varpbit> varpbits = new ArrayList<>(entries.size());
             for (Map.Entry<Integer, byte[]> entry : entries.entrySet()) {
                 try {
-                    CacheVarbit parsed = (osrs_loader).form(14, entry.getKey(), entry.getValue());
+                    CacheVarbit parsed = (LOADER).form(14, entry.getKey(), entry.getValue());
                     if (parsed != null) {
                         varpbits.add(
                             new Varpbit(entry.getKey(), parsed.typeId, parsed.varIndex, parsed.msb,
@@ -60,17 +60,17 @@ public final class Varpbits {
      */
     public static Varpbit getAt(int index) {
         if (index >= 0) {
-            Varpbit varpbits = (OSRS_CACHE).getIfPresent(index);
+            Varpbit varpbits = (CACHE).getIfPresent(index);
             if (varpbits != null) {
                 return varpbits;
             }
             try {
                 CacheVarbit parsed =
-                    (osrs_loader).load(JS5CacheController.getLargestJS5CacheController(), 14, index);
+                    (LOADER).load(JS5CacheController.getLargestJS5CacheController(), 14, index);
                 if (parsed != null) {
                     Varpbit vb =
                         new Varpbit(index, parsed.typeId, parsed.varIndex, parsed.msb, parsed.lsb);
-                    (OSRS_CACHE).put(index, vb);
+                    (CACHE).put(index, vb);
                     return vb;
                 }
             } catch (final IOException ioe) {

@@ -57,10 +57,10 @@ public class CacheNpcDefinition extends IncrementallyDecodedItem {
     private boolean halfStep = true;
     private int category;
 
-    public CacheNpcDefinition(boolean rs3, final int id) {
+    public CacheNpcDefinition(final int id) {
         this.id = id;
-        this.rs3 = rs3;
-        actions = rs3 ? new String[] { null, null, null, null, null, "Examine" } : new String[5];
+        this.rs3 = false;
+        actions = new String[5];
         scaleXZ = 128;
         scaleY = 128;
     }
@@ -70,8 +70,7 @@ public class CacheNpcDefinition extends IncrementallyDecodedItem {
         if (opcode == 1) {
             int length = stream.readUnsignedByte();
             for (int index = 0; index < length; ++index) {
-                modelIds.add(
-                    rs3 ? stream.readDefaultableUnsignedSmart() : stream.readUnsignedShort());
+                modelIds.add(rs3 ? stream.readDefaultableUnsignedSmart() : stream.readUnsignedShort());
             }
         } else if (opcode == 2) {
             name = stream.readCStyleLatin1String();

@@ -9,7 +9,7 @@ import java.util.*;
 
 public class RegionFileCacheLoader<T extends DecodedItem> extends SerializedFileLoader<T> {
     private final Class<T> clss;
-    private final com.runemate.game.api.hybrid.cache.elements.CacheRegion region;
+    private final CacheRegion region;
     private final boolean rs3;
 
 

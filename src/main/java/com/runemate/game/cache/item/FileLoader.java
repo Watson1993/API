@@ -4,8 +4,10 @@ import com.runemate.game.api.hybrid.cache.*;
 import com.runemate.game.cache.*;
 import java.io.*;
 import java.util.*;
+import lombok.*;
 import org.apache.commons.lang3.exception.*;
 
+@CustomLog
 public abstract class FileLoader<V> extends DataLoader {
 
     public FileLoader(int archive) {
@@ -16,15 +18,21 @@ public abstract class FileLoader<V> extends DataLoader {
         return form(group, file, data, Collections.emptyMap());
     }
 
-    public abstract V form(int group, int file, byte[] data, Map<String, Object> arguments)
-        throws IOException;
+    public abstract V form(int group, int file, byte[] data, Map<String, Object> arguments) throws IOException;
+
+    public V load(ConfigType type, int file) throws IOException {
+        return load(JS5CacheController.getLargestJS5CacheController(), type, file);
+    }
+
+    public V load(JS5CacheController cache, ConfigType type, int file) throws IOException {
+        return load(cache, type.getId(), file);
+    }
 
     public V load(JS5CacheController cache, int entry, int file) throws IOException {
         return load(cache, entry, file, Collections.emptyMap());
     }
 
-    public V load(JS5CacheController cache, int group, int file, Map<String, Object> arguments)
-        throws IOException {
+    public V load(JS5CacheController cache, int group, int file, Map<String, Object> arguments) throws IOException {
         byte[] data = retrieve(cache, group, file);
         return data == null ? null : form(group, file, data, arguments);
     }
@@ -51,11 +59,9 @@ public abstract class FileLoader<V> extends DataLoader {
             }
         }
         if (exceptions != null) {
-            System.err.println(exceptions.size() + " IOExceptions occurred while loading files "
-                + Arrays.toString(exceptions.keySet().toArray()) + " from archive " + archive
-                + " of entry " + group + " of the Js5Cache.");
-            exceptions.forEach((file, e) -> System.err.println(
-                "File:" + file + ' ' + ExceptionUtils.getStackTrace(e)));
+            log.severe(exceptions.size() + " IOExceptions occurred while loading files "
+                + Arrays.toString(exceptions.keySet().toArray()) + " from archive " + archive + " of entry " + group + " of the Js5Cache.");
+            exceptions.forEach((file, e) -> log.severe("File:" + file + ' ' + ExceptionUtils.getStackTrace(e)));
         }
         return loaded;
     }
@@ -76,9 +82,7 @@ public abstract class FileLoader<V> extends DataLoader {
         throws IOException {
         byte[] data = retrieve(cache, group, file);
         return data == null ? null :
-            form(DJB2Hasher.getGroupId(cache.getIndexFile(archive).getReferenceTable(), group),
-                file, data, arguments
-            );
+            form(DJB2Hasher.getGroupId(cache.getIndexFile(archive).getReferenceTable(), group), file, data, arguments);
     }
 
     public int[] getGroups(JS5CacheController cache) {
@@ -87,5 +91,9 @@ public abstract class FileLoader<V> extends DataLoader {
 
     public int[] getFiles(JS5CacheController cache, int group) {
         return files(cache, group);
+    }
+
+    public int[] getFiles(ConfigType type) {
+        return getFiles(JS5CacheController.getLargestJS5CacheController(), type.getId());
     }
 }
