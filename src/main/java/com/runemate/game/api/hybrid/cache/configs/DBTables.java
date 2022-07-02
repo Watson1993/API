@@ -12,18 +12,18 @@ import java.util.function.*;
 public class DBTables {
 
     private static final DBTableLoader LOADER = new DBTableLoader();
-    private static final Cache<Integer, DBTableDefinition> CACHE = CacheBuilder.newBuilder()
+    private static final Cache<Integer, DBTable> CACHE = CacheBuilder.newBuilder()
         .maximumSize(100)
         .expireAfterAccess(5, TimeUnit.MINUTES)
         .build();
 
-    public static DBTableDefinition load(int table) {
+    public static DBTable load(int table) {
         return load(JS5CacheController.getLargestJS5CacheController(), table);
     }
 
-    public static DBTableDefinition load(JS5CacheController controller, int table) {
+    public static DBTable load(JS5CacheController controller, int table) {
         if (table >= 0) {
-            DBTableDefinition def = CACHE.getIfPresent(table);
+            DBTable def = CACHE.getIfPresent(table);
             if (def == null) {
                 try {
                     def = LOADER.load(controller, ConfigType.DBTABLE, table);
@@ -39,14 +39,14 @@ public class DBTables {
         return null;
     }
 
-    public static List<DBTableDefinition> loadAll() {
+    public static List<DBTable> loadAll() {
         return loadAll(null);
     }
 
-    public static List<DBTableDefinition> loadAll(final Predicate<DBTableDefinition> filter) {
+    public static List<DBTable> loadAll(final Predicate<DBTable> filter) {
         var controller = JS5CacheController.getLargestJS5CacheController();
         var quantity = LOADER.getFiles(controller, ConfigType.DBTABLE).length;
-        var tables = new ArrayList<DBTableDefinition>(quantity);
+        var tables = new ArrayList<DBTable>(quantity);
         for (int id = 0; id <= quantity; id++) {
             var loaded = load(controller, id);
             if (loaded != null && (filter == null || filter.test(loaded))) {

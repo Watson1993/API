@@ -5,14 +5,14 @@ import com.runemate.game.api.hybrid.cache.configs.*;
 import com.runemate.game.cache.item.*;
 import java.util.*;
 
-public class DBTableLoader extends SerializedFileLoader<DBTableDefinition> {
+public class DBTableLoader extends SerializedFileLoader<DBTable> {
 
     public DBTableLoader() {
         super(Index.CONFIGS.getId());
     }
 
     @Override
-    protected DBTableDefinition construct(final int entry, final int file, final Map<String, Object> arguments) {
-        return new DBTableDefinition(file);
+    protected DBTable construct(final int entry, final int file, final Map<String, Object> arguments) {
+        return new DBTable(file);
     }
 }

@@ -30,7 +30,7 @@ public class QuestDefinitions {
             return Collections.emptyList();
         }
         final var defs = new ArrayList<QuestDefinition>(rows.size());
-        for (final DBRowDefinition row : rows) {
+        for (final DBRow row : rows) {
             var def = new CacheQuestDefinition();
             try {
                 def.decode(row);

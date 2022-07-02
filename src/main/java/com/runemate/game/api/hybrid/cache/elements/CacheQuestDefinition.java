@@ -43,7 +43,7 @@ public class CacheQuestDefinition implements QuestDefinition {
         questRequirements = new ArrayList<>();
     }
 
-    public void decode(DBRowDefinition row) {
+    public void decode(DBRow row) {
         if (row == null || row.getTableId() != 0) {
             throw new IllegalArgumentException("'row' must have a tableId of 0");
         }

@@ -11,7 +11,7 @@ import lombok.*;
 @EqualsAndHashCode(callSuper = false)
 @Data
 @CustomLog
-public class DBRowDefinition extends IncrementallyDecodedItem {
+public class DBRow extends IncrementallyDecodedItem {
 
     private final int id;
     private int tableId;

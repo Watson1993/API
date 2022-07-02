@@ -11,7 +11,7 @@ import lombok.*;
 @EqualsAndHashCode(callSuper = true)
 @Data
 @CustomLog
-public class DBTableDefinition extends IncrementallyDecodedItem {
+public class DBTable extends IncrementallyDecodedItem {
 
     private final int id;
     private ScriptVarType[][] types;

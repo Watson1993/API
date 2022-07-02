@@ -12,16 +12,16 @@ import java.util.function.*;
 public class DBRows {
 
     private static final DBRowLoader LOADER = new DBRowLoader();
-    private static final Cache<Integer, DBRowDefinition> CACHE = CacheBuilder.newBuilder()
+    private static final Cache<Integer, DBRow> CACHE = CacheBuilder.newBuilder()
         .maximumSize(100)
         .expireAfterAccess(5, TimeUnit.MINUTES)
         .build();
 
-    public static DBRowDefinition load(int row) {
+    public static DBRow load(int row) {
         return load(JS5CacheController.getLargestJS5CacheController(), row);
     }
 
-    public static DBRowDefinition load(JS5CacheController controller, int row) {
+    public static DBRow load(JS5CacheController controller, int row) {
         if (row >= 0) {
             var def = CACHE.getIfPresent(row);
             if (def == null) {
@@ -39,14 +39,14 @@ public class DBRows {
         return null;
     }
 
-    public static List<DBRowDefinition> loadAll() {
+    public static List<DBRow> loadAll() {
         return loadAll(null);
     }
 
-    public static List<DBRowDefinition> loadAll(final Predicate<DBRowDefinition> filter) {
+    public static List<DBRow> loadAll(final Predicate<DBRow> filter) {
         var controller = JS5CacheController.getLargestJS5CacheController();
         var quantity = LOADER.getFiles(controller, ConfigType.DBROW).length;
-        var tables = new ArrayList<DBRowDefinition>(quantity);
+        var tables = new ArrayList<DBRow>(quantity);
         for (int id = 0; id <= quantity; id++) {
             var loaded = load(controller, id);
             if (loaded != null && (filter == null || filter.test(loaded))) {
