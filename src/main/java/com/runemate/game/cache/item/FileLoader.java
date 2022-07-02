@@ -94,6 +94,10 @@ public abstract class FileLoader<V> extends DataLoader {
     }
 
     public int[] getFiles(ConfigType type) {
-        return getFiles(JS5CacheController.getLargestJS5CacheController(), type.getId());
+        return getFiles(JS5CacheController.getLargestJS5CacheController(), type);
+    }
+
+    public int[] getFiles(JS5CacheController controller, ConfigType type) {
+        return getFiles(controller, type.getId());
     }
 }

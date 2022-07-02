@@ -92,7 +92,7 @@ public class IdentityKits {
      * Loads all identity kits that are accepted by the filter
      */
     public static List<IdentityKit> loadAll(final Predicate<IdentityKit> filter) {
-        int quantity = LOADER.getFiles(JS5CacheController.getLargestJS5CacheController(), 3).length;
+        int quantity = LOADER.getFiles(ConfigType.IDENTKIT).length;
         ArrayList<IdentityKit> identityKits = new ArrayList<>(quantity);
         for (int id = 0; id <= quantity; ++id) {
             final IdentityKit definition = load(false, id);
