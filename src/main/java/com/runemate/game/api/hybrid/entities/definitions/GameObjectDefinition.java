@@ -1,6 +1,7 @@
 package com.runemate.game.api.hybrid.entities.definitions;
 
 import com.google.common.cache.*;
+import com.runemate.game.api.hybrid.cache.*;
 import com.runemate.game.api.hybrid.cache.elements.*;
 import com.runemate.game.api.hybrid.cache.loaders.*;
 import com.runemate.game.api.hybrid.cache.materials.*;
@@ -24,8 +25,7 @@ public abstract class GameObjectDefinition implements Onymous, Identifiable {
         CacheBuilder.newBuilder().maximumSize(10000).expireAfterAccess(1, TimeUnit.MINUTES).build();
     private static final Cache<Integer, GameObjectDefinition> OSRS_CACHE =
         CacheBuilder.newBuilder().maximumSize(10000).expireAfterAccess(1, TimeUnit.MINUTES).build();
-    private static final ObjectDefinitionLoader osrsDefLoader = new ObjectDefinitionLoader(false, 2);
-    private static final ObjectDefinitionLoader rs3DefLoader = new ObjectDefinitionLoader(true, 16);
+    private static final ObjectDefinitionLoader osrsDefLoader = new ObjectDefinitionLoader(2);
 
     /**
      * Gets a list of definitions within the range of [first, last]
@@ -60,20 +60,15 @@ public abstract class GameObjectDefinition implements Onymous, Identifiable {
     private static GameObjectDefinition get(JS5CacheController cache, boolean rs3, final boolean storeInCache, final int id) {
         if (id >= 0) {
             try {
-                GameObjectDefinition def = (OSRS_CACHE).getIfPresent(id);
+                GameObjectDefinition def = OSRS_CACHE.getIfPresent(id);
                 if (def != null) {
                     return def;
                 }
-                CacheObjectDefinition bdef;
-                if (rs3) {
-                    bdef = rs3DefLoader.load(cache, id >>> 8, id & 0xff);
-                } else {
-                    bdef = osrsDefLoader.load(cache, 6, id);
-                }
+                CacheObjectDefinition bdef = osrsDefLoader.load(ConfigType.OBJECT, id);
                 if (bdef != null) {
                     def = bdef.extended();
                     if (storeInCache) {
-                        (OSRS_CACHE).put(id, def);
+                        OSRS_CACHE.put(id, def);
                     }
                     return def;
                 }

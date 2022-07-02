@@ -1,0 +1,27 @@
+<manifest>
+    <main-class>com.runemate.bot.test.QuestDumper</main-class>
+
+    <name>Quest Dumper</name>
+    <tag-line>Bot skeleton for testing API changes.</tag-line>
+    <description>Bot skeleton for testing API changes.</description>
+    <version>0.1</version>
+
+    <internal-id>runemate-test</internal-id>
+
+    <open-source>false</open-source>
+    <hidden>false</hidden>
+    <access>public</access>
+
+
+    <compatibility>
+        <game-type>OSRS</game-type>
+    </compatibility>
+
+    <categories>
+        <category>OTHER</category>
+    </categories>
+
+    <resources />
+
+    <tags />
+</manifest>
