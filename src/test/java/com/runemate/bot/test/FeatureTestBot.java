@@ -1,5 +1,6 @@
 package com.runemate.bot.test;
 
+import com.runemate.game.api.hybrid.cache.configs.*;
 import com.runemate.game.api.hybrid.cache.db.*;
 import com.runemate.game.api.script.framework.*;
 
@@ -18,9 +19,13 @@ public class FeatureTestBot extends LoopingBot {
 
     @Override
     public void onLoop() {
-        var item = DBTableIndexes.load(0);
-        getLogger().info(item);
-        item = DBTableIndexes.load(1);
-        getLogger().info(item);
+        var index = DBTableIndexes.load(0);
+        getLogger().info(index);
+
+        var table = DBTables.load(0);
+        getLogger().info(table);
+
+        var row = DBRows.load(0);
+        getLogger().info(row);
     }
 }
