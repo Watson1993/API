@@ -173,10 +173,7 @@ public class MakeAllInterface {
         for (int hotkey = 1; hotkey <= buttons.size(); ++hotkey) {
             InterfaceComponent button = buttons.get(hotkey - 1);
             if (name.equals(button.getName())) {
-                if (useHotkey ? Keyboard.typeKey(Integer.toString(hotkey)) :
-                    button.interact((String) null, name)) {
-                    return Execution.delayWhile(MakeAllInterface::isOpen, 1200, 2400);
-                }
+                return useHotkey ? Keyboard.typeKey(Integer.toString(hotkey)) : button.interact((String) null, name);
             }
         }
         return false;
@@ -188,10 +185,7 @@ public class MakeAllInterface {
             InterfaceComponent button = buttons.get(hotkey - 1);
             String buttonName = button.getName();
             if (buttonName != null && name.matcher(buttonName).find()) {
-                if (useHotkey ? Keyboard.typeKey(Integer.toString(hotkey)) :
-                    button.interact((String) null, name)) {
-                    return Execution.delayWhile(MakeAllInterface::isOpen, 1200, 2400);
-                }
+                return useHotkey ? Keyboard.typeKey(Integer.toString(hotkey)) : button.interact((String) null, name);
             }
         }
         return false;

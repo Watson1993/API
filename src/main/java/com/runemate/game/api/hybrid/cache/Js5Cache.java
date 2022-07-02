@@ -3,6 +3,7 @@ package com.runemate.game.api.hybrid.cache;
 import com.runemate.game.cache.*;
 
 public final class Js5Cache {
+
     private Js5Cache() {
     }
 
@@ -10,11 +11,15 @@ public final class Js5Cache {
      * Loads a file from the game's Js5 cache. This performs an IO operation every call.
      */
     public static byte[] load(int archive, int group, int file) {
-        return new DataLoader(archive).retrieve(
-            JS5CacheController.getLargestJS5CacheController(), group, file);
+        return new DataLoader(archive).retrieve(JS5CacheController.getLargestJS5CacheController(), group, file);
     }
 
+    /**
+     * @deprecated RS3 support is removed
+     */
+    @Deprecated
     public interface RS3Archives {
+
         int JS5_ANIMS = 0;
         int JS5_BASES = 1;
         int JS5_CONFIG = 2;
@@ -58,10 +63,17 @@ public final class Js5Cache {
         int JS5_DBTABLEINDEX = 49;
     }
 
+    /**
+     * @deprecated Replaced by {@link CacheIndex}
+     */
+    @Deprecated
     public interface OSRSArchives {
+
         int JS5_CONFIG = 2;
         int JS5_MAPS = 5;
         int JS5_MODELS = 7;
         int JS5_SPRITES = 8;
     }
+
+
 }

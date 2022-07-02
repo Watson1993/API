@@ -58,14 +58,14 @@ public class CacheObjectDefinition extends IncrementallyDecodedItem {
     private boolean invertOneOfMapSceneOrFunction;
     private int accessibleMask = -1;
 
-    public CacheObjectDefinition(boolean rs3, int id) {
-        this.rs3 = rs3;
+    public CacheObjectDefinition(int id) {
+        this.rs3 = false;
         this.id = id;
-        actions = rs3 ? new String[] { null, null, null, null, null, "Examine" } : new String[5];
+        actions = new String[5];
         modelXScale = 128;
         modelYScale = 128;
         modelZScale = 128;
-        insets = rs3 ? 256 : 64;//A complete guess at the default value
+        insets = 64;//A complete guess at the default value
     }
 
     @Override

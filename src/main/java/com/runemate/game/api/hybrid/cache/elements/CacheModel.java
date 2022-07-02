@@ -14,8 +14,7 @@ import java.util.*;
 
 @SuppressWarnings({ "MismatchedReadAndWriteOfArray", "FieldCanBeLocal" })
 public class CacheModel implements Validatable, DecodedItem {
-    private static final ModelLoader OSRS_LOADER = new ModelLoader(false);
-    private static final ModelLoader RS3_LOADER = new ModelLoader(true);
+    private static final ModelLoader OSRS_LOADER = new ModelLoader();
     private final boolean rs3;
     public int vertexCount;
     protected int[] aIndices, bIndices, cIndices;
@@ -69,8 +68,8 @@ public class CacheModel implements Validatable, DecodedItem {
     private byte[] w_rs3_$;
     private int y_rs3_$;
 
-    public CacheModel(boolean rs3, int id) {
-        this.rs3 = rs3;
+    public CacheModel(int id) {
+        this.rs3 = false;
         this.id = id;
     }
 

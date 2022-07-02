@@ -23,11 +23,16 @@ public class OpenByteArrayInputStream extends ByteArrayInputStream {
     /**
      * Reads a byte
      */
-    public byte peak() throws EOFException {
+    public byte peek() throws EOFException {
         if (pos >= buf.length) {
             throw new EOFException();
         }
         return buf[pos];
+    }
+
+    @Deprecated
+    public byte peak() throws EOFException {
+        return peek();
     }
 
     public byte[] getBackingArray() {
