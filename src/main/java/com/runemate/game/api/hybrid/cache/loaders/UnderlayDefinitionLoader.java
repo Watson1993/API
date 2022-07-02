@@ -5,16 +5,13 @@ import com.runemate.game.api.hybrid.cache.elements.*;
 import com.runemate.game.cache.item.*;
 import java.util.*;
 
-public class UnderlayDefinitionLoader extends
-    SerializedFileLoader<com.runemate.game.api.hybrid.cache.elements.CacheUnderlayDefinition> {
+public class UnderlayDefinitionLoader extends SerializedFileLoader<CacheUnderlayDefinition> {
     public UnderlayDefinitionLoader() {
         super(Js5Cache.RS3Archives.JS5_CONFIG);
     }
 
     @Override
-    protected com.runemate.game.api.hybrid.cache.elements.CacheUnderlayDefinition construct(
-        int entry, int file, Map<String, Object> arguments
-    ) {
+    protected CacheUnderlayDefinition construct(int entry, int file, Map<String, Object> arguments) {
         return new CacheUnderlayDefinition(file);
     }
 }

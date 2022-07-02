@@ -1,6 +1,7 @@
 package com.runemate.game.api.hybrid.cache.configs;
 
 import com.google.common.cache.*;
+import com.runemate.game.api.hybrid.cache.*;
 import com.runemate.game.api.hybrid.cache.elements.*;
 import com.runemate.game.api.hybrid.cache.loaders.*;
 import com.runemate.game.internal.exception.*;
@@ -13,9 +14,11 @@ import javax.annotation.*;
 
 public class SpotAnimationDefinitions {
 
-    private static final Cache<Integer, SpotAnimationDefinition> OSRS_CACHE =
-        CacheBuilder.newBuilder().maximumSize(100).expireAfterAccess(1, TimeUnit.MINUTES).build();
-    private static final SpotAnimationDefinitionLoader osrsDefLoader = new SpotAnimationDefinitionLoader(false, 2);
+    private static final Cache<Integer, SpotAnimationDefinition> CACHE = CacheBuilder.newBuilder()
+        .maximumSize(100)
+        .expireAfterAccess(1, TimeUnit.MINUTES)
+        .build();
+    private static final SpotAnimationDefinitionLoader LOADER = new SpotAnimationDefinitionLoader(false, 2);
 
     /**
      * Gets a list of definitions within the range of [first, last].
@@ -50,15 +53,15 @@ public class SpotAnimationDefinitions {
     private static SpotAnimationDefinition load(JS5CacheController cache, final boolean storeInCache, final int id) {
         if (id >= 0) {
             try {
-                SpotAnimationDefinition def = OSRS_CACHE.getIfPresent(id);
+                SpotAnimationDefinition def = CACHE.getIfPresent(id);
                 if (def != null) {
                     return def;
                 }
-                CacheSpotAnimationDefinition bdef = osrsDefLoader.load(cache, 13, id);
+                CacheSpotAnimationDefinition bdef = LOADER.load(cache, ConfigType.SPOTANIM, id);
                 if (bdef != null) {
                     def = bdef.extended();
                     if (storeInCache) {
-                        OSRS_CACHE.put(id, def);
+                        CACHE.put(id, def);
                     }
                     return def;
                 }
@@ -91,7 +94,7 @@ public class SpotAnimationDefinitions {
      */
     public static List<SpotAnimationDefinition> loadAll(final Predicate<SpotAnimationDefinition> filter) {
         int quantity;
-        quantity = osrsDefLoader.getFiles(JS5CacheController.getLargestJS5CacheController(), 13).length;
+        quantity = LOADER.getFiles(JS5CacheController.getLargestJS5CacheController(), 13).length;
         ArrayList<SpotAnimationDefinition> definitions = new ArrayList<>(quantity);
         for (int id = 0; id <= quantity; ++id) {
             final SpotAnimationDefinition definition = load(false, id);
