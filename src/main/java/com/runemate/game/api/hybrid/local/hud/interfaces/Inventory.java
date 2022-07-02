@@ -423,7 +423,10 @@ public final class Inventory {
      * Technically relates to a selected item OR spell.
      */
     public static boolean isItemSelected() {
-        return OpenClient.isInterfaceSelected();
+        if (!OpenClient.isInterfaceSelected()) {
+            return false;
+        }
+        return OSRSInventory.isInventoryComponent(OpenClient.getLastSelectedInterfaceUID());
     }
 
     @Nullable

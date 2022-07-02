@@ -82,4 +82,8 @@ public final class OSRSInventory {
         }
         return null;
     }
+
+    public static boolean isInventoryComponent(int uid) {
+        return uid >>> 16 == REGULAR_WIDGET_INDEX;
+    }
 }
