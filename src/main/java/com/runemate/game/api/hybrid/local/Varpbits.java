@@ -60,7 +60,7 @@ public final class Varpbits {
      */
     public static Varpbit getAt(int index) {
         if (index >= 0) {
-            Varpbit varpbits = (CACHE).getIfPresent(index);
+            Varpbit varpbits = CACHE.getIfPresent(index);
             if (varpbits != null) {
                 return varpbits;
             }
@@ -70,7 +70,7 @@ public final class Varpbits {
                 if (parsed != null) {
                     Varpbit vb =
                         new Varpbit(index, parsed.typeId, parsed.varIndex, parsed.msb, parsed.lsb);
-                    (CACHE).put(index, vb);
+                    CACHE.put(index, vb);
                     return vb;
                 }
             } catch (final IOException ioe) {

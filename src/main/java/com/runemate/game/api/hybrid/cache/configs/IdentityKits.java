@@ -52,7 +52,7 @@ public class IdentityKits {
     private static IdentityKit load(JS5CacheController cache, boolean rs3, final boolean storeInCache, final int id) {
         if (id >= 0) {
             try {
-                IdentityKit def = (CACHE).getIfPresent(id);
+                IdentityKit def = CACHE.getIfPresent(id);
                 if (def != null) {
                     return def;
                 }
@@ -61,7 +61,7 @@ public class IdentityKits {
                 if (bdef != null) {
                     def = bdef.extended();
                     if (storeInCache) {
-                        (CACHE).put(id, def);
+                        CACHE.put(id, def);
                     }
                     return def;
                 }

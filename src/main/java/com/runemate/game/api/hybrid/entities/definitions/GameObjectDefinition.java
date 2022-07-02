@@ -68,7 +68,7 @@ public abstract class GameObjectDefinition implements Onymous, Identifiable {
                 if (bdef != null) {
                     def = bdef.extended();
                     if (storeInCache) {
-                        (OSRS_CACHE).put(id, def);
+                        OSRS_CACHE.put(id, def);
                     }
                     return def;
                 }

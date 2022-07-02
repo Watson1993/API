@@ -21,7 +21,7 @@ public class Varbits {
     @Nullable
     public static Varbit load(int id) {
         if (id >= 0) {
-            Varbit varbits = (CACHE).getIfPresent(id);
+            Varbit varbits = CACHE.getIfPresent(id);
             if (varbits != null) {
                 return varbits;
             }
