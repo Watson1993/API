@@ -37,7 +37,7 @@ public class DBTableIndex implements DecodedItem {
 
     private final int tableId;
     private final int columnId;
-    private BaseVarType[] tupleTypes;
+    private BaseType[] tupleTypes;
     private List<Map<Object, List<Integer>>> tupleIndexes;
 
     public DBTableIndex(final int tableId, final int columnId) {
@@ -48,11 +48,11 @@ public class DBTableIndex implements DecodedItem {
     @Override
     public void decode(final Js5InputStream stream) throws IOException {
         int tupleSize = stream.readVarInt2();
-        BaseVarType[] tupleTypes = new BaseVarType[tupleSize];
+        BaseType[] tupleTypes = new BaseType[tupleSize];
         List<Map<Object, List<Integer>>> tupleIndexes = new ArrayList<>(tupleSize);
 
         for (int i = 0; i < tupleSize; i++) {
-            tupleTypes[i] = BaseVarType.forId(stream.readUnsignedByte());
+            tupleTypes[i] = BaseType.by(stream.readUnsignedByte());
 
             int valueCount = stream.readVarInt2();
             Map<Object, List<Integer>> valueToRows = new HashMap<>(valueCount);
@@ -77,9 +77,9 @@ public class DBTableIndex implements DecodedItem {
         setTupleIndexes(tupleIndexes);
     }
 
-    private static Object decodeValue(BaseVarType baseType, Js5InputStream stream) throws IOException {
+    private static Object decodeValue(BaseType baseType, Js5InputStream stream) throws IOException {
         switch (baseType) {
-            case INTEGER:
+            case INT:
                 return stream.readInt();
             case LONG:
                 return stream.readLong();

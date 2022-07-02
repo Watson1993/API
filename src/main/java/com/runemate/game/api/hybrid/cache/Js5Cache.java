@@ -14,6 +14,10 @@ public final class Js5Cache {
         return new DataLoader(archive).retrieve(JS5CacheController.getLargestJS5CacheController(), group, file);
     }
 
+    /**
+     * @deprecated RS3 support is removed
+     */
+    @Deprecated
     public interface RS3Archives {
 
         int JS5_ANIMS = 0;
@@ -59,6 +63,9 @@ public final class Js5Cache {
         int JS5_DBTABLEINDEX = 49;
     }
 
+    /**
+     * @deprecated Replaced by {@link Index}
+     */
     @Deprecated
     public interface OSRSArchives {
 
