@@ -24,7 +24,7 @@ import javax.annotation.*;
  */
 public abstract class ItemDefinition implements Onymous, Identifiable {
 
-    private static final ItemDefinitionLoader osrsDefLoader = new ItemDefinitionLoader(Index.CONFIGS.getId());
+    private static final ItemDefinitionLoader osrsDefLoader = new ItemDefinitionLoader(CacheIndex.CONFIGS.getId());
     private static final Cache<Integer, ItemDefinition> osrs_cache =
         CacheBuilder.newBuilder().expireAfterAccess(1, TimeUnit.MINUTES).build();
 

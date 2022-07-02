@@ -8,7 +8,7 @@ import java.util.*;
 public class DBRowLoader extends SerializedFileLoader<DBRow> {
 
     public DBRowLoader() {
-        super(Index.CONFIGS.getId());
+        super(CacheIndex.CONFIGS.getId());
     }
 
     @Override

@@ -2,14 +2,13 @@ package com.runemate.game.api.hybrid.cache.loaders;
 
 import com.runemate.game.api.hybrid.cache.*;
 import com.runemate.game.api.hybrid.cache.elements.*;
-import com.runemate.game.cache.*;
 import com.runemate.game.cache.item.*;
 import java.io.*;
 import java.util.*;
 
 public final class OverlayDefinitionLoader extends SerializedFileLoader<CacheOverlayDefinition> {
     public OverlayDefinitionLoader() {
-        super(Index.CONFIGS.getId());
+        super(CacheIndex.CONFIGS.getId());
     }
 
     @Override

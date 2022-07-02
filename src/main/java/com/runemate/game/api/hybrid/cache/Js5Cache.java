@@ -64,7 +64,7 @@ public final class Js5Cache {
     }
 
     /**
-     * @deprecated Replaced by {@link Index}
+     * @deprecated Replaced by {@link CacheIndex}
      */
     @Deprecated
     public interface OSRSArchives {

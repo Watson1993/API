@@ -8,7 +8,7 @@ import java.util.*;
 public class ModelLoader extends SerializedFileLoader<CacheModel> {
 
     public ModelLoader() {
-        super(Index.MODELS.getId());
+        super(CacheIndex.MODELS.getId());
     }
 
     @Override

@@ -8,7 +8,6 @@ import com.runemate.game.api.hybrid.cache.materials.*;
 import com.runemate.game.api.hybrid.entities.attributes.*;
 import com.runemate.game.api.hybrid.entities.details.*;
 import com.runemate.game.api.hybrid.entities.status.*;
-import com.runemate.game.cache.*;
 import com.runemate.game.internal.exception.*;
 import java.awt.*;
 import java.io.*;
@@ -26,7 +25,7 @@ public abstract class NpcDefinition implements Onymous, Identifiable {
     private static final Cache<Integer, NpcDefinition> OSRS_CACHE = CacheBuilder.newBuilder()
         .expireAfterAccess(1, TimeUnit.MINUTES)
         .build();
-    private static final NpcDefinitionLoader osrsDefLoader = new NpcDefinitionLoader(Index.CONFIGS.getId());
+    private static final NpcDefinitionLoader osrsDefLoader = new NpcDefinitionLoader(CacheIndex.CONFIGS.getId());
 
     /**
      * Gets a list of definitions within the range of [first, last]

@@ -1,6 +1,6 @@
 package com.runemate.game.api.hybrid.cache;
 
-public enum Index {
+public enum CacheIndex {
     ANIMATIONS(0),
     SKELETONS(1),
     CONFIGS(2),
@@ -26,7 +26,7 @@ public enum Index {
 
     private final int id;
 
-    Index(int id) {
+    CacheIndex(int id) {
         this.id = id;
     }
 

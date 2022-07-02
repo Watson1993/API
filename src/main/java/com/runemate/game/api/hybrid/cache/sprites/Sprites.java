@@ -5,7 +5,7 @@ import java.util.*;
 
 public class Sprites {
     public static Sprite load(int id) {
-        return deserialize(Js5Cache.load(Index.SPRITES.getId(), id, 0));
+        return deserialize(Js5Cache.load(CacheIndex.SPRITES.getId(), id, 0));
     }
 
     public static List<Sprite> loadAll() {

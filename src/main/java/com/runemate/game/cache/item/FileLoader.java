@@ -59,9 +59,9 @@ public abstract class FileLoader<V> extends DataLoader {
             }
         }
         if (exceptions != null) {
-            log.severe(exceptions.size() + " IOExceptions occurred while loading files "
+            log.warn(exceptions.size() + " IOExceptions occurred while loading files "
                 + Arrays.toString(exceptions.keySet().toArray()) + " from archive " + archive + " of entry " + group + " of the Js5Cache.");
-            exceptions.forEach((file, e) -> log.severe("File:" + file + ' ' + ExceptionUtils.getStackTrace(e)));
+            exceptions.forEach((file, e) -> log.warn("File:" + file + ' ' + ExceptionUtils.getStackTrace(e)));
         }
         return loaded;
     }

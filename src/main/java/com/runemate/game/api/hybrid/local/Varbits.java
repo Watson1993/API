@@ -43,7 +43,7 @@ public class Varbits {
      * Loads all the Varbits into a list.
      */
     public static List<Varbit> loadAll() {
-        Js5IndexFile archive = JS5CacheController.getLargestJS5CacheController().getIndexFile(Index.CONFIGS.getId());
+        Js5IndexFile archive = JS5CacheController.getLargestJS5CacheController().getIndexFile(CacheIndex.CONFIGS.getId());
         if (archive != null) {
             Map<Integer, byte[]> entries = archive.getReferenceTable().load(ConfigType.VARBIT.getId());
             if (entries != null) {

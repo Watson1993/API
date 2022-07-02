@@ -8,7 +8,7 @@ import java.util.*;
 public class DBTableLoader extends SerializedFileLoader<DBTable> {
 
     public DBTableLoader() {
-        super(Index.CONFIGS.getId());
+        super(CacheIndex.CONFIGS.getId());
     }
 
     @Override
