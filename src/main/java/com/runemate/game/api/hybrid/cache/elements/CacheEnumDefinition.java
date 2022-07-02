@@ -29,7 +29,7 @@ public class CacheEnumDefinition extends IncrementallyDecodedItem implements Enu
                 "Non cp1252 character 0x" + Integer.toString(c, 16) + " provided");
         }
         if (c >= 0x80 && c < 0xa0) {
-            int unicode = Js5InputStream.CP1252_REPLACEMENT_TABLE[c - 0x80];
+            int unicode = Js5InputStream.getCP1252ReplacementAt(c - 0x80);
             if (unicode == 0) {
                 unicode = 0x3f;
             }

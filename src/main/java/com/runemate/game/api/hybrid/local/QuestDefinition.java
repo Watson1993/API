@@ -103,11 +103,11 @@ public interface QuestDefinition {
     @AllArgsConstructor
     @Getter
     enum Length {
-        VERYSHORT(0),
+        VERY_SHORT(0),
         SHORT(1),
         MEDIUM(2),
         LONG(3),
-        VERYLONG(4);
+        VERY_LONG(4);
 
         private final int id;
     }
