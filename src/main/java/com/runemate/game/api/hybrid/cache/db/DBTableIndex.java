@@ -64,7 +64,7 @@ public class DBTableIndex implements DecodedItem {
         return null;
     }
 
-    public static Object[] decodeColumnFields(Js5InputStream stream, ScriptVarType[] types) throws IOException {
+    public static Object[] decodeColumnFields(Js5InputStream stream, CS2VarType[] types) throws IOException {
         int fieldCount = stream.readShortSmart();
         Object[] values = new Object[fieldCount * types.length];
 
@@ -72,10 +72,10 @@ public class DBTableIndex implements DecodedItem {
         {
             for (int typeIndex = 0; typeIndex < types.length; typeIndex++)
             {
-                ScriptVarType type = types[typeIndex];
+                CS2VarType type = types[typeIndex];
                 int valuesIndex = fieldIndex * types.length + typeIndex;
 
-                if (type == ScriptVarType.STRING)
+                if (type == CS2VarType.STRING)
                 {
                     values[valuesIndex] = stream.readCStyleLatin1String();
                 }

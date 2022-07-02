@@ -15,7 +15,7 @@ public class DBRow extends IncrementallyDecodedItem {
 
     private final int id;
     private int tableId;
-    private ScriptVarType[][] columnTypes;
+    private CS2VarType[][] columnTypes;
     private Object[][] columnValues;
 
     @Override
@@ -23,13 +23,13 @@ public class DBRow extends IncrementallyDecodedItem {
         switch (opcode) {
             case 3:
                 int numColumns = stream.readUnsignedByte();
-                ScriptVarType[][] types = new ScriptVarType[numColumns][];
+                CS2VarType[][] types = new CS2VarType[numColumns][];
                 Object[][] columnValues = new Object[numColumns][];
 
                 for (int columnId = stream.readUnsignedByte(); columnId != 255; columnId = stream.readUnsignedByte()) {
-                    ScriptVarType[] columnTypes = new ScriptVarType[stream.readUnsignedByte()];
+                    CS2VarType[] columnTypes = new CS2VarType[stream.readUnsignedByte()];
                     for (int i = 0; i < columnTypes.length; i++) {
-                        columnTypes[i] = ScriptVarType.forId(stream.readShortSmart());
+                        columnTypes[i] = CS2VarType.fromId(stream.readShortSmart());
                     }
                     types[columnId] = columnTypes;
                     columnValues[columnId] = decodeColumnFields(stream, columnTypes);
