@@ -19,7 +19,7 @@ public class DBRows {
             DBRowDefinition def = CACHE.getIfPresent(table);
             if (def == null) {
                 try {
-                    def = LOADER.load(ConfigType.DBTABLE, table);
+                    def = LOADER.load(ConfigType.DBROW, table);
                 } catch (IOException e) {
                     e.printStackTrace();
                 }

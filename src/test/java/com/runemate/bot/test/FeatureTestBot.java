@@ -1,6 +1,6 @@
 package com.runemate.bot.test;
 
-import com.runemate.game.api.hybrid.local.hud.interfaces.*;
+import com.runemate.game.api.hybrid.cache.db.*;
 import com.runemate.game.api.script.framework.*;
 
 /**
@@ -18,7 +18,9 @@ public class FeatureTestBot extends LoopingBot {
 
     @Override
     public void onLoop() {
-        getLogger().printf("Is Selected: %s", Inventory.isItemSelected());
-        getLogger().printf("Item Selected: %s", Inventory.getSelectedItem());
+        var item = DBTableIndexes.load(0);
+        getLogger().info(item);
+        item = DBTableIndexes.load(1);
+        getLogger().info(item);
     }
 }
