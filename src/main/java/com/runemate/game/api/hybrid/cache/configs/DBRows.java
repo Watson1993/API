@@ -8,7 +8,9 @@ import java.io.*;
 import java.util.*;
 import java.util.concurrent.*;
 import java.util.function.*;
+import lombok.experimental.*;
 
+@UtilityClass
 public class DBRows {
 
     private static final DBRowLoader LOADER = new DBRowLoader();

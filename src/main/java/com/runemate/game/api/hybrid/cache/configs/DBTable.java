@@ -8,7 +8,7 @@ import com.runemate.game.cache.item.*;
 import java.io.*;
 import lombok.*;
 
-@EqualsAndHashCode(callSuper = true)
+@EqualsAndHashCode(callSuper = false)
 @Data
 @CustomLog
 public class DBTable extends IncrementallyDecodedItem {
