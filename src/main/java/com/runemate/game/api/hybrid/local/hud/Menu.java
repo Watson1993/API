@@ -50,9 +50,7 @@ public final class Menu {
      */
 
     public static Rectangle getBounds() {
-        return new Rectangle(OpenMenu.getX(), OpenMenu.getY(), OpenMenu.getWidth(),
-            OpenMenu.getHeight()
-        );
+        return new Rectangle(OpenMenu.getX(), OpenMenu.getY(), OpenMenu.getWidth(), OpenMenu.getHeight());
     }
 
 
@@ -92,10 +90,7 @@ public final class Menu {
     }
 
     public static int indexOf(final Pattern action, final Pattern target) {
-        final MenuItem item = getItems().stream().filter(i ->
-            (action == null || action.matcher(i.getAction()).matches())
-                && (target == null || target.matcher(i.getTarget()).matches())
-        ).findFirst().orElse(null);
+        final MenuItem item = getItem(action, target);
         return item != null ? item.getIndex() : -1;
     }
 
@@ -119,10 +114,7 @@ public final class Menu {
             return getItemCount() > 0;
         }
         for (final MenuItem item : getItems()) {
-            if ((action == null || action.matcher(item.getAction()).matches()) && (
-                target == null
-                    || target.matcher(item.getTarget()).matches()
-            )) {
+            if (item.targets(null, action, target)) {
                 return true;
             }
         }
@@ -164,16 +156,14 @@ public final class Menu {
     }
 
     @Nullable
-    public static MenuItem getItem(
-        final Interactable scenetarget, final Pattern action,
-        final Pattern target
-    ) {
-        return getItems().stream().filter(
-            item -> (action == null || action.matcher(item.getAction()).matches()) && (
-                target == null || target.matcher(item.getTarget()).matches()
-            ) && (
-                scenetarget == null || item.targets(scenetarget)
-            )).findAny().orElse(null);
+    public static MenuItem getItem(final Interactable scenetarget, final Pattern action, final Pattern target) {
+        final var top = getLeftClickItem();
+        if (top != null && top.targets(scenetarget, action, target)) {
+            return top;
+        }
+        return getItems().stream().filter(item -> item.targets(scenetarget, action, target))
+            .findAny()
+            .orElse(null);
     }
 
 
@@ -210,10 +200,7 @@ public final class Menu {
         return item != null && item.click();
     }
 
-    public static boolean click(
-        final Interactable entity, final String action,
-        final String target
-    ) {
+    public static boolean click(final Interactable entity, final String action, final String target) {
         Pattern actionPattern = null;
         if (action != null) {
             actionPattern = Regex.getPatternForExactString(action);
@@ -230,8 +217,7 @@ public final class Menu {
             return click(action, target);
         }
         if (entity instanceof MenuItem) {
-            throw new IllegalArgumentException(
-                "Menu.click cannot accept a MenuItem as its target entity.");
+            throw new IllegalArgumentException("Menu.click cannot accept a MenuItem as its target entity.");
         }
         if (entity instanceof Model) {
             entity = ((Model) entity).owner;
@@ -267,10 +253,7 @@ public final class Menu {
         }
     }
 
-    private static MenuItem getInteractionMenuItem(
-        final Interactable entity, final Pattern action,
-        final Pattern target
-    ) {
+    private static MenuItem getInteractionMenuItem(final Interactable entity, final Pattern action, final Pattern target) {
         MenuItem item;
         if (entity instanceof Model) {
             if (((Model) entity).owner instanceof Entity) {
@@ -287,5 +270,10 @@ public final class Menu {
             item = getItem(entity, action, target);
         }
         return item;
+    }
+
+    static MenuItem getLeftClickItem() {
+        final var item = OpenMenu.getLeftClickItem();
+        return item != null ? new MenuItem(item) : null;
     }
 }
