@@ -272,7 +272,7 @@ public final class Menu {
         return item;
     }
 
-    public static MenuItem getLeftClickItem() {
+    static MenuItem getLeftClickItem() {
         final var item = OpenMenu.getLeftClickItem();
         return item != null ? new MenuItem(item) : null;
     }
