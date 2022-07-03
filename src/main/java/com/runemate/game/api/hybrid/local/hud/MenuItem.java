@@ -71,7 +71,9 @@ public final class MenuItem implements Interactable, Renderable {
     private static final int HEADER_HEIGHT = 19;
 
     @NotNull
-    private final String action, target;
+    private final String action;
+    @Nullable
+    private final String target;
     private final int index, opcode, arg1, arg2;
     private final long arg0;
 
@@ -143,7 +145,8 @@ public final class MenuItem implements Interactable, Renderable {
             Type type = Type.getByOpcode(opcode);
             if (type == null) {
                 OSRS_UNSUPPORTED_OPCODES.add(opcode);
-                ClientAlarms.onClientWarn("Unsupported Menu Opcode",
+                ClientAlarms.onClientWarn(
+                    "Unsupported Menu Opcode",
                     "Revision=" + OpenClient.getRevision() + ", opcode=" + opcode + ", action=" + action + ", target=" + target + ", arg0="
                         + arg0 + ", arg1= " + arg1 + ", arg2=" + arg2
                 );
@@ -156,7 +159,8 @@ public final class MenuItem implements Interactable, Renderable {
                 } catch (Exception e) {
                     e.printStackTrace(System.out);
                     OSRS_UNSUPPORTED_OPCODES.add(opcode);
-                    ClientAlarms.onClientWarn("Error resolving menu target",
+                    ClientAlarms.onClientWarn(
+                        "Error resolving menu target",
                         "Revision=" + OpenClient.getRevision() + ", opcode=" + opcode + ", action=" + action + ", target=" + target
                             + ", arg0=" + arg0 + ", arg1= " + arg1 + ", arg2=" + arg2
                     );
@@ -211,6 +215,14 @@ public final class MenuItem implements Interactable, Renderable {
             }
         }
         return false;
+    }
+
+    public boolean targets(Interactable entity, Pattern action, Pattern target) {
+        if (entity != null && !targets(entity)) {
+            return false;
+        }
+        return (action == null || action.matcher(this.action).matches())
+            && (target == null || this.target == null || target.matcher(this.target).matches());
     }
 
     @Override
@@ -275,7 +287,7 @@ public final class MenuItem implements Interactable, Renderable {
 
     @Override
     public boolean interact(final Pattern action, final Pattern target) {
-        if ((action == null || action.matcher(getAction()).find()) && (target == null || target.matcher(getTarget()).find())) {
+        if (targets(null, action, target)) {
             return click();
         } else {
             final int size = OpenMenu.getSize();
@@ -283,7 +295,7 @@ public final class MenuItem implements Interactable, Renderable {
                 int height = OpenMenu.getHeight();
                 if (height > 37) {
                     log.warn("Closing the menu in response to a bug in the game where the menu is " + "enlarged to a height of " + height
-                            + " yet only contains the Cancel option.");
+                        + " yet only contains the Cancel option.");
                     if (!Menu.close()) {
                         log.warn("Failed to close the menu in response to the games enlarged menu bug.");
                     } else {
@@ -364,7 +376,8 @@ public final class MenuItem implements Interactable, Renderable {
                 opcode == 24 || opcode == 26 || opcode == 28 || opcode == 29 || arg1 == -1 ? OSRSInterfaces.getAt(arg2 >> 16, arg2 & 0xffff)
                     : OSRSInterfaces.getAt(arg2 >> 16, arg2 & 0xffff, arg1)
         ),
-        SPRITE_GRID(new int[] { 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 1005 },
+        SPRITE_GRID(
+            new int[] { 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 1005 },
             (Integer opcode, Long arg0, Integer arg1, Integer arg2) -> {
                 if (opcode == 31) {
                     //use item on item

@@ -1,5 +1,6 @@
 package com.runemate.bot.test;
 
+import com.runemate.client.game.open.*;
 import com.runemate.game.api.hybrid.local.*;
 import com.runemate.game.api.script.framework.*;
 import com.runemate.game.api.script.framework.listeners.*;
@@ -20,10 +21,7 @@ public class FeatureTestBot extends LoopingBot implements CS2ScriptEventListener
 
     @Override
     public void onLoop() {
-        var quest = Quest.OSRS.BENEATH_CURSED_SANDS;
-        getLogger().info(quest.getName() + ": " + quest.getStatus());
-        quest = Quest.OSRS.HEROES_QUEST;
-        getLogger().info(quest.getName() + ": " + quest.getStatus());
+        getLogger().info(OpenMenu.getItems());
     }
 
     @Override
