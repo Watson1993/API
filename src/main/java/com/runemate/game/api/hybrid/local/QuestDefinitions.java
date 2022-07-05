@@ -2,6 +2,7 @@ package com.runemate.game.api.hybrid.local;
 
 import com.runemate.game.api.hybrid.*;
 import com.runemate.game.api.hybrid.cache.configs.*;
+import com.runemate.game.api.hybrid.cache.db.*;
 import com.runemate.game.api.hybrid.cache.elements.*;
 import java.util.*;
 import java.util.function.*;
@@ -9,19 +10,12 @@ import java.util.function.*;
 public class QuestDefinitions {
 
     public static QuestDefinition load(int id) {
+        return loadRow(mapQuestToRow(id));
+    }
+
+    public static QuestDefinition loadRow(int id) {
         final var row = DBRows.load(id);
-        if (row != null) {
-            final var def = new CacheQuestDefinition();
-            try {
-                def.decode(row);
-            } catch (Exception e) {
-                Environment.getLogger().warn("Error occurred when decoding QuestDefinition for row " + row.getId());
-                e.printStackTrace();
-                return null;
-            }
-            return def;
-        }
-        return null;
+        return row == null ? null : rowToDefinition(row);
     }
 
     public static List<QuestDefinition> loadAll(final Predicate<QuestDefinition> filter) {
@@ -31,15 +25,10 @@ public class QuestDefinitions {
         }
         final var defs = new ArrayList<QuestDefinition>(rows.size());
         for (final DBRow row : rows) {
-            var def = new CacheQuestDefinition();
-            try {
-                def.decode(row);
-            } catch (Exception e) {
-                Environment.getLogger().warn("Error occurred when decoding QuestDefinition for row " + row.getId());
-                e.printStackTrace();
+            var def = rowToDefinition(row);
+            if (def == null) {
                 continue;
             }
-
             if (filter == null || filter.test(def)) {
                 defs.add(def);
             }
@@ -50,5 +39,26 @@ public class QuestDefinitions {
 
     public static List<QuestDefinition> loadAll() {
         return loadAll(null);
+    }
+
+    private static CacheQuestDefinition rowToDefinition(final DBRow row) {
+        var def = new CacheQuestDefinition();
+        try {
+            def.decode(row);
+            return def;
+        } catch (Exception e) {
+            Environment.getLogger().warn("Error occurred when decoding QuestDefinition for row " + row.getId());
+            e.printStackTrace();
+        }
+        return null;
+    }
+
+    private static int mapQuestToRow(final int id) {
+        final var index = DBTableIndexes.load(1);
+        if (index != null) {
+            final var mapping = index.getTupleIndexes().get(0);
+            return mapping.get(id).get(0);
+        }
+        return -1;
     }
 }

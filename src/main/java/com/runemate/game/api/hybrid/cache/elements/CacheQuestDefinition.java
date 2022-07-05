@@ -125,7 +125,7 @@ public class CacheQuestDefinition implements QuestDefinition {
 
         if (values[22] != null) {
             for (int i = 0; i < values[22].length; i++) {
-                var req = new QuestRequirement(QuestDefinitions.load((int) values[22][i]));
+                var req = new QuestRequirement(QuestDefinitions.loadRow((int) values[22][i]));
                 questRequirements.add(req);
             }
         }
