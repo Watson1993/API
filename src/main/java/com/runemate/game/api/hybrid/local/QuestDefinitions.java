@@ -9,8 +9,6 @@ import java.util.function.*;
 
 public class QuestDefinitions {
 
-    private static final Map<Integer, Integer> QUEST_TO_ROW = new HashMap<>();
-
     public static QuestDefinition load(int id) {
         return loadRow(mapQuestToRow(id));
     }
@@ -53,21 +51,6 @@ public class QuestDefinitions {
             e.printStackTrace();
         }
         return null;
-    }
-
-    private static Map<Integer, Integer> getQuestToRowMapping() {
-        if (!QUEST_TO_ROW.isEmpty()) {
-            return QUEST_TO_ROW;
-        }
-        final var index = DBTableIndexes.load(1);
-        if (index == null || index.getTupleIndexes() == null || index.getTupleIndexes().isEmpty()) {
-            return Collections.emptyMap();
-        }
-        final var mapping = index.getTupleIndexes().get(0);
-        for (final var entry : mapping.entrySet()) {
-            QUEST_TO_ROW.put((int) entry.getKey(), entry.getValue().get(0));
-        }
-        return QUEST_TO_ROW;
     }
 
     private static int mapQuestToRow(final int id) {
