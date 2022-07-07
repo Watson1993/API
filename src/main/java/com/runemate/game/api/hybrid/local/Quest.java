@@ -51,10 +51,6 @@ public interface Quest {
         NOT_STARTED,
         IN_PROGRESS,
         COMPLETE,
-        /**
-         * Quest state is now more accurately resolved so this state is obsolete
-         */
-        @Deprecated
         UNKNOWN;
 
         public static Status of(int id) {
@@ -63,6 +59,8 @@ public interface Quest {
                     return COMPLETE;
                 case 1:
                     return NOT_STARTED;
+                case -1:
+                    return UNKNOWN;
                 default:
                     return IN_PROGRESS;
             }
