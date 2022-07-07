@@ -42,10 +42,24 @@ dbrow format:
  */
 public interface QuestDefinition {
 
+    /**
+     * Internal ID of the Quest
+     */
     int getId();
 
+    /**
+     * The ID of the dbrow containing the quest definition
+     */
+    int getRowId();
+
+    /**
+     * The name used to sort the quests alphabetically. ie. "Grand Tree, The" instead of "The Grand Tree"
+     */
     String getSortName();
 
+    /**
+     * The name of the quest as displayed in the quest log
+     */
     String getDisplayName();
 
     Type getType();
@@ -58,12 +72,21 @@ public interface QuestDefinition {
 
     int getReleaseYear();
 
+    /**
+     * Coordinate used to draw the quest icon on the world map
+     */
     Coordinate getStartPosition();
 
     int getRewardPoints();
 
+    /**
+     * Values of the varp or varbit that represents quest progress
+     */
     List<Integer> getProgressionStatus();
 
+    /**
+     * Value of the varp or varbit that repesents quest completion
+     */
     int getCompletionStatus();
 
     List<SkillRequirement> getSkillRequirements();

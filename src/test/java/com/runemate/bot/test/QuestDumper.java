@@ -1,5 +1,6 @@
 package com.runemate.bot.test;
 
+import com.runemate.game.api.hybrid.cache.elements.*;
 import com.runemate.game.api.hybrid.local.*;
 import com.runemate.game.api.script.framework.*;
 import java.util.*;
@@ -23,7 +24,7 @@ public class QuestDumper extends LoopingBot {
                     .replace("__", "_")
                     .replace("&", "AND")
                     .replace("RECIPE_FOR_DISASTER_", "RFD_")
-                    + "(" + def.getId() + ", \"" + def.getDisplayName() + "\"),"
+                    + "(" + ((CacheQuestDefinition) def).getRowId() + ", \"" + def.getDisplayName() + "\"),"
             );
         }
         stop("Dump complete");

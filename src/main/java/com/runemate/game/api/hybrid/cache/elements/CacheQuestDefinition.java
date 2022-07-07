@@ -9,7 +9,7 @@ import org.jetbrains.annotations.*;
 
 @Data
 public class CacheQuestDefinition implements QuestDefinition {
-    int id;
+    int id, rowId;
     @Nullable
     String sortName;
     @Nullable
@@ -53,6 +53,7 @@ public class CacheQuestDefinition implements QuestDefinition {
         }
 
         setId((int) readFirst(values, 0, -1));
+        setRowId(row.getId());
         setSortName((String) readFirst(values, 1, null));
         setDisplayName((String) readFirst(values, 2, null));
 
