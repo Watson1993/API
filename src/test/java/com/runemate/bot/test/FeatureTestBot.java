@@ -18,7 +18,7 @@ public class FeatureTestBot extends LoopingBot {
 
     @Override
     public void onLoop() {
-        var quests = Quests.getAll(q -> q.getStatus() == Quest.Status.NOT_STARTED);
+        var quests = Quests.getAll(q -> q.getStatus() == Quest.Status.UNKNOWN);
         System.out.println(quests.size());
         System.out.println(quests);
     }

@@ -21,7 +21,9 @@ public interface Quest {
     String getName();
 
     /**
-     * Gets the status of the quest.
+     * Gets the Quest.Status representing the of the quest.
+     * @return the status of the quest, {@link Quest.Status#UNKNOWN} if reading the status failed
+     * @see Quest.Status
      */
     @Nonnull
     Status getStatus();
