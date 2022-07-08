@@ -85,14 +85,24 @@ public final class MenuItem implements Interactable, Renderable {
     @Getter(lazy = true)
     private final Type targetType = Type.getByOpcode(opcode);
 
+    @SuppressWarnings("NullableProblems")
     public MenuItem(int index, String action, String target, int opcode, long arg0, int arg1, int arg2) {
         this.index = index;
-        this.action = JagTags.remove(action);
         this.target = JagTags.remove(target);
         this.opcode = opcode;
         this.arg0 = arg0;
         this.arg1 = arg1;
         this.arg2 = arg2;
+
+
+        //This can happen occasionally, since 'action' should never be null we will just give it an empty value
+        action = JagTags.remove(action);
+        if (action == null) {
+            Environment.getLogger().warn("MenuItem has null 'action': " + this);
+            this.action = "";
+        } else {
+            this.action = action;
+        }
     }
 
     public MenuItem(int index, String action, String target, int opcode, long arg0, int arg1, int arg2, boolean rs3) {
