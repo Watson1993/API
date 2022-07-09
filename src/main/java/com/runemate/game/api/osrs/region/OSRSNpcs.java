@@ -42,6 +42,12 @@ public final class OSRSNpcs {
 
     public static OSRSModel lookupModel(final int id, final LocatableEntity entity) {
         long modeluid = OpenNpc.lookupNpcModel(id);
-        return modeluid != 0 ? new OSRSModel(modeluid, entity) : null;
+        if (modeluid != 0) {
+            var points = OpenHull.lookupPoints(modeluid);
+            if (points.length > 0) {
+                return new OSRSModel(modeluid, entity, points);
+            }
+        }
+        return null;
     }
 }
