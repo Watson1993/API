@@ -22,6 +22,9 @@ public interface WorldOverview {
     @OSRSOnly
     boolean isTournament();
 
+    @OSRSOnly
+    boolean isCastleWars();
+
     @RS3Only
     boolean isQuickChat();
 
@@ -30,6 +33,9 @@ public interface WorldOverview {
 
     @OSRSOnly
     boolean isBounty();
+
+    @OSRSOnly
+    boolean isPvpArena();
 
     @OSRSOnly
     boolean isHighRisk();
