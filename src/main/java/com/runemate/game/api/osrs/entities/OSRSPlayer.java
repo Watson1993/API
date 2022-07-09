@@ -179,7 +179,10 @@ public final class OSRSPlayer extends OSRSActor implements Player {
         if (modelHash != -1) {
             long modelUid = actor().getModel(modelHash);
             if (modelUid != 0) {
-                return cacheModel = OSRSModel.newModel(modelUid, this);
+                var points = OpenHull.lookupPoints(modelUid);
+                if (points.length > 0) {
+                    return cacheModel = new OSRSModel(modelUid, this, points);
+                }
             }
         }
         return backupModel;

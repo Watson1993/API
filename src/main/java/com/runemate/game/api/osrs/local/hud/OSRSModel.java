@@ -19,7 +19,7 @@ public final class OSRSModel extends RSModel {
     private final int[] xVertices, yVertices, zVertices, aIndices, bIndices, cIndices;
     private BoundingModel cached_bounding_model;
 
-    private OSRSModel(long uid, final int heightOffset, final LocatableEntity entity, final int[][] points) {
+    public OSRSModel(long uid, final int heightOffset, final LocatableEntity entity, final int[][] points) {
         super(uid, entity, heightOffset);
         aIndices = points[0];
         bIndices = points[1];
@@ -27,6 +27,11 @@ public final class OSRSModel extends RSModel {
         xVertices = points[3];
         yVertices = points[4];
         zVertices = points[5];
+    }
+
+
+    public OSRSModel(long uid, final LocatableEntity entity, final int[][] points) {
+        this(uid, DEFAULT_HEIGHT_OFFSET, entity, points);
     }
 
     @Override
@@ -275,17 +280,5 @@ public final class OSRSModel extends RSModel {
             return false;
         }
         return Arrays.equals(cIndices, osrsModel.cIndices);
-    }
-
-    public static OSRSModel newModel(final long uid, final int heightOffset, final LocatableEntity entity) {
-        final int[][] points = OpenHull.lookupPoints(uid);
-        if (points.length == 0) {
-            return null;
-        }
-        return new OSRSModel(uid, heightOffset, entity, points);
-    }
-
-    public static OSRSModel newModel(final long uid, final LocatableEntity entity) {
-        return newModel(uid, DEFAULT_HEIGHT_OFFSET, entity);
     }
 }
