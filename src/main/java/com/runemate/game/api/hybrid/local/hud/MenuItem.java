@@ -98,6 +98,7 @@ public final class MenuItem implements Interactable, Renderable {
         //This can happen occasionally, since 'action' should never be null we will just give it an empty value
         action = JagTags.remove(action);
         if (action == null) {
+            //TODO change back to debug at a later stage
             Environment.getLogger().warn("MenuItem has null 'action': " + this);
             this.action = "";
         } else {
