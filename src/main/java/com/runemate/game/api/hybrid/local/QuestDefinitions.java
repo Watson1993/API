@@ -19,7 +19,7 @@ public class QuestDefinitions {
      * @see Quest.OSRS#getId()
      */
     public static QuestDefinition load(int questId) {
-        return loadRow(getRowIdForQuest(questId));
+        return loadByCacheId(getRowIdForQuest(questId));
     }
 
     /**
@@ -28,7 +28,7 @@ public class QuestDefinitions {
      * @param rowId ID of the dbrow.
      * @return a QuestDefinition object when successfully read from the cache, otherwise null
      */
-    public static QuestDefinition loadRow(int rowId) {
+    public static QuestDefinition loadByCacheId(int rowId) {
         final var row = DBRows.load(rowId);
         return row == null ? null : createDefinition(row);
     }

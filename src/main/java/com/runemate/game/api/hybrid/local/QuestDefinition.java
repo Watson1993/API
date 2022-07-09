@@ -48,11 +48,6 @@ public interface QuestDefinition {
     int getId();
 
     /**
-     * The ID of the dbrow containing the quest definition
-     */
-    int getRowId();
-
-    /**
      * The name used to sort the quests alphabetically. ie. "Grand Tree, The" instead of "The Grand Tree"
      */
     String getSortName();

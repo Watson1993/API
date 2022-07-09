@@ -24,7 +24,7 @@ public class QuestDumper extends LoopingBot {
                     .replace("__", "_")
                     .replace("&", "AND")
                     .replace("RECIPE_FOR_DISASTER_", "RFD_")
-                    + "(" + ((CacheQuestDefinition) def).getRowId() + ", \"" + def.getDisplayName() + "\"),"
+                    + "(" + ((CacheQuestDefinition) def).getCacheId() + ", \"" + def.getDisplayName() + "\"),"
             );
         }
         stop("Dump complete");

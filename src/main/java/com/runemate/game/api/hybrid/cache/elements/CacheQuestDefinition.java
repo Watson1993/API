@@ -9,7 +9,7 @@ import org.jetbrains.annotations.*;
 
 @Data
 public class CacheQuestDefinition implements QuestDefinition {
-    int id, rowId;
+    int id, cacheId;
     @Nullable
     String sortName;
     @Nullable
@@ -53,7 +53,7 @@ public class CacheQuestDefinition implements QuestDefinition {
         }
 
         setId((int) readFirst(values, 0, -1));
-        setRowId(row.getId());
+        setCacheId(row.getId());
         setSortName((String) readFirst(values, 1, null));
         setDisplayName((String) readFirst(values, 2, null));
 
@@ -126,7 +126,7 @@ public class CacheQuestDefinition implements QuestDefinition {
 
         if (values[22] != null) {
             for (int i = 0; i < values[22].length; i++) {
-                var req = new QuestRequirement(QuestDefinitions.loadRow((int) values[22][i]));
+                var req = new QuestRequirement(QuestDefinitions.loadByCacheId((int) values[22][i]));
                 questRequirements.add(req);
             }
         }

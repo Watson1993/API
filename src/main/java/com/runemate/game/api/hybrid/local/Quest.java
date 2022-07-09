@@ -6,6 +6,7 @@ import com.runemate.game.api.script.annotations.*;
 import com.runemate.game.api.script.exceptions.*;
 import java.util.*;
 import javax.annotation.*;
+import lombok.*;
 
 public interface Quest {
 
@@ -69,6 +70,7 @@ public interface Quest {
         }
     }
 
+    @AllArgsConstructor
     enum OSRS implements Quest {
         /* Free Quests */
         COOKS_ASSISTANT(17, "Cook's Assistant"),
@@ -256,17 +258,11 @@ public interface Quest {
         HOPESPEARS_WILL(166, "Hopespear's Will"),
         ;
 
-        private final static int SCRIPT_ID = 4029;
-        private final int rowId;
+        private final int cacheRowId;
         private final String name;
 
-        OSRS(final int rowId, final String name) {
-            this.rowId = rowId;
-            this.name = name;
-        }
-
-        public int getRowId() {
-            return rowId;
+        public int getCacheId() {
+            return cacheRowId;
         }
 
         @Override
@@ -277,18 +273,19 @@ public interface Quest {
 
         @Override
         public QuestDefinition getDefinition() {
-            return QuestDefinitions.loadRow(getRowId());
+            return QuestDefinitions.loadByCacheId(getCacheId());
         }
 
         @Override
         public String getName() {
-            return getDefinition().getDisplayName();
+            var def = getDefinition();
+            return def != null ? def.getDisplayName() : name;
         }
 
         @Nonnull
         @Override
         public Status getStatus() {
-            final Integer state = CS2ScriptExecutor.getQuestStatus(rowId);
+            final Integer state = CS2ScriptExecutor.getQuestStatus(cacheRowId);
             return state == null ? Status.NOT_STARTED : Status.of(state);
         }
 
