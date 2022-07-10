@@ -157,10 +157,6 @@ public final class Menu {
 
     @Nullable
     public static MenuItem getItem(final Interactable scenetarget, final Pattern action, final Pattern target) {
-        final var top = getLeftClickItem();
-        if (top != null && top.targets(scenetarget, action, target)) {
-            return top;
-        }
         return getItems().stream().filter(item -> item.targets(scenetarget, action, target))
             .findAny()
             .orElse(null);
@@ -270,10 +266,5 @@ public final class Menu {
             item = getItem(entity, action, target);
         }
         return item;
-    }
-
-    static MenuItem getLeftClickItem() {
-        final var item = OpenMenu.getLeftClickItem();
-        return item != null ? new MenuItem(item) : null;
     }
 }
