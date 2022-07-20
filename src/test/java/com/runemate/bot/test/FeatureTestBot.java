@@ -1,6 +1,5 @@
 package com.runemate.bot.test;
 
-import com.runemate.game.api.hybrid.local.*;
 import com.runemate.game.api.script.framework.*;
 
 /**
@@ -13,13 +12,11 @@ public class FeatureTestBot extends LoopingBot {
 
     @Override
     public void onStart(final String... arguments) {
-
+        setLoopDelay(600);
     }
 
     @Override
     public void onLoop() {
-        var quests = Quests.getAll(q -> q.getStatus() == Quest.Status.UNKNOWN);
-        System.out.println(quests.size());
-        System.out.println(quests);
+
     }
 }

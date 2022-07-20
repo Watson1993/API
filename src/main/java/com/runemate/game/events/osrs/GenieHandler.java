@@ -1,5 +1,7 @@
 package com.runemate.game.events.osrs;
 
+import static com.runemate.game.api.hybrid.local.hud.interfaces.InterfaceComponent.Type.CONTAINER;
+
 import com.runemate.client.game.open.*;
 import com.runemate.game.api.hybrid.*;
 import com.runemate.game.api.hybrid.entities.*;
@@ -14,8 +16,12 @@ import lombok.*;
 @CustomLog
 public class GenieHandler extends GameEventHandler {
 
+    private static final int MAX_FAILURES = 10;
+
     private Npc genie;
     private SpriteItem lamp;
+    private String skill;
+    private int failures = 0;
 
     @Override
     public GameEvents.GameEvent getAPIEventInstance() {
@@ -24,13 +30,15 @@ public class GenieHandler extends GameEventHandler {
 
     @Override
     public boolean isValid() {
-        if (OpenAccountDetails.getLampSkill() == null) {
+        if (failures >= MAX_FAILURES) {
+            disable();
+            return false;
+        }
+        if ((skill = OpenAccountDetails.getLampSkill()) == null) {
             return false;
         }
         final var player = Players.getLocal();
-        if (player == null || player.isMoving(
-
-        ) || Bank.isOpen() || GrandExchange.isOpen() || Trade.isOpen()) {
+        if (player == null || player.isMoving() || Bank.isOpen() || GrandExchange.isOpen() || Trade.isOpen()) {
             return false;
         }
         lamp = Inventory.newQuery().names("Lamp").actions("Rub").results().first();
@@ -75,30 +83,58 @@ public class GenieHandler extends GameEventHandler {
 
         if (genie != null && genie.interact("Talk-to")) {
             log.fine("[GenieHandler] Talking to Genie");
-            Execution.delayUntil(ChatDialog::isOpen, local::isMoving, 1200, 2400);
+            if (!Execution.delayUntil(ChatDialog::isOpen, local::isMoving, 1200, 2400)) {
+                failures++;
+            }
             return;
         }
 
-        final var component = getSkillSelectorComponent();
-        if (component != null) {
-            log.fine("[GenieHandler] Selecting skill " + OpenAccountDetails.getLampSkill());
-            final var sub = component.newQuery().actions(OpenAccountDetails.getLampSkill()).results().first();
-            //TODO
+        final var confirmComponent = getConfirmationButton();
+        if (validateSelection(confirmComponent, skill)) {
+            log.fine("[GenieHandler] Confirming selection");
+            if (confirmComponent.click()) {
+                if (Execution.delayWhile(confirmComponent::isVisible, 1200, 2400)) {
+                    failures = 0;
+                } else {
+                    failures++;
+                }
+            }
+            return;
+        } else if (confirmComponent != null) {
+            log.fine("[GenieHandler] Selecting " + skill);
+            final var skillComponent = getSelectorForSkill(skill);
+            if (skillComponent != null && skillComponent.click()) {
+                if (!Execution.delayUntil(() -> validateSelection(getConfirmationButton(), skill), 1200, 2400)) {
+                    failures++;
+                }
+            }
+            return;
         }
+
 
         if (lamp != null) {
             log.fine("[GenieHandler] Rubbing lamp");
             if (lamp.interact("Rub")) {
-                Execution.delayUntil(this::isSkillSelectorOpen, 1200, 2400);
+                if (!Execution.delayUntil(() -> getConfirmationButton() != null, 1200, 2400)) {
+                    failures++;
+                }
             }
         }
     }
 
-    private InterfaceComponent getSkillSelectorComponent() {
-        return null;
+    private InterfaceComponent getSelectorForSkill(final String skill) {
+        return Interfaces.newQuery().containers(240).types(CONTAINER).actions(skill).results().first();
     }
 
-    private boolean isSkillSelectorOpen() {
-        return getSkillSelectorComponent() != null;
+    private String getConfirmationTextFor(final String skill) {
+        return "Confirm: " + skill;
+    }
+
+    private InterfaceComponent getConfirmationButton() {
+        return Interfaces.getAt(240, 26, 0);
+    }
+
+    private boolean validateSelection(final InterfaceComponent component, final String skill) {
+        return component != null && getConfirmationTextFor(skill).equals(component.getText());
     }
 }
