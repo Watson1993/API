@@ -1,8 +1,5 @@
 package com.runemate.bot.test;
 
-import com.runemate.game.api.hybrid.local.*;
-import com.runemate.game.api.hybrid.local.hud.*;
-import com.runemate.game.api.hybrid.region.*;
 import com.runemate.game.api.script.framework.*;
 import java.util.*;
 
@@ -21,13 +18,6 @@ public class FeatureTestBot extends LoopingBot {
 
     @Override
     public void onLoop() {
-        final var npc = Npcs.newQuery().names("Iron Man tutor").results().first();
-        if (npc == null) {
-            return;
-        }
-        npc.hover();
-        final var items = Menu.getItems();
-        items.sort(Comparator.comparingInt(MenuItem::getIndex));
-        getLogger().info(items);
+
     }
 }

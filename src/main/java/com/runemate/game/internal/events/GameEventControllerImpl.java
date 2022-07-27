@@ -92,7 +92,8 @@ public final class GameEventControllerImpl extends Task implements GameEventCont
                 new OSRSLobbyHandler(),
                 new OSRSLoginHandler(),
                 new EventNpcDismisser(),
-                new OSRSUnexpectedItemHandler()
+                new OSRSUnexpectedItemHandler(),
+                new GenieHandler()
             );
         }
         return events;
