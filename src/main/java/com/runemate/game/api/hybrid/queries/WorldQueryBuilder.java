@@ -12,9 +12,11 @@ public class WorldQueryBuilder extends QueryBuilder<WorldOverview, WorldQueryBui
     private Boolean lootshare;
     private Boolean quickChat;
     private Boolean tournament;
+    private Boolean castleWars;
     private Boolean deadman;
     private Boolean lastManStanding;
     private Boolean pvp;
+    private Boolean pvpArena;
     private List<String> activities;
     private Integer minPopulation, maxPopulation;
     private WorldRegion region;
@@ -48,6 +50,11 @@ public class WorldQueryBuilder extends QueryBuilder<WorldOverview, WorldQueryBui
         return get();
     }
 
+    public WorldQueryBuilder castleWars(boolean on) {
+        this.castleWars = on;
+        return get();
+    }
+
     public WorldQueryBuilder deadman(boolean on) {
         this.deadman = on;
         return get();
@@ -60,6 +67,11 @@ public class WorldQueryBuilder extends QueryBuilder<WorldOverview, WorldQueryBui
 
     public WorldQueryBuilder pvp(boolean on) {
         this.pvp = on;
+        return get();
+    }
+
+    public WorldQueryBuilder pvpArena(boolean on) {
+        this.pvpArena = on;
         return get();
     }
 
@@ -125,6 +137,9 @@ public class WorldQueryBuilder extends QueryBuilder<WorldOverview, WorldQueryBui
         if (tournament != null && tournament != overview.isTournament()) {
             return false;
         }
+        if (castleWars != null && castleWars != overview.isCastleWars()) {
+            return false;
+        }
         if (deadman != null && deadman != overview.isDeadman()) {
             return false;
         }
@@ -132,6 +147,9 @@ public class WorldQueryBuilder extends QueryBuilder<WorldOverview, WorldQueryBui
             return false;
         }
         if (pvp != null && pvp != overview.isPVP()) {
+            return false;
+        }
+        if (pvpArena != null && pvpArena != overview.isPvpArena()) {
             return false;
         }
         if (minPopulation != null && overview.getPopulation() < minPopulation) {

@@ -90,6 +90,12 @@ public class OSRSWorldOverview implements WorldOverview {
     }
 
     @Override
+    public boolean isPvpArena() {
+        final int type = getMarkerBits();
+        return type != -1 && (type & 0x40) != 0;
+    }
+
+    @Override
     public boolean isHighRisk() {
         final int type = getMarkerBits();
         return type != -1 && (type & 0x400) != 0;
@@ -173,6 +179,13 @@ public class OSRSWorldOverview implements WorldOverview {
 
     @OSRSOnly
     @Override
+    public boolean isCastleWars() {
+        final int type = getMarkerBits();
+        return type != -1 && (type & 0x8000000) != 0;
+    }
+
+    @OSRSOnly
+    @Override
     public boolean isSkillTotal1250() {
         return hasSkillTotalRequirement() && Integer.parseInt(getActivity().replaceAll("[^0-9]", "")) == 1250;
     }
@@ -219,6 +232,9 @@ public class OSRSWorldOverview implements WorldOverview {
         if (isBounty()) {
             mask ^= 0x20;
         }
+        if (isPvpArena()) {
+            mask ^= 0x40;
+        }
         if (hasSkillTotalRequirement()) {
             mask ^= 0x80;
         }
@@ -230,6 +246,9 @@ public class OSRSWorldOverview implements WorldOverview {
         }
         if (isTournament()) {
             mask ^= 0x2000000;
+        }
+        if (isCastleWars()) {
+            mask ^= 0x8000000;
         }
         if (isDeadman()) {
             mask ^= 0x20000000;

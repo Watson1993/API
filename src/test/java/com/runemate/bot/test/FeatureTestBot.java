@@ -1,6 +1,7 @@
 package com.runemate.bot.test;
 
 import com.runemate.game.api.script.framework.*;
+import java.util.*;
 
 /**
  * This bot can be used to test new features that you're working on.Recommend that you use this to make it obvious to the reviewer

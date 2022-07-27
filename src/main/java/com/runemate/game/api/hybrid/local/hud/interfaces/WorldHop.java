@@ -101,6 +101,7 @@ public final class WorldHop {
             && destination.isMembersOnly() == member
             && !destination.isVIP()
             && !destination.isPVP()
+            && !destination.isPvpArena()
             && !destination.isDeadman()
             && !destination.isTournament()
             && !destination.isLeague()

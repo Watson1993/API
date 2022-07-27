@@ -16,6 +16,7 @@ public enum MinigameTeleport {
     CASTLE_WARS(2441, 3094, 0, "Castle Wars"),
     CLAN_WARS(3368, 3163, 0, "Clan Wars"),
     FISHING_TRAWLER(2658, 3159, 0, "Fishing Trawler"),
+    GIANTS_FOUNDRY(3361, 3147, 0, "Giants' Foundry"),
     LAST_MAN_STANDING(3400, 3177, 0, "Last Man Standing"),
     NIGHTMARE_ZONE(2610, 3122, 0, "Nightmare Zone"),
     PEST_CONTROL(2655, 2655, 0, "Pest Control"),
@@ -54,7 +55,7 @@ public enum MinigameTeleport {
         if (ControlPanelTab.GROUPING.open()) {
             InterfaceComponent dropdownMenu =
                 Interfaces.newQuery().containers(76).types(InterfaceComponent.Type.LABEL)
-                    .grandchildren(false).widths(163).results().first();
+                    .grandchildren(false).widths(155).results().first();
             if (dropdownMenu != null) {
                 if (!getName().equals(dropdownMenu.getText())) {
                     InterfaceComponent minigameButton =
