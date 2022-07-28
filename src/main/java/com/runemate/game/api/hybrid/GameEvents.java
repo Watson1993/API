@@ -36,7 +36,8 @@ public final class GameEvents {
         INTERFACE_CLOSER,
         LOBBY_HANDLER,
         UNEXPECTED_ITEM_HANDLER,
-        LOGIN_HANDLER;
+        LOGIN_HANDLER,
+        GENIE_HANDLER;
         private String name;
 
         Universal() {

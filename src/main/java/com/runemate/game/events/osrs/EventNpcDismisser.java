@@ -21,7 +21,7 @@ public class EventNpcDismisser extends GameEventHandler {
     private static final Pattern EVENT_NPCS = Regex.getPatternForExactStrings(
         "Evil Bob", "Postie Pete", "Frog", "Drunken Dwarf",
         "Dr Jekyll", "Capt' Arnav", "Rick Turpentine",
-        "Mysterious Old Man", "Flippa", "Genie", "Quiz Master",
+        "Mysterious Old Man", "Flippa", "Quiz Master",
         "Sandwich lady", "Freaky Forester", "Bee keeper",
         "Miles", "Sergeant Damien", "Dunce", "Niles", "Leo",
         "Pillory Guard", "Giles"
