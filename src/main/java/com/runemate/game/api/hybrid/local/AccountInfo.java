@@ -23,15 +23,23 @@ public class AccountInfo {
      * @return the associated AccountType.
      */
     public static AccountType getType() {
-        switch (Varps.getAt(499).getValue() >> 3 & 0x3) {
-            case 0:
-                return AccountType.REGULAR;
+        final var varbit = Varbits.load(VarbitID.ACCOUNT_TYPE.getId());
+        if (varbit == null) {
+            return AccountType.REGULAR;
+        }
+        switch (varbit.getValue()) {
             case 1:
                 return AccountType.IRONMAN;
             case 2:
                 return AccountType.ULTIMATE_IRONMAN;
-            default:
+            case 3:
                 return AccountType.HARDCORE_IRONMAN;
+            case 4:
+                return AccountType.GROUP_IRONMAN;
+            case 5:
+                return AccountType.HARDCORE_GROUP_IRONMAN;
+            default:
+                return AccountType.REGULAR;
         }
     }
 
@@ -42,6 +50,8 @@ public class AccountInfo {
         REGULAR,
         IRONMAN,
         ULTIMATE_IRONMAN,
-        HARDCORE_IRONMAN
+        HARDCORE_IRONMAN,
+        GROUP_IRONMAN,
+        HARDCORE_GROUP_IRONMAN
     }
 }
