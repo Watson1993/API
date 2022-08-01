@@ -57,6 +57,15 @@ public class CacheNpcDefinition extends IncrementallyDecodedItem {
     private boolean halfStep = true;
     private int category;
 
+    private int field1920;
+    private int field1946;
+    private int field1922;
+    private int field1923;
+    private int field1924;
+    private int field1904;
+    private int field1926;
+    private int field1910;
+
     public CacheNpcDefinition(final int id) {
         this.id = id;
         this.rs3 = false;
@@ -203,6 +212,19 @@ public class CacheNpcDefinition extends IncrementallyDecodedItem {
         } else if (opcode == 114) {
             stream.readByte();
             stream.readByte();
+            //Probably marker/menu action related
+        } else if (opcode == 115) {
+            this.field1920 = stream.readUnsignedShort();
+            this.field1946 = stream.readUnsignedShort();
+            this.field1922 = stream.readUnsignedShort();
+            this.field1923 = stream.readUnsignedShort();
+        } else if (opcode == 116) {
+            this.field1924 = stream.readUnsignedShort();
+        } else if (opcode == 117) {
+            this.field1924 = stream.readUnsignedShort();
+            this.field1904 = stream.readUnsignedShort();
+            this.field1926 = stream.readUnsignedShort();
+            this.field1910 = stream.readUnsignedShort();
         } else if (opcode == 119) {
             movementCapabilitiesFlag = stream.readByte();
         } else if (opcode == 121) {
