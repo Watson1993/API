@@ -199,8 +199,11 @@ public final class OSRSBank {
 
     public static List<InteractableRectangle> getSlotBounds() {
         final InterfaceComponent container =
-            Interfaces.newQuery().containers(BANK_CONTAINER).grandchildren(false)
-                .types(InterfaceComponent.Type.CONTAINER).grandchildren(844).results().first();
+            Interfaces.newQuery().containers(BANK_CONTAINER)
+                .grandchildren(false)
+                .types(InterfaceComponent.Type.CONTAINER)
+                .filter(it -> it.getChildQuantity() >= 800)
+                .results().first();
         return container != null
             ?
             Parallelize.mapAndCollectToList(container.getChildren(), InterfaceComponent::getBounds)
@@ -208,8 +211,11 @@ public final class OSRSBank {
     }
 
     public static InteractableRectangle getBoundsOf(int index) {
-        InterfaceComponent component = Interfaces.newQuery().containers(BANK_CONTAINER)
-            .types(InterfaceComponent.Type.CONTAINER).grandchildren(1228).grandchildren(false)
+        InterfaceComponent component = Interfaces.newQuery()
+            .containers(BANK_CONTAINER)
+            .grandchildren(false)
+            .types(InterfaceComponent.Type.CONTAINER)
+            .filter(it -> it.getChildQuantity() >= 800)
             .results().first();
         if (component != null) {
             final InterfaceComponent c = component.getChild(index);
