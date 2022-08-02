@@ -17,8 +17,15 @@ public class OSRSLobbyHandler extends GameEventHandler {
     }
 
     public static InterfaceComponent getPlayButton() {
-        return Interfaces.newQuery().containers(OLD_LOBBY_WIDGET, NEW_LOBBY_WIDGET)
+        var button = Interfaces.newQuery().containers(OLD_LOBBY_WIDGET, NEW_LOBBY_WIDGET)
             .grandchildren(false).types(InterfaceComponent.Type.SPRITE).sprites(429).results()
+            .first();
+        return button != null ? button : getBackupPlayButton();
+    }
+
+    public static InterfaceComponent getBackupPlayButton() {
+        return Interfaces.newQuery().containers(OLD_LOBBY_WIDGET, NEW_LOBBY_WIDGET)
+            .grandchildren(false).textContains("CLICK HERE").results()
             .first();
     }
 
