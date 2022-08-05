@@ -239,7 +239,7 @@ public final class OSRSLoginHandler extends GameEventHandler {
                             OSRSRunescape.getServerResponseMessage()), 2500)) {
                             Execution.delayWhile(() -> "Connecting to server...".equals(
                                 OSRSRunescape.getServerResponseMessage())
-                                && OSRSRunescape.getEngineState() == 20, 5000);
+                                || OSRSRunescape.getEngineState() == 20, 10000);
                             int state = OSRSRunescape.getEngineState();
                             if (state == 10 || state == 11) {
                                 //banned/invalid credentials/game updated
