@@ -46,8 +46,13 @@ public final class OSRSChat {
     }
 
     public static InterfaceComponent getMessageViewport() {
-        return Interfaces.newQuery().containers(CONTAINER).types(InterfaceComponent.Type.CONTAINER)
-            .grandchildren(1000).grandchildren(false).results().first();
+        return Interfaces.newQuery()
+            .containers(CONTAINER)
+            .types(InterfaceComponent.Type.CONTAINER)
+            .grandchildren(false)
+            .filter(it -> it.getChildQuantity() >= 1000)
+            .results()
+            .first();
     }
 
     public static boolean isChatEffectsOn() {
