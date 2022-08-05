@@ -6,11 +6,16 @@ import com.runemate.game.api.hybrid.cache.elements.*;
 import com.runemate.game.api.hybrid.entities.*;
 import com.runemate.game.api.hybrid.entities.definitions.*;
 import com.runemate.game.api.hybrid.local.hud.*;
+import com.runemate.game.api.hybrid.local.hud.interfaces.*;
 import com.runemate.game.api.hybrid.location.*;
+import com.runemate.game.api.hybrid.util.*;
+import com.runemate.game.api.osrs.local.hud.interfaces.*;
 import java.util.*;
 import java.util.regex.*;
+import org.jetbrains.annotations.*;
 
 public final class OSRSGroundItem extends OSRSEntity implements GroundItem {
+
     private final Coordinate position;
     private Integer cachedId, cachedQuantity;
     private boolean modelLoaded;
@@ -38,7 +43,6 @@ public final class OSRSGroundItem extends OSRSEntity implements GroundItem {
         return cachedId = itemNode().getId();
     }
 
-
     @Override
     public int getQuantity() {
         if (cachedQuantity != null) {
@@ -52,6 +56,22 @@ public final class OSRSGroundItem extends OSRSEntity implements GroundItem {
         return ItemDefinition.get(getId());
     }
 
+    @Override
+    public boolean take() {
+        final var definition = getDefinition();
+        return definition != null && interact("Take", definition.getName());
+    }
+
+    @Override
+    public boolean interact(@Nullable final Pattern action) {
+        if (Magic.getSelected() == null && Inventory.getSelectedItem() == null) {
+            final var definition = getDefinition();
+            if (definition != null) {
+                return interact(action, Regex.getPatternForExactString(definition.getName()));
+            }
+        }
+        return super.interact(action);
+    }
 
     @Override
     public Model getModel() {
