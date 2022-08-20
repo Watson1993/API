@@ -17,7 +17,7 @@ version = "1.5.4-SNAPSHOT"
 repositories {
     maven("https://gitlab.com/api/v4/projects/10471880/packages/maven")
     mavenCentral()
-//    mavenLocal()
+    mavenLocal()
 }
 
 val bootClass by extra("com.runemate.client.boot.Boot")
@@ -31,7 +31,7 @@ val runemate by configurations.creating {
 
 dependencies {
     compileOnly(kotlin("stdlib"))
-    runemate("com.runemate:runemate-client:3.2.0.2:all")
+    runemate("com.runemate:runemate-client:3.2.2.0:all")
     implementation("org.json:json:20211205")
     implementation("org.jblas:jblas:1.2.5")
 
@@ -98,6 +98,9 @@ publishing {
             from(components["java"])
             artifact(dokkaJavadocJar)
             artifact(dokkaHtmlJar)
+        }
+        register("localMavenJava", MavenPublication::class) {
+            from(components["java"])
         }
     }
     repositories.maven {

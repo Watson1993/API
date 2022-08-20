@@ -175,7 +175,7 @@ public class CacheNpcDefinition extends IncrementallyDecodedItem {
                     }
                 }
             } else {
-                overheadIcons.add(new OverheadIcon(stream.readUnsignedShort()));
+                overheadIcons.add(new OverheadIcon(stream.readUnsignedShort(), OverheadIcon.Type.PRAYER));
             }
         } else if (opcode == 103) {
             stream.readUnsignedShort();
