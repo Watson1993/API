@@ -22,6 +22,7 @@ import java.awt.event.*;
 import java.util.concurrent.*;
 
 public final class Camera {
+
     public static final ConcurrentMap<AbstractBot, ExecutorService> executorMap =
         new ConcurrentHashMap<>(5);
     public static final ConcurrentMap<AbstractBot, FutureTask<Boolean>> lastTaskMap =
@@ -107,7 +108,7 @@ public final class Camera {
      * In resizable mode, the maximum and minimum values seem to depend on the screen height.
      * Used for projection.
      *
-     * @return
+     * @return Zoom level
      */
     @OSRSOnly
     public static int getJagZoom() {
@@ -130,7 +131,7 @@ public final class Camera {
     /**
      * Gets the normalized camera zoom between 0 and 1, osrs only
      *
-     * @return
+     * @return Normalized zoom level
      */
     @OSRSOnly
     public static double getZoom() {
@@ -139,9 +140,8 @@ public final class Camera {
 
 
     /**
-     * @param zoom Normalized zoom between 0.0 and 1.0
+     * @param zoom      Normalized zoom between 0.0 and 1.0
      * @param tolerance Tolerance of the provided zoom value
-     * @return True if the final zoom was within provided tolerance, false otherwise.
      */
     @OSRSOnly
     public static void setZoom(double zoom, double tolerance) {
@@ -151,8 +151,9 @@ public final class Camera {
 
     /**
      * Tries to set the zoom value to the value provided.
+     *
      * @param desiredZoom From 128 to 896
-     * @param tolerance Absolute tolerance
+     * @param tolerance   Absolute tolerance
      * @return True if the final zoom was within provided tolerance, false otherwise.
      */
     @OSRSOnly
@@ -326,8 +327,9 @@ public final class Camera {
                 while (bot.isRunning() && !thread.isInterrupted() && timer.isRunning() &&
                     (moveX || moveY)) {
                     if (moveX) {
-                        moveX =
-                            Math.abs(RotatableCommons.getYawOffset(desiredYaw)) > (360 * tolerance);
+                        moveX = left ? RotatableCommons.getYawOffset(desiredYaw) < (360 * tolerance) :
+                            RotatableCommons.getYawOffset(desiredYaw) > (360 * tolerance);
+
                         if (!moveX) {
                             Environment.getLogger().fine("[Camera] It should now release the key " +
                                 (left ? "LEFT" : "RIGHT") + " which is currently " +
@@ -346,7 +348,7 @@ public final class Camera {
                         }
                     }
                     if (moveY) {
-                        moveY = Math.abs(getPitch() - desiredPitch) > tolerance;
+                        moveY = down ? getPitch() - desiredPitch > tolerance : getPitch() - desiredPitch < tolerance;
                         if (!moveY) {
                             Environment.getLogger().fine(
                                 "[Camera] It should now release the key " + (down ? "DOWN" : "UP") +
@@ -405,9 +407,9 @@ public final class Camera {
         }
         synchronized (executorMap) {
             executorMap.computeIfAbsent(
-                    bot,
-                    as -> Executors.newSingleThreadExecutor(getCameraMovementThreadFactory(bot))
-                )
+                bot,
+                as -> Executors.newSingleThreadExecutor(getCameraMovementThreadFactory(bot))
+            )
                 .submit(new_task);
         }
         return new_task;
