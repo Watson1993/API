@@ -17,7 +17,7 @@ version = "1.5.4-SNAPSHOT"
 repositories {
     maven("https://gitlab.com/api/v4/projects/10471880/packages/maven")
     mavenCentral()
-//    mavenLocal()
+    mavenLocal()
 }
 
 val bootClass by extra("com.runemate.client.boot.Boot")
@@ -98,6 +98,9 @@ publishing {
             from(components["java"])
             artifact(dokkaJavadocJar)
             artifact(dokkaHtmlJar)
+        }
+        register("localMavenJava", MavenPublication::class) {
+            from(components["java"])
         }
     }
     repositories.maven {

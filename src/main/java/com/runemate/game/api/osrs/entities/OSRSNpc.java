@@ -48,7 +48,7 @@ public final class OSRSNpc extends OSRSActor implements Npc {
     @Nonnull
     @Override
     public List<OverheadIcon> getOverheadIcons() {
-        final NpcDefinition definition = getDefinition();
+        final NpcDefinition definition = getActiveDefinition();
         return definition != null ? definition.getOverheadIcons() : Collections.emptyList();
     }
 
