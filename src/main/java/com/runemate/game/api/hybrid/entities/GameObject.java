@@ -36,10 +36,10 @@ public interface GameObject extends LocatableEntity, Identifiable, Modeled, Anim
     GameObjectDefinition getDefinition();
 
     /**
-     * Gets the 'local state' of this GameObjectDefinition if present, or the base GameObjectDefinition otherwise.
+     * Gets the current 'local state' of this GameObjectDefinition if present, or the base GameObjectDefinition otherwise.
      */
     @Nullable
-    default GameObjectDefinition getCurrentDefinition() {
+    default GameObjectDefinition getActiveDefinition() {
         final GameObjectDefinition base = getDefinition();
         final GameObjectDefinition local;
         return base != null && (local = base.getLocalState()) != null ? local : base;
