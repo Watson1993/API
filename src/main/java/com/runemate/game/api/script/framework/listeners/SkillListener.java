@@ -11,6 +11,6 @@ public interface SkillListener extends EventListener {
     default void onExperienceGained(final SkillEvent event) {
     }
 
-    default void onBoostedLevelChanged(final SkillEvent event) {
+    default void onCurrentLevelChanged(final SkillEvent event) {
     }
 }

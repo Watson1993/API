@@ -15,7 +15,6 @@ import com.runemate.game.api.script.framework.core.*;
 import com.runemate.game.api.script.framework.listeners.*;
 import com.runemate.game.api.script.framework.listeners.dispatchers.*;
 import com.runemate.game.api.script.framework.listeners.events.*;
-import com.runemate.game.api.script.framework.logger.*;
 import java.util.*;
 import java.util.concurrent.*;
 import java.util.function.*;
@@ -194,6 +193,8 @@ public class EventDispatcherImpl extends EventDispatcher {
                                 ((SkillListener) listener).onLevelUp(skillEvent);
                             } else if (skillEvent.getType() == SkillEvent.Type.EXPERIENCE_GAINED) {
                                 ((SkillListener) listener).onExperienceGained(skillEvent);
+                            } else if (skillEvent.getType() == SkillEvent.Type.CURRENT_LEVEL_CHANGED) {
+                                ((SkillListener) listener).onCurrentLevelChanged((SkillEvent) event);
                             }
                         }
                     }
