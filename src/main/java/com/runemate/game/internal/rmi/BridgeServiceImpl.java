@@ -62,7 +62,7 @@ public class BridgeServiceImpl implements BridgeService {
     }
 
     @Override
-    public void onBoostedLevelUpdated(final int index, final int old, final int value) {
+    public void onCurrentLevelUpdated(final int index, final int old, final int value) {
         final var skill = Skills.getByIndex(index);
         if (skill == null || old == -1 || value - old == 0) {
             return;
@@ -148,11 +148,5 @@ public class BridgeServiceImpl implements BridgeService {
             }
         }
         return events;
-    }
-
-    @Data
-    private static class SkillState {
-
-        private int experience = -1, baseLevel = -1, currentLevel = -1;
     }
 }
