@@ -11,6 +11,9 @@ public class HitsplatEvent implements EntityEvent {
     Actor source;
     Hitsplat hitsplat;
 
+    /**
+     * @deprecated use #getEntityType()
+     */
     @Deprecated
     public Type getType() {
         return Type.valueOf(entityType.name());

@@ -10,6 +10,9 @@ public class AnimationEvent implements EntityEvent {
     Animable source;
     int animationId;
 
+    /**
+     * @deprecated use #getEntityType()
+     */
     @Deprecated
     public Type getType() {
         return Type.valueOf(entityType.name());

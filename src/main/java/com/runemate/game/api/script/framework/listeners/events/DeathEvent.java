@@ -12,6 +12,9 @@ public class DeathEvent implements EntityEvent {
     Area.Rectangular area;
     int cycle;
 
+    /**
+     * @deprecated use #getEntityType()
+     */
     @Deprecated
     public Type getType() {
         return Type.valueOf(entityType.name());
