@@ -7,6 +7,4 @@ public interface CS2ScriptEventListener extends EventListener {
 
     void onScriptExecutionStarted(CS2ScriptEvent event);
 
-//    void onScriptExecutionFinished(CS2ScriptEvent event);
-
 }

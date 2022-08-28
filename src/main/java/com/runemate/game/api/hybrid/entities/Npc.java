@@ -22,4 +22,14 @@ public interface Npc extends Actor, Identifiable {
      */
     @Nullable
     NpcDefinition getDefinition();
+
+    /**
+     * Returns the active 'local state' of the NpcDefinition if one is present, otherwise returns the base NpcDefinition.
+     */
+    @Nullable
+    default NpcDefinition getActiveDefinition() {
+        final NpcDefinition base = getDefinition();
+        final NpcDefinition local;
+        return base != null && (local = base.getLocalState()) != null ? local : base;
+    }
 }

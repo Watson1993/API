@@ -1,5 +1,6 @@
 package com.runemate.game.api.script.framework.listeners.events;
 
+@Deprecated
 public class MoneyPouchEvent implements Event {
     private final int contents, change;
 

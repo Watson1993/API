@@ -1,20 +1,15 @@
 package com.runemate.game.api.script.framework.listeners.events;
 
 import com.runemate.game.api.hybrid.entities.*;
+import lombok.*;
 
-public class PlayerMovementEvent implements Event {
-    private final Player player;
+@Value
+public class PlayerMovementEvent implements EntityEvent {
 
-    public PlayerMovementEvent(Player player) {
-        this.player = player;
-    }
-
-    public Player getPlayer() {
-        return player;
-    }
+    Player player;
 
     @Override
-    public String toString() {
-        return "PlayerMovementEvent{player=" + player + "}";
+    public EntityType getEntityType() {
+        return EntityType.PLAYER;
     }
 }

@@ -1,20 +1,15 @@
 package com.runemate.game.api.script.framework.listeners.events;
 
 import com.runemate.game.api.hybrid.entities.*;
+import lombok.*;
 
-public class ProjectileLaunchEvent implements Event {
-    private final Projectile projectile;
+@Value
+public class ProjectileLaunchEvent implements EntityEvent {
 
-    public ProjectileLaunchEvent(Projectile projectile) {
-        this.projectile = projectile;
-    }
-
-    public Projectile getProjectile() {
-        return projectile;
-    }
+    Projectile projectile;
 
     @Override
-    public String toString() {
-        return "ProjectileLaunchEvent{projectile=" + projectile + "}";
+    public EntityType getEntityType() {
+        return EntityType.PROJECTILE;
     }
 }
