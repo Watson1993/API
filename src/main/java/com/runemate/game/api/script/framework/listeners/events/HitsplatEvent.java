@@ -6,13 +6,14 @@ import lombok.*;
 
 @Value
 public class HitsplatEvent implements EntityEvent {
+
     EntityType entityType;
     Actor source;
     Hitsplat hitsplat;
 
     @Deprecated
     public Type getType() {
-        return null;
+        return Type.valueOf(entityType.name());
     }
 
     @Deprecated

@@ -5,13 +5,14 @@ import lombok.*;
 
 @Value
 public class AnimationEvent implements EntityEvent {
+
     EntityType entityType;
     Animable source;
     int animationId;
 
     @Deprecated
     public Type getType() {
-        return null;
+        return Type.valueOf(entityType.name());
     }
 
     @Deprecated

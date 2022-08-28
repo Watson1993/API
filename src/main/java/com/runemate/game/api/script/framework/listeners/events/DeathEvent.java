@@ -14,7 +14,7 @@ public class DeathEvent implements EntityEvent {
 
     @Deprecated
     public Type getType() {
-        return null;
+        return Type.valueOf(entityType.name());
     }
 
     @Deprecated
