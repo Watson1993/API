@@ -3,9 +3,9 @@ package com.runemate.game.internal.events;
 import com.google.common.util.concurrent.*;
 import com.runemate.client.framework.open.*;
 import com.runemate.client.game.open.*;
-import com.runemate.game.api.hybrid.*;
 import com.runemate.game.api.hybrid.entities.*;
 import com.runemate.game.api.hybrid.entities.status.*;
+import com.runemate.game.api.hybrid.local.*;
 import com.runemate.game.api.hybrid.local.hud.interfaces.*;
 import com.runemate.game.api.hybrid.location.*;
 import com.runemate.game.api.osrs.entities.*;
@@ -16,9 +16,9 @@ import com.runemate.game.api.script.framework.listeners.*;
 import com.runemate.game.api.script.framework.listeners.dispatchers.*;
 import com.runemate.game.api.script.framework.listeners.events.*;
 import com.runemate.game.api.script.framework.logger.*;
-import java.rmi.*;
 import java.util.*;
 import java.util.concurrent.*;
+import java.util.function.*;
 import org.jetbrains.annotations.*;
 
 /**
@@ -27,8 +27,7 @@ import org.jetbrains.annotations.*;
 public class EventDispatcherImpl extends EventDispatcher {
 
     private final HashSet<Class<? extends EventListener>> using = new HashSet<>();
-    private final ScheduledExecutorService pool = Executors.newScheduledThreadPool(
-        3,
+    private final ScheduledExecutorService pool = Executors.newScheduledThreadPool(3,
         new ThreadFactoryBuilder().setPriority(Thread.MIN_PRIORITY + 1).setDaemon(true).build()
     );
     private final List<EventListener> listeners = new CopyOnWriteArrayList<>();
@@ -40,7 +39,7 @@ public class EventDispatcherImpl extends EventDispatcher {
     }
 
     @Nullable
-    private static Actor getCharacterTarget(int targetIndex) throws RemoteException {
+    private static Actor getCharacterTarget(int targetIndex) {
         if (targetIndex == -1) {
             return null;
         }
@@ -51,19 +50,77 @@ public class EventDispatcherImpl extends EventDispatcher {
         }
     }
 
+    private <T> void forEach(Class<T> type, Consumer<T> consumer) {
+        for (final var listener : listeners) {
+            if (type.isAssignableFrom(listener.getClass())) {
+                consumer.accept((T) listener);
+            }
+        }
+    }
+
     /**
      * Forwards an event to the registered listeners of the correct type.
      */
     public void dispatchLater(@NotNull Event event) {
         try {
             bot.getPlatform().invokeLater(() -> {
-                if (event instanceof HitsplatEvent) {
-                    for (final EventListener listener : listeners) {
-                        if (listener instanceof HitsplatListener) {
-                            ((HitsplatListener) listener).onHitsplatAdded((HitsplatEvent) event);
-                        }
+                for (final EventListener listener : listeners) {
+                    if (listener instanceof GlobalListener) {
+                        ((GlobalListener) listener).onEvent(event);
                     }
-                } else if (event instanceof EngineEvent) {
+                }
+
+                if (event instanceof EntityEvent) {
+                    switch (((EntityEvent) event).getEntityType()) {
+                        case PLAYER: {
+                            if (event instanceof DeathEvent) {
+                                forEach(PlayerListener.class, l -> l.onPlayerDeath((DeathEvent) event));
+                            } else if (event instanceof AnimationEvent) {
+                                forEach(PlayerListener.class, l -> l.onPlayerAnimationChanged((AnimationEvent) event));
+                            } else if (event instanceof TargetEvent) {
+                                forEach(PlayerListener.class, l -> l.onPlayerTargetChanged((TargetEvent) event));
+                            } else if (event instanceof PlayerMovementEvent) {
+                                forEach(PlayerListener.class, l -> l.onPlayerMoved((PlayerMovementEvent) event));
+                            } else if (event instanceof HitsplatEvent) {
+                                forEach(PlayerListener.class, l -> l.onPlayerHitsplat((HitsplatEvent) event));
+                            }
+                            break;
+                        }
+                        case NPC: {
+                            if (((EntityEvent) event).getEntityType() == EntityEvent.EntityType.NPC) {
+                                if (event instanceof DeathEvent) {
+                                    forEach(NpcListener.class, l -> l.onNpcDeath((DeathEvent) event));
+                                } else if (event instanceof AnimationEvent) {
+                                    forEach(NpcListener.class, l -> l.onNpcAnimationChanged((AnimationEvent) event));
+                                } else if (event instanceof TargetEvent) {
+                                    forEach(NpcListener.class, l -> l.onNpcTargetChanged((TargetEvent) event));
+                                } else if (event instanceof NpcSpawnedEvent) {
+                                    forEach(NpcListener.class, l -> l.onNpcSpawned((NpcSpawnedEvent) event));
+                                } else if (event instanceof HitsplatEvent) {
+                                    forEach(NpcListener.class, l -> l.onNpcHitsplat((HitsplatEvent) event));
+                                }
+                            }
+                        }
+                        break;
+                        case PROJECTILE: {
+                            if (event instanceof ProjectileLaunchEvent) {
+                                forEach(ProjectileLaunchListener.class, l -> l.onProjectileLaunched((ProjectileLaunchEvent) event));
+                            }
+                            break;
+                        }
+                        case GROUNDITEM: {
+                            if (event instanceof GroundItemSpawnedEvent) {
+                                forEach(GroundItemListener.class, l -> l.onGroundItemSpawned((GroundItemSpawnedEvent) event));
+                            }
+                            break;
+                        }
+                        default:
+                            //Simply serves as a reminder in case we ever add other EntityType listeners
+                            throw new IllegalStateException("Unsupported EntityEvent: " + event.getClass().getSimpleName());
+                    }
+                }
+
+                if (event instanceof EngineEvent) {
                     EngineEvent.Type type = ((EngineEvent) event).getType();
                     for (final EventListener listener : listeners) {
                         if (listener instanceof EngineListener) {
@@ -85,60 +142,26 @@ public class EventDispatcherImpl extends EventDispatcher {
                     for (final EventListener listener : listeners) {
                         if (listener instanceof CS2ScriptEventListener) {
                             if (CS2ScriptEvent.Type.STARTED.equals(type)) {
-                                ((CS2ScriptEventListener) listener).onScriptExecutionStarted(
-                                    sEvent);
+                                ((CS2ScriptEventListener) listener).onScriptExecutionStarted(sEvent);
                             }
-                            //Removed for performance reasons
-                            /* else if (CS2ScriptEvent.Type.FINISHED.equals(type)) {
-                                ((CS2ScriptEventListener) listener).onScriptExecutionFinished(sEvent);
-                            } */
                         }
                     }
                 } else if (event instanceof EngineStateEvent) {
                     for (final EventListener listener : listeners) {
                         if (listener instanceof EngineListener) {
-                            ((EngineListener) listener).onEngineStateChanged(
-                                (EngineStateEvent) event);
+                            ((EngineListener) listener).onEngineStateChanged((EngineStateEvent) event);
                         }
                     }
                 } else if (event instanceof MenuInteractionEvent) {
                     for (final EventListener listener : listeners) {
                         if (listener instanceof MenuInteractionListener) {
-                            ((MenuInteractionListener) listener).onInteraction(
-                                (MenuInteractionEvent) event);
-                        }
-                    }
-                } else if (event instanceof AnimationEvent) {
-                    for (final EventListener listener : listeners) {
-                        if (listener instanceof AnimationListener) {
-                            ((AnimationListener) listener).onAnimationChanged(
-                                (AnimationEvent) event);
-                        }
-                    }
-                } else if (event instanceof DeathEvent) {
-                    for (final EventListener listener : listeners) {
-                        if (listener instanceof DeathListener) {
-                            ((DeathListener) listener).onDeath((DeathEvent) event);
-                        }
-                    }
-                } else if (event instanceof TargetEvent) {
-                    for (final EventListener listener : listeners) {
-                        if (listener instanceof TargetListener) {
-                            ((TargetListener) listener).onTargetChanged((TargetEvent) event);
-                        }
-                    }
-                } else if (event instanceof PlayerMovementEvent) {
-                    for (final EventListener listener : listeners) {
-                        if (listener instanceof PlayerMovementListener) {
-                            ((PlayerMovementListener) listener).onPlayerMoved(
-                                (PlayerMovementEvent) event);
+                            ((MenuInteractionListener) listener).onInteraction((MenuInteractionEvent) event);
                         }
                     }
                 } else if (event instanceof ProjectileLaunchEvent) {
                     for (final EventListener listener : listeners) {
                         if (listener instanceof ProjectileLaunchListener) {
-                            ((ProjectileLaunchListener) listener).onProjectileLaunched(
-                                (ProjectileLaunchEvent) event);
+                            ((ProjectileLaunchListener) listener).onProjectileLaunched((ProjectileLaunchEvent) event);
                         }
                     }
                 } else if (event instanceof ItemEvent) {
@@ -180,13 +203,6 @@ public class EventDispatcherImpl extends EventDispatcher {
                             ((ChatboxListener) listener).onMessageReceived((MessageEvent) event);
                         }
                     }
-                } else if (event instanceof MoneyPouchEvent) {
-                    for (final EventListener listener : listeners) {
-                        if (listener instanceof MoneyPouchListener) {
-                            ((MoneyPouchListener) listener).onContentsChanged(
-                                (MoneyPouchEvent) event);
-                        }
-                    }
                 } else if (event instanceof VarpEvent) {
                     for (final EventListener listener : listeners) {
                         if (listener instanceof VarpListener) {
@@ -209,25 +225,63 @@ public class EventDispatcherImpl extends EventDispatcher {
                             ((VarbitListener) listener).onValueChanged((VarbitEvent) event);
                         }
                     }
-                }
-                else if (event instanceof GrandExchangeEvent) {
+                } else if (event instanceof GrandExchangeEvent) {
                     for (final EventListener listener : listeners) {
                         if (listener instanceof GrandExchangeListener) {
-                            ((GrandExchangeListener) listener).onSlotUpdated(
-                                (GrandExchangeEvent) event);
+                            ((GrandExchangeListener) listener).onSlotUpdated((GrandExchangeEvent) event);
                         }
                     }
                 } else if (event instanceof GroundItemSpawnedEvent) {
                     for (final EventListener listener : listeners) {
                         if (listener instanceof GroundItemListener) {
-                            ((GroundItemListener) listener).onGroundItemSpawned(
-                                (GroundItemSpawnedEvent) event);
+                            ((GroundItemListener) listener).onGroundItemSpawned((GroundItemSpawnedEvent) event);
                         }
                     }
                 } else if (event instanceof RegionLoadedEvent) {
                     for (final EventListener listener : listeners) {
                         if (listener instanceof RegionListener) {
                             ((RegionListener) listener).onRegionLoaded((RegionLoadedEvent) event);
+                        }
+                    }
+                } else if (event instanceof HitsplatEvent) { //TODO Handled by EntityEvent branch - remove this at a later date
+                    for (final EventListener listener : listeners) {
+                        //Leaving this here so we don't break existing bots that rely on this listener
+                        if (listener instanceof HitsplatListener) {
+                            ((HitsplatListener) listener).onHitsplatAdded((HitsplatEvent) event);
+                        }
+                        final var e = (HitsplatEvent) event;
+                        if (e.getType() == HitsplatEvent.Type.NPC) {
+                            if (listener instanceof NpcListener) {
+                                ((NpcListener) listener).onNpcHitsplat(e);
+                            }
+                        } else if (e.getType() == HitsplatEvent.Type.PLAYER) {
+                            if (listener instanceof PlayerListener) {
+                                ((PlayerListener) listener).onPlayerHitsplat(e);
+                            }
+                        }
+                    }
+                } else if (event instanceof TargetEvent) { //TODO Handled by EntityEvent branch - remove this at a later date
+                    for (final EventListener listener : listeners) {
+                        if (listener instanceof TargetListener) {
+                            ((TargetListener) listener).onTargetChanged((TargetEvent) event);
+                        }
+                    }
+                } else if (event instanceof PlayerMovementEvent) { //TODO Handled by EntityEvent branch - remove this at a later date
+                    for (final EventListener listener : listeners) {
+                        if (listener instanceof PlayerMovementListener) {
+                            ((PlayerMovementListener) listener).onPlayerMoved((PlayerMovementEvent) event);
+                        }
+                    }
+                } else if (event instanceof DeathEvent) { //TODO Handled by EntityEvent branch - remove this at a later date
+                    for (final EventListener listener : listeners) {
+                        if (listener instanceof DeathListener) {
+                            ((DeathListener) listener).onDeath((DeathEvent) event);
+                        }
+                    }
+                } else if (event instanceof AnimationEvent) { //TODO Handled by EntityEvent branch - remove this at a later date
+                    for (final EventListener listener : listeners) {
+                        if (listener instanceof AnimationListener) {
+                            ((AnimationListener) listener).onAnimationChanged((AnimationEvent) event);
                         }
                     }
                 }
@@ -248,52 +302,23 @@ public class EventDispatcherImpl extends EventDispatcher {
      */
     public void addListener(final EventListener listener) {
         listeners.add(listener);
-        //The GrandExchangeListener, VarpListener, and VarbitListener are the only listeners that still rely on polling.
-        //All other listeners are injection based. We should eventually convert them to native callbacks as well.
-        if (listener instanceof VarcListener && !using.contains(VarcListener.class)) {
-            VarcDispatcher dispatcher = new VarcDispatcher();
-            pool.scheduleWithFixedDelay(dispatcher, 100,
-                dispatcher.getIterationRateInMilliseconds(), TimeUnit.MILLISECONDS
-            );
-            using.add(VarcListener.class);
-        }
-        if ((listener instanceof VarpListener || listener instanceof VarbitListener) &&
-            (!using.contains(VarpListener.class) && !using.contains(VarbitListener.class))) {
-            VarbitDispatcher dispatcher = new VarbitDispatcher();
-            pool.scheduleWithFixedDelay(dispatcher, 100,
-                dispatcher.getIterationRateInMilliseconds(), TimeUnit.MILLISECONDS
-            );
-            if (listener instanceof VarpListener && listener instanceof VarbitListener) {
-                using.add(VarpListener.class);
-                using.add(VarbitListener.class);
-            } else if (listener instanceof VarpListener) {
-                using.add(VarpListener.class);
-            } else if (listener instanceof VarbitListener) {
-                using.add(VarbitListener.class);
-            }
-        }
-        if (listener instanceof GrandExchangeListener &&
-            !using.contains(GrandExchangeListener.class)) {
+        //The GrandExchangeListener is the only listeners that still rely on polling.
+        if (listener instanceof GrandExchangeListener && !using.contains(GrandExchangeListener.class)) {
             GrandExchangeDispatcher dispatcher = new GrandExchangeDispatcher();
-            pool.scheduleWithFixedDelay(dispatcher, 100,
-                dispatcher.getIterationRateInMilliseconds(), TimeUnit.MILLISECONDS
-            );
+            pool.scheduleWithFixedDelay(dispatcher, 100, dispatcher.getIterationRateInMilliseconds(), TimeUnit.MILLISECONDS);
             using.add(GrandExchangeListener.class);
         }
     }
 
     @Override
-    public void createAnimationEvent(boolean player, long characterUid, int animationId) {
-        dispatchLater(new AnimationEvent(
-            player ? AnimationEvent.Type.PLAYER : AnimationEvent.Type.NPC,
-            () -> player ? new OSRSPlayer(characterUid) : new OSRSNpc(characterUid),
-            animationId
-        ));
+    public void createAnimationEvent(@NotNull String type, long characterUid, int animationId) {
+        final var entityType = EntityEvent.resolveType(type);
+        dispatchLater(new AnimationEvent(entityType, createActor(entityType, characterUid), animationId));
     }
 
     @Override
     public void createChatboxEvent(int type, @NotNull String sender, @NotNull String message) {
-        dispatchLater(new MessageEvent(type, sender, message));
+        dispatchLater(new MessageEvent(Chatbox.Message.Type.resolve(type, message, sender), sender, message));
     }
 
     @Override
@@ -302,14 +327,14 @@ public class EventDispatcherImpl extends EventDispatcher {
     }
 
     @Override
-    public void createDeathEvent(boolean player, long actorUid, int gameCycle) {
-        final Actor actor = player ? new OSRSPlayer(actorUid) : new OSRSNpc(actorUid);
+    public void createDeathEvent(@NotNull String type, long actorUid, int gameCycle) {
+        final var entityType = EntityEvent.resolveType(type);
+        final Actor actor = createActor(entityType, actorUid);
+        if (actor == null) //Shouldn't happen but just to be safe
+            return;
         final Coordinate deathPos = actor.getPosition();
         final Area.Rectangular deathArea = actor.getArea();
-        dispatchLater(
-            new DeathEvent(player ? DeathEvent.Type.PLAYER : DeathEvent.Type.NPC, actor, deathPos,
-                deathArea, gameCycle
-            ));
+        dispatchLater(new DeathEvent(entityType, actor, deathPos, deathArea, gameCycle));
     }
 
     @Override
@@ -319,44 +344,27 @@ public class EventDispatcherImpl extends EventDispatcher {
 
     @Override
     public void createGroundItemEvent(int x, int y, int plane, long uid) {
-        final Coordinate eventLoc = new Coordinate(x, y, plane);
-        final GroundItem item = new OSRSGroundItem(uid, eventLoc);
+        final var eventLoc = new Coordinate(x, y, plane);
+        final var item = new OSRSGroundItem(uid, eventLoc);
         dispatchLater(new GroundItemSpawnedEvent(item, eventLoc));
     }
 
     @Override
     //TODO cleanup parameter types (long endCycle)
     public void createHitsplatEvent(
-        boolean player, long actorUid, int typeId, int damage,
-        int specialTypeId, int startCyle, int endCycle
+        @NotNull String type, long actorUid, int typeId, int damage, int specialTypeId, int startCyle, int endCycle
     ) {
-        final Hitsplat hitsplat = new Hitsplat(typeId, damage, specialTypeId, startCyle, endCycle);
-        dispatchLater(
-            new HitsplatEvent(
-                () -> player ? new OSRSPlayer(actorUid) : new OSRSNpc(actorUid),
-                hitsplat
-            ));
-    }
-
-    @Override
-    public void createLoggerEvent(@NotNull BotLogger.Message message) {
-        dispatchLater(new LoggedMessageEvent(message));
+        final var hitsplat = new Hitsplat(typeId, damage, specialTypeId, startCyle, endCycle);
+        final var entityType = EntityEvent.resolveType(type);
+        final var source = createActor(entityType, actorUid);
+        dispatchLater(new HitsplatEvent(entityType, source, hitsplat));
     }
 
     @Override
     public void createMenuInteractionEvent(
-        int param1,
-        int param2,
-        int opcode,
-        int param0,
-        @NotNull String action,
-        @NotNull String target,
-        int mouseX,
-        int mouseY
+        int arg1, int arg2, int opcode, int arg0, @NotNull String action, @NotNull String target, int mx, int my
     ) {
-        dispatchLater(
-            new MenuInteractionEvent(param1, param2, opcode, param0, JagTags.remove(action), JagTags.remove(target), mouseX, mouseY)
-        );
+        dispatchLater(new MenuInteractionEvent(arg1, arg2, opcode, arg0, JagTags.remove(action), JagTags.remove(target), mx, my));
     }
 
     @Override
@@ -365,18 +373,14 @@ public class EventDispatcherImpl extends EventDispatcher {
     }
 
     @Override
-    public void createProjectileLaunchEvent(long l) {
-        dispatchLater(new ProjectileLaunchEvent(new OSRSProjectile(l)));
+    public void createProjectileLaunchEvent(long uid) {
+        dispatchLater(new ProjectileLaunchEvent(new OSRSProjectile(uid)));
     }
 
     @Override
     public void createRegionLoadedEvent(int x, int y) {
         final Coordinate previous = (Coordinate) bot.getCache().get("RegionBase");
         final Coordinate base = new Coordinate(x, y, 0);
-        if (Environment.isVerbose()) {
-            System.out.println(
-                "[Verbose] Changing the cached region base from " + previous + " to " + base);
-        }
         bot.getCache().put("RegionBase", base);
         dispatchLater(new RegionLoadedEvent(previous, base));
 
@@ -394,10 +398,50 @@ public class EventDispatcherImpl extends EventDispatcher {
     }
 
     @Override
-    public void createTargetEvent(boolean player, long actorUid, int targetIndex) {
+    public void createTargetEvent(final @NotNull String type, long actorUid, int targetIndex) {
+        final var entityType = EntityEvent.resolveType(type);
         dispatchLater(new TargetEvent(
-            () -> player ? new OSRSPlayer(actorUid) : new OSRSNpc(actorUid),
-            () -> getCharacterTarget(targetIndex)
+            entityType,
+            createActor(entityType, actorUid),
+            getCharacterTarget(targetIndex)
         ));
+    }
+
+    @Override
+    public void createVarbitEvent(final int index, final int old, final int value) {
+        final var varbit = Varbits.load(index);
+        if (varbit != null) {
+            dispatchLater(new VarbitEvent(varbit, old, value));
+        }
+    }
+
+    @Override
+    public void createVarcIntEvent(final int index, final int old, final int value) {
+        dispatchLater(new VarcEvent(false, index, old, value));
+    }
+
+    @Override
+    public void createVarcStringEvent(final int index, @NotNull final String old, @NotNull final String value) {
+        dispatchLater(new VarcEvent(true, index, old, value));
+    }
+
+    @Override
+    public void createVarpEvent(final int index, final int old, final int value) {
+        dispatchLater(new VarpEvent(Varps.getAt(index), old, value));
+    }
+
+    @Override
+    public void createNpcSpawnEvent(final long uid) {
+        final Npc npc = new OSRSNpc(uid);
+        dispatchLater(new NpcSpawnedEvent(npc));
+    }
+
+    private Actor createActor(EntityEvent.EntityType type, long uid) {
+        if (type == EntityEvent.EntityType.PLAYER) {
+            return new OSRSPlayer(uid);
+        } else if (type == EntityEvent.EntityType.NPC) {
+            return new OSRSNpc(uid);
+        }
+        return null;
     }
 }

@@ -1,25 +1,16 @@
 package com.runemate.game.api.script.framework.listeners.events;
 
 import com.runemate.game.api.hybrid.local.hud.interfaces.*;
+import lombok.*;
 
+@Value
 public class ItemEvent implements Event {
-    private final int change;
-    private final SpriteItem item;
+    SpriteItem item;
+    int change;
+    @Getter(lazy = true)
+    Type type = resolveType();
 
-    public ItemEvent(final SpriteItem item, final int change) {
-        this.item = item;
-        this.change = change;
-    }
-
-    public SpriteItem getItem() {
-        return item;
-    }
-
-    public int getQuantityChange() {
-        return Math.abs(change);
-    }
-
-    public Type getType() {
+    private Type resolveType() {
         if (change > 0) {
             return Type.ADDITION;
         }
@@ -27,11 +18,6 @@ public class ItemEvent implements Event {
             return Type.REMOVAL;
         }
         return Type.UNKNOWN;
-    }
-
-    @Override
-    public String toString() {
-        return String.format("ItemEvent(quantity={%s}, item={\"%s\"})", change, item);
     }
 
     public enum Type {

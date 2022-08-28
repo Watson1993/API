@@ -2,16 +2,13 @@ package com.runemate.game.api.script.framework.listeners.events;
 
 import com.runemate.client.game.open.*;
 import com.runemate.game.api.hybrid.local.hud.interfaces.*;
+import lombok.*;
 
+@Value
 public class MessageEvent implements Event {
-    private final String sender, message;
-    private final Chatbox.Message.Type type;
-
-    public MessageEvent(int type, String sender, String message) {
-        this.type = Chatbox.Message.Type.resolve(type, message, sender);
-        this.sender = sender;
-        this.message = message;
-    }
+    Chatbox.Message.Type type;
+    String sender;
+    String message;
 
     @Deprecated
     public String getSender() {
@@ -37,18 +34,5 @@ public class MessageEvent implements Event {
 
     public Chatbox.Message.Type getType() {
         return type;
-    }
-
-    @Override
-    public String toString() {
-        String display = "";
-        if (sender != null) {
-            display += '[' + sender + "] ";
-        }
-        display += '"' + message + '"';
-        if (type != Chatbox.Message.Type.UNKNOWN) {
-            display += " [" + type + ']';
-        }
-        return display;
     }
 }

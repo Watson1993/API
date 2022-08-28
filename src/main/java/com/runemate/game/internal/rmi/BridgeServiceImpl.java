@@ -10,19 +10,19 @@ import com.runemate.game.api.script.framework.listeners.events.*;
 import java.util.*;
 import java.util.concurrent.*;
 import java.util.stream.*;
+import lombok.*;
 import org.jetbrains.annotations.*;
 
 public class BridgeServiceImpl implements BridgeService {
 
     private final Map<Integer, List<SpriteItem>> itemState = new ConcurrentHashMap<>();
-    private final Map<Skill, int[]> skillState = new ConcurrentHashMap<>();
+//    private final Map<Skill, SkillState> skills = new ConcurrentHashMap<>();
 
     private final AbstractBot bot;
 
     public BridgeServiceImpl(AbstractBot bot) {
         this.bot = bot;
     }
-
 
     @Nullable
     @Override
@@ -31,99 +31,92 @@ public class BridgeServiceImpl implements BridgeService {
         if (definition == null) {
             return null;
         }
-        return new MinimalObjectDefinition(definition.getId(), definition.getClippingType(),
-            definition.impassable(), definition.impenetrable()
+        return new MinimalObjectDefinition(definition.getId(),
+            definition.getClippingType(),
+            definition.impassable(),
+            definition.impenetrable()
         );
 
     }
 
     @Override
     public void initSkills() {
-        if (skillState.size() == 0) {
-            int[] experiences = Skills.getExperiences();
-            for (int skillIndex = 0; skillIndex < experiences.length; skillIndex++) {
-                Skill skill = Skills.getByIndex(skillIndex);
-                if (skill == null) {
-                    bot.getLogger()
-                        .warn("Unable to initialize the state of a skill at index " + skillIndex);
-                    continue;
-                }
-                int experience = experiences[skillIndex];
-                int baseLevel = Skills.getLevelAtExperience(skill, experience);
-                skillState.put(skill, new int[] { experience, baseLevel });
-            }
-        }
+//        if (skills.size() == 0) {
+//            int[] experiences = Skills.getExperiences();
+//            for (int skillIndex = 0; skillIndex < experiences.length; skillIndex++) {
+//                Skill skill = Skills.getByIndex(skillIndex);
+//                if (skill == null) {
+//                    bot.getLogger().warn("Unable to initialize the state of a skill at index " + skillIndex);
+//                    continue;
+//                }
+//                int experience = experiences[skillIndex];
+//                int baseLevel = Skills.getLevelAtExperience(skill, experience);
+//                final var state = new SkillState();
+//                state.setLevel(baseLevel);
+//                state.setExperience(experience);
+//                state.setCurrentLevel(baseLevel);
+//                skills.put(skill, state);
+//            }
+//        }
 
+    }
+
+    @Override
+    public void onBoostedLevelUpdated(final int index, final int old, final int value) {
+        final var skill = Skills.getByIndex(index);
+        if (skill == null || old == -1 || value - old == 0) {
+            return;
+        }
+        final var event = new SkillEvent(skill, SkillEvent.Type.CURRENT_LEVEL_CHANGED, value, old);
+        bot.getEventDispatcher().dispatchLater(event);
+    }
+
+    @Override
+    public void onExperienceUpdated(final int index, final int old, final int value) {
+        final var skill = Skills.getByIndex(index);
+        if (skill == null || old == -1 || value - old == 0) {
+            return;
+        }
+        final var event = new SkillEvent(skill, SkillEvent.Type.EXPERIENCE_GAINED, value, old);
+        System.out.printf("%s: %s%n", skill.name(), value - old);
+        bot.getEventDispatcher().dispatchLater(event);
+    }
+
+    @Override
+    public void onLevelUpdated(final int index, final int old, final int value) {
+        final var skill = Skills.getByIndex(index);
+        if (skill == null || old == -1 || value - old == 0) {
+            return;
+        }
+        final var event = new SkillEvent(skill, SkillEvent.Type.LEVEL_GAINED, value, old);
+        bot.getEventDispatcher().dispatchLater(event);
     }
 
     @Override
     public void processItemEventsFromChange(
-        long invId, int itemIndex, int itemid,
-        int itemQuantity
+        long invId, int itemIndex, int itemid, int itemQuantity
     ) {
-        for (ItemEvent event : getItemEventsFromChange((int) invId, itemIndex, itemid,
-            itemQuantity
-        )) {
+        for (ItemEvent event : getItemEventsFromChange((int) invId, itemIndex, itemid, itemQuantity)) {
             bot.getEventDispatcher().dispatchLater(event);
         }
-    }
-
-    @Override
-    public void processSkillEventsFromChange(int index, int experience, int currentLevel) {
-        final Skill skill = Skills.getByIndex(index);
-        if (skill == null) {
-            return;
-        }
-        final int baseLevel = Skills.getLevelAtExperience(skill, experience);
-        for (final SkillEvent event : getSkillEventsFromChange(skill, baseLevel, experience)) {
-            bot.getEventDispatcher().dispatchLater(event);
-        }
-    }
-
-
-    public List<SkillEvent> getSkillEventsFromChange(Skill skill, int level, int experience) {
-        List<SkillEvent> events = new ArrayList<>(2);
-        int[] skillData = skillState.get(skill);
-        if (skillData == null) {
-            skillState.put(skill, new int[] { experience, level });
-        } else {
-            if (skillData[0] < experience) {
-                events.add(new SkillEvent(skill, SkillEvent.Type.EXPERIENCE_GAINED, experience,
-                    skillData[0]
-                ));
-            }
-            if (skillData[1] < level) {
-                events.add(
-                    new SkillEvent(skill, SkillEvent.Type.LEVEL_GAINED, level, skillData[1]));
-            }
-            skillData[0] = experience;
-            skillData[1] = level;
-        }
-        return events;
     }
 
     public List<ItemEvent> getItemEventsFromChange(
-        int inventoryId, int itemIndex, int itemId,
-        int itemQuantity
+        int inventoryId, int itemIndex, int itemId, int itemQuantity
     ) {
         List<ItemEvent> events = new ArrayList<>(2);
         List<SpriteItem> inventory = itemState.get(inventoryId);
         if (inventory == null) {
             itemState.put(inventoryId, inventory = Inventories.lookup(inventoryId).asList());
         }
-        List<SpriteItem> itemsInSlot =
-            inventory.stream().filter(item -> item.getIndex() == itemIndex)
-                .collect(Collectors.toList());
+        List<SpriteItem> itemsInSlot = inventory.stream().filter(item -> item.getIndex() == itemIndex).collect(Collectors.toList());
         if (itemsInSlot.size() > 1) {
-            bot.getLogger().severe("The inventory with id " + inventoryId +
-                " cannot have more than one item in index " + itemIndex);
+            bot.getLogger().severe("The inventory with id " + inventoryId + " cannot have more than one item in index " + itemIndex);
         }
         SpriteItem itemInSlot = !itemsInSlot.isEmpty() ? itemsInSlot.get(0) : null;
         if (itemInSlot == null && itemId >= 0 && itemQuantity > 0) {
             //Add item to empty slot
-            SpriteItem item = new SpriteItem(itemId, itemQuantity, itemIndex,
-                Inventories.Documented.getOrigin(inventoryId)
-            );
+            SpriteItem item = new SpriteItem(itemId, itemQuantity, itemIndex, Inventories.Documented.getOrigin(inventoryId));
             inventory.add(item);
             events.add(new ItemEvent(item, itemQuantity));
         }
@@ -145,7 +138,9 @@ public class BridgeServiceImpl implements BridgeService {
                 inventory.remove(itemInSlot);
                 events.add(new ItemEvent(itemInSlot, -itemInSlot.getQuantity()));
                 if (itemId != -1) {
-                    SpriteItem newItemInSlot = new SpriteItem(itemId, itemQuantity, itemIndex,
+                    SpriteItem newItemInSlot = new SpriteItem(itemId,
+                        itemQuantity,
+                        itemIndex,
                         Inventories.Documented.getOrigin(inventoryId)
                     );
                     inventory.add(newItemInSlot);
@@ -156,4 +151,9 @@ public class BridgeServiceImpl implements BridgeService {
         return events;
     }
 
+    @Data
+    private static class SkillState {
+
+        private int experience = -1, baseLevel = -1, currentLevel = -1;
+    }
 }
