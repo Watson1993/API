@@ -78,7 +78,6 @@ public class BridgeServiceImpl implements BridgeService {
             return;
         }
         final var event = new SkillEvent(skill, SkillEvent.Type.EXPERIENCE_GAINED, value, old);
-        System.out.printf("%s: %s%n", skill.name(), value - old);
         bot.getEventDispatcher().dispatchLater(event);
     }
 
