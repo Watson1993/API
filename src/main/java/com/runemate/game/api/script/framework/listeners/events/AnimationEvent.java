@@ -1,39 +1,24 @@
 package com.runemate.game.api.script.framework.listeners.events;
 
 import com.runemate.game.api.hybrid.entities.details.*;
-import java.util.concurrent.*;
+import lombok.*;
 
-public class AnimationEvent implements Event {
-    private final Type type;
-    private final Callable<Animable> sourceLoader;
-    private final int animationId;
+@Value
+public class AnimationEvent implements EntityEvent {
 
-    public AnimationEvent(Type type, Callable<Animable> sourceLoader, int animationId) {
-        this.type = type;
-        this.sourceLoader = sourceLoader;
-        this.animationId = animationId;
+    EntityType entityType;
+    Animable source;
+    int animationId;
+
+    /**
+     * @deprecated use #getEntityType()
+     */
+    @Deprecated
+    public Type getType() {
+        return Type.valueOf(entityType.name());
     }
 
-    public Animable getSource() {
-        try {
-            return sourceLoader.call();
-        } catch (Exception e) {
-            throw new RuntimeException(e);
-        }
-    }
-
-    public int getAnimationId() {
-        return animationId;
-    }
-
-    @Override
-    public String toString() {
-        Animable source = getSource();
-        return "[" + type.name() + "] "
-            + (source instanceof Onymous ? ((Onymous) source).getName() : source)
-            + " has changed its animation to " + animationId;
-    }
-
+    @Deprecated
     public enum Type {
         NPC,
         PLAYER,

@@ -4,33 +4,32 @@ import com.runemate.game.api.hybrid.entities.details.*;
 import com.runemate.game.api.hybrid.local.hud.*;
 import lombok.*;
 
-@Getter
+@Value
 @ToString(onlyExplicitlyIncluded = true)
-@AllArgsConstructor
 public class MenuInteractionEvent implements Event {
 
     @ToString.Include(rank = 5)
-    private final int param1;
+    int param1;
     @ToString.Include(rank = 6)
-    private final int param2;
+    int param2;
     @ToString.Include(rank = 4)
-    private final int opcode;
+    int opcode;
     @ToString.Include(rank = 3)
-    private final long param0;
+    long param0;
     @ToString.Include(rank = 2)
-    private final String action;
+    String action;
     @ToString.Include(rank = 1)
-    private final String target;
+    String target;
     @ToString.Include(rank = 7)
-    private final int mouseX;
+    int mouseX;
     @ToString.Include(rank = 8)
-    private final int mouseY;
+    int mouseY;
 
     @Getter(lazy = true)
-    private final MenuItem.Type targetType = MenuItem.Type.getByOpcode(opcode);
+    MenuItem.Type targetType = MenuItem.Type.getByOpcode(opcode);
 
     @Getter(lazy = true)
-    private final Interactable targetEntity = getTargetType().resolve(opcode, param0, param1, param2);
+    Interactable targetEntity = getTargetType().resolve(opcode, param0, param1, param2);
 
     @Deprecated
     public MenuItem.Type getType() {
