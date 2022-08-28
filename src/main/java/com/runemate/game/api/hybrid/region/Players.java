@@ -1,5 +1,6 @@
 package com.runemate.game.api.hybrid.region;
 
+import com.runemate.client.game.open.*;
 import com.runemate.game.api.hybrid.entities.*;
 import com.runemate.game.api.hybrid.local.hud.*;
 import com.runemate.game.api.hybrid.queries.*;
@@ -55,6 +56,13 @@ public final class Players {
     @Nullable
     public static Player getLocal() {
         return OSRSPlayers.getLocal();
+    }
+
+    /**
+     * Gets the weight of the local player as it appears in-game
+     */
+    public static int getLocalPlayerWeight() {
+        return OpenPlayer.getWeight();
     }
 
     /**
