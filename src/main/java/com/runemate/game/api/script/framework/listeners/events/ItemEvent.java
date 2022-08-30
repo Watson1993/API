@@ -6,15 +6,15 @@ import lombok.*;
 @Value
 public class ItemEvent implements Event {
     SpriteItem item;
-    int change;
+    int quantityChange;
     @Getter(lazy = true)
     Type type = resolveType();
 
     private Type resolveType() {
-        if (change > 0) {
+        if (quantityChange > 0) {
             return Type.ADDITION;
         }
-        if (change < 0) {
+        if (quantityChange < 0) {
             return Type.REMOVAL;
         }
         return Type.UNKNOWN;
