@@ -20,6 +20,10 @@ public class ItemEvent implements Event {
         return Type.UNKNOWN;
     }
 
+    public int getQuantityChange() {
+        return Math.abs(quantityChange);
+    }
+
     public enum Type {
         ADDITION,
         REMOVAL,
