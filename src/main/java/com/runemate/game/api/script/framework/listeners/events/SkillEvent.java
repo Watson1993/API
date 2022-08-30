@@ -9,6 +9,7 @@ public class SkillEvent implements Event {
     Type type;
     int current;
     int previous;
+    @Getter(lazy = true)
     int change = calculateChange();
 
     private int calculateChange() {
