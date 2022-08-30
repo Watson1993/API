@@ -9,11 +9,13 @@ import com.runemate.game.cache.file.*;
 import java.io.*;
 import java.util.*;
 import java.util.concurrent.*;
+import java.util.function.*;
 import javax.annotation.*;
 
 public class Varbits {
     private static final VarbitLoader LOADER = new VarbitLoader();
     private static final Cache<Integer, Varbit> CACHE = CacheBuilder.newBuilder().expireAfterAccess(5, TimeUnit.MINUTES).build();
+    private static final Cache<Integer, List<Varbit>> VARP_CACHE = CacheBuilder.newBuilder().expireAfterAccess(5, TimeUnit.MINUTES).build();
 
     /**
      * Loads the Varbit with the specified id
@@ -42,7 +44,7 @@ public class Varbits {
     /**
      * Loads all the Varbits into a list.
      */
-    public static List<Varbit> loadAll() {
+    public static List<Varbit> loadAll(Predicate<Varbit> filter) {
         Js5IndexFile archive = JS5CacheController.getLargestJS5CacheController().getIndexFile(CacheIndex.CONFIGS.getId());
         if (archive != null) {
             Map<Integer, byte[]> entries = archive.getReferenceTable().load(ConfigType.VARBIT.getId());
@@ -50,10 +52,12 @@ public class Varbits {
                 ArrayList<Varbit> varbits = new ArrayList<>(entries.size());
                 for (Map.Entry<Integer, byte[]> entry : entries.entrySet()) {
                     try {
-                        CacheVarbit parsed =
-                            LOADER.form(ConfigType.VARBIT.getId(), entry.getKey(), entry.getValue());
+                        CacheVarbit parsed = LOADER.form(ConfigType.VARBIT.getId(), entry.getKey(), entry.getValue());
                         if (parsed != null) {
-                            varbits.add(new Varbit(entry.getKey(), parsed.typeId, parsed.varIndex, parsed.msb, parsed.lsb));
+                            final var varbit = new Varbit(entry.getKey(), parsed.typeId, parsed.varIndex, parsed.msb, parsed.lsb);
+                            if (filter == null || filter.test(varbit)) {
+                                varbits.add(varbit);
+                            }
                         }
                     } catch (final IOException ioe) {
                         ioe.printStackTrace();
@@ -65,5 +69,22 @@ public class Varbits {
             }
         }
         return Collections.emptyList();
+    }
+
+    public static List<Varbit> loadAll() {
+        return loadAll(null);
+    }
+
+    /**
+     * Gets all Varbits packed into the Varp at the passed index.
+     *
+     * @param index varp index
+     */
+    public static List<Varbit> forVarp(int index) {
+        try {
+            return VARP_CACHE.get(index, () -> loadAll(varbit -> varbit.getVarId() == index));
+        } catch (ExecutionException e) {
+            return Collections.emptyList();
+        }
     }
 }
