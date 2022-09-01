@@ -410,11 +410,7 @@ public class EventDispatcherImpl extends EventDispatcher {
 
     @Override
     public void createVarbitEvent(final int index, final int old, final int value) {
-        //see #createVarpEvent
-//        final var varbit = Varbits.load(index);
-//        if (varbit != null) {
-//            dispatchLater(new VarbitEvent(varbit, old, value));
-//        }
+        //handled by 'createVarpEvent'
     }
 
     @Override
