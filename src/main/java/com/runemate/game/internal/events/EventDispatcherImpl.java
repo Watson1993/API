@@ -410,10 +410,7 @@ public class EventDispatcherImpl extends EventDispatcher {
 
     @Override
     public void createVarbitEvent(final int index, final int old, final int value) {
-        final var varbit = Varbits.load(index);
-        if (varbit != null) {
-            dispatchLater(new VarbitEvent(varbit, old, value));
-        }
+        //handled by 'createVarpEvent'
     }
 
     @Override
@@ -429,6 +426,13 @@ public class EventDispatcherImpl extends EventDispatcher {
     @Override
     public void createVarpEvent(final int index, final int old, final int value) {
         dispatchLater(new VarpEvent(Varps.getAt(index), old, value));
+        Varbits.forVarp(index).forEach(varbit -> {
+            final var oldValue = varbit.getValue(old);
+            final var newValue = varbit.getValue(value);
+            if (oldValue != newValue) {
+                dispatchLater(new VarbitEvent(varbit, oldValue, newValue));
+            }
+        });
     }
 
     @Override

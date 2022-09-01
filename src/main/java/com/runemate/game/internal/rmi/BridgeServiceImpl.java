@@ -16,7 +16,6 @@ import org.jetbrains.annotations.*;
 public class BridgeServiceImpl implements BridgeService {
 
     private final Map<Integer, List<SpriteItem>> itemState = new ConcurrentHashMap<>();
-//    private final Map<Skill, SkillState> skills = new ConcurrentHashMap<>();
 
     private final AbstractBot bot;
 
@@ -41,23 +40,6 @@ public class BridgeServiceImpl implements BridgeService {
 
     @Override
     public void initSkills() {
-//        if (skills.size() == 0) {
-//            int[] experiences = Skills.getExperiences();
-//            for (int skillIndex = 0; skillIndex < experiences.length; skillIndex++) {
-//                Skill skill = Skills.getByIndex(skillIndex);
-//                if (skill == null) {
-//                    bot.getLogger().warn("Unable to initialize the state of a skill at index " + skillIndex);
-//                    continue;
-//                }
-//                int experience = experiences[skillIndex];
-//                int baseLevel = Skills.getLevelAtExperience(skill, experience);
-//                final var state = new SkillState();
-//                state.setLevel(baseLevel);
-//                state.setExperience(experience);
-//                state.setCurrentLevel(baseLevel);
-//                skills.put(skill, state);
-//            }
-//        }
 
     }
 
@@ -72,23 +54,23 @@ public class BridgeServiceImpl implements BridgeService {
     }
 
     @Override
-    public void onExperienceUpdated(final int index, final int old, final int value) {
+    public void onExperienceUpdated(final int index, final int previous, final int current) {
         final var skill = Skills.getByIndex(index);
-        if (skill == null || old == -1 || value - old == 0) {
+        if (skill == null || previous == -1 || current - previous == 0) {
             return;
         }
-        final var event = new SkillEvent(skill, SkillEvent.Type.EXPERIENCE_GAINED, value, old);
-        bot.getEventDispatcher().dispatchLater(event);
+        bot.getEventDispatcher().dispatchLater(new SkillEvent(skill, SkillEvent.Type.EXPERIENCE_GAINED, current, previous));
+
+        final var previousLevel = Skills.getLevelAtExperience(skill, previous);
+        final var currentLevel = Skills.getLevelAtExperience(skill, current);
+        if (currentLevel > previousLevel) {
+            bot.getEventDispatcher().dispatchLater(new SkillEvent(skill, SkillEvent.Type.LEVEL_GAINED, previousLevel, currentLevel));
+        }
     }
 
     @Override
     public void onLevelUpdated(final int index, final int old, final int value) {
-        final var skill = Skills.getByIndex(index);
-        if (skill == null || old == -1 || value - old == 0) {
-            return;
-        }
-        final var event = new SkillEvent(skill, SkillEvent.Type.LEVEL_GAINED, value, old);
-        bot.getEventDispatcher().dispatchLater(event);
+        //handled by onExperienceUpdated
     }
 
     @Override
