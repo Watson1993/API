@@ -67,7 +67,9 @@ public final class OSRSGroundItem extends OSRSEntity implements GroundItem {
         if (Magic.getSelected() == null && Inventory.getSelectedItem() == null) {
             final var definition = getDefinition();
             if (definition != null) {
-                return interact(action, Regex.getPatternForExactString(definition.getName()));
+                //On RuneLite the GroundItem plugin will append then quantity, so we should match the start of the string
+                //e.g. "Iron arrows" vs "Iron Arrows (14)"
+                return interact(action, Regex.getPatternForStartsWith(definition.getName()));
             }
         }
         return super.interact(action);
@@ -97,12 +99,8 @@ public final class OSRSGroundItem extends OSRSEntity implements GroundItem {
                 if (modelId >= 0) {
                     CacheModel component = CacheModel.load(def.getGroundModelId());
                     if (component != null) {
-                        CompositeCacheModel model = new CompositeCacheModel(this, heightOffset,
-                            Collections.singletonList(component)
-                        );
-                        model.setScale(def.getModelXScale(), def.getModelYScale(),
-                            def.getModelZScale()
-                        );
+                        CompositeCacheModel model = new CompositeCacheModel(this, heightOffset, Collections.singletonList(component));
+                        model.setScale(def.getModelXScale(), def.getModelYScale(), def.getModelZScale());
                         return cacheModel = model;
                     }
                 }
@@ -120,9 +118,7 @@ public final class OSRSGroundItem extends OSRSEntity implements GroundItem {
     public Coordinate.HighPrecision getHighPrecisionPosition(Coordinate regionBase) {
         final Coordinate base = getPosition(regionBase);
         if (base != null) {
-            return new Coordinate.HighPrecision((base.getX() << 7) + 64, (base.getY() << 7) + 64,
-                base.getPlane()
-            );
+            return new Coordinate.HighPrecision((base.getX() << 7) + 64, (base.getY() << 7) + 64, base.getPlane());
         }
         return null;
     }
@@ -154,9 +150,6 @@ public final class OSRSGroundItem extends OSRSEntity implements GroundItem {
         if (quantity != 1) {
             wip += " x " + quantity;
         }
-        return wip + " ["
-            + position.getX() + ", "
-            + position.getY() + ", "
-            + position.getPlane() + ']';
+        return wip + " [" + position.getX() + ", " + position.getY() + ", " + position.getPlane() + ']';
     }
 }
