@@ -57,6 +57,20 @@ public final class Regex {
     }
 
     /**
+     * Gets a regex pattern object that will match strings that are exactly the given string
+     *
+     * @param string a regular string of text
+     * @param optionalQuantifier whether this string should also match quantified strings e.g. Jug of water (14)
+     * @return a Pattern object
+     */
+    public Pattern getPatternForExactString(final String string, boolean optionalQuantifier) {
+        if (!optionalQuantifier) {
+            return getPatternForExactString(string);
+        }
+        return get(EQ, string, () -> Pattern.compile('^' + escapeSpecialCharacters(string) + "( \\(\\d+\\))?" + '$'));
+    }
+
+    /**
      * Gets a regex pattern object that will match strings that start with the given string
      *
      * @param string a regular string of text

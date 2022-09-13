@@ -67,9 +67,9 @@ public final class OSRSGroundItem extends OSRSEntity implements GroundItem {
         if (Magic.getSelected() == null && Inventory.getSelectedItem() == null) {
             final var definition = getDefinition();
             if (definition != null) {
-                //On RuneLite the GroundItem plugin will append then quantity, so we should match the start of the string
+                //On RuneLite the GroundItem plugin will append then quantity, so we should optionally match against "$name ($quantity)"
                 //e.g. "Iron arrows" vs "Iron Arrows (14)"
-                return interact(action, Regex.getPatternForStartsWith(definition.getName()));
+                return interact(action, Regex.getPatternForExactString(definition.getName(), true));
             }
         }
         return super.interact(action);
