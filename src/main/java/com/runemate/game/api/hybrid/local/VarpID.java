@@ -236,4 +236,13 @@ public enum VarpID {
     LAST_MINIGAME_TELEPORT(888),
     ;
     private final int id;
+
+    public static VarpID byId(int id) {
+        for (final var value : values()) {
+            if (value.id == id) {
+                return value;
+            }
+        }
+        return null;
+    }
 }
