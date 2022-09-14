@@ -52,12 +52,12 @@ public class CacheQuestDefinition implements QuestDefinition {
             throw new IllegalStateException("'row' should have at least 36 values");
         }
 
-        setId((int) readFirst(values, 0, -1));
+        setId((int) readFirst(values, ColumnID.ID, -1));
         setRowId(row.getId());
-        setSortName((String) readFirst(values, 1, null));
-        setDisplayName((String) readFirst(values, 2, null));
+        setSortName((String) readFirst(values, ColumnID.SORT_NAME, null));
+        setDisplayName((String) readFirst(values, ColumnID.NAME, null));
 
-        var type = (int) readFirst(values, 4, -1);
+        var type = (int) readFirst(values, ColumnID.TYPE, -1);
         if (type != -1) {
             for (Type t : Type.values()) {
                 if (t.getId() == type) {
@@ -67,9 +67,9 @@ public class CacheQuestDefinition implements QuestDefinition {
             }
         }
 
-        setMembers((int) readFirst(values, 5, 0) == 1);
+        setMembers((int) readFirst(values, ColumnID.MEMBERS, 0) == 1);
 
-        var difficulty = (int) readFirst(values, 6, -1);
+        var difficulty = (int) readFirst(values, ColumnID.DIFFICULTY, -1);
         if (difficulty != -1) {
             for (Difficulty d : Difficulty.values()) {
                 if (d.getId() == difficulty) {
@@ -79,7 +79,7 @@ public class CacheQuestDefinition implements QuestDefinition {
             }
         }
 
-        var length = (int) readFirst(values, 7, -1);
+        var length = (int) readFirst(values, ColumnID.LENGTH, -1);
         if (length != -1) {
             for (Length l : Length.values()) {
                 if (l.getId() == length) {
@@ -89,9 +89,9 @@ public class CacheQuestDefinition implements QuestDefinition {
             }
         }
 
-        setReleaseYear((int) readFirst(values, 9, -1));
+        setReleaseYear((int) readFirst(values, ColumnID.YEAR, -1));
 
-        var pos = (int) readFirst(values, 12, -1);
+        var pos = (int) readFirst(values, ColumnID.STARTPOS, -1);
         if (pos != -1) {
             //x/y are inverted here, so we can't use Coordinate(int) constructor
             var y = pos & 0x3fff;
@@ -100,43 +100,84 @@ public class CacheQuestDefinition implements QuestDefinition {
             setStartPosition(new Coordinate(x, y, z));
         }
 
-        setRewardPoints((int) readFirst(values, 14, 0));
+        setRewardPoints((int) readFirst(values, ColumnID.POINTS, 0));
 
-        if (values[15] != null) {
-            for (int i = 0; i < values[15].length; i++) {
-                progressionStatus.add((int) values[15][i]);
-            }
+        for (final var status : readAll(values, ColumnID.STATUS_PROGRESS)) {
+            progressionStatus.add((int) status);
         }
 
-        setCompletionStatus((int) readFirst(values, 16, -1));
+        setCompletionStatus((int) readFirst(values, ColumnID.STATUS_COMPLETE, -1));
 
-        if (values[20] != null) {
-            for (int i = 0; i < values[20].length; i += 2) {
-                var req = new SkillRequirement(Skills.getByIndex((int) values[20][i]), (int) values[20][i + 1]);
-                skillRequirements.add(req);
-            }
+        final var statRequirements = readAll(values, ColumnID.STAT_REQ);
+        for (int i = 0; i < statRequirements.size(); i += 2) {
+            var req = new SkillRequirement(Skills.getByIndex((int) statRequirements.get(i)), (int) statRequirements.get(i + 1));
+            skillRequirements.add(req);
         }
 
-        if (values[21] != null) {
-            for (int i = 0; i < values[21].length; i += 2) {
-                var req = new SkillRequirement(Skills.getByIndex((int) values[21][i]), (int) values[21][i + 1]);
-                skillRecommendations.add(req);
-            }
+        final var statRecommendations = readAll(values, ColumnID.STAT_REC);
+        for (int i = 0; i < statRecommendations.size(); i += 2) {
+            var req = new SkillRequirement(Skills.getByIndex((int) statRecommendations.get(i)), (int) statRecommendations.get(i + 1));
+            skillRequirements.add(req);
         }
 
-        if (values[22] != null) {
-            for (int i = 0; i < values[22].length; i++) {
-                var req = new QuestRequirement(QuestDefinitions.loadByCacheId((int) values[22][i]));
-                questRequirements.add(req);
-            }
+        for (final var quest : readAll(values, ColumnID.QUEST_REQ)) {
+            final var req = new QuestRequirement(QuestDefinitions.loadByCacheId((int) quest));
+            questRequirements.add(req);
         }
 
-        setQuestPointRequirement((int) readFirst(values, 23, 0));
-        setCombatLevelRequirement((int) readFirst(values, 24, 0));
-        setCombatLevelRecommended((int) readFirst(values, 25, 0));
+        setQuestPointRequirement((int) readFirst(values, ColumnID.POINT_REQ, 0));
+        setCombatLevelRequirement((int) readFirst(values, ColumnID.COMBAT_REQ, 0));
+        setCombatLevelRecommended((int) readFirst(values, ColumnID.COMBAT_REC, 0));
     }
 
     private Object readFirst(Object[][] arr, int index, Object def) {
         return arr[index] == null ? def : arr[index][0];
+    }
+
+    private List<Object> readAll(Object[][] arr, int index) {
+        if (arr[index] != null && arr[index].length > 0) {
+            return Arrays.asList(arr[index]);
+        }
+        return Collections.emptyList();
+    }
+
+    private interface ColumnID {
+        int ID = 0;
+        int NAME = 1;
+        int SORT_NAME = 2;
+        int AUTO_DISABLE = 3;
+        int TYPE = 4;
+        int MEMBERS = 5;
+        int DIFFICULTY = 6;
+        int LENGTH = 7;
+        int LOCATION = 8;
+        int YEAR = 9;
+        int UNKNOWN_10 = 10;
+        int UNKNOWN_11 = 11;
+        int UNKNOWN_12 = 12;
+        int STARTPOS = 13;
+        int MAPICON = 14;
+        int POINTS = 15;
+        int STATUS_PROGRESS = 16;
+        int STATUS_COMPLETE = 17;
+        int UNKNOWN_18 = 18;
+        int MAINQUEST = 19;
+        int UNKNOWN_20 = 20;
+        int STAT_REQ = 21;
+        int STAT_REC = 22;
+        int QUEST_REQ = 23;
+        int POINT_REQ = 24;
+        int COMBAT_REQ = 25;
+        int COMBAT_REC = 26;
+        int UNKNOWN_27 = 27;
+        int UNKNOWN_28 = 28;
+        int SPEEDRUNNING_MODE = 29;
+        int SPEEDRUNNING_BRONZE = 30;
+        int SPEEDRUNNING_SILVER = 31;
+        int SPEEDRUNNING_GOLD = 32;
+        int SPEEDRUNNING_PLATINUM = 33;
+        int SPEEDRUNNING_INV = 34;
+        int SPEEDRUNNING_WORN = 35;
+        int SPEEDRUNNING_BANK = 36;
     }
 }

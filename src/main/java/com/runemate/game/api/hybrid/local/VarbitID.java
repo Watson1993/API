@@ -767,4 +767,13 @@ public enum VarbitID {
     BOSS_HEALTH_OVERLAY(12389);;
 
     private final int id;
+
+    public static VarbitID byId(int id) {
+        for (final var value : values()) {
+            if (value.id == id) {
+                return value;
+            }
+        }
+        return null;
+    }
 }
