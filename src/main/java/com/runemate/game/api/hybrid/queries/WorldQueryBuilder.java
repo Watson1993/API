@@ -16,10 +16,10 @@ public class WorldQueryBuilder extends QueryBuilder<WorldOverview, WorldQueryBui
     private Boolean lastManStanding;
     private Boolean castleWars;
 
-    private boolean tournament = false;
-    private boolean pvp = false;
-    private boolean deadman = false;
-    private boolean pvpArena = false;
+    private boolean tournament;
+    private boolean pvp;
+    private boolean deadman;
+    private boolean pvpArena;
 
     private List<String> activities;
     private Integer minPopulation, maxPopulation;
