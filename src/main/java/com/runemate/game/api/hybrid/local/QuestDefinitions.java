@@ -63,8 +63,8 @@ public class QuestDefinitions {
             def.decode(row);
             return def;
         } catch (Exception e) {
-            Environment.getLogger().warn("Error occurred when decoding QuestDefinition for row " + row.getId());
             e.printStackTrace();
+            Environment.getLogger().warn("Error occurred when decoding QuestDefinition for row " + row.getId());
         }
         return null;
     }
