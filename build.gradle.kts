@@ -31,7 +31,7 @@ val runemate by configurations.creating {
 
 dependencies {
     compileOnly(kotlin("stdlib"))
-    runemate("com.runemate:runemate-client:3.3.0.0:all")
+    runemate("com.runemate:runemate-client:3.3.2.0:all")
     implementation("org.json:json:20211205")
     implementation("org.jblas:jblas:1.2.5")
 
