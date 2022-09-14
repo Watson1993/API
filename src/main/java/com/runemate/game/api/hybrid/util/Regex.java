@@ -1,22 +1,49 @@
 package com.runemate.game.api.hybrid.util;
 
+import static java.util.concurrent.TimeUnit.*;
+
 import com.google.common.cache.*;
 import java.util.*;
 import java.util.concurrent.*;
 import java.util.regex.*;
+import lombok.experimental.*;
 
+@UtilityClass
 public final class Regex {
-    private static final Cache<String, Pattern> EQUALS_CACHE =
-        CacheBuilder.newBuilder().softValues().expireAfterAccess(10, TimeUnit.MINUTES).build();
-    private static final Cache<String, Pattern> EQUALS_MULTIPLE_CACHE =
-        CacheBuilder.newBuilder().softValues().expireAfterAccess(10, TimeUnit.MINUTES).build();
-    private static final Cache<String, Pattern> CONTAINS_CACHE =
-        CacheBuilder.newBuilder().softValues().expireAfterAccess(10, TimeUnit.MINUTES).build();
-    private static final Cache<String, Pattern> OTHER_CACHE =
-        CacheBuilder.newBuilder().softValues().expireAfterAccess(10, TimeUnit.MINUTES).build();
-    private static final Pattern NULL_PATTERN = Pattern.compile("");
 
-    private Regex() {
+    private final String EQ = "=>";
+    private final String CONTAINS = "*>";
+    private final String ENDS = "$>";
+    private final String STARTS = "^>";
+    private final String MULTI = "+>";
+
+    private final char[] SPECIAL = { '(', ')', '^', '$', '.', '*', '?', '|', '[', ']', '{', '}' };
+
+    private final Cache<String, Pattern> CACHE = CacheBuilder.newBuilder().softValues().expireAfterAccess(10, MINUTES).build();
+    private final Pattern NULL_PATTERN = Pattern.compile("");
+
+    /**
+     * Returns (or loads) a value from the pattern cache.
+     *
+     * @param prefix    partition used to store similar patterns with different goals
+     * @param regex     regex that will be used to compile the pattern, also used as part of the key
+     * @param loader    used to load the missing value into the cache should it not already exist
+     */
+    private Pattern get(final String prefix, final String regex, final Callable<Pattern> loader) {
+        if (regex == null) {
+            return NULL_PATTERN;
+        }
+        try {
+            return CACHE.get(prefix + regex, loader);
+        } catch (ExecutionException e) {
+            return NULL_PATTERN;
+        }
+    }
+
+    private String escapeSpecialCharacters(String string) {
+        for (final char special : SPECIAL)
+            string = string.replace(String.valueOf(special), "\\" + special);
+        return string;
     }
 
     /**
@@ -25,85 +52,84 @@ public final class Regex {
      * @param string a regular string of text
      * @return a Pattern object
      */
-    public static Pattern getPatternForExactString(final String string) {
-        if (string == null) {
-            return NULL_PATTERN;
-        }
-        Pattern pattern = EQUALS_CACHE.getIfPresent(string);
-        if (pattern != null) {
-            return pattern;
-        }
-        EQUALS_CACHE.put(
-            string,
-            pattern = Pattern.compile('^' + escapeSpecialCharacters(string) + '$')
-        );
-        return pattern;
+    public Pattern getPatternForExactString(final String string) {
+        return get(EQ, string, () -> Pattern.compile('^' + escapeSpecialCharacters(string) + '$'));
     }
 
-    // TODO better name
-    private static String escapeSpecialCharacters(final String string) {
-        StringBuilder escaped_string = new StringBuilder();
-        for (char c : string.toCharArray()) {
-            if (c == '(' || c == ')' || c == '^' || c == '$' || c == '.' || c == '*' || c == '?' ||
-                c == '|' || c == '[' || c == '{' || c == '+') {
-                escaped_string.append('\\');
-            }
-            escaped_string.append(c);
+    /**
+     * Gets a regex pattern object that will match strings that are exactly the given string
+     *
+     * @param string a regular string of text
+     * @param optionalQuantifier whether this string should also match quantified strings e.g. Jug of water (14)
+     * @return a Pattern object
+     */
+    public Pattern getPatternForExactString(final String string, boolean optionalQuantifier) {
+        if (!optionalQuantifier) {
+            return getPatternForExactString(string);
         }
-        return escaped_string.toString();
+        return get(EQ, string, () -> Pattern.compile('^' + escapeSpecialCharacters(string) + "( \\(\\d+\\))?" + '$'));
     }
 
-    public static Pattern getPatternForContainsString(final String string) {
-        if (string == null) {
-            return NULL_PATTERN;
-        }
-        Pattern pattern = CONTAINS_CACHE.getIfPresent(string);
-        if (pattern != null) {
-            return pattern;
-        }
-        CONTAINS_CACHE.put(
-            string,
-            pattern = Pattern.compile(".*" + escapeSpecialCharacters(string) + ".*")
-        );
-        return pattern;
+    /**
+     * Gets a regex pattern object that will match strings that start with the given string
+     *
+     * @param string a regular string of text
+     * @return a Pattern object
+     */
+    public Pattern getPatternForStartsWith(final String string) {
+        return get(STARTS, string, () -> Pattern.compile('^' + escapeSpecialCharacters(string)));
     }
 
-    public static Pattern getPatternForExactStrings(final String... strings) {
-        StringBuilder pattern_builder = new StringBuilder().append('^');
-        boolean first = true;
-        for (String s : strings) {
-            if (first) {
-                first = false;
-            } else {
-                pattern_builder.append('|');
-            }
-            pattern_builder.append(escapeSpecialCharacters(s));
-        }
-        String regex = pattern_builder.append('$').toString();
-        Pattern pattern = EQUALS_MULTIPLE_CACHE.getIfPresent(regex);
-        if (pattern != null) {
-            return pattern;
-        }
-        pattern = Pattern.compile(regex);
-        EQUALS_MULTIPLE_CACHE.put(regex, pattern);
-        return pattern;
+    /**
+     * Gets a regex pattern object that will match strings that end with the given string
+     *
+     * @param string a regular string of text
+     * @return a Pattern object
+     */
+    public Pattern getPatternForEndsWith(final String string) {
+        return get(ENDS, string, () -> Pattern.compile(escapeSpecialCharacters(string) + '$'));
     }
 
-    public static Pattern getPatternContainingOneOf(final String... strings) {
-        StringBuilder pattern_builder = new StringBuilder().append('^');
-        boolean first = true;
-        for (String s : strings) {
-            if (first) {
-                first = false;
-            } else {
-                pattern_builder.append('|');
-            }
-            pattern_builder.append(".*").append(escapeSpecialCharacters(s)).append(".*");
-        }
-        return Pattern.compile(pattern_builder.append('$').toString());
+    /**
+     * Gets a regex pattern object that will match strings that contains the given string
+     *
+     * @param string a regular string of text
+     * @return a Pattern object
+     */
+    public Pattern getPatternForContainsString(final String string) {
+        return get(CONTAINS, string, () -> Pattern.compile(".*" + escapeSpecialCharacters(string) + ".*"));
     }
 
-    public static List<Pattern> getPatternsForExactStrings(final String... strings) {
+
+    /**
+     * Gets a regex pattern object that will match strings that equal any of the given strings
+     *
+     * @param strings one or more regular strings of text
+     * @return a Pattern object
+     */
+    public Pattern getPatternForExactStrings(final String... strings) {
+        final var joiner = new StringJoiner("|", "^", "$");
+        for (final var string : strings) {
+            joiner.add(escapeSpecialCharacters(string));
+        }
+        return get(MULTI, joiner.toString(), () -> Pattern.compile(joiner.toString()));
+    }
+
+    /**
+     * Gets a regex pattern object that will match strings that contain any of the given strings
+     *
+     * @param strings one or more regular strings of text
+     * @return a Pattern object
+     */
+    public Pattern getPatternContainingOneOf(final String... strings) {
+        final var joiner = new StringJoiner("|", "^", "$");
+        for (final var string : strings) {
+            joiner.add(".*" + escapeSpecialCharacters(string) + ".*");
+        }
+        return get(MULTI, joiner.toString(), () -> Pattern.compile(joiner.toString()));
+    }
+
+    public List<Pattern> getPatternsForExactStrings(final String... strings) {
         List<Pattern> list = new ArrayList<>(strings.length);
         for (String string : strings) {
             list.add(getPatternForExactString(string));
@@ -111,7 +137,7 @@ public final class Regex {
         return list;
     }
 
-    public static List<Pattern> getPatternsForContainsStrings(final String... strings) {
+    public List<Pattern> getPatternsForContainsStrings(final String... strings) {
         List<Pattern> list = new ArrayList<>(strings.length);
         for (String string : strings) {
             list.add(getPatternForContainsString(string));
@@ -125,13 +151,7 @@ public final class Regex {
      * @param regex a valid regex pattern
      * @return a Pattern compiled from the regex or retrieved from the cache of previously requested Patterns.
      */
-    public static Pattern getPattern(String regex) {
-        Pattern pattern = OTHER_CACHE.getIfPresent(regex);
-        if (pattern != null) {
-            return pattern;
-        }
-        pattern = Pattern.compile(regex);
-        OTHER_CACHE.put(regex, pattern);
-        return pattern;
+    public Pattern getPattern(String regex) {
+        return get("", regex, () -> Pattern.compile(regex));
     }
 }
