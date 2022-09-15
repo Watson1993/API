@@ -17,7 +17,7 @@ public final class Regex {
     private final String STARTS = "^>";
     private final String MULTI = "+>";
 
-    private final char[] SPECIAL = { '(', ')', '^', '$', '.', '*', '?', '|', '[', ']', '{', '}' };
+    private final char[] SPECIAL = { '(', ')', '^', '$', '.', '*', '?', '|', '[', ']', '{', '}', '+', '\\' };
 
     private final Cache<String, Pattern> CACHE = CacheBuilder.newBuilder().softValues().expireAfterAccess(10, MINUTES).build();
     private final Pattern NULL_PATTERN = Pattern.compile("");
