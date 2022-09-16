@@ -17,7 +17,8 @@ public final class Regex {
     private final String STARTS = "^>";
     private final String MULTI = "+>";
 
-    private final char[] SPECIAL = { '(', ')', '^', '$', '.', '*', '?', '|', '[', ']', '{', '}', '+', '\\' };
+    //Backslash must be escaped first, otherwise it will escape the other special characters' backslashes
+    private final char[] SPECIAL = { '\\', '(', ')', '^', '$', '.', '*', '?', '|', '[', ']', '{', '}', '+' };
 
     private final Cache<String, Pattern> CACHE = CacheBuilder.newBuilder().softValues().expireAfterAccess(10, MINUTES).build();
     private final Pattern NULL_PATTERN = Pattern.compile("");
@@ -25,9 +26,9 @@ public final class Regex {
     /**
      * Returns (or loads) a value from the pattern cache.
      *
-     * @param prefix    partition used to store similar patterns with different goals
-     * @param regex     regex that will be used to compile the pattern, also used as part of the key
-     * @param loader    used to load the missing value into the cache should it not already exist
+     * @param prefix partition used to store similar patterns with different goals
+     * @param regex  regex that will be used to compile the pattern, also used as part of the key
+     * @param loader used to load the missing value into the cache should it not already exist
      */
     private Pattern get(final String prefix, final String regex, final Callable<Pattern> loader) {
         if (regex == null) {
@@ -41,8 +42,9 @@ public final class Regex {
     }
 
     private String escapeSpecialCharacters(String string) {
-        for (final char special : SPECIAL)
+        for (final char special : SPECIAL) {
             string = string.replace(String.valueOf(special), "\\" + special);
+        }
         return string;
     }
 
@@ -59,7 +61,7 @@ public final class Regex {
     /**
      * Gets a regex pattern object that will match strings that are exactly the given string
      *
-     * @param string a regular string of text
+     * @param string             a regular string of text
      * @param optionalQuantifier whether this string should also match quantified strings e.g. Jug of water (14)
      * @return a Pattern object
      */
