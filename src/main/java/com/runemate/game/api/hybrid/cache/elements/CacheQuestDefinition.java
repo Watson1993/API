@@ -143,8 +143,8 @@ public class CacheQuestDefinition implements QuestDefinition {
 
     private interface ColumnID {
         int ID = 0;
-        int NAME = 1;
-        int SORT_NAME = 2;
+        int SORT_NAME = 1;
+        int NAME = 2;
         int AUTO_DISABLE = 3;
         int TYPE = 4;
         int MEMBERS = 5;
