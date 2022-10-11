@@ -213,6 +213,8 @@ public class CacheItemDefinition extends IncrementallyDecodedItem {
                 stream.readUnsignedShort();
             } else if (opcode == 65) {
                 this.stockMarket = true;
+            } else if (opcode == 75) {
+                stream.readShort();
             } else if (opcode == 78) {
                 if (osrs) {
                     this.thirdEquippedMaleModelId = stream.readUnsignedShort();
@@ -351,7 +353,7 @@ public class CacheItemDefinition extends IncrementallyDecodedItem {
                     ));
                 }
             } else {
-                throw new DecodingException(-1);
+                throw new DecodingException(opcode);
             }
         }
     }
