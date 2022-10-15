@@ -372,13 +372,24 @@ public final class OSRSLoginHandler extends GameEventHandler {
                             "[Login handler] Standing in members area, selecting members world");
                         setNewWorld(false, true);
                     }
-                } else if (loginState == 12) {
-                    GameEvents.LoginManager.getFailedLoginHandler()
-                        .handle(GameEvents.LoginManager.Fail.PERMANENT_BAN, ++fails);
-                    logger.severe("[Login handler] Your account has been disabled");
-                    GameEventControllerImpl.displayTrayNotification(this,
-                        "\"Your account has been disabled\"", TrayIcon.MessageType.NONE
-                    );
+                } else if (loginState == 14) {
+                    final String response =
+                        OSRSRunescape.getServerResponseMessage().replace("\n", " ");
+                    if (response.contains("serious rule breaking")) {
+                        GameEvents.LoginManager.getFailedLoginHandler()
+                            .handle(GameEvents.LoginManager.Fail.BAN, ++fails);
+                        logger.severe("[Login handler] Your account has been temporarily or permanently banned");
+                        GameEventControllerImpl.displayTrayNotification(this,
+                            "\"Your account has been temporarily or permanently banned\"", TrayIcon.MessageType.NONE
+                        );
+                    } else if (response.contains("suspect it has been stolen")) {
+                        GameEvents.LoginManager.getFailedLoginHandler()
+                            .handle(GameEvents.LoginManager.Fail.SUSPECTED_STOLEN, ++fails);
+                        logger.severe("[Login handler] Your account has been disabled due to being suspected stolen");
+                        GameEventControllerImpl.displayTrayNotification(this,
+                            "\"Your account has been disabled due to being suspected stolen\"", TrayIcon.MessageType.NONE
+                        );
+                    }
                 } else if (loginState == 24) {
                     GameEvents.LoginManager.getFailedLoginHandler()
                         .handle(GameEvents.LoginManager.Fail.DISCONNECTED_FROM_SERVER);
