@@ -318,8 +318,7 @@ public final class GameEvents {
         public enum Fail {
             JAG_BLOCKED("Login blocked: Blocked by JAG"),
             AUTHENTICATOR("Login blocked: Authenticator required"),
-            TEMPORARY_BAN("Login blocked: Account temporary ban"),
-            PERMANENT_BAN("Login blocked: Account permanent ban"),
+            BAN("Login blocked: Account temporary or permanent ban"),
             GENERIC("Login failed: Too many failed attempts", 3),
             SESSION_ENDED("Session Ended"),
             CONNECTION_ERROR("Login blocked: Couldn't connect to server", 4),
