@@ -1,8 +1,6 @@
 package com.runemate.game.api.hybrid.local;
 
-import com.google.common.cache.*;
 import com.runemate.client.game.open.*;
-import com.runemate.game.api.hybrid.*;
 import com.runemate.game.api.hybrid.entities.attributes.*;
 import com.runemate.game.api.script.annotations.*;
 import com.runemate.game.api.script.exceptions.*;
@@ -404,6 +402,9 @@ public interface Quest {
         public Status getStatus() {
             //TODO Cache by AbstactBot/alias
             final int progress = getVarProgress();
+            if (progress == 0) {
+                return Status.NOT_STARTED;
+            }
             if (progress != -1) {
                 final QuestDefinition definition = getDefinition();
                 if (definition == null) {
@@ -416,6 +417,8 @@ public interface Quest {
                     if (progressValue != -1) {
                         return progress <= progressValue ? Status.NOT_STARTED : Status.IN_PROGRESS;
                     }
+                } else if (definition.getCompletionStatus() != -1 && progress >= definition.getCompletionStatus()) {
+                    return Status.COMPLETE;
                 }
             }
             final Integer state = CS2ScriptExecutor.getQuestStatus(cacheRowId);

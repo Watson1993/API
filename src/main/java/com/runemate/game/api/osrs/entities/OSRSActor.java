@@ -103,10 +103,10 @@ abstract class OSRSActor extends OSRSEntity implements Actor {
     public final Actor getTarget() {
         final int index = actor().getTargetIndex();
         if (index != -1) {
-            if (index < 0x8000) {
+            if (index < 0x10000) {
                 return OSRSNpcs.getByIndex(index);
             } else {
-                return OSRSPlayers.getAt(index - 0x8000);
+                return OSRSPlayers.getAt(index - 0x10000);
             }
         }
         return null;

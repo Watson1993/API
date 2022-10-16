@@ -40,7 +40,7 @@ public class QuestDefinitions {
      * @return
      */
     public static List<QuestDefinition> loadAll(final Predicate<QuestDefinition> filter) {
-        var stream = getRowIdMapping().values().parallelStream()
+        var stream = getRowIdMapping().values().stream()
             .map(DBRows::load)
             .filter(Objects::nonNull)
             .map(QuestDefinitions::createDefinition)
