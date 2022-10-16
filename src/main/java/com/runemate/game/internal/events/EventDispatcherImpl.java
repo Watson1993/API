@@ -1,6 +1,5 @@
 package com.runemate.game.internal.events;
 
-import com.google.common.util.concurrent.*;
 import com.runemate.client.framework.open.*;
 import com.runemate.client.game.open.*;
 import com.runemate.game.api.hybrid.entities.*;
@@ -28,10 +27,6 @@ import org.jetbrains.annotations.*;
 public class EventDispatcherImpl extends EventDispatcher {
 
     private final HashSet<Class<? extends EventListener>> using = new HashSet<>();
-    private final ScheduledExecutorService pool = Executors.newScheduledThreadPool(3,
-        new ThreadFactoryBuilder().setPriority(Thread.MIN_PRIORITY + 1).setDaemon(true).build()
-    );
-    private final List<EventListener> listeners = new CopyOnWriteArrayList<>();
     private final AbstractBot bot;
 
     public EventDispatcherImpl(AbstractBot bot) {
@@ -334,7 +329,9 @@ public class EventDispatcherImpl extends EventDispatcher {
         final var entityType = EntityEvent.resolveType(type);
         final Actor actor = createActor(entityType, actorUid);
         if (actor == null) //Shouldn't happen but just to be safe
+        {
             return;
+        }
         final Coordinate deathPos = actor.getPosition();
         final Area.Rectangular deathArea = actor.getArea();
         dispatchLater(new DeathEvent(entityType, actor, deathPos, deathArea, gameCycle));
@@ -404,7 +401,7 @@ public class EventDispatcherImpl extends EventDispatcher {
 
     @Override
     public void createServerTickEvent() {
-        bot.getEventDispatcher().dispatchLater(new EngineEvent(EngineEvent.Type.SERVER_TICK));
+        dispatchLater(new EngineEvent(EngineEvent.Type.SERVER_TICK));
     }
 
     @Override
@@ -457,5 +454,17 @@ public class EventDispatcherImpl extends EventDispatcher {
             return new OSRSNpc(uid);
         }
         return null;
+    }
+
+    @Nullable
+    private static Actor getCharacterTarget(int targetIndex) {
+        if (targetIndex == -1) {
+            return null;
+        }
+        if (targetIndex < 0x8000) {
+            return OSRSNpcs.getByIndex(targetIndex);
+        } else {
+            return OSRSPlayers.getAt(targetIndex - 0x8000);
+        }
     }
 }
