@@ -291,6 +291,6 @@ public class DialogItemTeleportVertex extends ItemTeleportVertex
                         shouldClickContinue() && ChatDialog.getContinue() != null, 2000, 3000);
             }
         }
-        return Execution.delay(delay_length) && success;
+        return Execution.delay(Math.max(delay_length, 0)) && success;
     }
 }
