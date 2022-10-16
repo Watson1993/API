@@ -34,18 +34,6 @@ public class EventDispatcherImpl extends EventDispatcher {
         this.bot = bot;
     }
 
-    @Nullable
-    private static Actor getCharacterTarget(int targetIndex) {
-        if (targetIndex == -1) {
-            return null;
-        }
-        if (targetIndex < 0x10000) {
-            return OSRSNpcs.getByIndex(targetIndex);
-        } else {
-            return OSRSPlayers.getAt(targetIndex - 0x10000);
-        }
-    }
-
     private <T> void forEach(Class<T> type, Consumer<T> consumer) {
         for (final var listener : listeners) {
             if (type.isAssignableFrom(listener.getClass())) {
@@ -461,10 +449,10 @@ public class EventDispatcherImpl extends EventDispatcher {
         if (targetIndex == -1) {
             return null;
         }
-        if (targetIndex < 0x8000) {
+        if (targetIndex < 0x10000) {
             return OSRSNpcs.getByIndex(targetIndex);
         } else {
-            return OSRSPlayers.getAt(targetIndex - 0x8000);
+            return OSRSPlayers.getAt(targetIndex - 0x10000);
         }
     }
 }
