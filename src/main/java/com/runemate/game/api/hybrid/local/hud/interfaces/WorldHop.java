@@ -102,6 +102,7 @@ public final class WorldHop {
             && !destination.isVIP()
             && !destination.isPVP()
             && !destination.isPvpArena()
+            && !destination.isSpeedrunning()
             && !destination.isDeadman()
             && !destination.isTournament()
             && !destination.isLeague()
