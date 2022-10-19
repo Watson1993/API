@@ -4,6 +4,7 @@ import com.runemate.client.game.open.*;
 import com.runemate.game.api.hybrid.local.*;
 import com.runemate.game.api.osrs.location.*;
 import com.runemate.game.api.script.annotations.*;
+import java.util.*;
 
 public class OSRSWorldOverview implements WorldOverview {
 
@@ -50,6 +51,11 @@ public class OSRSWorldOverview implements WorldOverview {
         return uid != -1 ? OpenWorld.getNumber(uid) : id;
     }
 
+    @Override
+    @OSRSOnly
+    public EnumSet<WorldType> getWorldType() {
+        return WorldType.of(getMarkerBits());
+    }
 
     @OSRSOnly
     @Override
@@ -61,57 +67,55 @@ public class OSRSWorldOverview implements WorldOverview {
     }
 
     private boolean hasSkillTotalRequirement() {
-        final int type = getMarkerBits();
-        return type != -1 && (type & 0x80) != 0;
+        return getWorldType().contains(WorldType.SKILL_TOTAL);
     }
 
     @Override
     public boolean isMembersOnly() {
-        final int type = getMarkerBits();
-        return type != -1 && (type & 0x1) != 0;
+        return getWorldType().contains(WorldType.MEMBERS);
     }
 
     @Override
     public boolean isPVP() {
-        final int type = getMarkerBits();
-        return type != -1 && (type & 0x4) != 0;
+        return getWorldType().contains(WorldType.PVP);
     }
 
     @Override
+    @RS3Only
     public boolean isLootShare() {
-        final int type = getMarkerBits();
-        return type != -1 && (type & 0x8) != 0;
+        return false;
     }
 
     @Override
     public boolean isBounty() {
-        final int type = getMarkerBits();
-        return type != -1 && (type & 0x20) != 0;
+        return getWorldType().contains(WorldType.BOUNTY);
     }
 
     @Override
     public boolean isPvpArena() {
-        final int type = getMarkerBits();
-        return type != -1 && (type & 0x40) != 0;
+        return getWorldType().contains(WorldType.PVP_ARENA);
     }
 
     @Override
     public boolean isSpeedrunning() {
-        final int type = getMarkerBits();
-        return type != -1 && (type & 0x100) != 0;
+        return getWorldType().contains(WorldType.QUEST_SPEEDRUNNING);
     }
 
     @Override
     public boolean isHighRisk() {
-        final int type = getMarkerBits();
-        return type != -1 && (type & 0x400) != 0;
+        return getWorldType().contains(WorldType.HIGH_RISK);
     }
 
     @OSRSOnly
     @Override
     public boolean isLastManStanding() {
-        final int type = getMarkerBits();
-        return type != -1 && (type & 0x4000) != 0;
+        return getWorldType().contains(WorldType.LAST_MAN_STANDING);
+    }
+
+    @OSRSOnly
+    @Override
+    public boolean isFreshStart() {
+        return getWorldType().contains(WorldType.FRESH_START_WORLD);
     }
 
     @OSRSOnly
@@ -165,29 +169,25 @@ public class OSRSWorldOverview implements WorldOverview {
 
     @Override
     public boolean isLeague() {
-        final int type = getMarkerBits();
-        return type != -1 && (type & 0x40000000) != 0;
+        return getWorldType().contains(WorldType.SEASONAL);
     }
 
     @OSRSOnly
     @Override
     public boolean isDeadman() {
-        final int type = getMarkerBits();
-        return type != -1 && (type & 0x20000000) != 0;
+        return getWorldType().contains(WorldType.DEADMAN);
     }
 
     @OSRSOnly
     @Override
     public boolean isTournament() {
-        final int type = getMarkerBits();
-        return type != -1 && (type & 0x2000000) != 0;
+        return getWorldType().contains(WorldType.TOURNAMENT_WORLD);
     }
 
     @OSRSOnly
     @Override
     public boolean isCastleWars() {
-        final int type = getMarkerBits();
-        return type != -1 && (type & 0x8000000) != 0;
+        return getWorldType().contains(WorldType.CASTLE_WARS);
     }
 
     @OSRSOnly

@@ -4,6 +4,7 @@ import com.runemate.game.api.hybrid.local.*;
 import com.runemate.game.api.osrs.local.hud.interfaces.*;
 import com.runemate.game.api.script.*;
 import java.util.function.*;
+import java.util.stream.*;
 
 /**
  * For using the in-game world hopping interface.
@@ -96,25 +97,22 @@ public final class WorldHop {
     }
 
     private static boolean isSafeAndUsable(WorldOverview destination, boolean member, int current) {
+        final int totalLevel = IntStream.of(Skills.getBaseLevels()).sum();
         return destination != null
             && destination.getId() != current
             && destination.isMembersOnly() == member
-            && !destination.isVIP()
-            && !destination.isPVP()
             && !destination.isPvpArena()
             && !destination.isSpeedrunning()
-            && !destination.isDeadman()
             && !destination.isTournament()
             && !destination.isLeague()
             && !destination.isLastManStanding()
-            && !destination.isSkillTotal2600()
-            && !destination.isSkillTotal2400()
-            && !destination.isSkillTotal2200()
-            && !destination.isSkillTotal2000()
-            && !destination.isSkillTotal1750()
-            && !destination.isSkillTotal1500()
-            && !destination.isSkillTotal1250()
-            && !destination.isSkillTotal750()
-            && !destination.isSkillTotal500();
+            && !WorldType.isPvp(destination.getWorldType())
+            && (totalLevel >= 2200) == !destination.isSkillTotal2200()
+            && (totalLevel >= 2000) == !destination.isSkillTotal2000()
+            && (totalLevel >= 1750) == !destination.isSkillTotal1750()
+            && (totalLevel >= 1500) == !destination.isSkillTotal1500()
+            && (totalLevel >= 1250) == !destination.isSkillTotal1250()
+            && (totalLevel >= 750) == !destination.isSkillTotal750()
+            && (totalLevel >= 500) == !destination.isSkillTotal500();
     }
 }
