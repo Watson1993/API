@@ -38,6 +38,9 @@ public interface WorldOverview {
     boolean isPvpArena();
 
     @OSRSOnly
+    boolean isSpeedrunning();
+
+    @OSRSOnly
     boolean isHighRisk();
 
     @OSRSOnly

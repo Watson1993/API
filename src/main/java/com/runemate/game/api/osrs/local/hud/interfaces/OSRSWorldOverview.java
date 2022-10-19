@@ -96,6 +96,12 @@ public class OSRSWorldOverview implements WorldOverview {
     }
 
     @Override
+    public boolean isSpeedrunning() {
+        final int type = getMarkerBits();
+        return type != -1 && (type & 0x100) != 0;
+    }
+
+    @Override
     public boolean isHighRisk() {
         final int type = getMarkerBits();
         return type != -1 && (type & 0x400) != 0;
@@ -237,6 +243,9 @@ public class OSRSWorldOverview implements WorldOverview {
         }
         if (hasSkillTotalRequirement()) {
             mask ^= 0x80;
+        }
+        if (isSpeedrunning()) {
+            mask ^= 0x100;
         }
         if (isHighRisk()) {
             mask ^= 0x400;

@@ -20,6 +20,7 @@ public class WorldQueryBuilder extends QueryBuilder<WorldOverview, WorldQueryBui
     private boolean pvp;
     private boolean deadman;
     private boolean pvpArena;
+    private boolean speedrunning;
 
     private List<String> activities;
     private Integer minPopulation, maxPopulation;
@@ -61,8 +62,8 @@ public class WorldQueryBuilder extends QueryBuilder<WorldOverview, WorldQueryBui
      */
     public WorldQueryBuilder tournament(boolean include) {
         this.tournament = include;
-        if (Environment.isDevMode() && include && (deadman || pvp || pvpArena)) {
-            log.warn("[WorldQueryBuilder] #tournament(), #deadman(), #pvp(), #pvpArena() are mutually exclusive.");
+        if (Environment.isDevMode() && include && (deadman || pvp || pvpArena || speedrunning)) {
+            log.warn("[WorldQueryBuilder] #tournament(), #deadman(), #pvp(), #pvpArena(), #speedrunning are mutually exclusive.");
         }
         return get();
     }
@@ -84,8 +85,8 @@ public class WorldQueryBuilder extends QueryBuilder<WorldOverview, WorldQueryBui
      */
     public WorldQueryBuilder deadman(boolean include) {
         this.deadman = include;
-        if (Environment.isDevMode() && include && (pvp || pvpArena || tournament)) {
-            log.warn("[WorldQueryBuilder] #tournament(), #deadman(), #pvp(), #pvpArena() are mutually exclusive.");
+        if (Environment.isDevMode() && include && (pvp || pvpArena || tournament || speedrunning)) {
+            log.warn("[WorldQueryBuilder] #tournament(), #deadman(), #pvp(), #pvpArena(), #speedrunning are mutually exclusive.");
         }
         return get();
     }
@@ -107,8 +108,8 @@ public class WorldQueryBuilder extends QueryBuilder<WorldOverview, WorldQueryBui
      */
     public WorldQueryBuilder pvp(boolean include) {
         this.pvp = include;
-        if (Environment.isDevMode() && include && (deadman || pvpArena || tournament)) {
-            log.warn("[WorldQueryBuilder] #tournament(), #deadman(), #pvp(), #pvpArena() are mutually exclusive.");
+        if (Environment.isDevMode() && include && (deadman || pvpArena || tournament || speedrunning)) {
+            log.warn("[WorldQueryBuilder] #tournament(), #deadman(), #pvp(), #pvpArena(), #speedrunning are mutually exclusive.");
         }
         return get();
     }
@@ -120,8 +121,21 @@ public class WorldQueryBuilder extends QueryBuilder<WorldOverview, WorldQueryBui
      */
     public WorldQueryBuilder pvpArena(boolean include) {
         this.pvpArena = include;
-        if (Environment.isDevMode() && include && (deadman || pvp || tournament)) {
-            log.warn("[WorldQueryBuilder] #tournament(), #deadman(), #pvp(), #pvpArena() are mutually exclusive.");
+        if (Environment.isDevMode() && include && (deadman || pvp || tournament || speedrunning)) {
+            log.warn("[WorldQueryBuilder] #tournament(), #deadman(), #pvp(), #pvpArena(), #speedrunning are mutually exclusive.");
+        }
+        return get();
+    }
+
+    /**
+     * Whether to include Speedrunning worlds.
+     * <p>
+     * default: false
+     */
+    public WorldQueryBuilder speedrunning(boolean include) {
+        this.speedrunning = include;
+        if (Environment.isDevMode() && include && (deadman || pvp || tournament || speedrunning)) {
+            log.warn("[WorldQueryBuilder] #tournament(), #deadman(), #pvp(), #pvpArena(), #speedrunning are mutually exclusive.");
         }
         return get();
     }
@@ -208,6 +222,9 @@ public class WorldQueryBuilder extends QueryBuilder<WorldOverview, WorldQueryBui
             return false;
         }
         if (pvpArena != overview.isPvpArena()) {
+            return false;
+        }
+        if (speedrunning != overview.isSpeedrunning()) {
             return false;
         }
         if (minPopulation != null && overview.getPopulation() < minPopulation) {
