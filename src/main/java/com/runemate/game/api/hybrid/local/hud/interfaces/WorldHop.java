@@ -3,8 +3,10 @@ package com.runemate.game.api.hybrid.local.hud.interfaces;
 import com.runemate.game.api.hybrid.local.*;
 import com.runemate.game.api.osrs.local.hud.interfaces.*;
 import com.runemate.game.api.script.*;
+import java.util.*;
 import java.util.function.*;
 import java.util.stream.*;
+import lombok.*;
 
 /**
  * For using the in-game world hopping interface.
@@ -96,23 +98,23 @@ public final class WorldHop {
             && Execution.delayWhile(WorldHop::isOpen, 600, 1200);
     }
 
-    private static boolean isSafeAndUsable(WorldOverview destination, boolean member, int current) {
-        final int totalLevel = IntStream.of(Skills.getBaseLevels()).sum();
-        return destination != null
-            && destination.getId() != current
+    private static boolean isSafeAndUsable(@NonNull WorldOverview destination, boolean member, int current) {
+        final var totalLevel = IntStream.of(Skills.getBaseLevels()).sum();
+        final var types = destination.getWorldTypes();
+        return destination.getId() != current
             && destination.isMembersOnly() == member
-            && !destination.isPvpArena()
-            && !destination.isSpeedrunning()
-            && !destination.isTournament()
-            && !destination.isLeague()
-            && !destination.isLastManStanding()
-            && !WorldType.isPvp(destination.getWorldType())
-            && (totalLevel >= 2200) == !destination.isSkillTotal2200()
-            && (totalLevel >= 2000) == !destination.isSkillTotal2000()
-            && (totalLevel >= 1750) == !destination.isSkillTotal1750()
-            && (totalLevel >= 1500) == !destination.isSkillTotal1500()
-            && (totalLevel >= 1250) == !destination.isSkillTotal1250()
-            && (totalLevel >= 750) == !destination.isSkillTotal750()
-            && (totalLevel >= 500) == !destination.isSkillTotal500();
+            && !types.contains(WorldType.PVP_ARENA)
+            && !types.contains(WorldType.QUEST_SPEEDRUNNING)
+            && !types.contains(WorldType.TOURNAMENT_WORLD)
+            && !types.contains(WorldType.SEASONAL)
+            && !types.contains(WorldType.LAST_MAN_STANDING)
+            && !WorldType.isPvp(destination.getWorldTypes())
+            && (!destination.isSkillTotal2200() || totalLevel >= 2200)
+            && (!destination.isSkillTotal2000() || totalLevel >= 2000)
+            && (!destination.isSkillTotal1750() || totalLevel >= 1750)
+            && (!destination.isSkillTotal1500() || totalLevel >= 1500)
+            && (!destination.isSkillTotal1250() || totalLevel >= 1250)
+            && (!destination.isSkillTotal750() || totalLevel >= 750)
+            && (!destination.isSkillTotal500() || totalLevel >= 500);
     }
 }

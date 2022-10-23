@@ -23,7 +23,7 @@ public enum WorldType {
 
     private final int mask;
 
-    public static final EnumSet<WorldType> PVP_TYPES = EnumSet.of(PVP, DEADMAN);
+    private static final EnumSet<WorldType> PVP_TYPES = EnumSet.of(PVP, DEADMAN);
 
     public static EnumSet<WorldType> of(final int mask) {
         final EnumSet<WorldType> types = EnumSet.noneOf(WorldType.class);
