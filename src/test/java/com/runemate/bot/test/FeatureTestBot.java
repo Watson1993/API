@@ -24,6 +24,6 @@ public class FeatureTestBot extends LoopingBot implements GlobalListener {
 
     @Override
     public void onEvent(final Event event) {
-        System.out.println(event);
+
     }
 }

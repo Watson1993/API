@@ -129,17 +129,11 @@ public final class OSRSLoginHandler extends GameEventHandler {
     private static void setNewWorld(boolean free, boolean members) {
         WorldOverview world = null;
         if (free && members) {
-            world =
-                Worlds.newQuery().pvp(false).tournament(false).deadman(false).lastManStanding(false)
-                    .results().random();
+            world = Worlds.newQuery().regular().results().random();
         } else if (free) {
-            world =
-                Worlds.newQuery().pvp(false).tournament(false).deadman(false).lastManStanding(false)
-                    .free().results().random();
+            world = Worlds.newQuery().regular().free().results().random();
         } else if (members) {
-            world =
-                Worlds.newQuery().pvp(false).tournament(false).deadman(false).lastManStanding(false)
-                    .member().results().random();
+            world = Worlds.newQuery().regular().member().results().random();
         }
         if (world != null) {
             if (world.getActivity().equals("King of the Skill")) {
