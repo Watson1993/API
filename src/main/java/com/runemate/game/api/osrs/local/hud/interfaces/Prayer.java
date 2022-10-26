@@ -188,8 +188,9 @@ public enum Prayer {
         Varbit kingsRansomVarbit = Varbits.load(3909);
         switch (varpIndex) {
             case 8:
-                if (unidentifiedVarbitValue == 1 || worldOverview.isHighRisk()
-                    || worldOverview.isDeadman()) {
+                if (unidentifiedVarbitValue == 1
+                    || worldOverview.getWorldTypes().contains(WorldType.HIGH_RISK)
+                    || worldOverview.getWorldTypes().contains(WorldType.DEADMAN)) {
                     return false;
                 }
                 break;
