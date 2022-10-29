@@ -1,9 +1,10 @@
 package com.runemate.bot.test;
 
-import com.runemate.client.bind.*;
 import com.runemate.game.api.script.framework.*;
 import com.runemate.game.api.script.framework.listeners.*;
 import com.runemate.game.api.script.framework.listeners.events.*;
+import com.runemate.ui.*;
+import com.runemate.ui.control.*;
 import com.runemate.ui.setting.annotation.*;
 
 /**
@@ -11,6 +12,9 @@ import com.runemate.ui.setting.annotation.*;
  * how exactly the code change was tested.
  * <p>
  * The "testJar" gradle task will produce a jar containing this bot which you can place in a bot directory.
+ * <p>
+ * The following gradle command will build this bot and then launch the client:
+ * testJar launch --args="--dev"
  */
 @DefaultUserInterface(settings = TestSettings.class)
 public class FeatureTestBot extends LoopingBot implements GlobalListener {
@@ -20,6 +24,7 @@ public class FeatureTestBot extends LoopingBot implements GlobalListener {
     @Override
     public void onStart(final String... arguments) {
         getEventDispatcher().addListener(this);
+        setEmbeddableUI(new DefaultUI(this));
     }
 
     @Override

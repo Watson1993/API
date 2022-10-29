@@ -122,32 +122,17 @@ public class EventDispatcherImpl extends EventDispatcher {
                     }
                 } else if (event instanceof CS2ScriptEvent) {
                     final CS2ScriptEvent sEvent = ((CS2ScriptEvent) event);
-                    final CS2ScriptEvent.Type type = sEvent.getType();
-                    for (final EventListener listener : listeners) {
-                        if (listener instanceof CS2ScriptEventListener) {
-                            if (CS2ScriptEvent.Type.STARTED.equals(type)) {
-                                ((CS2ScriptEventListener) listener).onScriptExecutionStarted(sEvent);
-                            }
+                    forEach(CS2ScriptEventListener.class, l -> {
+                        if (CS2ScriptEvent.Type.STARTED.equals(sEvent.getType())) {
+                            l.onScriptExecutionStarted(sEvent);
                         }
-                    }
+                    });
                 } else if (event instanceof EngineStateEvent) {
-                    for (final EventListener listener : listeners) {
-                        if (listener instanceof EngineListener) {
-                            ((EngineListener) listener).onEngineStateChanged((EngineStateEvent) event);
-                        }
-                    }
+                    forEach(EngineListener.class, l -> l.onEngineStateChanged((EngineStateEvent) event));
                 } else if (event instanceof MenuInteractionEvent) {
-                    for (final EventListener listener : listeners) {
-                        if (listener instanceof MenuInteractionListener) {
-                            ((MenuInteractionListener) listener).onInteraction((MenuInteractionEvent) event);
-                        }
-                    }
+                    forEach(MenuInteractionListener.class, l -> l.onInteraction((MenuInteractionEvent) event));
                 } else if (event instanceof ProjectileLaunchEvent) {
-                    for (final EventListener listener : listeners) {
-                        if (listener instanceof ProjectileLaunchListener) {
-                            ((ProjectileLaunchListener) listener).onProjectileLaunched((ProjectileLaunchEvent) event);
-                        }
-                    }
+                    forEach(ProjectileLaunchListener.class, l -> l.onProjectileLaunched((ProjectileLaunchEvent) event));
                 } else if (event instanceof ItemEvent) {
                     final ItemEvent itemEvent = (ItemEvent) event;
                     for (final EventListener listener : listeners) {
@@ -171,64 +156,41 @@ public class EventDispatcherImpl extends EventDispatcher {
                         }
                     }
                 } else if (event instanceof SkillEvent) {
-                    final SkillEvent skillEvent = (SkillEvent) event;
-                    for (final EventListener listener : listeners) {
-                        if (listener instanceof SkillListener) {
-                            if (skillEvent.getType() == SkillEvent.Type.LEVEL_GAINED) {
-                                ((SkillListener) listener).onLevelUp(skillEvent);
-                            } else if (skillEvent.getType() == SkillEvent.Type.EXPERIENCE_GAINED) {
-                                ((SkillListener) listener).onExperienceGained(skillEvent);
-                            } else if (skillEvent.getType() == SkillEvent.Type.CURRENT_LEVEL_CHANGED) {
-                                ((SkillListener) listener).onCurrentLevelChanged((SkillEvent) event);
-                            }
+                    forEach(SkillListener.class, l -> {
+                        final var sEvent = (SkillEvent) event;
+                        if (sEvent.getType() == SkillEvent.Type.LEVEL_GAINED) {
+                            l.onLevelUp(sEvent);
+                        } else if (sEvent.getType() == SkillEvent.Type.EXPERIENCE_GAINED) {
+                            l.onExperienceGained(sEvent);
+                        } else if (sEvent.getType() == SkillEvent.Type.CURRENT_LEVEL_CHANGED) {
+                            l.onCurrentLevelChanged(sEvent);
                         }
-                    }
+                    });
                 } else if (event instanceof MessageEvent) {
-                    for (final EventListener listener : listeners) {
-                        if (listener instanceof ChatboxListener) {
-                            ((ChatboxListener) listener).onMessageReceived((MessageEvent) event);
-                        }
-                    }
+                    forEach(ChatboxListener.class, l -> l.onMessageReceived((MessageEvent) event));
                 } else if (event instanceof VarpEvent) {
-                    for (final EventListener listener : listeners) {
-                        if (listener instanceof VarpListener) {
-                            ((VarpListener) listener).onValueChanged((VarpEvent) event);
-                        }
-                    }
+                    forEach(VarpListener.class, l -> l.onValueChanged((VarpEvent) event));
                 } else if (event instanceof VarcEvent) {
-                    for (final EventListener listener : listeners) {
-                        if (listener instanceof VarcListener) {
-                            if (((VarcEvent) event).isString()) {
-                                ((VarcListener) listener).onStringChanged((VarcEvent) event);
-                            } else {
-                                ((VarcListener) listener).onIntChanged((VarcEvent) event);
-                            }
+                    final var vEvent = (VarcEvent) event;
+                    forEach(VarcListener.class, l -> {
+                        if (vEvent.isString()) {
+                            l.onStringChanged(vEvent);
+                        } else {
+                            l.onIntChanged(vEvent);
                         }
-                    }
+                    });
                 } else if (event instanceof VarbitEvent) {
-                    for (final EventListener listener : listeners) {
-                        if (listener instanceof VarbitListener) {
-                            ((VarbitListener) listener).onValueChanged((VarbitEvent) event);
-                        }
-                    }
+                    forEach(VarbitListener.class, l -> l.onValueChanged((VarbitEvent) event));
                 } else if (event instanceof GrandExchangeEvent) {
-                    for (final EventListener listener : listeners) {
-                        if (listener instanceof GrandExchangeListener) {
-                            ((GrandExchangeListener) listener).onSlotUpdated((GrandExchangeEvent) event);
-                        }
-                    }
+                    forEach(GrandExchangeListener.class, l -> l.onSlotUpdated((GrandExchangeEvent) event));
                 } else if (event instanceof GroundItemSpawnedEvent) {
-                    for (final EventListener listener : listeners) {
-                        if (listener instanceof GroundItemListener) {
-                            ((GroundItemListener) listener).onGroundItemSpawned((GroundItemSpawnedEvent) event);
-                        }
-                    }
+                    forEach(GroundItemListener.class, l -> l.onGroundItemSpawned((GroundItemSpawnedEvent) event));
                 } else if (event instanceof RegionLoadedEvent) {
-                    for (final EventListener listener : listeners) {
-                        if (listener instanceof RegionListener) {
-                            ((RegionListener) listener).onRegionLoaded((RegionLoadedEvent) event);
-                        }
-                    }
+                    forEach(RegionListener.class, l -> l.onRegionLoaded((RegionLoadedEvent) event));
+                } else if (event instanceof SettingChangedEvent) {
+                    forEach(SettingsListener.class, l -> l.onSettingChanged((SettingChangedEvent) event));
+                } else if (event instanceof SettingsConfirmedEvent) {
+                    forEach(SettingsListener.class, SettingsListener::onSettingsConfirmed);
                 } else if (event instanceof HitsplatEvent) { //TODO Handled by EntityEvent branch - remove this at a later date
                     for (final EventListener listener : listeners) {
                         //Leaving this here so we don't break existing bots that rely on this listener
