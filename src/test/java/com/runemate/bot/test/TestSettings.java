@@ -11,7 +11,7 @@ public interface TestSettings extends Settings {
     String someSettingsGroup = "someSettingsGroup";
 
     @Units(Units.TICKS)
-    @Range(min = 1, max = 100, step = 5)
+    @Range(min = -100, max = 100, step = 5)
     @Setting(key = "level", name = "Test Level", description = "Test Level Descriptor", position = 1)
     default int level() {
         return 1;

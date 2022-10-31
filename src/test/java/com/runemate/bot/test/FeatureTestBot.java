@@ -29,8 +29,7 @@ public class FeatureTestBot extends LoopingBot implements GlobalListener {
 
     @Override
     public void onLoop() {
-        System.out.println(settings.level());
-        System.out.println(settings.naming());
+
     }
 
     @Override
