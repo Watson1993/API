@@ -38,31 +38,4 @@ public class MetricBinding extends StringBinding {
         return FXCollections.singletonObservableList(expression);
     }
 
-//    private static final char[] magnitudes = new char[] { 'k', 'M', 'G', 'T', 'P', 'E' };
-//    private static String format(long value) {
-//        if (value == 0) {
-//            return "0";
-//        }
-//        if (value <= -9200000000000000000L) {
-//            return "-9.2E";
-//        }
-//        final var prefix = value >= 0 ? "" : "-";
-//        var number = Math.abs(value);
-//        if (number < 1000) {
-//            return prefix + number;
-//        }
-//
-//        var i = 0;
-//        while (true) {
-//            if (number < 10_000 && number % 1000 >= 100) {
-//                return prefix + (number / 1000) + "." + ((number % 1000) / 100) + magnitudes[i];
-//            }
-//            number /= 1000;
-//            if (number < 1000) {
-//                return prefix + number + magnitudes[i];
-//            }
-//            i++;
-//        }
-//    }
-
 }
