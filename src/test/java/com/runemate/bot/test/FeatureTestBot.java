@@ -1,10 +1,9 @@
 package com.runemate.bot.test;
 
 import com.runemate.game.api.script.framework.*;
-import com.runemate.game.api.script.framework.listeners.*;
-import com.runemate.game.api.script.framework.listeners.events.*;
-import com.runemate.ui.*;
+import com.runemate.ui.setting.*;
 import com.runemate.ui.setting.annotation.*;
+import lombok.*;
 
 /**
  * This bot can be used to test new features that you're working on.Recommend that you use this to make it obvious to the reviewer
@@ -15,24 +14,56 @@ import com.runemate.ui.setting.annotation.*;
  * The following gradle command will build this bot and then launch the client:
  * testJar launch --args="--dev"
  */
-public class FeatureTestBot extends LoopingBot implements GlobalListener {
+public class FeatureTestBot extends LoopingBot {
 
     @SettingsProvider
-    private TestSettings settings;
+    private ExampleSettings settings;
 
     @Override
     public void onStart(final String... arguments) {
-        getEventDispatcher().addListener(this);
-        setEmbeddableUI(new DefaultUI(this));
+
     }
 
     @Override
     public void onLoop() {
-
+        if (settings.testCheckbox()) {
+            setStatus(settings.testText());
+        }
     }
 
-    @Override
-    public void onEvent(final Event event) {
+    private void setStatus(@NonNull String status) {
+        getConfiguration().put("bot.status", status);
+    }
+
+    @SettingsGroup
+    public interface ExampleSettings extends Settings {
+
+        @Setting(key = "testCheckbox", name = "Test Checkbox")
+        default boolean testCheckbox() {
+            return true;
+        }
+
+        @Units(Units.PERCENT)
+        @Range(min = 1, max = 10)
+        @Setting(key = "testIntSpinner", name = "Test Integer")
+        default int testIntSpinner() {
+            return 1;
+        }
+
+        @Setting(key = "testDoubleSpinner", name = "Test Double")
+        default double testDoubleSpinner() {
+            return 1.15;
+        }
+
+        @Setting(key = "testText", name = "Test TextField")
+        default String testText() {
+            return "Default Text";
+        }
+
+        @Setting(key = "testPassword", name = "Test Password", secret = true)
+        default String testPassword() {
+            return "Default Text";
+        }
 
     }
 }
