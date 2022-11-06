@@ -305,6 +305,13 @@ public abstract class ItemDefinition implements Onymous, Identifiable {
      */
     public abstract boolean stacks();
 
+    public ItemDefinition getUnnotedDefinition() {
+        if (isNoted()) {
+            return ItemDefinition.get(getUnnotedId());
+        }
+        return this;
+    }
+
     @Override
     public String toString() {
         return "ItemDefinition(id: " + getId() + ", name: " + getName() + ')';

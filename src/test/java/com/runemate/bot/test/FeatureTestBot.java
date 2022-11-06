@@ -4,7 +4,6 @@ import com.runemate.game.api.script.framework.*;
 import com.runemate.game.api.script.framework.listeners.*;
 import com.runemate.game.api.script.framework.listeners.events.*;
 import com.runemate.ui.*;
-import com.runemate.ui.control.*;
 import com.runemate.ui.setting.annotation.*;
 
 /**
@@ -16,9 +15,9 @@ import com.runemate.ui.setting.annotation.*;
  * The following gradle command will build this bot and then launch the client:
  * testJar launch --args="--dev"
  */
-@DefaultUserInterface(settings = TestSettings.class)
 public class FeatureTestBot extends LoopingBot implements GlobalListener {
 
+    @SettingsProvider
     private TestSettings settings;
 
     @Override

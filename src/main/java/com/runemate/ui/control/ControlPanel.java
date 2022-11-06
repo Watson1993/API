@@ -1,7 +1,9 @@
 package com.runemate.ui.control;
 
+import com.runemate.game.internal.*;
 import com.runemate.ui.*;
 import com.runemate.ui.binding.*;
+import com.runemate.ui.setting.*;
 import com.runemate.ui.setting.annotation.*;
 import java.net.*;
 import java.util.*;
@@ -12,6 +14,7 @@ import javafx.scene.layout.*;
 import javafx.scene.text.*;
 import lombok.*;
 
+@InternalAPI
 public class ControlPanel extends VBox implements Initializable {
 
     private final DefaultUI parent;
@@ -35,25 +38,18 @@ public class ControlPanel extends VBox implements Initializable {
         setFillWidth(true);
         setMaxWidth(Double.MAX_VALUE);
 
-        parent.runtime().start();
         runtimeText.textProperty().bind(new TimestampBinding(parent.runtimeProperty()));
 
-        if (hasSettings()) {
-            contentContainer.getChildren().add(new SettingsPane(parent.bot()));
+        final var settings = (SettingsManager) parent.bot().getConfiguration().get(SettingsManager.CONFIG_KEY);
+        if (settings.hasSettings()) {
+            contentContainer.getChildren().add(new SettingsPane(settings));
+            setStatusText("Waiting for settings...");
+        } else {
+            setStatusText("Starting...");
         }
 
         contentContainer.getChildren().add(new SkillsPane(parent));
-        //TODO Add LootPane
-    }
-
-    private boolean hasSettings() {
-        //Might be unnecessary if we only initialize the Default UI (elsewhere) when the class has this annotation
-        final var dui = parent.bot().getClass().getAnnotation(DefaultUserInterface.class);
-        if (dui == null) {
-            throw new IllegalStateException("Using DefaultUI but bot class is not annotated with @" + DefaultUserInterface.class);
-        }
-
-        return dui.settings() != null;
+        contentContainer.getChildren().add(new LootPane(parent));
     }
 
     public void setStatusText(@NonNull String status) {

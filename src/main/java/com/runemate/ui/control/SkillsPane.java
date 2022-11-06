@@ -1,7 +1,7 @@
 package com.runemate.ui.control;
 
 import com.runemate.game.api.hybrid.local.*;
-import com.runemate.game.api.script.framework.*;
+import com.runemate.game.internal.*;
 import com.runemate.ui.*;
 import com.runemate.ui.tracker.*;
 import javafx.application.*;
@@ -12,20 +12,21 @@ import javafx.scene.layout.*;
 import lombok.*;
 import lombok.experimental.*;
 
+@InternalAPI
 @FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
 public class SkillsPane extends TitledPane {
 
     DefaultUI ui;
-    AbstractBot bot;
-    SkillTracker tracker;
     FlowPane container;
 
     public SkillsPane(@NonNull DefaultUI ui) {
         this.ui = ui;
-        this.bot = ui.bot();
-        this.tracker = new SkillTracker(bot);
-
-        bot.getEventDispatcher().addListener(tracker);
+        final var tracker = new SkillsTracker(ui.bot());
+        tracker.getSkills().addListener((MapChangeListener<Skill, SkillsTracker.SkillTracker>) change -> {
+            if (change.wasAdded()) {
+                trackSkill(change.getValueAdded());
+            }
+        });
 
         container = new FlowPane();
         container.setHgap(12);
@@ -34,16 +35,10 @@ public class SkillsPane extends TitledPane {
 
         setText("Skills");
         setContent(container);
-
-        tracker.getSkills().addListener((MapChangeListener<Skill, SkillTracker.Individual>) change -> {
-            final var added = change.wasAdded() ? change.getValueAdded() : null;
-            if (added != null) {
-                trackSkill(added);
-            }
-        });
+        setExpanded(false);
     }
 
-    private void trackSkill(@NonNull SkillTracker.Individual tracker) {
+    private void trackSkill(@NonNull SkillsTracker.SkillTracker tracker) {
         Platform.runLater(() -> {
             ui.bot().getLogger().info("[SkillTracker] Adding tracker for " + tracker.getSkill().name());
             container.getChildren().add(new SkillControl(ui, tracker));

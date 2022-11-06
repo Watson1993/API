@@ -1,5 +1,6 @@
 package com.runemate.ui.control;
 
+import com.runemate.game.internal.*;
 import com.runemate.ui.*;
 import java.io.*;
 import javafx.fxml.*;
@@ -7,6 +8,7 @@ import javafx.scene.*;
 import lombok.*;
 import lombok.experimental.*;
 
+@InternalAPI
 @UtilityClass
 public class FXUtil {
 

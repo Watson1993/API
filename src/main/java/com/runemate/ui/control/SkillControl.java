@@ -1,5 +1,6 @@
 package com.runemate.ui.control;
 
+import com.runemate.game.internal.*;
 import com.runemate.ui.*;
 import com.runemate.ui.binding.*;
 import com.runemate.ui.tracker.*;
@@ -11,6 +12,7 @@ import javafx.scene.layout.*;
 import javafx.scene.text.*;
 import lombok.*;
 
+@InternalAPI
 public class SkillControl extends GridPane implements Initializable {
 
     @FXML
@@ -20,9 +22,9 @@ public class SkillControl extends GridPane implements Initializable {
     private Text progressText, skillText, ttl, xpGained, xpLeft, xpRate, currentLevel, nextLevel;
 
     private final DefaultUI ui;
-    private final SkillTracker.Individual tracker;
+    private final SkillsTracker.SkillTracker tracker;
 
-    public SkillControl(@NonNull DefaultUI ui, @NonNull SkillTracker.Individual tracker) {
+    public SkillControl(@NonNull DefaultUI ui, @NonNull SkillsTracker.SkillTracker tracker) {
         this.ui = ui;
         this.tracker = tracker;
         FXUtil.loadFxml(this, "/fxml/skill_tracker.fxml");

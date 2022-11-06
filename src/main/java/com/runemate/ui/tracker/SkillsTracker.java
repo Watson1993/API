@@ -4,27 +4,28 @@ import com.runemate.game.api.hybrid.local.*;
 import com.runemate.game.api.script.framework.*;
 import com.runemate.game.api.script.framework.listeners.*;
 import com.runemate.game.api.script.framework.listeners.events.*;
+import java.util.concurrent.*;
 import javafx.application.*;
 import javafx.beans.property.*;
 import javafx.beans.value.*;
 import javafx.collections.*;
 import lombok.*;
+import lombok.experimental.*;
 
-public class SkillTracker implements SkillListener {
+@Getter
+@FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
+public class SkillsTracker implements SkillListener {
 
-    @Getter
-    private final IntegerProperty totalExperienceGained = new SimpleIntegerProperty(0);
-    @Getter
-    private final IntegerProperty totalLevelsGained = new SimpleIntegerProperty(0);
-    @Getter
-    private final ObservableMap<Skill, Individual> skills = FXCollections.observableHashMap();
+    IntegerProperty totalExperienceGained = new SimpleIntegerProperty(0);
+    IntegerProperty totalLevelsGained = new SimpleIntegerProperty(0);
+    ObservableMap<Skill, SkillTracker> skills = FXCollections.observableMap(new ConcurrentHashMap<>());
 
-    public SkillTracker(@NonNull final AbstractBot bot) {
+    public SkillsTracker(@NonNull final AbstractBot bot) {
         bot.getEventDispatcher().addListener(this);
     }
 
-    public Individual getSkill(@NonNull Skill skill) {
-        return skills.computeIfAbsent(skill, Individual::new);
+    public SkillTracker getSkill(@NonNull Skill skill) {
+        return skills.computeIfAbsent(skill, SkillTracker::new);
     }
 
     @Override
@@ -62,7 +63,7 @@ public class SkillTracker implements SkillListener {
     }
 
     @Value
-    public static class Individual {
+    public static class SkillTracker {
 
         Skill skill;
         IntegerProperty level = new SimpleIntegerProperty(0);
