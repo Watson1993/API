@@ -1,7 +1,7 @@
 package com.runemate.game.api.hybrid.util;
 
 import com.runemate.game.api.hybrid.location.*;
-import com.runemate.ui.setting.*;
+import com.runemate.ui.setting.open.*;
 import java.lang.reflect.*;
 
 public class CoordinateSettingConverter implements SettingConverter {

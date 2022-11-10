@@ -1,8 +1,9 @@
 package com.runemate.bot.test;
 
 import com.runemate.game.api.script.framework.*;
-import com.runemate.ui.setting.*;
-import com.runemate.ui.setting.annotation.*;
+import com.runemate.ui.*;
+import com.runemate.ui.setting.open.*;
+import com.runemate.ui.setting.open.annotation.*;
 import lombok.*;
 
 /**
@@ -16,7 +17,7 @@ import lombok.*;
  */
 public class FeatureTestBot extends LoopingBot {
 
-    @SettingsProvider
+    @SettingsProvider(mutableAfterStart = true)
     private ExampleSettings settings;
 
     @Override
@@ -26,6 +27,7 @@ public class FeatureTestBot extends LoopingBot {
 
     @Override
     public void onLoop() {
+
         if (settings.testCheckbox()) {
             setStatus(settings.testText());
         }
@@ -38,29 +40,29 @@ public class FeatureTestBot extends LoopingBot {
     @SettingsGroup
     public interface ExampleSettings extends Settings {
 
-        @Setting(key = "testCheckbox", name = "Test Checkbox")
+        @Setting(key = "testCheckbox", title = "Test Checkbox")
         default boolean testCheckbox() {
             return true;
         }
 
-        @Units(Units.PERCENT)
+        @Suffix(Suffix.PERCENT)
         @Range(min = 1, max = 10)
-        @Setting(key = "testIntSpinner", name = "Test Integer")
+        @Setting(key = "testIntSpinner", title = "Test Integer")
         default int testIntSpinner() {
             return 1;
         }
 
-        @Setting(key = "testDoubleSpinner", name = "Test Double")
+        @Setting(key = "testDoubleSpinner", title = "Test Double")
         default double testDoubleSpinner() {
             return 1.15;
         }
 
-        @Setting(key = "testText", name = "Test TextField")
+        @Setting(key = "testText", title = "Test TextField")
         default String testText() {
             return "Default Text";
         }
 
-        @Setting(key = "testPassword", name = "Test Password", secret = true)
+        @Setting(key = "testPassword", title = "Test Password", secret = true)
         default String testPassword() {
             return "Default Text";
         }

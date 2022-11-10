@@ -3,7 +3,8 @@ package com.runemate.ui.control;
 import com.runemate.game.internal.*;
 import com.runemate.ui.*;
 import com.runemate.ui.binding.*;
-import com.runemate.ui.setting.*;
+import com.runemate.ui.control.open.*;
+import com.runemate.ui.setting.open.*;
 import java.net.*;
 import java.util.*;
 import javafx.application.*;
@@ -53,4 +54,5 @@ public class ControlPanel extends VBox implements Initializable {
     public void setStatusText(@NonNull String status) {
         Platform.runLater(() -> statusText.setText(status));
     }
+
 }
