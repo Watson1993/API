@@ -16,7 +16,7 @@ import lombok.*;
  */
 public class FeatureTestBot extends LoopingBot {
 
-    @SettingsProvider(mutableAfterStart = true)
+    @SettingsProvider(updatable = true)
     private ExampleSettings settings;
 
     @Override
