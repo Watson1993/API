@@ -1,9 +1,8 @@
 package com.runemate.bot.test;
 
 import com.runemate.game.api.script.framework.*;
-import com.runemate.ui.*;
+import com.runemate.ui.setting.annotation.open.*;
 import com.runemate.ui.setting.open.*;
-import com.runemate.ui.setting.open.annotation.*;
 import lombok.*;
 
 /**
