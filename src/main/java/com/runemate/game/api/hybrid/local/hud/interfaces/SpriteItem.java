@@ -1,6 +1,9 @@
 package com.runemate.game.api.hybrid.local.hud.interfaces;
 
+import com.google.common.cache.*;
 import com.runemate.client.framework.open.*;
+import com.runemate.client.game.open.*;
+import com.runemate.game.api.hybrid.cache.sprites.*;
 import com.runemate.game.api.hybrid.entities.*;
 import com.runemate.game.api.hybrid.entities.definitions.*;
 import com.runemate.game.api.hybrid.entities.details.*;
@@ -11,14 +14,18 @@ import com.runemate.game.api.hybrid.util.*;
 import com.runemate.game.api.osrs.local.hud.interfaces.*;
 import com.runemate.game.api.rs3.local.hud.interfaces.*;
 import java.awt.*;
+import java.awt.image.*;
+import java.time.*;
 import java.util.regex.*;
 import javafx.scene.canvas.*;
 import javax.annotation.*;
+import lombok.*;
 
 /**
  * An item represented by a Sprite, typically on a InterfaceComponent
  */
 public class SpriteItem implements Item, Interactable, Validatable, Renderable {
+
     private final int id, quantity, index;
     private final Origin origin;
 
@@ -281,6 +288,82 @@ public class SpriteItem implements Item, Interactable, Validatable, Renderable {
         return (viewport == null || Interfaces.scrollTo(this, viewport)) && isVisible();
     }
 
+    public Image getImage() {
+        return new Image(this);
+    }
+
+    /**
+     * Represents the various states an item can take (quantity/stack size), and loads image variations based on those states.
+     */
+    @RequiredArgsConstructor
+    public static class Image {
+
+        private static final int DEFAULT_WIDTH = 36;
+        private static final int DEFAULT_HEIGHT = 32;
+        private static final Cache<Key, BufferedImage> IMAGE_CACHE = CacheBuilder.newBuilder()
+            .expireAfterAccess(Duration.ofHours(1))
+            .build();
+
+        private final SpriteItem item;
+
+        /**
+         * Gets a BufferedImage representing the item in its current state (aka. current stack size).
+         */
+        public BufferedImage get() {
+            return load(new Key(item.id, item.quantity, item.quantity > 1));
+        }
+
+        /**
+         * Gets a BufferedImage representing the item at the provided {@code quantity}
+         */
+        public BufferedImage get(int quantity) {
+            return load(new Key(item.id, quantity, quantity > 1));
+        }
+
+        /**
+         * Gets a BufferedImage representing the item at the provided {@code quantity} and {@code stacks}.
+         */
+        public BufferedImage get(int quantity, boolean stacks) {
+            return load(new Key(item.id, quantity, stacks));
+        }
+
+        @Nullable
+        private BufferedImage load(@NonNull Key key) {
+            try {
+                var image = IMAGE_CACHE.getIfPresent(key);
+                if (image != null) {
+                    return image;
+                }
+
+                final var pixels = OpenClient.getSpritePixels(key.id, Math.max(0, key.quantity));
+                if (pixels == null) {
+                    return null;
+                }
+
+                final int[] transPixels = new int[pixels.length];
+                for (int i = 0; i < transPixels.length; i++) {
+                    if (pixels[i] != 0) {
+                        transPixels[i] = pixels[i] | 0xff000000;
+                    }
+                }
+
+                final var buffered = new BufferedImage(DEFAULT_WIDTH, DEFAULT_HEIGHT, BufferedImage.TYPE_INT_ARGB);
+                buffered.setRGB(0, 0, DEFAULT_WIDTH, DEFAULT_HEIGHT, transPixels, 0, DEFAULT_WIDTH);
+                IMAGE_CACHE.put(key, buffered);
+                return buffered;
+            } catch (Exception e) {
+                e.printStackTrace();
+            }
+            return null;
+        }
+
+        @Value
+        private static class Key {
+            int id;
+            int quantity;
+            boolean stackable;
+        }
+    }
 
     public enum Origin {
         UNKNOWN,
