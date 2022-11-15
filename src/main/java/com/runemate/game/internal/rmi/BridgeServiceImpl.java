@@ -88,6 +88,7 @@ public class BridgeServiceImpl implements BridgeService {
         List<ItemEvent> events = new ArrayList<>(2);
         List<SpriteItem> inventory = itemState.get(inventoryId);
         if (inventory == null) {
+            //TODO Events are missed when creating an inventory for the first time
             itemState.put(inventoryId, inventory = Inventories.lookup(inventoryId).asList());
         }
         List<SpriteItem> itemsInSlot = inventory.stream().filter(item -> item.getIndex() == itemIndex).collect(Collectors.toList());
