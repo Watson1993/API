@@ -3,7 +3,6 @@ package com.runemate.ui.control;
 import com.runemate.game.internal.*;
 import com.runemate.ui.*;
 import com.runemate.ui.binding.*;
-import com.runemate.ui.control.open.*;
 import com.runemate.ui.setting.open.*;
 import java.net.*;
 import java.util.*;
@@ -41,7 +40,7 @@ public class ControlPanel extends VBox implements Initializable {
 
         final var settings = (SettingsManager) parent.bot().getConfiguration().get(SettingsManager.CONFIG_KEY);
         if (settings.hasSettings()) {
-            contentContainer.getChildren().add(new SettingsPane(settings));
+            contentContainer.getChildren().add(new SettingsPane(parent, settings));
             setStatusText("Waiting for settings...");
         } else {
             setStatusText("Starting...");
