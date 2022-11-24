@@ -1,5 +1,7 @@
 package com.runemate.bot.test;
 
+import com.runemate.game.api.hybrid.location.*;
+import com.runemate.game.api.hybrid.util.*;
 import com.runemate.game.api.script.framework.*;
 import com.runemate.ui.setting.annotation.open.*;
 import com.runemate.ui.setting.open.*;
@@ -26,10 +28,8 @@ public class FeatureTestBot extends LoopingBot {
 
     @Override
     public void onLoop() {
-
-        if (settings.testCheckbox()) {
-            setStatus(settings.testText());
-        }
+        System.out.println(settings.testIntSpinner());
+        settings.setIntSpinner(settings.testIntSpinner() + 1);
     }
 
     private void setStatus(@NonNull String status) {
@@ -51,6 +51,9 @@ public class FeatureTestBot extends LoopingBot {
             return 1;
         }
 
+        @Setting(key = "testIntSpinner", title = "Test Integer")
+        void setIntSpinner(int value);
+
         @Setting(key = "testDoubleSpinner", title = "Test Double")
         default double testDoubleSpinner() {
             return 1.15;
@@ -64,6 +67,16 @@ public class FeatureTestBot extends LoopingBot {
         @Setting(key = "testPassword", title = "Test Password", secret = true)
         default String testPassword() {
             return "Default Text";
+        }
+
+        @Setting(key = "playerPosition", title = "Player Position", converter = CoordinateSettingConverter.class)
+        default Coordinate testCoordinate() {
+            return null;
+        }
+
+        @Setting(key = "testState", title = "Test Enum")
+        default AbstractBot.State testEnum() {
+            return State.RESTARTING;
         }
 
     }
