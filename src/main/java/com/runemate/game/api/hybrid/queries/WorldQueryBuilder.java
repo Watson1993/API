@@ -6,9 +6,7 @@ import com.runemate.game.api.osrs.location.*;
 import com.runemate.game.api.script.annotations.*;
 import java.util.*;
 import java.util.concurrent.*;
-import lombok.*;
 
-@CustomLog
 public class WorldQueryBuilder extends QueryBuilder<WorldOverview, WorldQueryBuilder, WorldQueryResults> {
 
     private Boolean membersOnly;

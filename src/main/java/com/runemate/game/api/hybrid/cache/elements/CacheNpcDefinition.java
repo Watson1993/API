@@ -323,14 +323,6 @@ public class CacheNpcDefinition extends IncrementallyDecodedItem {
     @Override
     public void decode(Js5InputStream stream) throws IOException {
         super.decode(stream);
-        /*if((scaleY != 128 || scaleXZ != 128)) {
-            if(scaleY != 128) {
-                System.out.println("scaleY of " + scaleY + " on npc def " + id + ' ' + name);
-            }
-            if(scaleXZ != 128) {
-                System.out.println("scaleXZ of " + scaleXZ + " on npc def " + id + ' ' + name);
-            }
-        }*/
     }
 
     public CacheNpcDefinition.Extended toNpcDefinition() {

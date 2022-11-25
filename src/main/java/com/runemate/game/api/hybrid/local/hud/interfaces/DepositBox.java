@@ -17,7 +17,9 @@ import java.util.*;
 import java.util.function.*;
 import java.util.regex.*;
 import java.util.stream.*;
+import lombok.extern.log4j.*;
 
+@Log4j2
 public final class DepositBox {
     private static final int OSRS_CONTAINER = 192;
 
@@ -120,9 +122,9 @@ public final class DepositBox {
                 manual = true;
                 action += "-X";
             } else {
-                Environment.getLogger().warn("[DepositBox] Action not found in " + actions);
+                log.warn("[DepositBox] Action not found in " + actions);
             }
-            Environment.getLogger().fine("[DepositBox] Depositing with action: " + action);
+            log.trace("[DepositBox] Depositing with action: " + action);
             if (actions.contains(action) && item.interact(action)) {
                 if (manual) {
                     if (Execution.delayUntil(InputDialog::isOpen, 1400, 2200)) {

@@ -1,6 +1,5 @@
 package com.runemate.game.api.hybrid.local.hud;
 
-import com.runemate.game.api.hybrid.*;
 import com.runemate.game.api.hybrid.entities.*;
 import com.runemate.game.api.hybrid.entities.details.*;
 import com.runemate.game.api.hybrid.input.*;
@@ -19,11 +18,14 @@ import java.util.regex.*;
 import java.util.stream.*;
 import javafx.scene.canvas.*;
 import javax.annotation.*;
+import lombok.extern.log4j.*;
 
 /**
  * A 3D in-game entity model
  */
+@Log4j2
 public abstract class Model implements LocatableEntity, Rotatable, Animable {
+
     public static final int DEFAULT_HEIGHT_OFFSET = 0;
     protected final int floorHeight;
     protected final LocatableEntity owner;
@@ -104,11 +106,7 @@ public abstract class Model implements LocatableEntity, Rotatable, Animable {
     @Nullable
     private InteractablePoint getInteractionPoint(@Nonnull List<Triangle> triangles) {
         if (triangles.isEmpty()) {
-            if (Environment.isVerbose()) {
-                System.err.println(
-                    "[Verbose] No triangles were provided for point selection on " + owner);
-                //System.err.println();
-            }
+            log.trace("No triangles were provided for point selection on {}", owner);
             return null;
         }
         Triangle selected = null;
@@ -118,41 +116,25 @@ public abstract class Model implements LocatableEntity, Rotatable, Animable {
             triangles = Parallelize.collectToList(triangles, t -> t.getLongestSidesLength() > 0);
             //If all lines are of a length 0 we can't do anything
             if (triangles.isEmpty()) {
-                if (Environment.isVerbose()) {
-                    System.err.println(
-                        "[Verbose] No lines are available for point selection after filtering by longest side length on " +
-                            owner);
-                    //System.err.println();
-                }
+                log.warn("No lines are available for point selection after filtering by longest side length on {}", owner);
                 return null;
             }
             //Each triangle is a line, sort by length of the longest line.
             if (triangles.size() == 1) {
                 selected = triangles.get(0);
                 Line selectedSide = selected.getLongestSide();
-                if (Environment.isVerbose()) {
-                    //System.out.println("[Verbose] --Using the only available line for " + entity + " with length " + selected.getLongestSidesLength());
-                }
                 List<InteractablePoint> sidePoints = selectedSide.getPoints();
                 //TODO Confirm that this will never return the exact value sidePoints.size()
                 int index = (int) Random.nextGaussian(0, sidePoints.size());
                 if (index == sidePoints.size()) {
-                    System.out.println("[Alert] The index can indeed equal sidePoints.size()");
+                    log.trace("The index can indeed equal sidePoints.size()");
                 }
                 Point sidePoint = sidePoints.get((int) Random.nextGaussian(0, sidePoints.size()));
-                if (Environment.isVerbose()) {
-                    //System.out.println("[Verbose] --The selected line contains " + sidePoints.size() + " points, we picked " + sidePoint.toString().replace("java.awt.", "") + ".");
-                    //System.out.println();
-                }
                 return new InteractablePoint(sidePoint);
             } else {
                 triangles.sort(Comparator.comparingDouble(Triangle::getLongestSidesLength));
                 //Pick a line based on it's length and a bellcurve.
-                if (Environment.isVerbose()) {
-                    //System.out.println("[Verbose] --The shortest line's length is " + triangles.get(0).getLongestSidesLength() + " and the largest's length is " + triangles.get(triangles.size() - 1).getLongestSidesLength() + ".");
-                }
-                double desiredLength = Random.nextGaussian(
-                    triangles.get(0).getLongestSidesLength(),
+                double desiredLength = Random.nextGaussian(triangles.get(0).getLongestSidesLength(),
                     triangles.get(triangles.size() - 1).getLongestSidesLength()
                 );
                 PairList<Triangle, Double> closest = new PairList<>(8);
@@ -171,47 +153,24 @@ public abstract class Model implements LocatableEntity, Rotatable, Animable {
                 if (selected != null) {
                     //Pick a point along the line of the triangle with the longest side length
                     Line selectedSide = selected.getLongestSide();
-                    if (Environment.isVerbose()) {
-                        //System.out.println("[Verbose] --We used a bellcurve to determine a desired length of " + desiredLength + ".");
-                        //System.out.println("[Verbose] --The closest we could get was " + closestLength + " so we picked a line which has a length of " + selected.getLongestSidesLength());
-                    }
                     List<InteractablePoint> sidePoints = selectedSide.getPoints();
                     //TODO Confirm that this will never return the exact value sidePoints.size()
-                    Point sidePoint =
-                        sidePoints.get((int) Random.nextGaussian(0, sidePoints.size()));
-                    if (Environment.isVerbose()) {
-                        //System.out.println("[Verbose] --The selected line contains " + sidePoints.size() + " points, we picked " + sidePoint.toString().replace("java.awt.", "") + ".");
-                        //System.out.println();
-                    }
+                    Point sidePoint = sidePoints.get((int) Random.nextGaussian(0, sidePoints.size()));
                     return new InteractablePoint(sidePoint);
                 }
                 return null;
             }
         }
-        triangles = triangles.stream().filter(triangle -> triangle.getArea() > 0)
-            .collect(Collectors.toList());
+        triangles = triangles.stream().filter(triangle -> triangle.getArea() > 0).collect(Collectors.toList());
         if (triangles.isEmpty()) {
-            if (Environment.isVerbose()) {
-                //System.err.println("[Verbose] No triangles are available for point selection after filtering by area on " + entity);
-                //System.err.println();
-            }
             return null;
         }
         //If we have a single triangle, pick a point that's uniformly distributed within it, unless no integer points fall within it, then allow the selection of an edge point.
         if (triangles.size() == 1) {
             selected = triangles.get(0);
-            if (Environment.isVerbose()) {
-                //System.out.println("[Verbose] Only one triangle is available for " + entity + ", using our only choice " + selected);
-            }
         } else {
             //Pick a triangle by using a bellcurve where the min is the smallest area and max is the largest area, then based on the value chosen find the triangle with the closest area to it.
-            if (Environment.isVerbose()) {
-                //System.out.println("[Verbose] Minimum area for " + entity + " is " + triangles.get(0).getArea() + " and maximum area is " + triangles.get(triangles.size() - 1).getArea());
-            }
-            double desiredArea = Random.nextGaussian(
-                triangles.get(0).getArea(),
-                triangles.get(triangles.size() - 1).getArea()
-            );
+            double desiredArea = Random.nextGaussian(triangles.get(0).getArea(), triangles.get(triangles.size() - 1).getArea());
             PairList<Triangle, Double> closest = new PairList<>(8);
             double closestArea = Double.POSITIVE_INFINITY;
             for (Triangle triangle : triangles) {
@@ -225,67 +184,26 @@ public abstract class Model implements LocatableEntity, Rotatable, Animable {
             //If multiple triangles have the same distance to the desired area, this ensures it doesn't pick the same line each time.
             Collections.shuffle(closest, Random.getRandom());
             selected = closest.get(0).getLeft();
-            if (selected != null && Environment.isVerbose()) {
-                //System.out.println("[Verbose] --" + triangles.size() + " triangles, used a bellcurve to pick a desired area of " + desiredArea + ".");
-                //System.out.println("[Verbose] --Closest we could get to that was " + closestArea + " so we picked a triangle which has an area of " + selected.getArea());
-            }
         }
         if (selected != null) {
-            long ms = System.currentTimeMillis();
             Set<InteractablePoint> unique_points = selected.getPoints();
-            if (Environment.isVerbose()) {
-                ms = System.currentTimeMillis() - ms;
-                //System.out.println("[Verbose] --Triangle#getPoints() took " + ms + "ms");
-            }
             if (unique_points.isEmpty()) {
-                if (Environment.isVerbose()) {
-                    //System.out.println("[Verbose] --Triangle#getPoints() is empty, adding the points along the triangle's sides.");
-                }
                 for (Line side : selected.getSides()) {
                     unique_points.addAll(side.getPoints());
                 }
-                if (Environment.isVerbose()) {
-                    //System.out.println("[Verbose] --Added " + unique_points.size() + " points from along the triangle's sides.");
-                }
                 if (unique_points.isEmpty()) {
-                    if (Environment.isVerbose()) {
-                        //System.out.println("[Verbose] --Unable to select a point from the triangle.");
-                        //System.out.println();
-                    }
                     return null;
                 }
             }
             List<InteractablePoint> points = new ArrayList<>(unique_points);
-            if (Environment.isVerbose()) {
-                //System.out.println("[Verbose] --The selected triangle has " + points.size() + " points.");
-            }
-            InteractablePoint centroid = new InteractablePoint(
-                (selected.getA().x + selected.getB().x + selected.getC().x) / 3,
+            InteractablePoint centroid = new InteractablePoint((selected.getA().x + selected.getB().x + selected.getC().x) / 3,
                 (selected.getA().y + selected.getB().y + selected.getC().y) / 3
             );
-            if (Environment.isVerbose() && !selected.contains(centroid)) {
-                //System.out.println("[Verbose] --The triangle's centroid isn't contained within the triangle's bounds, point selection will be biased towards an outer boundary.");
-            }
-            if (Environment.isVerbose()) {
-                //System.out.println("[Verbose] --Sorting the triangle's points by their distance from its centroid " + centroid);
-            }
-            points.sort(Comparator.comparingDouble(
-                o -> Distance.Algorithm.MANHATTAN.calculate(o.x, o.y, centroid.x, centroid.y)));
+            points.sort(Comparator.comparingDouble(o -> Distance.Algorithm.MANHATTAN.calculate(o.x, o.y, centroid.x, centroid.y)));
             int pointIndex = (int) Random.nextGaussian(0, points.size());
-            if (Environment.isVerbose()) {
-                //System.out.println("[Verbose] --Used normalized distribution on the sorted point list to decide to use the point at index " + pointIndex);
-            }
             InteractablePoint destination = points.get(pointIndex);
             if (destination == null) {
-                if (Environment.isVerbose()) {
-                    //System.out.println("[Verbose] --Unable to select a normally distributed point from the triangle.");
-                    //System.out.println();
-                }
                 return null;
-            }
-            if (Environment.isVerbose()) {
-                //System.out.println("[Verbose] --Selected " + destination.toString().replace("java.awt.", "") + " from the triangle as the target point.");
-                //System.out.println();
             }
             return destination;
         }
@@ -327,9 +245,7 @@ public abstract class Model implements LocatableEntity, Rotatable, Animable {
     public void render(GraphicsContext gc) {
         Polygon convexHull = projectConvexHull();
         if (convexHull != null) {
-            gc.strokePolygon(Renderable.convert(convexHull.xpoints),
-                Renderable.convert(convexHull.ypoints), convexHull.npoints
-            );
+            gc.strokePolygon(Renderable.convert(convexHull.xpoints), Renderable.convert(convexHull.ypoints), convexHull.npoints);
         }
     }
 
@@ -407,9 +323,7 @@ public abstract class Model implements LocatableEntity, Rotatable, Animable {
     @Override
     public final int getHighPrecisionOrientation() {
         final int orientation;
-        return owner instanceof Rotatable &&
-            (orientation = ((Rotatable) owner).getHighPrecisionOrientation()) != -1 ? orientation :
-            -1;
+        return owner instanceof Rotatable && (orientation = ((Rotatable) owner).getHighPrecisionOrientation()) != -1 ? orientation : -1;
     }
 
     @Override

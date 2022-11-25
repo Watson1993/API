@@ -1,6 +1,5 @@
 package com.runemate.game.api.osrs.local.hud.interfaces;
 
-import com.runemate.game.api.hybrid.*;
 import com.runemate.game.api.hybrid.input.*;
 import com.runemate.game.api.hybrid.local.*;
 import com.runemate.game.api.hybrid.local.hud.interfaces.*;
@@ -11,7 +10,9 @@ import com.runemate.game.api.script.*;
 import com.runemate.game.api.script.annotations.*;
 import java.awt.event.*;
 import java.util.*;
+import lombok.extern.log4j.*;
 
+@Log4j2
 public enum ControlPanelTab implements Tab {
     COMBAT_OPTIONS(4675, 0, "Combat Options"),
     /**
@@ -160,14 +161,12 @@ public enum ControlPanelTab implements Tab {
         @Override
         public InterfaceComponent getComponent() {
             if (WORLD_HOP.isOpen()) {
-                Environment.getLogger()
-                    .fine("[ControlPanelTab] World-hop is open, using \"Close\" component");
+                log.trace("World-hop is open, using \"Close\" component");
                 return Interfaces.newQuery().containers(69).actions("Close")
                     .types(InterfaceComponent.Type.SPRITE).results().first();
             }
             if (OSRSInterfaceOptions.isViewportResizable() && OptionsTab.isUsingSidePanels()) {
-                Environment.getLogger().fine(
-                    "[ControlPanelTab] Side-panels are configured, using alternate InterfaceComponent for LOGOUT");
+                log.trace("Side-panels are configured, using alternate InterfaceComponent for LOGOUT");
                 return Interfaces.newQuery().types(InterfaceComponent.Type.SPRITE)
                     .grandchildren(false).containers(164).actions("Logout").results().first();
             }
@@ -179,11 +178,11 @@ public enum ControlPanelTab implements Tab {
             if (isOpen()) {
                 return true;
             }
-            Environment.getLogger().warn("Opening: " + name());
+            log.warn("Opening: " + name());
             if (!isParentOpen()) {
                 if (!forceClick && LOGOUT.openWithHotkey() || LOGOUT.openWithClick()) {
                     if (!Execution.delayUntil(this::isParentOpen, 600)) {
-                        Environment.getLogger().warn("Failed to open parent: " + name());
+                        log.warn("Failed to open parent: " + name());
                         return false;
                     }
                 }
@@ -337,11 +336,11 @@ public enum ControlPanelTab implements Tab {
         if (isOpen()) {
             return true;
         }
-        Environment.getLogger().warn("Opening: " + name());
+        log.warn("Opening: " + name());
         if (!isParentOpen()) {
             if (!forceClick && openWithHotkey() || openWithClick()) {
                 if (!Execution.delayUntil(this::isParentOpen, 600)) {
-                    Environment.getLogger().warn("Failed to open parent: " + name());
+                    log.warn("Failed to open parent: " + name());
                     return false;
                 }
             }

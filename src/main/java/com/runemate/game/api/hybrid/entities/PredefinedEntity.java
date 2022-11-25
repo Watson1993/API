@@ -12,7 +12,9 @@ import java.util.function.*;
 import java.util.regex.*;
 import javafx.scene.canvas.*;
 import javax.annotation.*;
+import lombok.extern.log4j.*;
 
+@Log4j2
 public class PredefinedEntity implements LocatableEntity {
 
     private final Type type;
@@ -398,7 +400,7 @@ public class PredefinedEntity implements LocatableEntity {
                         }
                         LocatableEntityQueryResults<GameObject> results = builder.results();
                         if (results.size() > 1) {
-                            System.err.println("[PredefinedEntity] there are " + results.size() + " objects being returned for " + this);
+                            log.warn("There are {} objects being returned for {}", results.size(), this);
                             results = results.sortByDistance();
                         }
                         actual = results.first();
@@ -421,7 +423,7 @@ public class PredefinedEntity implements LocatableEntity {
                         }
                         LocatableEntityQueryResults<Npc> results = builder.results();
                         if (results.size() > 1) {
-                            System.err.println("[PredefinedEntity] there are " + results.size() + " npcs being returned for " + this);
+                            log.warn("There are {} npcs being returned for {}", results.size(), this);
                             results = results.sortByDistance();
                         }
                         actual = results.first();
@@ -441,7 +443,7 @@ public class PredefinedEntity implements LocatableEntity {
                         }
                         LocatableEntityQueryResults<GroundItem> results = builder.results();
                         if (results.size() > 1) {
-                            System.err.println("[PredefinedEntity] there are " + results.size() + " items being returned for " + this);
+                            log.warn("There are {} items being returned for {}", results.size(), this);
                             results = results.sortByDistance();
                         }
                         actual = results.first();
@@ -457,9 +459,7 @@ public class PredefinedEntity implements LocatableEntity {
 
     @Override
     public String toString() {
-        return "PredefinedEntity{" + "type=" + type + ", location=" + location + (id != -1 ? ", id=" + id : "") + (
-            name != null ? ", name='" + name + '\'' : ""
-        ) + '}';
+        return String.format("PredefinedEntity(type=%s, loc=%s, id=%s, name=%s)", type, location, id, name);
     }
 
     public enum Type {

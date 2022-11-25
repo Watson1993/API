@@ -13,7 +13,9 @@ import java.awt.event.*;
 import java.util.*;
 import java.util.regex.*;
 import java.util.stream.*;
+import lombok.extern.log4j.*;
 
+@Log4j2
 public final class OSRSBank {
     public static final int DEFAULT_QUANTITY_VARBIT = 6590;
     public static final int CUSTOM_DEFAULT_QUANTITY_VARBIT = 3960;
@@ -80,9 +82,9 @@ public final class OSRSBank {
             manual = true;
             action += " X";
         } else {
-            Environment.getLogger().warn("[Bank] Action not found in " + actions);
+            log.warn("Action not found in {}", actions);
         }
-        Environment.getLogger().fine("[Bank] Depositing with action: " + action);
+        log.trace("Depositing with action {}", action);
         if (actions.contains(action) && item.interact(action)) {
             if (manual && Execution.delayUntil(InputDialog::isOpen, 1400, 2200)) {
                 return InputDialog.enterAmount(amount) &&
@@ -131,11 +133,11 @@ public final class OSRSBank {
                         manual = true;
                         action += "-X";
                     } else {
-                        Environment.getLogger().warn("[Bank] Action not found in " + actions);
+                        log.warn("Action not found in {}", actions);
                     }
                 }
             }
-            Environment.getLogger().fine("[Bank] Withdrawing with action: " + action);
+            log.trace("Withdrawing with action {}", action);
             if (actions.contains(action) && item.interact(action)) {
                 if (manual && Execution.delayUntil(InputDialog::isOpen, 1200, 2400)) {
                     return InputDialog.enterAmount(quantityToWithdraw) &&

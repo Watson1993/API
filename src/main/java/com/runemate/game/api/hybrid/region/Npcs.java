@@ -10,10 +10,12 @@ import com.runemate.game.api.osrs.region.*;
 import java.util.*;
 import java.util.function.*;
 import java.util.regex.*;
+import lombok.extern.log4j.*;
 
 /**
  * For retrieval, sorting, and analysis of Npcs
  */
+@Log4j2
 public final class Npcs {
     private Npcs() {
     }
@@ -108,8 +110,7 @@ public final class Npcs {
     public static Npc getAt(final long uid) {
         int index = (int) uid;
         if (index != uid) {
-            System.err.println(
-                "[ERROR] We lost information converting the npc uid " + uid + " to " + index + ".");
+            log.warn("We lost information converting the npc uid {} to {}", uid, index);
         }
         return OSRSNpcs.getByIndex(index);
     }

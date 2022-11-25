@@ -11,7 +11,6 @@ import com.runemate.game.api.osrs.*;
 import com.runemate.game.api.osrs.local.hud.interfaces.*;
 import com.runemate.game.api.script.*;
 import com.runemate.game.api.script.framework.*;
-import com.runemate.game.api.script.framework.logger.*;
 import com.runemate.game.events.*;
 import com.runemate.game.internal.events.*;
 import java.awt.*;
@@ -19,6 +18,7 @@ import java.awt.event.*;
 import java.util.List;
 import java.util.*;
 import javax.annotation.*;
+import lombok.extern.log4j.*;
 
 /*
 Some error codes:
@@ -53,6 +53,7 @@ Code 28 : Unexpected server response
 Code 29 : Stays on logging in forever?
 Code 30 : This is a members account
  */
+@Log4j2
 public final class OSRSLoginHandler extends GameEventHandler {
     private int fails;
 
@@ -140,7 +141,7 @@ public final class OSRSLoginHandler extends GameEventHandler {
                 setNewWorld(free, members);
                 return;
             }
-            Environment.getLogger()
+            log
                 .debug("[Login Handler] Changing the preferred world to " + world.getId());
             Worlds.setPreferred(world.getId());
         }
@@ -173,11 +174,10 @@ public final class OSRSLoginHandler extends GameEventHandler {
 
     @Override
     public void run() {
-        BotLogger logger = Environment.getLogger();
         int preferredWorld = Worlds.getPreferred();
         if (preferredWorld != -1 && !WorldSelect.isSelected(preferredWorld) &&
             WorldSelect.isSelectable(preferredWorld)) {
-            logger.fine("[Login handler] Switching worlds to " + preferredWorld);
+            log.debug("Switching worlds to " + preferredWorld);
             WorldSelect.select(preferredWorld);
         } else {
             if (OSRSWorldSelect.isOpen()) {
@@ -185,7 +185,7 @@ public final class OSRSLoginHandler extends GameEventHandler {
             } else {
                 final int loginState = OSRSRunescape.getLoginState();
                 if (loginState == 0) {
-                    logger.fine("[Login handler] Pressing Existing User");
+                    log.debug("Pressing Existing User");
                     if (getExistingUserBoundsButton().click()) {
                         Execution.delayUntil(() -> OSRSRunescape.getLoginState() == 2, 1000);
                     }
@@ -194,19 +194,19 @@ public final class OSRSLoginHandler extends GameEventHandler {
                     final String response =
                         OSRSRunescape.getServerResponseMessage().replace("\n", " ");
                     if (response.contains("Your normal account will not be affected")) {
-                        logger.fine(
-                            "[Login handler] Beta world detected, switching to a different world.");
+                        log.debug(
+                            "Beta world detected, switching to a different world.");
                         Keyboard.typeKey(KeyEvent.VK_ESCAPE);
                         setNewWorld(false, true);
                     } else {
-                        logger.fine("[Login handler] Dismissing high-risk warning");
+                        log.debug("Dismissing high-risk warning");
                         Keyboard.typeKey(KeyEvent.VK_ENTER);
                         setNewWorld(false, true);
                     }
                 } else if (loginState == 2) {
                     if (!OpenAccountDetails.isUsernameEntered()) {
                         if (OpenAccountDetails.getEnteredUsernameLength() == 0) {
-                            logger.fine("[Login handler] Entering username");
+                            log.debug("Entering username");
                             OpenAccountDetails.typeUsername();
                             if (OpenAccountDetails.getEnteredUsernameLength() > 0) {
                                 Keyboard.typeKey(KeyEvent.VK_TAB);
@@ -214,21 +214,21 @@ public final class OSRSLoginHandler extends GameEventHandler {
                                 getLoginFieldBounds().click();
                             }
                         } else {
-                            logger.fine("[Login handler] Clearing username");
+                            log.debug("Clearing username");
                             if (!clearEnteredLoginName()) {
                                 getLoginFieldBounds().click();
                             }
                         }
                     } else if (!OpenAccountDetails.isPasswordEntered()) {
                         if (OpenAccountDetails.getEnteredPasswordLength() > 0) {
-                            logger.fine("[Login handler] Clearing password");
+                            log.debug("Clearing password");
                             clearEnteredPassword();
                         } else {
-                            logger.fine("[Login handler] Entering password");
+                            log.debug("Entering password");
                             OpenAccountDetails.typePassword();
                         }
                     } else if (Keyboard.typeKey(KeyEvent.VK_ENTER)) {
-                        logger.fine("[Login handler] Logging in");
+                        log.debug("Logging in");
                         if (Execution.delayUntil(() -> "Connecting to server...".equals(
                             OSRSRunescape.getServerResponseMessage()), 2500)) {
                             Execution.delayWhile(() -> "Connecting to server...".equals(
@@ -246,7 +246,7 @@ public final class OSRSLoginHandler extends GameEventHandler {
                                             GameEvents.LoginManager.Fail.INVALID_CREDENTIALS,
                                             ++fails
                                         );
-                                    logger.severe("[Login handler] Unable to log in: " + response);
+                                    log.warn("Unable to log in: " + response);
                                     GameEventControllerImpl.displayTrayNotification(this,
                                         '"' + response + '"', TrayIcon.MessageType.NONE
                                     );
@@ -256,7 +256,7 @@ public final class OSRSLoginHandler extends GameEventHandler {
                                             GameEvents.LoginManager.Fail.LOGIN_LIMIT_EXCEEDED,
                                             ++fails
                                         );
-                                    logger.severe("[Login handler] Unable to log in: " + response);
+                                    log.warn("Unable to log in: " + response);
                                     GameEventControllerImpl.displayTrayNotification(this,
                                         '"' + response + '"', TrayIcon.MessageType.NONE
                                     );
@@ -266,7 +266,7 @@ public final class OSRSLoginHandler extends GameEventHandler {
                                             GameEvents.LoginManager.Fail.SUSPECTED_STOLEN,
                                             ++fails
                                         );
-                                    logger.severe("[Login handler] Unable to log in: " + response);
+                                    log.warn("Unable to log in: " + response);
                                     GameEventControllerImpl.displayTrayNotification(this,
                                         '"' + response + '"', TrayIcon.MessageType.NONE
                                     );
@@ -276,7 +276,7 @@ public final class OSRSLoginHandler extends GameEventHandler {
                                             GameEvents.LoginManager.Fail.RUNESCAPE_UPDATED,
                                             ++fails
                                         );
-                                    logger.severe("[Login handler] Unable to log in: " + response);
+                                    log.warn("Unable to log in: " + response);
                                     GameEventControllerImpl.displayTrayNotification(this,
                                         '"' + response + '"', TrayIcon.MessageType.NONE
                                     );
@@ -287,13 +287,13 @@ public final class OSRSLoginHandler extends GameEventHandler {
                                             GameEvents.LoginManager.Fail.MISSING_DISPLAY_NAME,
                                             ++fails
                                         );
-                                    logger.severe("[Login handler] Unable to log in: " + response);
+                                    log.warn("Unable to log in: " + response);
                                     GameEventControllerImpl.displayTrayNotification(this,
                                         '"' + response + '"', TrayIcon.MessageType.NONE
                                     );
                                 }
                                 else if (response.contains("digit code generated by")) {
-                                    logger.severe("[Login handler] Unable to log in: " + response);
+                                    log.warn("Unable to log in: " + response);
                                     OpenAccountDetails.setAccountAuthenticatorRequired();
                                     //TODO tray notifications
                                     GameEventControllerImpl.displayTrayNotification(this,
@@ -305,17 +305,17 @@ public final class OSRSLoginHandler extends GameEventHandler {
                                             ++fails
                                         );
                                 } else if (response.contains("need a members account")) {
-                                    logger.fine(
-                                        "[Login handler] Members account required, selecting non-members world");
+                                    log.debug(
+                                        "Members account required, selecting non-members world");
                                     setNewWorld(true, false);
                                 } else if (response.contains("in non-member skills")) {
-                                    logger.fine(
-                                        "[Login handler] Selecting a non-members world with a lower skill requirement.");
+                                    log.debug(
+                                        "Selecting a non-members world with a lower skill requirement.");
                                     setNewWorld(true, false);
                                 } else if (response.contains("standing in a members")
                                     || response.contains("need a skill total")) {
-                                    logger.fine(
-                                        "[Login handler] In members area, selecting members world");
+                                    log.debug(
+                                        "In members area, selecting members world");
                                     setNewWorld(false, true);
                                 } else if (response.contains("is already logged in")
                                     || response.contains("account has not logged out from its last session")
@@ -349,21 +349,21 @@ public final class OSRSLoginHandler extends GameEventHandler {
                         GameEventControllerImpl.displayTrayNotification(this, '"' + response + '"',
                             TrayIcon.MessageType.NONE
                         );
-                        logger.severe("[Login handler] Unable to login: " + response);
+                        log.warn("Unable to login: " + response);
                         GameEvents.LoginManager.getFailedLoginHandler()
                             .handle(GameEvents.LoginManager.Fail.AUTHENTICATOR, ++fails);
                     } else if (response.contains("need a members account")) {
-                        logger.fine(
-                            "[Login handler] Members account required, selecting non-member world");
+                        log.debug(
+                            "Members account required, selecting non-member world");
                         setNewWorld(true, false);
                     } else if (response.contains("in non-member skills")) {
-                        logger.fine(
-                            "[Login handler] Selecting a non-members world with a lower skill requirement.");
+                        log.debug(
+                            "Selecting a non-members world with a lower skill requirement.");
                         setNewWorld(true, false);
                     } else if (response.contains("standing in a members")
                         || response.contains("need a skill total")) {
-                        logger.fine(
-                            "[Login handler] Standing in members area, selecting members world");
+                        log.debug(
+                            "Standing in members area, selecting members world");
                         setNewWorld(false, true);
                     }
                 } else if (loginState == 14) {
@@ -372,14 +372,14 @@ public final class OSRSLoginHandler extends GameEventHandler {
                     if (response.contains("serious rule breaking")) {
                         GameEvents.LoginManager.getFailedLoginHandler()
                             .handle(GameEvents.LoginManager.Fail.BAN, ++fails);
-                        logger.severe("[Login handler] Your account has been temporarily or permanently banned");
+                        log.warn("Your account has been temporarily or permanently banned");
                         GameEventControllerImpl.displayTrayNotification(this,
                             "\"Your account has been temporarily or permanently banned\"", TrayIcon.MessageType.NONE
                         );
                     } else if (response.contains("suspect it has been stolen")) {
                         GameEvents.LoginManager.getFailedLoginHandler()
                             .handle(GameEvents.LoginManager.Fail.SUSPECTED_STOLEN, ++fails);
-                        logger.severe("[Login handler] Your account has been disabled due to being suspected stolen");
+                        log.warn("Your account has been disabled due to being suspected stolen");
                         GameEventControllerImpl.displayTrayNotification(this,
                             "\"Your account has been disabled due to being suspected stolen\"", TrayIcon.MessageType.NONE
                         );
@@ -387,8 +387,8 @@ public final class OSRSLoginHandler extends GameEventHandler {
                 } else if (loginState == 24) {
                     GameEvents.LoginManager.getFailedLoginHandler()
                         .handle(GameEvents.LoginManager.Fail.DISCONNECTED_FROM_SERVER);
-                    logger.fine(
-                        "[Login handler] You were disconnected from the server. Clicking ok and logging back in.");
+                    log.debug(
+                        "You were disconnected from the server. Clicking ok and logging back in.");
                     getDisconnectedFromTheServerButtonBounds().click();
                     GameEventControllerImpl.displayTrayNotification(
                         this,

@@ -1,12 +1,13 @@
 package com.runemate.game.api.osrs.local.hud.interfaces;
 
-import com.runemate.game.api.hybrid.*;
 import com.runemate.game.api.hybrid.local.*;
 import com.runemate.game.api.hybrid.local.hud.interfaces.*;
 import com.runemate.game.api.script.*;
-import java.awt.*;
+import lombok.extern.log4j.*;
 
+@Log4j2
 public class OSRSWorldHop {
+
     private static final int CONTAINER_INDEX = 69;
 
     public static boolean isOpen() {
@@ -18,43 +19,43 @@ public class OSRSWorldHop {
     }
 
     public static boolean close() {
-        final InterfaceComponent component =
-            Interfaces.newQuery().containers(69).actions("Close").sprites(535).heights(23)
-                .widths(26).types(InterfaceComponent.Type.SPRITE).results().first();
+        final InterfaceComponent component = Interfaces.newQuery()
+            .containers(69)
+            .actions("Close")
+            .sprites(535)
+            .heights(23)
+            .widths(26)
+            .types(InterfaceComponent.Type.SPRITE)
+            .results()
+            .first();
         return component != null && component.interact("Close");
     }
 
     public static boolean to(int targetWorld) {
         if (targetWorld < 0) {
-            Environment.getLogger()
-                .warn("[WorldHop] Invalid request to hop to world " + targetWorld);
+            log.warn("Invalid request to hop to world {}", targetWorld);
             return false;
         }
         int initialWorld = Worlds.getCurrent();
         if (targetWorld == initialWorld) {
-            Environment.getLogger()
-                .info("[WorldHop] The target world of " + targetWorld + " is already loaded.");
+            log.info("The target world of {} is already loaded.", targetWorld);
             return true;
         }
-        Environment.getLogger()
-            .fine("[WorldHop] Attempting to hop to world " + targetWorld + " from " + initialWorld);
+        log.trace("Attempting to hop to world {} from {}", targetWorld, initialWorld);
         if (open()) {
             final InterfaceComponent wc = getWorldComponent(targetWorld);
             if (wc == null) {
-                Environment.getLogger().warn("[WorldHop] Couldn't find world component");
+                log.warn("Couldn't find world component");
                 return false;
             }
             final InterfaceComponent cc = getContainerComponent();
             if (cc == null) {
-                Environment.getLogger().warn("[WorldHop] Couldn't find container component");
+                log.warn("Couldn't find container component");
                 return false;
             }
             if (Interfaces.scrollTo(wc, cc)
                 && wc.interact("Switch", Integer.toString(targetWorld))
-                && Execution.delayUntil(
-                () -> Worlds.getCurrent() == targetWorld || getHopWarningDialog() != null, 6000,
-                9000
-            )) {
+                && Execution.delayUntil(() -> Worlds.getCurrent() == targetWorld || getHopWarningDialog() != null, 6000, 9000)) {
                 ChatDialog.Option confirm = getHopWarningDialog();
                 if (confirm != null && confirm.select()) {
                     Execution.delayUntil(() -> Worlds.getCurrent() == targetWorld, 6000, 9000);
@@ -65,8 +66,7 @@ public class OSRSWorldHop {
     }
 
     private static ChatDialog.Option getHopWarningDialog() {
-        return ChatDialog.getOption(
-            "Yes. In future, only warn about dangerous worlds.",
+        return ChatDialog.getOption("Yes. In future, only warn about dangerous worlds.",
             "Switch to the Deadman world - and your Deadman profile.",
             "Switch to the PvP world.",
             "Switch to the Access-All-Areas world - and temporary profile."
@@ -74,14 +74,24 @@ public class OSRSWorldHop {
     }
 
     private static InterfaceComponent getContainerComponent() {
-        return Interfaces.newQuery().containers(CONTAINER_INDEX)
-            .types(InterfaceComponent.Type.CONTAINER).grandchildren(false).widths(174).heights(193)
-            .results().first();
+        return Interfaces.newQuery()
+            .containers(CONTAINER_INDEX)
+            .types(InterfaceComponent.Type.CONTAINER)
+            .grandchildren(false)
+            .widths(174)
+            .heights(193)
+            .results()
+            .first();
     }
 
     private static InterfaceComponent getWorldComponent(int worldId) {
-        return Interfaces.newQuery().containers(CONTAINER_INDEX)
-            .types(InterfaceComponent.Type.SPRITE).grandchildren(true)
-            .names(Integer.toString(worldId)).visible().results().first();
+        return Interfaces.newQuery()
+            .containers(CONTAINER_INDEX)
+            .types(InterfaceComponent.Type.SPRITE)
+            .grandchildren(true)
+            .names(Integer.toString(worldId))
+            .visible()
+            .results()
+            .first();
     }
 }

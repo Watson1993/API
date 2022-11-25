@@ -10,9 +10,10 @@ import com.runemate.game.api.script.framework.listeners.events.*;
 import java.util.*;
 import java.util.concurrent.*;
 import java.util.stream.*;
-import lombok.*;
+import lombok.extern.log4j.*;
 import org.jetbrains.annotations.*;
 
+@Log4j2
 public class BridgeServiceImpl implements BridgeService {
 
     private final Map<Integer, List<SpriteItem>> itemState = new ConcurrentHashMap<>();
@@ -93,7 +94,7 @@ public class BridgeServiceImpl implements BridgeService {
         }
         List<SpriteItem> itemsInSlot = inventory.stream().filter(item -> item.getIndex() == itemIndex).collect(Collectors.toList());
         if (itemsInSlot.size() > 1) {
-            bot.getLogger().severe("The inventory with id " + inventoryId + " cannot have more than one item in index " + itemIndex);
+            log.warn("The inventory with id {} cannot have more than one item in index {}", inventory, itemIndex);
         }
         SpriteItem itemInSlot = !itemsInSlot.isEmpty() ? itemsInSlot.get(0) : null;
         if (itemInSlot == null && itemId >= 0 && itemQuantity > 0) {

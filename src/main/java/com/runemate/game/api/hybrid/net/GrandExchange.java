@@ -3,7 +3,6 @@ package com.runemate.game.api.hybrid.net;
 import com.google.common.primitives.*;
 import com.google.gson.*;
 import com.runemate.client.game.open.*;
-import com.runemate.game.api.hybrid.*;
 import com.runemate.game.api.hybrid.entities.*;
 import com.runemate.game.api.hybrid.entities.definitions.*;
 import com.runemate.game.api.hybrid.queries.*;
@@ -17,11 +16,13 @@ import java.net.http.*;
 import java.util.*;
 import java.util.function.*;
 import javax.annotation.*;
+import lombok.extern.log4j.*;
 import org.apache.commons.lang3.builder.*;
 
 /**
  * The newer grand exchange class which queries the correct GrandExchange based on the current game type.
  */
+@Log4j2
 public final class GrandExchange {
 
     private static final HttpClient httpClient = HttpClient.newBuilder()
@@ -61,8 +62,7 @@ public final class GrandExchange {
      * @return If the offer was successfully placed.
      */
     public static boolean placeBuyOffer(
-        final String itemName, final int quantity,
-        final int price
+        final String itemName, final int quantity, final int price
     ) {
         if (!GrandExchange.isOpen()) {
             return false;
@@ -79,8 +79,7 @@ public final class GrandExchange {
      * @return If the offer was successfully placed.
      */
     public static boolean placeSellOffer(
-        final String itemName, final int quantity,
-        final int price
+        final String itemName, final int quantity, final int price
     ) {
         if (!GrandExchange.isOpen()) {
             return false;
@@ -165,10 +164,7 @@ public final class GrandExchange {
         final List<Item> items = new ArrayList<>(ids.length);
         for (int itemId : ids) {
             try {
-                final HttpRequest request = HttpRequest.newBuilder().GET()
-                    .uri(URI.create(OFFICIAL_LOOKUP + itemId))
-                    .build();
-
+                final HttpRequest request = HttpRequest.newBuilder().GET().uri(URI.create(OFFICIAL_LOOKUP + itemId)).build();
                 HttpResponse<String> response = httpClient.send(request, HttpResponse.BodyHandlers.ofString());
                 JsonElement jsonElement;
                 JsonObject jsonObject;
@@ -185,20 +181,15 @@ public final class GrandExchange {
                         if (!jsonElement.isJsonObject()) {
                             unexpectedFormat = true;
                         } else {
-                            items.add(
-                                new Item(Item.Source.OFFICIAL, jsonElement.getAsJsonObject()));
+                            items.add(new Item(Item.Source.OFFICIAL, jsonElement.getAsJsonObject()));
                         }
                     }
                 }
-                if (unexpectedFormat && Environment.isSDK()) {
-                    System.err.println("[SDK Debug] Failed to get the price of " + itemId +
-                        " in the official item database. The response was in an unexpected format.");
+                if (unexpectedFormat) {
+                    log.trace("Failed to get the price of {} in the official item database - unexpected result.", itemId);
                 }
             } catch (final IOException | JsonSyntaxException | InterruptedException e) {
-                if (Environment.isSDK()) {
-                    System.err.println("[SDK Debug] Failed to lookup the price of " + itemId +
-                        " in the official item database. Ensure you're not trying to lookup an untradeable or noted item.");
-                }
+                log.error("Failed to lookup the price of {} in the official item database.", itemId, e);
             }
         }
         return items;
@@ -212,9 +203,7 @@ public final class GrandExchange {
         final List<Item> items = new ArrayList<>(ids.length);
         for (int itemId : ids) {
             try {
-                final HttpRequest request = HttpRequest.newBuilder().GET()
-                    .uri(URI.create(WIKI_LOOKUP + itemId))
-                    .build();
+                final HttpRequest request = HttpRequest.newBuilder().GET().uri(URI.create(WIKI_LOOKUP + itemId)).build();
 
                 HttpResponse<String> response = httpClient.send(request, HttpResponse.BodyHandlers.ofString());
                 JsonElement jsonElement;
@@ -236,28 +225,28 @@ public final class GrandExchange {
                         }
                     }
                 }
-                if (unexpectedFormat && Environment.isSDK()) {
-                    System.err.println("[SDK Debug] Failed to get the price of " + itemId +
-                        " in the Wiki's item database. The response was in an unexpected format.");
+                if (unexpectedFormat) {
+                    log.error("Failed to lookup the price of {} in the wiki item database - unexpected result.", itemId);
                 }
             } catch (final IOException | JsonSyntaxException | InterruptedException e) {
-                if (Environment.isSDK()) {
-                    System.err.println("[SDK Debug] Failed to lookup the price of " + itemId +
-                        " in the Wiki's item database. Ensure you're not trying to lookup an untradeable or noted item.");
-                }
+                log.error("Failed to lookup the price of {} in the wiki item database.", itemId, e);
             }
         }
         return items;
     }
 
     public static boolean open() {
-        return open(Npcs.newQuery().names("Grand Exchange clerk", "Grand Exchange Clerk")
-            .actions("Exchange").visible().results().nearest(), "Exchange");
+        return open(
+            Npcs.newQuery().names("Grand Exchange clerk", "Grand Exchange Clerk").actions("Exchange").visible().results().nearest(),
+            "Exchange"
+        );
     }
 
     public static boolean open(String action) {
-        return open(Npcs.newQuery().names("Grand Exchange clerk", "Grand Exchange Clerk")
-            .actions("Exchange").visible().results().nearest(), action);
+        return open(
+            Npcs.newQuery().names("Grand Exchange clerk", "Grand Exchange Clerk").actions("Exchange").visible().results().nearest(),
+            action
+        );
     }
 
     public static boolean open(Npc clerk, String action) {
@@ -266,8 +255,7 @@ public final class GrandExchange {
         }
         if (clerk != null && clerk.interact(action)) {
             Player local = Players.getLocal();
-            return local != null &&
-                Execution.delayUntil(GrandExchange::isOpen, local::isMoving, 1500, 2500);
+            return local != null && Execution.delayUntil(GrandExchange::isOpen, local::isMoving, 1500, 2500);
         }
         return false;
     }
@@ -294,11 +282,7 @@ public final class GrandExchange {
     }
 
     public enum Screen {
-        OVERVIEW,
-        SETUP_BUY_OFFER,
-        SETUP_SELL_OFFER,
-        ACTIVE_BUY_OFFER,
-        ACTIVE_SELL_OFFER
+        OVERVIEW, SETUP_BUY_OFFER, SETUP_SELL_OFFER, ACTIVE_BUY_OFFER, ACTIVE_SELL_OFFER
     }
 
     public static class Offer {
@@ -416,8 +400,7 @@ public final class GrandExchange {
 
         @Override
         public int hashCode() {
-            return new HashCodeBuilder()
-                .append(isBuyOffer())
+            return new HashCodeBuilder().append(isBuyOffer())
                 .append(getItemQuantity())
                 .append(getItemPrice())
                 .append(getCompletion())
@@ -441,12 +424,7 @@ public final class GrandExchange {
         }
 
         public enum State {
-            STARTING(1, 9),
-            IN_PROGRESS(2, 10),
-            COMPLETING(3, 11),
-            CANCELLING(4, 12),
-            COMPLETED(5, 13),
-            EMPTY(0, 0);
+            STARTING(1, 9), IN_PROGRESS(2, 10), COMPLETING(3, 11), CANCELLING(4, 12), COMPLETED(5, 13), EMPTY(0, 0);
 
             private final int buyState, sellState;
 
@@ -471,20 +449,19 @@ public final class GrandExchange {
         }
 
         public enum Type {
-            BUY,
-            SELL
+            BUY, SELL
         }
     }
 
     public static final class Item {
+
         private final int id, price;
         private final boolean membersOnly;
         private final String name, description;
         private final Source source;
 
         public Item(
-            int id, int price, boolean membersOnly, String name, String description,
-            Source source
+            int id, int price, boolean membersOnly, String name, String description, Source source
         ) {
             this.id = id;
             this.price = price;
@@ -502,9 +479,7 @@ public final class GrandExchange {
                     this.membersOnly = json.getAsJsonPrimitive("members").getAsBoolean();
                     this.name = json.getAsJsonPrimitive("name").getAsString();
                     this.description = json.getAsJsonPrimitive("description").getAsString();
-                    String priceString =
-                        json.getAsJsonObject("current").getAsJsonPrimitive("price").getAsString()
-                            .trim();
+                    String priceString = json.getAsJsonObject("current").getAsJsonPrimitive("price").getAsString().trim();
                     int multiplier = 1;
                     if (priceString.endsWith("k")) {
                         multiplier = 1000;
@@ -513,14 +488,10 @@ public final class GrandExchange {
                     } else if (priceString.endsWith("b")) {
                         multiplier = 1000000000;
                     }
-                    priceString = priceString.replace(",", "").replace("k", "").replace("m", "")
-                        .replace("b", "");
+                    priceString = priceString.replace(",", "").replace("k", "").replace("m", "").replace("b", "");
                     this.price = (int) (Double.parseDouble(priceString) * multiplier);
                 } catch (Exception e) {
-                    throw new JsonSyntaxException(
-                        "The response we received from the official GE API is missing essential data.",
-                        e
-                    );
+                    throw new JsonSyntaxException("The response we received from the official GE API is missing essential data.", e);
                 }
             } else if (Objects.equals(source, Source.WIKI)) {
                 //We verify that there is price data available in the json at an earlier step.
@@ -543,8 +514,7 @@ public final class GrandExchange {
                 If only one of the prices are available, assign it.
                 if neither prices are available then the price will be set to 0.
                 */
-                    this.price = Math.min(lowPrice, highPrice) > 0 ? (lowPrice + highPrice) / 2 :
-                        Math.max(lowPrice, highPrice);
+                    this.price = Math.min(lowPrice, highPrice) > 0 ? (lowPrice + highPrice) / 2 : Math.max(lowPrice, highPrice);
                     //We don't have access to this data currently but can provide it if the wiki makes the following route official
                     //https://prices.runescape.wiki/api/v1/osrs/mapping
                     //https://oldschool.runescape.wiki/w/RuneScape:Real-time_Prices#Mapping
@@ -552,14 +522,10 @@ public final class GrandExchange {
                     this.name = null;
                     this.membersOnly = false;
                 } catch (Exception e) {
-                    throw new JsonSyntaxException(
-                        "The response we received from the wiki's GE API is missing essential data.",
-                        e
-                    );
+                    throw new JsonSyntaxException("The response we received from the wiki's GE API is missing essential data.", e);
                 }
             } else {
-                throw new IllegalArgumentException(
-                    "Unable to parse item data from the specified source (" + source + ")");
+                throw new IllegalArgumentException("Unable to parse item data from the specified source (" + source + ")");
             }
         }
 
@@ -592,21 +558,16 @@ public final class GrandExchange {
 
         @Override
         public String toString() {
-            return "Item{" +
-                "id=" + id +
-                ", price=" + price +
-                ", name='" + name + '\'' +
-                ", source=" + source +
-                '}';
+            return "Item{" + "id=" + id + ", price=" + price + ", name='" + name + '\'' + ", source=" + source + '}';
         }
 
         public enum Source {
-            OFFICIAL,
-            WIKI
+            OFFICIAL, WIKI
         }
     }
 
     public static class Slot {
+
         private final long slot_uid;
         private final int index;
 
@@ -652,8 +613,7 @@ public final class GrandExchange {
                 return false;
             }
             final Slot argument = (Slot) object;
-            return argument.hashCode() == hashCode()
-                && argument.getIndex() == getIndex();
+            return argument.hashCode() == hashCode() && argument.getIndex() == getIndex();
         }
     }
 }

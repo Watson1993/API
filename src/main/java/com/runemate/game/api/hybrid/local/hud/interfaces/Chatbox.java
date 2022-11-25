@@ -17,6 +17,8 @@ import java.util.*;
 import java.util.regex.*;
 import java.util.stream.*;
 import javax.annotation.*;
+import lombok.extern.log4j.*;
+import org.apache.logging.log4j.*;
 import org.json.*;
 
 public final class Chatbox {
@@ -599,13 +601,14 @@ public final class Chatbox {
             TEN_SECOND_TIMEOUT(107),
             UNKNOWN();
 
+            private static final Logger log = LogManager.getLogger(Type.class);
+
             static {
                 HashSet<Long> unique_values = new HashSet<>();
                 for (Type type : values()) {
                     for (long opcode : type.opcodes) {
                         if (!unique_values.add(opcode)) {
-                            System.err.println(
-                                "[Chatbox.Message] Configuration error related to chat-box messages.");
+                            log.warn("Duplicate chat opcode {} identified", opcode);
                         }
                     }
                 }

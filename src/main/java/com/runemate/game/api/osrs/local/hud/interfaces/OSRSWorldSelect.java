@@ -13,7 +13,9 @@ import java.io.*;
 import java.util.*;
 import java.util.concurrent.*;
 import java.util.function.*;
+import lombok.extern.log4j.*;
 
+@Log4j2
 public final class OSRSWorldSelect {
 
     public static final InteractableRectangle WORLD_SELECTOR_OPEN_RECTANGLE = new InteractableRectangle(22, 463, 100, 35);
@@ -104,8 +106,7 @@ public final class OSRSWorldSelect {
                     }
                 }
             } catch (IOException e) {
-                e.printStackTrace();
-                Environment.getLogger().fine("[WorldSelect] Failed to download and cache the world list.");
+                log.trace("Failed to download and cache the world list", e);
             }
         }
         return new WorldQueryResults(worlds, null);

@@ -13,7 +13,9 @@ import java.awt.event.*;
 import java.util.*;
 import java.util.regex.*;
 import javax.annotation.*;
+import lombok.extern.log4j.*;
 
+@Log4j2
 public class OptionsTab {
 
     private final static Pattern SEARCH_PATTERN = Pattern.compile(".*\\*");
@@ -260,7 +262,7 @@ public class OptionsTab {
                     .types(InterfaceComponent.Type.SPRITE).sprites(297, 773, 788).widths(16)
                     .heights(16).visible().results();
             if (menuStateIndicatorArrows.size() != 2) {
-                Environment.getLogger().warn("Identified " + menuStateIndicatorArrows.size()
+                log.warn("Identified " + menuStateIndicatorArrows.size()
                     + " instead of 2 interfaces while looking for the menu state indicator arrows");
                 return false;
             }
@@ -302,7 +304,7 @@ public class OptionsTab {
                     .types(InterfaceComponent.Type.SPRITE).sprites(297, 773, 788).widths(16)
                     .heights(16).visible().results();
             if (menuStateIndicatorArrows.size() != 2) {
-                Environment.getLogger().warn("Identified " + menuStateIndicatorArrows.size()
+                log.warn("Identified " + menuStateIndicatorArrows.size()
                     + " instead of 2 interfaces while looking for the menu state indicator arrows");
                 return false;
             }
@@ -336,7 +338,7 @@ public class OptionsTab {
             case 3:
                 return AttackOption.HIDDEN;
             default:
-                Environment.getLogger().severe("Can not determine Npc 'Attack' Option setting");
+                log.error("Can not determine Npc 'Attack' Option setting");
         }
         return null;
     }
@@ -353,7 +355,7 @@ public class OptionsTab {
             case 3:
                 return AttackOption.HIDDEN;
             default:
-                Environment.getLogger().severe("Can not determine Player 'Attack' Option setting");
+                log.error("Can not determine Player 'Attack' Option setting");
         }
         return null;
     }

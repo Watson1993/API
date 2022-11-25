@@ -4,7 +4,9 @@ import com.runemate.game.api.hybrid.*;
 import com.runemate.ui.setting.annotation.open.*;
 import javafx.util.*;
 import lombok.*;
+import lombok.extern.log4j.*;
 
+@Log4j2
 public class SuffixConverter extends StringConverter<Integer> {
 
     private final String suffix;
@@ -30,7 +32,7 @@ public class SuffixConverter extends StringConverter<Integer> {
         try {
             return Integer.parseInt(trimmed);
         } catch (NumberFormatException e) {
-            Environment.getLogger().warn(trimmed + " is not an integer.");
+            log.warn(trimmed + " is not an integer.");
             return 0;
         }
     }

@@ -23,7 +23,9 @@ import java.util.regex.*;
 import javafx.scene.canvas.*;
 import javax.annotation.*;
 import lombok.*;
+import lombok.extern.log4j.*;
 
+@Log4j2
 public abstract class InterfaceComponent
     implements Validatable, Identifiable, Interactable, Renderable, Onymous {
     public final InterfaceContainer container;
@@ -351,7 +353,7 @@ public abstract class InterfaceComponent
         if (xShift != 0 || yShift != 0) {
             if (Environment.isVerbose()) {
                 //Found 2 cases where Container can have a shift, what else?
-                Environment.getLogger().debug(
+                log.debug(
                     this + " has a type of " + getType() + " and a scroll shift of (" + xShift +
                         ", " + yShift + ")");
             }
@@ -432,7 +434,7 @@ public abstract class InterfaceComponent
             int typeId = component().getType();
             cachedType = Type.resolve(typeId);
             if (typeId != -1 && Type.UNDOCUMENTED.equals(cachedType) && Environment.isSDK()) {
-                System.err.println(
+                log.warn(
                     "[SDK] " + this + " has an undocumented type opcode of " + typeId +
                         " and should be reported with screenshots from the developer toolkit and of the game.");
             }

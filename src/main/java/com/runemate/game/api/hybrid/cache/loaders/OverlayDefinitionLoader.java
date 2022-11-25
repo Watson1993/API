@@ -5,7 +5,9 @@ import com.runemate.game.api.hybrid.cache.elements.*;
 import com.runemate.game.cache.item.*;
 import java.io.*;
 import java.util.*;
+import lombok.extern.log4j.*;
 
+@Log4j2
 public final class OverlayDefinitionLoader extends SerializedFileLoader<CacheOverlayDefinition> {
     public OverlayDefinitionLoader() {
         super(CacheIndex.CONFIGS.getId());
@@ -20,8 +22,7 @@ public final class OverlayDefinitionLoader extends SerializedFileLoader<CacheOve
         try {
             return load(ConfigType.OVERLAY, id);
         } catch (IOException ioe) {
-            ioe.printStackTrace();
-            System.err.println("Failed to load overlay definition " + id);
+            log.warn("Failed to load overlay definition {}", id, ioe);
         }
         return null;
     }

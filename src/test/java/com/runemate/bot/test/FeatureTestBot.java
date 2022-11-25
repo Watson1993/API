@@ -6,6 +6,7 @@ import com.runemate.game.api.script.framework.*;
 import com.runemate.ui.setting.annotation.open.*;
 import com.runemate.ui.setting.open.*;
 import lombok.*;
+import lombok.extern.log4j.*;
 
 /**
  * This bot can be used to test new features that you're working on.Recommend that you use this to make it obvious to the reviewer
@@ -16,6 +17,7 @@ import lombok.*;
  * The following gradle command will build this bot and then launch the client:
  * testJar launch --args="--dev"
  */
+@Log4j2
 public class FeatureTestBot extends LoopingBot {
 
     @SettingsProvider(updatable = true)
@@ -28,8 +30,11 @@ public class FeatureTestBot extends LoopingBot {
 
     @Override
     public void onLoop() {
-        System.out.println(settings.testIntSpinner());
-        settings.setIntSpinner(settings.testIntSpinner() + 1);
+        log.info("INFO");
+        log.debug("DEBUG");
+        log.error("ERROR");
+        log.warn("WARN");
+        log.trace("TRACE");
     }
 
     private void setStatus(@NonNull String status) {
