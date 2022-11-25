@@ -24,10 +24,12 @@ import java.util.*;
 import java.util.regex.*;
 import javafx.scene.canvas.*;
 import javax.annotation.*;
+import lombok.extern.log4j.*;
 
 /**
  * A position on the world-graph, also known as a Tile
  */
+@Log4j2
 public class Coordinate implements Serializable, Locatable, Interactable, Renderable {
     private static final int DATA_ORBS_VARBIT = 4084, DATA_ORBS_ENABLED_VALUE = 0;
     private final int x, y, plane;
@@ -68,7 +70,7 @@ public class Coordinate implements Serializable, Locatable, Interactable, Render
         double unroundedX = Random.nextGaussian(minX, maxX);
         double unroundedY = Random.nextGaussian(minY, maxY);
         if (Environment.isVerbose()) {
-            System.out.println(
+            log.info(
                 "[Coordinate.getInteractablePoint] Generated normally distributed Point(" +
                     unroundedX + "," + unroundedY + ") when the minimum was Point(" + minX + "," +
                     minY + ") and the maximum was Point(" + maxX + "," + maxY + ").");
@@ -76,7 +78,7 @@ public class Coordinate implements Serializable, Locatable, Interactable, Render
         long roundedX = Math.round(unroundedX);
         long roundedY = Math.round(unroundedY);
         if (Environment.isVerbose()) {
-            System.out.println(
+            log.info(
                 "[Coordinate.getInteractablePoint] Generated rounded Point(" + roundedX + "," +
                     roundedY + ") when the minimum was Point(" + minX + "," + minY +
                     ") and the maximum was Point(" + maxX + "," + maxY + ").");
@@ -84,7 +86,7 @@ public class Coordinate implements Serializable, Locatable, Interactable, Render
         int castedX = (int) roundedX;
         int castedY = (int) roundedY;
         if (Environment.isVerbose()) {
-            System.out.println(
+            log.info(
                 "[Coordinate.getInteractablePoint] Generated casted Point(" + castedX + "," +
                     castedY + ") when the minimum was Point(" + minX + "," + minY +
                     ") and the maximum was Point(" + maxX + "," + maxY + ").");
@@ -789,7 +791,7 @@ public class Coordinate implements Serializable, Locatable, Interactable, Render
             if ((xOff * xOff) + (yOff * yOff) <= (58 * 58)) {
                 Varbit dataOrbsVarbit = Varbits.load(DATA_ORBS_VARBIT);
                 if (dataOrbsVarbit == null) {
-                    Environment.getLogger().info("The data orbs varbit is null.");
+                    log.info("The data orbs varbit is null.");
                 }
                 if (dataOrbsVarbit != null &&
                     dataOrbsVarbit.getValue() == DATA_ORBS_ENABLED_VALUE) {

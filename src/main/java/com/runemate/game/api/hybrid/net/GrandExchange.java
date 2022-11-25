@@ -1,7 +1,6 @@
 package com.runemate.game.api.hybrid.net;
 
 import com.runemate.client.game.open.*;
-import com.runemate.game.api.hybrid.*;
 import com.runemate.game.api.hybrid.entities.*;
 import com.runemate.game.api.hybrid.entities.definitions.*;
 import com.runemate.game.api.hybrid.queries.*;
@@ -17,11 +16,13 @@ import java.net.http.*;
 import java.util.*;
 import java.util.function.*;
 import javax.annotation.*;
+import lombok.extern.log4j.*;
 import org.apache.commons.lang3.builder.*;
 
 /**
  * The newer grand exchange class which queries the correct GrandExchange based on the current game type.
  */
+@Log4j2
 public final class GrandExchange {
 
     private static final HttpClient httpClient = HttpClient.newBuilder()
@@ -160,7 +161,6 @@ public final class GrandExchange {
         for (int itemId : ids) {
             try {
                 final HttpRequest request = HttpRequest.newBuilder().GET().uri(URI.create(OFFICIAL_LOOKUP + itemId)).build();
-
                 HttpResponse<String> response = httpClient.send(request, HttpResponse.BodyHandlers.ofString());
                 JsonElement jsonElement;
                 JsonObject jsonObject;
@@ -181,15 +181,11 @@ public final class GrandExchange {
                         }
                     }
                 }
-                if (unexpectedFormat && Environment.isSDK()) {
-                    System.err.println("[SDK Debug] Failed to get the price of " + itemId
-                        + " in the official item database. The response was in an unexpected format.");
+                if (unexpectedFormat) {
+                    log.trace("Failed to get the price of {} in the official item database - unexpected result.", itemId);
                 }
             } catch (final IOException | JsonSyntaxException | InterruptedException e) {
-                if (Environment.isSDK()) {
-                    System.err.println("[SDK Debug] Failed to lookup the price of " + itemId
-                        + " in the official item database. Ensure you're not trying to lookup an untradeable or noted item.");
-                }
+                log.error("Failed to lookup the price of {} in the official item database.", itemId, e);
             }
         }
         return items;
@@ -225,15 +221,11 @@ public final class GrandExchange {
                         }
                     }
                 }
-                if (unexpectedFormat && Environment.isSDK()) {
-                    System.err.println("[SDK Debug] Failed to get the price of " + itemId
-                        + " in the Wiki's item database. The response was in an unexpected format.");
+                if (unexpectedFormat) {
+                    log.error("Failed to lookup the price of {} in the wiki item database - unexpected result.", itemId);
                 }
             } catch (final IOException | JsonSyntaxException | InterruptedException e) {
-                if (Environment.isSDK()) {
-                    System.err.println("[SDK Debug] Failed to lookup the price of " + itemId
-                        + " in the Wiki's item database. Ensure you're not trying to lookup an untradeable or noted item.");
-                }
+                log.error("Failed to lookup the price of {} in the wiki item database.", itemId, e);
             }
         }
         return items;
@@ -417,8 +409,7 @@ public final class GrandExchange {
 
         @Override
         public int hashCode() {
-            return new HashCodeBuilder()
-                .append(isBuyOffer())
+            return new HashCodeBuilder().append(isBuyOffer())
                 .append(getItemQuantity())
                 .append(getItemPrice())
                 .append(getCompletion())
@@ -591,8 +582,7 @@ public final class GrandExchange {
         }
 
         public enum Source {
-            OFFICIAL,
-            WIKI
+            OFFICIAL, WIKI
         }
     }
 

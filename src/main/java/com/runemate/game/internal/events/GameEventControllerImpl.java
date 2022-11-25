@@ -15,8 +15,10 @@ import java.awt.*;
 import java.util.List;
 import java.util.*;
 import java.util.concurrent.*;
+import lombok.extern.log4j.*;
 import org.jetbrains.annotations.*;
 
+@Log4j2
 public final class GameEventControllerImpl extends Task implements GameEventController {
     private List<GameEventHandler> events;
     private GameEventHandler executing;
@@ -63,7 +65,7 @@ public final class GameEventControllerImpl extends Task implements GameEventCont
             if (!Objects.equals(old, current)) {
                 executingStartTime = 0;
                 final String message = current.getActivationText() + " has been activated!";
-                Environment.getLogger().debug(message);
+                log.debug(message);
                 if (current.getAPIEventInstance().areTrayNotificationsEnabled()) {
                     displayTrayNotification(current, message, TrayIcon.MessageType.NONE);
                 }

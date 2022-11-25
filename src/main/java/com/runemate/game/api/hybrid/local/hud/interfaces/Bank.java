@@ -20,7 +20,9 @@ import java.util.*;
 import java.util.function.*;
 import java.util.regex.*;
 import javax.annotation.*;
+import lombok.extern.log4j.*;
 
+@Log4j2
 public final class Bank {
 
     private Bank() {
@@ -129,7 +131,7 @@ public final class Bank {
             throw new IllegalArgumentException(
                 amount + " is not a valid value for Bank.deposit's amount argument.");
         } else if (amount == Integer.MAX_VALUE) {
-            Environment.getLogger().warn(
+            log.warn(
                 "Integer.MAX_VALUE was provided as the deposit amount, if you simply want to deposit all pass in 0.");
         }
         return OSRSBank.deposit(item, amount);
@@ -222,7 +224,7 @@ public final class Bank {
             throw new IllegalArgumentException(
                 amount + " is not a valid value for Bank.withdraw's amount argument.");
         } else if (amount == Integer.MAX_VALUE) {
-            Environment.getLogger().warn(
+            log.warn(
                 "Integer.MAX_VALUE was provided as the withdraw amount, if you want to withdraw all of the item instead pass in 0.");
         }
         return OSRSBank.withdraw(item, amount);

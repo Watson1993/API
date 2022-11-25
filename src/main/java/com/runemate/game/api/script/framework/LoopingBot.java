@@ -12,16 +12,18 @@ import com.runemate.game.api.script.*;
 import com.runemate.game.api.script.framework.core.*;
 import com.runemate.game.api.script.framework.task.*;
 import java.util.*;
+import lombok.extern.log4j.*;
 
 /**
  * A looping implementation of AbstractBot. The majority of scripts should extend this.
  * Override onLoop for your main logic, and optionally override onStart, onStop,
  * onPause, and onResume for various things such as a GUI and event management.
  */
+@Log4j2
 @SuppressWarnings("deprecation")
 public abstract class LoopingBot extends AbstractBot {
-    private static final int DEFAULT_MIN_LOOP_DELAY = 200, DEFAULT_MAX_LOOP_DELAY = 400,
-        MAX_LOOP_DELAY = 60000;
+
+    private static final int DEFAULT_MIN_LOOP_DELAY = 200, DEFAULT_MAX_LOOP_DELAY = 400, MAX_LOOP_DELAY = 60000;
     private int minLoopDelay = DEFAULT_MIN_LOOP_DELAY, maxLoopDelay = DEFAULT_MAX_LOOP_DELAY;
 
     /**
@@ -35,24 +37,26 @@ public abstract class LoopingBot extends AbstractBot {
             List<EventListener> attachedListeners = getEventDispatcher().getListeners();
             if (this instanceof EventListener && !attachedListeners.contains(this)) {
                 long listeners = Arrays.stream(getClass().getInterfaces())
-                    .filter(aClass -> aClass.isAssignableFrom(EventListener.class)).count();
-                getLogger().warn("[ALERT] We've detected that your main class has " + listeners
+                    .filter(aClass -> aClass.isAssignableFrom(EventListener.class))
+                    .count();
+                log.warn("[ALERT] We've detected that your main class has {}"
                     + " event listeners which have not been registered.\n"
-                    + " To register them, execute getEventDispatcher().addListener(this) from AbstractBot#onStart(String... args) when you override it.");
+                    + " To register them, execute getEventDispatcher().addListener(this)"
+                    + " from AbstractBot#onStart(String... args) when you override it.", listeners);
             }
         }
         LoopingThread sdkTimeRegulator = (LoopingThread) getCache().get("SDK-3H Limiter");
         while (getState() != STOPPED && getState() != RESTARTING) {
             if (sdkTimeRegulator != null && sdkTimeRegulator.isInterrupted()) {
-                ClientUI.showAlert(
-                    SEVERE,
-                    "The administration has been alerted to suspicious activities on your account."
-                );
+                ClientUI.showAlert(SEVERE, "The administration has been alerted to suspicious activities on your account.");
                 ClientAlarms.onSecurityViolation(
                     "The SDK 3 hour timeout has been prematurely stopped by being interrupted",
                     Environment.getForumName()
                         + " bypassed the 3 hour SDK restriction running a bot called "
-                        + getMetaData().getName() + " by " + getMetaData().getAuthor() + "."
+                        + getMetaData().getName()
+                        + " by "
+                        + getMetaData().getAuthor()
+                        + "."
                 );
                 stop("Stopped: SDK limit");
                 continue;
@@ -66,8 +70,7 @@ public abstract class LoopingBot extends AbstractBot {
             long executionTime = System.currentTimeMillis();
             boolean event_validated = gec.validate();
             if (event_validated) {
-                targetLoopLength =
-                    (long) Random.nextGaussian(DEFAULT_MIN_LOOP_DELAY, DEFAULT_MAX_LOOP_DELAY);
+                targetLoopLength = (long) Random.nextGaussian(DEFAULT_MIN_LOOP_DELAY, DEFAULT_MAX_LOOP_DELAY);
             } else {
                 targetLoopLength = (long) Random.nextGaussian(minLoopDelay, maxLoopDelay);
             }
@@ -106,14 +109,18 @@ public abstract class LoopingBot extends AbstractBot {
      */
     public final void setLoopDelay(final int minLoopDelay, final int maxLoopDelay) {
         if (minLoopDelay > MAX_LOOP_DELAY) {
-            getLogger().warn(
-                "minLoopDelay (" + minLoopDelay + ") exceeds the maximum allowed loop delay ("
-                    + MAX_LOOP_DELAY + ") and has been reduced automatically");
+            log.warn(
+                "minLoopDelay ({}) exceeds the maximum allowed loop delay ({}) and has been reduced automatically",
+                minLoopDelay,
+                MAX_LOOP_DELAY
+            );
         }
         if (maxLoopDelay > MAX_LOOP_DELAY) {
-            getLogger().warn(
-                "maxLoopDelay (" + maxLoopDelay + ") exceeds the maximum allowed loop delay ("
-                    + MAX_LOOP_DELAY + ") and has been reduced automatically");
+            log.warn(
+                "maxLoopDelay ({}) exceeds the maximum allowed loop delay ({}) and has been reduced automatically",
+                maxLoopDelay,
+                MAX_LOOP_DELAY
+            );
         }
         this.minLoopDelay = Math.min(minLoopDelay, MAX_LOOP_DELAY);
         this.maxLoopDelay = Math.min(maxLoopDelay, MAX_LOOP_DELAY);

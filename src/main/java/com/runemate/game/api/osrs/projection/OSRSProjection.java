@@ -77,7 +77,7 @@ public final class OSRSProjection {
         final InterfaceComponent component =
             Interfaces.newQuery().types(InterfaceComponent.Type.SPRITE).grandchildren(false)
                 .containers(rootWindow).specializationIndicators(1338).results().first();
-        //System.out.println(component + " is the minimap");
+        //log.info(component + " is the minimap");
         if (component == null) {
             return null;
         }

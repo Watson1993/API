@@ -10,12 +10,14 @@ import com.runemate.game.api.hybrid.player_sense.*;
 import com.runemate.game.api.hybrid.region.*;
 import java.util.*;
 import javax.annotation.*;
+import lombok.extern.log4j.*;
 
 /**
  * A predefined list of coordinates to use as waypoints to traverse through while doing long-distance navigation.
  * <p>
  * Similar in nature to PredefinedPath but is intended to have significantly fewer coordinates defined and for each Coordinate to be spaced out much further.
  */
+@Log4j2
 public class WaypointPath extends Path {
     private final List<Locatable> path;
 
@@ -96,7 +98,7 @@ public class WaypointPath extends Path {
                             path = RegionPath.buildTo(waypoint_entity.getCoordinates());
                         }
                     } else {
-                        Environment.getLogger().warn(
+                        log.warn(
                             "WaypointPath doesn't know how to handle the waypoint " +
                                 waypoint);
                     }

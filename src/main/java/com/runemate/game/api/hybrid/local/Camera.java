@@ -20,7 +20,9 @@ import com.runemate.game.api.script.framework.*;
 import java.awt.*;
 import java.awt.event.*;
 import java.util.concurrent.*;
+import lombok.extern.log4j.*;
 
+@Log4j2
 public final class Camera {
 
     public static final ConcurrentMap<AbstractBot, ExecutorService> executorMap =
@@ -261,13 +263,13 @@ public final class Camera {
             return null;
         }
         if (desiredYaw < 0 || desiredYaw > 359) {
-            Environment.getLogger().debug(
+            log.debug(
                 "[Camera] The desired yaw must be value between 0 and 359 [" + desiredYaw +
                     " is out of range]");
             return null;
         }
         if (desiredPitch < 0 || desiredPitch > 1) {
-            Environment.getLogger().debug(
+            log.debug(
                 "[Camera] The desired pitch must be value between 0 and 1 [" + desiredPitch +
                     " is out of range]");
             return null;
@@ -311,13 +313,13 @@ public final class Camera {
                 boolean moveX = Math.abs(yawOffset) > (360 * tolerance);
                 boolean moveY = Math.abs(currentPitch - desiredPitch) > tolerance;
                 if (moveX && !Keyboard.isPressed(xKey)) {
-                    Environment.getLogger().fine(
+                    log.trace(
                         "[Camera] Pressing " + xKey + " to change yaw to " + desiredYaw + " from " +
                             getYaw() + " [" + (left ? "LEFT" : "RIGHT") + "]");
                     Keyboard.pressKey(xKey);
                 }
                 if (moveY && !Keyboard.isPressed(yKey)) {
-                    Environment.getLogger().fine(
+                    log.trace(
                         "[Camera] Pressing " + yKey + " to change pitch to " + desiredPitch +
                             " from " + currentPitch + " [" + (down ? "DOWN" : "UP") + "]");
                     Keyboard.pressKey(yKey);
@@ -331,17 +333,16 @@ public final class Camera {
                             RotatableCommons.getYawOffset(desiredYaw) > (360 * tolerance);
 
                         if (!moveX) {
-                            Environment.getLogger().fine("[Camera] It should now release the key " +
+                            log.trace("[Camera] It should now release the key " +
                                 (left ? "LEFT" : "RIGHT") + " which is currently " +
                                 (Keyboard.isPressed(xKey) ? "pressed." : "not pressed!"));
                         }
                         if (!moveX && Keyboard.isPressed(xKey)) {
-                            Environment.getLogger()
-                                .fine("[Camera] Releasing key " + (left ? "LEFT" : "RIGHT"));
+                            log.trace("[Camera] Releasing key " + (left ? "LEFT" : "RIGHT"));
                             Keyboard.releaseKey(xKey);
                         }
                         if (moveX && !Keyboard.isPressed(xKey)) {
-                            Environment.getLogger().fine(
+                            log.trace(
                                 "[Camera] Pressing the " + (left ? "LEFT" : "RIGHT") +
                                     " key again because we released it too early");
                             Keyboard.pressKey(xKey);
@@ -350,18 +351,17 @@ public final class Camera {
                     if (moveY) {
                         moveY = down ? getPitch() - desiredPitch > tolerance : getPitch() - desiredPitch < tolerance;
                         if (!moveY) {
-                            Environment.getLogger().fine(
+                            log.trace(
                                 "[Camera] It should now release the key " + (down ? "DOWN" : "UP") +
                                     " which is currently " +
                                     (Keyboard.isPressed(yKey) ? "pressed." : "not pressed!"));
                         }
                         if (!moveY && Keyboard.isPressed(yKey)) {
-                            Environment.getLogger()
-                                .fine("[Camera] Releasing key " + (down ? "DOWN" : "UP"));
+                            log.trace("[Camera] Releasing key " + (down ? "DOWN" : "UP"));
                             Keyboard.releaseKey(yKey);
                         }
                         if (moveY && !Keyboard.isPressed(yKey)) {
-                            Environment.getLogger().fine(
+                            log.trace(
                                 "[Camera] Pressing the " + (down ? "DOWN" : "UP") +
                                     " key again because we released it too early");
                             Keyboard.pressKey(yKey);
@@ -377,16 +377,16 @@ public final class Camera {
             } finally {
                 if ((!bot.isRunning() || thread.isInterrupted() || !timer.isRunning()) &&
                     (Keyboard.isPressed(xKey) || Keyboard.isPressed(yKey))) {
-                    Environment.getLogger().fine(
+                    log.trace(
                         "[Camera] Releasing keys due to either the bot not running, the thread being interrupted, or the safety timeout expiring.");
                     if (Keyboard.isPressed(xKey)) {
-                        Environment.getLogger().fine(
+                        log.trace(
                             "[Camera] Releasing the yaw controlling key which has a keycode of " +
                                 xKey + ".");
                         Keyboard.releaseKey(xKey);
                     }
                     if (Keyboard.isPressed(yKey)) {
-                        Environment.getLogger().fine(
+                        log.trace(
                             "[Camera] Releasing the pitch controlling key which has a keycode of " +
                                 yKey + ".");
                         Keyboard.releaseKey(yKey);

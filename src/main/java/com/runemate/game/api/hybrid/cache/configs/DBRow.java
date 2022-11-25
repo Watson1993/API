@@ -7,10 +7,11 @@ import com.runemate.game.cache.io.*;
 import com.runemate.game.cache.item.*;
 import java.io.*;
 import lombok.*;
+import lombok.extern.log4j.*;
 
 @EqualsAndHashCode(callSuper = false)
 @Data
-@CustomLog
+@Log4j2
 public class DBRow extends IncrementallyDecodedItem {
 
     private final int id;
@@ -42,7 +43,7 @@ public class DBRow extends IncrementallyDecodedItem {
                 setTableId(stream.readVarInt2());
                 break;
             default:
-                log.warn("Unrecognized dbrow opcode " + opcode);
+                log.warn("Unrecognized dbrow opcode {}", opcode);
                 break;
         }
     }

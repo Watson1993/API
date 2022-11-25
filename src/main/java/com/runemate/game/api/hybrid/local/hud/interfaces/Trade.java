@@ -1,6 +1,5 @@
 package com.runemate.game.api.hybrid.local.hud.interfaces;
 
-import com.runemate.game.api.hybrid.*;
 import com.runemate.game.api.hybrid.input.*;
 import com.runemate.game.api.hybrid.local.*;
 import com.runemate.game.api.hybrid.local.hud.*;
@@ -17,29 +16,32 @@ import java.util.function.*;
 import java.util.regex.*;
 import java.util.stream.*;
 import javax.annotation.*;
+import lombok.extern.log4j.*;
 
+@Log4j2
 public final class Trade {
+
     public final static int CONFIRM_CONTAINER = 334;
     public final static int OFFERS_CONTAINER = 335;
-    public final static Pattern VALUE_PATTERN =
-        Pattern.compile("^(.*\\r?\\n?\\(Value: )?(?<value>(\\d+,?)+) coins\\)?|Nothing$");
+    public final static Pattern VALUE_PATTERN = Pattern.compile("^(.*\\r?\\n?\\(Value: )?(?<value>(\\d+,?)+) coins\\)?|Nothing$");
 
     private Trade() {
     }
 
     public static boolean accept() {
         if (isWaitingForOtherPlayer()) {
-            Environment.getLogger()
-                .fine("[Trade] We've accepted, now we're waiting for the other player.");
+            log.debug("We've accepted, now we're waiting for the other player.");
             return true;
         }
         //334, 25
-        InterfaceComponent component =
-            Interfaces.newQuery().containers(OFFERS_CONTAINER, CONFIRM_CONTAINER)
-                .actions("Accept").grandchildren(false).visible().results().first();
-        Environment.getLogger().fine(
-            "[Trade] Accepting on the " + getCurrentScreen().name() + " screen by clicking: " +
-                component);
+        InterfaceComponent component = Interfaces.newQuery()
+            .containers(OFFERS_CONTAINER, CONFIRM_CONTAINER)
+            .actions("Accept")
+            .grandchildren(false)
+            .visible()
+            .results()
+            .first();
+        log.debug("Accepting on the {} screen by clicking {} ", getCurrentScreen().name(), component);
         return component != null && component.interact("Accept");
     }
 
@@ -58,22 +60,24 @@ public final class Trade {
     }
 
     public static boolean close(boolean keybind) {
-        boolean interaction;
-        if (keybind && false) {
-            interaction = Keyboard.typeKey(KeyEvent.VK_ESCAPE);
-        } else {
-            InterfaceComponent closeComp =
-                Interfaces.newQuery().containers(OFFERS_CONTAINER, CONFIRM_CONTAINER)
-                    .actions("Close").visible().results().first();
-            interaction = closeComp != null && closeComp.interact("Close");
-        }
+        InterfaceComponent closeComp = Interfaces.newQuery()
+            .containers(OFFERS_CONTAINER, CONFIRM_CONTAINER)
+            .actions("Close")
+            .visible()
+            .results()
+            .first();
+        final var interaction = closeComp != null && closeComp.interact("Close");
         return interaction && Execution.delayUntil(() -> !isOpen(), 2000);
     }
 
     public static boolean decline() {
-        InterfaceComponent component =
-            Interfaces.newQuery().containers(OFFERS_CONTAINER, CONFIRM_CONTAINER)
-                .actions("Decline").grandchildren(false).visible().results().first();
+        InterfaceComponent component = Interfaces.newQuery()
+            .containers(OFFERS_CONTAINER, CONFIRM_CONTAINER)
+            .actions("Decline")
+            .grandchildren(false)
+            .visible()
+            .results()
+            .first();
         return component != null && component.interact("Decline");
     }
 
@@ -97,8 +101,13 @@ public final class Trade {
     }
 
     public static boolean hasOtherPlayerAccepted() {
-        return !Interfaces.newQuery().containers(OFFERS_CONTAINER, CONFIRM_CONTAINER)
-            .texts("Other player has accepted.").grandchildren(false).visible().results().isEmpty();
+        return !Interfaces.newQuery()
+            .containers(OFFERS_CONTAINER, CONFIRM_CONTAINER)
+            .texts("Other player has accepted.")
+            .grandchildren(false)
+            .visible()
+            .results()
+            .isEmpty();
     }
 
     public static boolean isOpen() {
@@ -106,8 +115,12 @@ public final class Trade {
     }
 
     public static boolean isWaitingForOtherPlayer() {
-        return !Interfaces.newQuery().containers(OFFERS_CONTAINER, CONFIRM_CONTAINER)
-            .texts("Waiting for other player...").grandchildren(false).visible().results()
+        return !Interfaces.newQuery()
+            .containers(OFFERS_CONTAINER, CONFIRM_CONTAINER)
+            .texts("Waiting for other player...")
+            .grandchildren(false)
+            .visible()
+            .results()
             .isEmpty();
     }
 
@@ -181,14 +194,12 @@ public final class Trade {
             public boolean isOpen() {
                 return atOfferScreen();
             }
-        },
-        CONFIRMATION() {
+        }, CONFIRMATION() {
             @Override
             public boolean isOpen() {
                 return atConfirmationScreen();
             }
-        },
-        NONE() {
+        }, NONE() {
             @Override
             public boolean isOpen() {
                 return !atOfferScreen() && !atConfirmationScreen();
@@ -203,6 +214,7 @@ public final class Trade {
     }
 
     public static final class Incoming {
+
         private Incoming() {
         }
 
@@ -522,12 +534,14 @@ public final class Trade {
         }
 
         public static List<InteractableRectangle> getBounds() {
-            InterfaceComponentQueryResults candidates =
-                Interfaces.newQuery().containers(Trade.OFFERS_CONTAINER)
-                    .types(InterfaceComponent.Type.CONTAINER).grandchildren(56).results();
-            return candidates.size() < 2 ? null :
-                candidates.get(1).getChildren().stream().map(InterfaceComponent::getBounds)
-                    .collect(Collectors.toList());
+            InterfaceComponentQueryResults candidates = Interfaces.newQuery()
+                .containers(Trade.OFFERS_CONTAINER)
+                .types(InterfaceComponent.Type.CONTAINER)
+                .grandchildren(56)
+                .results();
+            return candidates.size() < 2
+                ? null
+                : candidates.get(1).getChildren().stream().map(InterfaceComponent::getBounds).collect(Collectors.toList());
         }
 
         public static InteractableRectangle getBoundsOf(int index) {
@@ -546,13 +560,13 @@ public final class Trade {
 
         public static long getMarketValue() {
             InterfaceComponentQueryResults offerWorthComps = Interfaces.newQuery()
-                .containers(Trade.OFFERS_CONTAINER, Trade.CONFIRM_CONTAINER).texts(VALUE_PATTERN)
-                .grandchildren(false).results();
-            InterfaceComponent offerWorthComp =
-                offerWorthComps.size() < 2 ? null : offerWorthComps.get(1);
+                .containers(Trade.OFFERS_CONTAINER, Trade.CONFIRM_CONTAINER)
+                .texts(VALUE_PATTERN)
+                .grandchildren(false)
+                .results();
+            InterfaceComponent offerWorthComp = offerWorthComps.size() < 2 ? null : offerWorthComps.get(1);
             String offerText;
-            return (offerWorthComp == null || (offerText = offerWorthComp.getText()) == null) ? -1 :
-                parseOfferText(offerText);
+            return (offerWorthComp == null || (offerText = offerWorthComp.getText()) == null) ? -1 : parseOfferText(offerText);
         }
 
         public static int getUsedSlots() {
@@ -573,6 +587,7 @@ public final class Trade {
     }
 
     public final static class Outgoing {
+
         private Outgoing() {
         }
 
@@ -891,10 +906,15 @@ public final class Trade {
         }
 
         public static List<InteractableRectangle> getBounds() {
-            InterfaceComponent candidate = Interfaces.newQuery().containers(Trade.OFFERS_CONTAINER)
-                .types(InterfaceComponent.Type.CONTAINER).grandchildren(56).results().first();
-            return candidate == null ? null : candidate.getChildren().stream()
-                .map(InterfaceComponent::getBounds).collect(Collectors.toList());
+            InterfaceComponent candidate = Interfaces.newQuery()
+                .containers(Trade.OFFERS_CONTAINER)
+                .types(InterfaceComponent.Type.CONTAINER)
+                .grandchildren(56)
+                .results()
+                .first();
+            return candidate == null
+                ? null
+                : candidate.getChildren().stream().map(InterfaceComponent::getBounds).collect(Collectors.toList());
         }
 
         public static InteractableRectangle getBoundsOf(int index) {
@@ -914,11 +934,13 @@ public final class Trade {
         //TODO: RS3 Confirmation screen doesn't have interfaces to parse
         public static long getMarketValue() {
             InterfaceComponent offerWorthComp = Interfaces.newQuery()
-                .containers(Trade.OFFERS_CONTAINER, Trade.CONFIRM_CONTAINER).texts(VALUE_PATTERN)
-                .grandchildren(false).results().first();
+                .containers(Trade.OFFERS_CONTAINER, Trade.CONFIRM_CONTAINER)
+                .texts(VALUE_PATTERN)
+                .grandchildren(false)
+                .results()
+                .first();
             String offerText;
-            return (offerWorthComp == null || (offerText = offerWorthComp.getText()) == null) ? -1 :
-                parseOfferText(offerText);
+            return (offerWorthComp == null || (offerText = offerWorthComp.getText()) == null) ? -1 : parseOfferText(offerText);
         }
 
         public static int getUsedSlots() {

@@ -11,7 +11,9 @@ import java.awt.*;
 import java.io.*;
 import java.util.List;
 import java.util.*;
+import lombok.extern.log4j.*;
 
+@Log4j2
 @SuppressWarnings({ "MismatchedReadAndWriteOfArray", "FieldCanBeLocal" })
 public class CacheModel implements Validatable, DecodedItem {
     private static final ModelLoader OSRS_LOADER = new ModelLoader();
@@ -82,9 +84,7 @@ public class CacheModel implements Validatable, DecodedItem {
             try {
                 return OSRS_LOADER.load(controller, id, 0);
             } catch (final Throwable ioe) {
-                System.err.println("Unable to load cache model for " + id + ": \"" +
-                    ioe.getClass().getSimpleName() + " : " + ioe.getMessage() + '"');
-                ioe.printStackTrace();
+                log.warn("Unable to load cache model for {}", id, ioe);
             }
         }
         return null;
@@ -128,9 +128,7 @@ public class CacheModel implements Validatable, DecodedItem {
             try {
                 models.add(OSRS_LOADER.load(cache, group, 0));
             } catch (final Throwable ioe) {
-                System.err.println("Unable to load cache model for " + group + ": \"" +
-                    ioe.getClass().getSimpleName() + " : " + ioe.getMessage() + '"');
-                ioe.printStackTrace();
+                log.warn("Unable to load cache model for {}", group, ioe);
             }
         }
         return models;
@@ -144,9 +142,7 @@ public class CacheModel implements Validatable, DecodedItem {
             try {
                 modelFiles.put(group, OSRS_LOADER.retrieve(cache, group, 0));
             } catch (final Throwable ioe) {
-                System.err.println("Unable to retrieve cache model for " + group + ": \"" +
-                    ioe.getClass().getSimpleName() + " : " + ioe.getMessage() + '"');
-                ioe.printStackTrace();
+                log.warn("Unable to load cache model for {}", group, ioe);
             }
         }
         return modelFiles;

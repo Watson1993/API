@@ -1,6 +1,5 @@
 package com.runemate.game.api.hybrid.location.navigation.web.vertex_types.objects;
 
-import com.runemate.game.api.hybrid.*;
 import com.runemate.game.api.hybrid.entities.*;
 import com.runemate.game.api.hybrid.local.*;
 import com.runemate.game.api.hybrid.local.hud.interfaces.*;
@@ -14,8 +13,10 @@ import java.io.*;
 import java.util.*;
 import java.util.regex.*;
 import lombok.*;
+import lombok.extern.log4j.*;
 import org.apache.commons.lang3.builder.*;
 
+@Log4j2
 public class BasicObjectVertex extends ObjectVertex implements SerializableVertex {
     private Behavior behavior;
 
@@ -80,8 +81,13 @@ public class BasicObjectVertex extends ObjectVertex implements SerializableVerte
     @Override
     public String toString() {
         Coordinate position = getPosition();
-        return "BasicObjectVertex(" + target + ", " + action + ", " + position.getX() + ", " +
-            position.getY() + ", " + position.getPlane() + ", behavior: " + behavior().name() + ')';
+        return new StringJoiner(", ", "BasicObjectVertex(", ")").add(target.pattern())
+            .add(action.pattern())
+            .add(String.valueOf(position.getX()))
+            .add(String.valueOf(position.getY()))
+            .add(String.valueOf(position.getPlane()))
+            .add(behavior().name())
+            .toString();
     }
 
     @Override
@@ -157,9 +163,7 @@ public class BasicObjectVertex extends ObjectVertex implements SerializableVerte
                 final Coordinate start_base = Region.getBase();
                 final Coordinate start_position = avatar.getPosition(start_base);
                 if (behavior() == Behavior.UNDEFINED) {
-                    if (Environment.isVerbose()) {
-                        System.out.println("[Performance] No behavior is defined for " + this);
-                    }
+                    log.trace("No behavior is defined for {}", this);
                     return start_position != null && Execution.delayWhile(() -> {
                         if (object.isValid() || avatar.isMoving()) {
                             Coordinate position = avatar.getPosition();

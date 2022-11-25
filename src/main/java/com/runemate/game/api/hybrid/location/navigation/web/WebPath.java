@@ -24,10 +24,12 @@ import java.util.*;
 import java.util.function.*;
 import javax.annotation.*;
 import lombok.*;
+import lombok.extern.log4j.*;
 
 /**
  * A path that is generated from a Web instance.
  */
+@Log4j2
 public class WebPath extends Path {
     private final List<WebVertex> steps;
     private final double traversalCost;
@@ -122,7 +124,7 @@ public class WebPath extends Path {
                         if (next instanceof ObjectVertex) {
                             lastSuccess++;
                         }
-                        Environment.getLogger().debug(
+                        log.debug(
                             "[WebPath] Incremented the last successful step index cache to " +
                                 lastSuccess + ". ");
                         scanIndex = lastSuccess;
@@ -133,12 +135,12 @@ public class WebPath extends Path {
                 }
             } else {
                 if (scanIndex != 0) {
-                    Environment.getLogger().debug(
+                    log.debug(
                         "[WebPath] getNext() returned null after analyzing " + scanIndex +
                             " steps, resetting.");
                     reset();
                 } else {
-                    Environment.getLogger()
+                    log
                         .debug("[WebPath] getNext() returned null, construct a new path.");
                 }
                 return false;
@@ -226,7 +228,7 @@ public class WebPath extends Path {
         cache.put(WebVertex.PREFERS_VIEWPORT, preferViewportTraversal);
 
         int scanned = 0;
-        //System.out.println("Last successful step: " + (scanIndex != -1 ? steps.get(scanIndex) : "-1"));
+        //log.info("Last successful step: " + (scanIndex != -1 ? steps.get(scanIndex) : "-1"));
         for (int i = scanIndex; i < steps.size(); i++) {
             final WebVertex current = steps.get(i);
             final Locatable previous = i > 0 ? steps.get(i - 1) : null;
@@ -234,7 +236,7 @@ public class WebPath extends Path {
             cache.put(WebVertex.INDEX_IN_STEPS, i);
             final Pair<WebVertex, VertexSearchAction> step = current.getStep(cache);
             if (step == null) {
-                System.err.println("ERROR: Failed to get the potential step of " +
+                log.warn("ERROR: Failed to get the potential step of " +
                     current.getClass().getSimpleName());
                 return null;
             }
@@ -259,7 +261,7 @@ public class WebPath extends Path {
             recommended = teleport;
         }
         current = recommended;
-        Environment.getLogger().fine(
+        log.trace(
             "[Web] Next step is " + current + " at distance " +
                 CommonMath.round(Distance.between(avatar, current), 2) +
                 " having scanned " + scanned + " vertices.");

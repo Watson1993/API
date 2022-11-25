@@ -14,10 +14,12 @@ import java.util.List;
 import java.util.regex.*;
 import java.util.stream.*;
 import javax.annotation.*;
+import lombok.extern.log4j.*;
 
 /**
  * Used for interacting with the game's right-click context menu
  */
+@Log4j2
 public final class Menu {
 
     private Menu() {
@@ -236,7 +238,7 @@ public final class Menu {
     private static void fixOSRSItemSelectionGlitch() {
         if (Environment.isOSRS() && Inventory.isItemSelected()
             && Inventory.getSelectedItem() == null) {
-            Environment.getLogger().info(
+            log.info(
                 "[OSRS Glitch] The OSRS game engine has a glitch when using consumable items on entities. This breaks most bots, so we're correcting things.");
             //Fix glitch where it "selects" an item and consumes it in one go
             InteractableRectangle slot = Random.nextElement(Inventory.getSlotBounds());

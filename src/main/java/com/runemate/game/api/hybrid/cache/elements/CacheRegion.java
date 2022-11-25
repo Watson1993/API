@@ -8,8 +8,11 @@ import com.runemate.game.cache.file.*;
 import com.runemate.game.cache.io.*;
 import com.runemate.game.cache.util.*;
 import java.io.*;
+import lombok.extern.log4j.*;
 
+@Log4j2
 public class CacheRegion {
+
     private final JS5CacheController js5Cache;
     private final boolean rs3;
     private final int x;
@@ -75,23 +78,20 @@ public class CacheRegion {
 
     @Override
     public String toString() {
-        return "CacheRegion{rs3=" + rs3 + ", id=" + getId() + ", x=" + x + ", y=" + y + '}';
+        return String.format("CacheRegion(id=%s, x=%s, y=%s)", getId(), x, y);
     }
 
     public CollisionGrid getCollisionGrid(File map_cache, File landscape_cache, int[] xtea_keys) {
         if (collisionGrid == null) {
-            MapFileCacheExtract map =
-                getMapFileExtract(map_cache);
+            MapFileCacheExtract map = getMapFileExtract(map_cache);
             if (map == null) {
                 return null;
             }
-            LandscapeFileCacheExtract landscape =
-                getLandscapeFileExtract(landscape_cache, xtea_keys);
+            LandscapeFileCacheExtract landscape = getLandscapeFileExtract(landscape_cache, xtea_keys);
             if (landscape == null) {
                 return null;
             }
             if (landscape.objects() == null) {
-                //System.out.println("No objects in " + toString() + " but has a landscape and map file.");
                 return null;
             }
             collisionGrid = new CollisionGrid(4, 64, 64, map, landscape);
@@ -136,10 +136,7 @@ public class CacheRegion {
                         extractedMapFile = true;
                     }
                 } else {
-                    int file = DJB2Hasher.getGroupId(
-                        js5Cache.getIndexFile(5).getReferenceTable(),
-                        "m" + getGridX() + '_' + getGridY()
-                    );
+                    int file = DJB2Hasher.getGroupId(js5Cache.getIndexFile(5).getReferenceTable(), "m" + getGridX() + '_' + getGridY());
                     if (file != -1) {
                         mapFileExtract = mapFileLoader.load(js5Cache, file, 0);
                         if (mapFileExtract != null) {
@@ -151,56 +148,33 @@ public class CacheRegion {
                 }
             } catch (IOException ioe) {
                 mapFileExtract = null;
-                CacheRegionExceptionLogger.writeException(
-                    rs3 ? "rs3" : "osrs", ioe, new Coordinate(getBaseX(), getBaseY(), 0));
+                CacheRegionExceptionLogger.writeException(rs3 ? "rs3" : "osrs", ioe, new Coordinate(getBaseX(), getBaseY(), 0));
             }
         }
         return mapFileExtract;
     }
 
-    public LandscapeFileCacheExtract getLandscapeFileExtract(
-        File cache, int[] xtea_keys
-    ) throws OutdatedXTEAKeyException, MissingXTEAKeyException {
+    public LandscapeFileCacheExtract getLandscapeFileExtract(File cache, int[] xtea_keys)
+        throws OutdatedXTEAKeyException, MissingXTEAKeyException {
         if (landscapeFileExtract == null && !extractedLandscapeFile) {
-            if (rs3) {
+            ReferenceTable table = js5Cache.getIndexFile(5).getReferenceTable();
+            int file = DJB2Hasher.getGroupId(table, "l" + getGridX() + '_' + getGridY());
+            if (file != -1) {
                 try {
-                    landscapeFileExtract = landscapeFileLoader.load(js5Cache, getRS3Group(), 0);
+                    byte[] decrypted = table.loadLandscape(file, xtea_keys).values().iterator().next();
+                    landscapeFileExtract = new LandscapeFileCacheExtract(new Coordinate(getBaseX(), getBaseY(), 0), false);
+                    landscapeFileExtract.decode(new Js5InputStream(decrypted));
                     if (landscapeFileExtract != null) {
                         extractedLandscapeFile = true;
                     }
-                } catch (IOException e) {
-                    System.err.println("Failed to load a region with size: " +
-                        landscapeFileLoader.retrieve(js5Cache, getRS3Group(), 0).length);
-                    CacheRegionExceptionLogger.writeException(
-                        "rs3", e, new Coordinate(getBaseX(), getBaseY(), 0));
+                } catch (EmptyLandscapeException ele) {
+                    extractedLandscapeFile = true;
+                } catch (MissingXTEAKeyException | OutdatedXTEAKeyException | IOException mxke) {
+                    landscapeFileExtract = null;
+                    CacheRegionExceptionLogger.writeException("osrs", mxke, new Coordinate(getBaseX(), getBaseY(), 0));
                 }
             } else {
-                ReferenceTable table = js5Cache.getIndexFile(5).getReferenceTable();
-                int file = DJB2Hasher.getGroupId(table, "l" + getGridX() + '_' + getGridY());
-                if (file != -1) {
-                    try {
-                        byte[] decrypted =
-                            table.loadLandscape(file, xtea_keys).values().iterator().next();
-                        landscapeFileExtract =
-                            new LandscapeFileCacheExtract(
-                                new Coordinate(getBaseX(), getBaseY(), 0),
-                                false
-                            );
-                        landscapeFileExtract.decode(new Js5InputStream(decrypted));
-                        if (landscapeFileExtract != null) {
-                            extractedLandscapeFile = true;
-                        }
-                    } catch (EmptyLandscapeException ele) {
-                        extractedLandscapeFile = true;
-                    } catch (MissingXTEAKeyException | OutdatedXTEAKeyException | IOException mxke) {
-                        landscapeFileExtract = null;
-                        CacheRegionExceptionLogger.writeException("osrs", mxke,
-                            new Coordinate(getBaseX(), getBaseY(), 0)
-                        );
-                    }
-                } else {
-                    extractedLandscapeFile = true;
-                }
+                extractedLandscapeFile = true;
             }
         }
         return landscapeFileExtract;

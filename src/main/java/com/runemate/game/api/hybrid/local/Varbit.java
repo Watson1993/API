@@ -5,15 +5,17 @@ import static com.runemate.game.api.hybrid.local.Varbit.Domain.*;
 import com.runemate.game.api.hybrid.util.calculations.*;
 import com.runemate.game.api.hybrid.util.collections.*;
 import javax.annotation.*;
+import lombok.extern.log4j.*;
 
+@Log4j2
 public class Varbit {
+
     private final int varId;
     private final Domain varDomain;
     private final int id, most_significant_bit, least_significant_bit;
 
     public Varbit(
-        int id, int varType, int varId, int most_significant_bit,
-        int least_significant_bit
+        int id, int varType, int varId, int most_significant_bit, int least_significant_bit
     ) {
         this.id = id;
         this.varDomain = getDomain(varType);
@@ -48,7 +50,7 @@ public class Varbit {
             case 10:
                 return Domain.DOMAIN_10;
             default:
-                System.err.println("Unknown VarDomain for id " + varDomain);
+                log.warn("Unknown VarDomain for id {}", varDomain);
                 return UNKNOWN;
         }
     }
@@ -68,8 +70,7 @@ public class Varbit {
 
     public int getValue() {
         if (Domain.PLAYER.equals(varDomain)) {
-            return Varps.getAt(varId)
-                .getValueOfBitRange(least_significant_bit, most_significant_bit);
+            return Varps.getAt(varId).getValueOfBitRange(least_significant_bit, most_significant_bit);
         }
         return -1;
     }
@@ -123,17 +124,6 @@ public class Varbit {
     }
 
     public enum Domain {
-        PLAYER,
-        PLAYER_GROUP,
-        NPC,
-        CLIENT,
-        WORLD,
-        REGION,
-        OBJECT,
-        CLAN,
-        CLAN_SETTING,
-        DOMAIN_8,
-        DOMAIN_10,
-        UNKNOWN
+        PLAYER, PLAYER_GROUP, NPC, CLIENT, WORLD, REGION, OBJECT, CLAN, CLAN_SETTING, DOMAIN_8, DOMAIN_10, UNKNOWN
     }
 }

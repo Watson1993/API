@@ -17,7 +17,9 @@ import java.util.*;
 import java.util.concurrent.*;
 import java.util.stream.*;
 import javax.annotation.*;
+import lombok.extern.log4j.*;
 
+@Log4j2
 public abstract class InterfaceCloser extends GameEventHandler {
     protected UnwantedInterface unwanted;
 
@@ -32,27 +34,24 @@ public abstract class InterfaceCloser extends GameEventHandler {
 
     @Override
     public void run() {
-        final BotLogger logger = Environment.getLogger();
         final SpriteItem selected = Inventory.getSelectedItem();
         if (selected != null) {
-            logger.fine("[InterfaceCloser] Deselecting " + selected);
+            log.debug("Deselecting " + selected);
             selected.click();
             return;
         }
         if (Environment.isOSRS()) {
             final Magic magic = Magic.getSelected();
-            if (magic != null) {
-                logger.fine("[InterfaceCloser] Deselecting " + magic);
+            if (magic != null) {log.debug("Deselecting " + magic);
                 magic.deactivate();
             }
         }
         final ChatDialog.Continue cdContinue = ChatDialog.getContinue();
         if (cdContinue != null) {
-            logger.fine(
-                "[InterfaceCloser] Progressing the interfering dialog by selecting continue.");
+            log.debug("Progressing the interfering dialog by selecting continue.");
             cdContinue.select();
         } else if (!ChatDialog.getOptions().isEmpty()) {
-            logger.fine("[InterfaceCloser] Closing the open ChatDialog option.");
+            log.debug("Closing the open ChatDialog option.");
             if (Keyboard.typeKey(KeyEvent.VK_ESCAPE)) {
                 Execution.delayUntil(() -> ChatDialog.getOptions().isEmpty(), 1500, 3000);
             }
@@ -63,8 +62,8 @@ public abstract class InterfaceCloser extends GameEventHandler {
                     PlayerSense.Key.USE_UNWANTED_INTERFACE_CLOSER_HOTKEYS)) {
                     try {
                         if (unwanted.hasHotkey.call()) {
-                            logger.fine(
-                                "[InterfaceCloser] Pressing escape on the unwanted component \""
+                            log.debug(
+                                "Pressing escape on the unwanted component \""
                                     + unwanted.comment + '"');
                             if (Keyboard.typeKey(KeyEvent.VK_ESCAPE)) {
                                 Execution.delayUntil(() -> !component.isVisible(), 1500, 3000);
@@ -73,14 +72,13 @@ public abstract class InterfaceCloser extends GameEventHandler {
                         }
                     } catch (Exception e) {
                         e.printStackTrace();
-                        System.err.println(
+                        log.warn(
                             "Failed to determine if the unwanted component \"" + component
                                 + "\" could be closed with a hotkey.");
                     }
                 }
-                logger.fine(
-                    "[InterfaceCloser] Clicking the unwanted component \"" + unwanted.comment
-                        + '"');
+                log.debug(
+                    "Clicking the unwanted component \"" + unwanted.comment + '"');
                 List<String> actions = component.getActions();
                 if (actions.isEmpty() ? component.click() : component.interact(actions.get(0))) {
                     Execution.delayUntil(() -> !component.isVisible(), 1500, 3000);
@@ -115,7 +113,7 @@ public abstract class InterfaceCloser extends GameEventHandler {
                     widget.query == null
                         || widget.query.types == null
                 )) {
-                    System.out.println(
+                    log.info(
                         "[Owner Debug] Interface Closer \"" + widget.comment + "\": " + c
                             + " should declare a type of " + c.getType()
                             + " in it's query.\n\r[Owner Debug] Additional Data: Text: "
@@ -127,7 +125,7 @@ public abstract class InterfaceCloser extends GameEventHandler {
                     widget.query == null
                         || widget.query.scanGrandchildren
                 ) && c.getParentComponent() == null) {
-                    System.out.println(
+                    log.info(
                         "[Owner Debug] Interface Closer \"" + widget.comment + "\": " + c
                             + " should include grandchildren(false) in it's query.\n\r[Owner Debug] Additional Data: Text: "
                             + c.getText() + ", Sprite: " + c.getSpriteId() + ", Width: "

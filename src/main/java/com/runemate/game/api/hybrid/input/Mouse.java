@@ -21,7 +21,9 @@ import java.rmi.*;
 import java.util.List;
 import java.util.*;
 import lombok.*;
+import lombok.extern.log4j.*;
 
+@Log4j2
 public final class Mouse {
 
     public static final PathGenerator HOPPING_PATH_GENERATOR = new HoppingPathGenerator();
@@ -40,7 +42,7 @@ public final class Mouse {
     public static boolean click(final Button button) {
         int clickPressLength = Random.nextInt(10, 100);
         if (clickPressLength < 0) {
-            System.err.println("[Debug] The ClickPressLength biostatistic returned an unusable value of " + clickPressLength + '.');
+            log.trace("The ClickPressLength biostatistic returned an unusable value of {}", clickPressLength);
             return click(button);
         }
         return click(button, clickPressLength);
@@ -60,7 +62,6 @@ public final class Mouse {
      */
     public static boolean click(final Interactable target, final Button button) {
         if (!move(target)) {
-            //System.out.println("[Debug] Movement failed on "+target.getClass().getName());
             return false;
         }
         boolean keyRun = (
@@ -279,7 +280,7 @@ public final class Mouse {
      */
     @Deprecated
     public static void toggleInput() {
-        Environment.getLogger().warn("[Deprecated API Usage] Mouse.toggleInput() is deprecated and could be removed at a later date.");
+        log.warn("[Deprecated API Usage] Mouse.toggleInput() is deprecated and could be removed at a later date.");
     }
 
     @Deprecated

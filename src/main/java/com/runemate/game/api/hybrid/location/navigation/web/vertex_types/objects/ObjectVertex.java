@@ -13,8 +13,11 @@ import java.io.*;
 import java.util.*;
 import java.util.regex.*;
 import javax.annotation.*;
+import lombok.extern.log4j.*;
 
+@Log4j2
 public abstract class ObjectVertex extends WebVertex {
+
     protected Pattern target;
     protected Pattern action;
     protected GameObject.Type type;
@@ -22,16 +25,13 @@ public abstract class ObjectVertex extends WebVertex {
     protected List<GameObject> provider;
 
     public ObjectVertex(
-        final int x, final int y, final int plane, final Pattern target,
-        final Pattern action,
-        final Collection<WebRequirement> requirements
+        final int x, final int y, final int plane, final Pattern target, final Pattern action, final Collection<WebRequirement> requirements
     ) {
         this(new Coordinate(x, y, plane), target, action, requirements);
     }
 
     public ObjectVertex(
-        final Coordinate position, final Pattern target, final Pattern action,
-        final Collection<WebRequirement> requirements
+        final Coordinate position, final Pattern target, final Pattern action, final Collection<WebRequirement> requirements
     ) {
         super(position, requirements);
         this.target = target;
@@ -39,7 +39,9 @@ public abstract class ObjectVertex extends WebVertex {
     }
 
     public ObjectVertex(
-        final Coordinate position, final Pattern target, final Pattern action,
+        final Coordinate position,
+        final Pattern target,
+        final Pattern action,
         final Collection<WebRequirement> requirements,
         final Collection<WebRequirement> blockingConditions
     ) {
@@ -49,82 +51,73 @@ public abstract class ObjectVertex extends WebVertex {
     }
 
     public ObjectVertex(
-        final int x, final int y, final int plane, final Pattern target,
-        final String action,
-        final Collection<WebRequirement> requirements
+        final int x, final int y, final int plane, final Pattern target, final String action, final Collection<WebRequirement> requirements
     ) {
-        this(new Coordinate(x, y, plane), target, Regex.getPatternForExactString(action),
-            requirements
-        );
+        this(new Coordinate(x, y, plane), target, Regex.getPatternForExactString(action), requirements);
     }
 
     public ObjectVertex(
-        final Coordinate position, final Pattern target, final String action,
-        final Collection<WebRequirement> requirements
+        final Coordinate position, final Pattern target, final String action, final Collection<WebRequirement> requirements
     ) {
         this(position, target, Regex.getPatternForExactString(action), requirements);
     }
 
     public ObjectVertex(
-        final int x, final int y, final int plane, final String target,
-        final Pattern action,
-        final Collection<WebRequirement> requirements
+        final int x, final int y, final int plane, final String target, final Pattern action, final Collection<WebRequirement> requirements
     ) {
-        this(new Coordinate(x, y, plane), Regex.getPatternForExactString(target), action,
-            requirements
-        );
+        this(new Coordinate(x, y, plane), Regex.getPatternForExactString(target), action, requirements);
     }
 
     public ObjectVertex(
-        final Coordinate position, final String target, final Pattern action,
-        final Collection<WebRequirement> requirements
+        final Coordinate position, final String target, final Pattern action, final Collection<WebRequirement> requirements
     ) {
         this(position, Regex.getPatternForExactString(target), action, requirements);
     }
 
     public ObjectVertex(
-        final int x, final int y, final int plane, final String target,
-        final String action,
-        final Collection<WebRequirement> requirements
+        final int x, final int y, final int plane, final String target, final String action, final Collection<WebRequirement> requirements
     ) {
-        this(new Coordinate(x, y, plane), Regex.getPatternForExactString(target),
-            Regex.getPatternForExactString(action), requirements
-        );
+        this(new Coordinate(x, y, plane), Regex.getPatternForExactString(target), Regex.getPatternForExactString(action), requirements);
     }
 
     public ObjectVertex(
-        final int x, final int y, final int plane, final String target,
+        final int x,
+        final int y,
+        final int plane,
+        final String target,
         final String action,
         final Collection<WebRequirement> requirements,
         Collection<WebRequirement> blockingConditions
     ) {
-        this(new Coordinate(x, y, plane), Regex.getPatternForExactString(target),
-            Regex.getPatternForExactString(action), requirements, blockingConditions
+        this(new Coordinate(x, y, plane),
+            Regex.getPatternForExactString(target),
+            Regex.getPatternForExactString(action),
+            requirements,
+            blockingConditions
         );
     }
 
     public ObjectVertex(
-        final Coordinate position, final String target, final String action,
-        final Collection<WebRequirement> requirements
+        final Coordinate position, final String target, final String action, final Collection<WebRequirement> requirements
     ) {
-        this(position, Regex.getPatternForExactString(target),
-            Regex.getPatternForExactString(action), requirements
-        );
+        this(position, Regex.getPatternForExactString(target), Regex.getPatternForExactString(action), requirements);
     }
 
     public ObjectVertex(
-        final Coordinate position, final String target, final String action,
+        final Coordinate position,
+        final String target,
+        final String action,
         final Collection<WebRequirement> requirements,
         Collection<WebRequirement> blockingConditions
     ) {
-        this(position, Regex.getPatternForExactString(target),
-            Regex.getPatternForExactString(action), requirements, blockingConditions
-        );
+        this(position, Regex.getPatternForExactString(target), Regex.getPatternForExactString(action), requirements, blockingConditions);
     }
 
     public ObjectVertex(
-        Coordinate position, Collection<WebRequirement> requirements,
-        Collection<WebRequirement> forbiddingRequirements, int protocol,
+        Coordinate position,
+        Collection<WebRequirement> requirements,
+        Collection<WebRequirement> forbiddingRequirements,
+        int protocol,
         ObjectInput stream
     ) {
         super(position, requirements, forbiddingRequirements, protocol, stream);
@@ -146,8 +139,7 @@ public abstract class ObjectVertex extends WebVertex {
         }
         LocatableEntityQueryResults<GameObject> results = builder.results();
         if (results.size() > 1) {
-            System.err.println(
-                "[ObjectVertex] " + results.size() + " results when querying " + this);
+            log.warn("{} results when querying {}", results.size(), this);
         }
         GameObject object = results.first();
         if (type == null && object != null) {
@@ -185,12 +177,10 @@ public abstract class ObjectVertex extends WebVertex {
                 if (stepBeforeObject == null || reachable.contains(stepBeforeObject)) {
                     if (object.isVisible()) {//Door in monestary underground isn't visible when on the tile.
                         return new Pair<>(this, WebPath.VertexSearchAction.STOP);
-                    } else if (stepBeforeObject != null &&
-                        stepBeforeObject.minimap().isVisible(region, args)) {
-                        return new Pair<>(new WebPath.PseudoCoordinateVertex(
-                            vertexPosition,
-                            Collections.emptyList()
-                        ), WebPath.VertexSearchAction.STOP);
+                    } else if (stepBeforeObject != null && stepBeforeObject.minimap().isVisible(region, args)) {
+                        return new Pair<>(new WebPath.PseudoCoordinateVertex(vertexPosition, Collections.emptyList()),
+                            WebPath.VertexSearchAction.STOP
+                        );
                     }
                 }
             }
@@ -215,7 +205,6 @@ public abstract class ObjectVertex extends WebVertex {
     @Override
     public String toString() {
         Coordinate position = getPosition();
-        return "ObjectVertex(" + position.getX() + ", " + position.getY() + ", " +
-            position.getPlane() + ')';
+        return "ObjectVertex(" + position.getX() + ", " + position.getY() + ", " + position.getPlane() + ')';
     }
 }

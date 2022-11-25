@@ -31,7 +31,7 @@ public class Js5IndexFile extends Js5File {
                     for (int groupIndex = 0; stream.available() >= 6; ++groupIndex) {
                         int size = stream.readBytes(3);
                         int index = stream.readBytes(3);
-                        //System.out.println("groupIndex: "+groupIndex+" size: "+size+" index: "+index);
+                        //log.info("groupIndex: "+groupIndex+" size: "+size+" index: "+index);
                         initial_chunks.put(
                             groupIndex,
                             new InitialChunkInfo(groupIndex, size, index)

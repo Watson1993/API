@@ -382,17 +382,6 @@ public class CacheItemDefinition extends IncrementallyDecodedItem {
                 transformRS3(TransformationType.SHARD, combineTemplateId, combineLinkId);
             }
         }
-        /*if((xModelScale != 128 || yModelScale != 128 || zModelScale != 128)) {
-            if(xModelScale != 128) {
-                System.out.println("xModelScale of " + xModelScale + " on item def " + id + ' ' + name);
-            }
-            if(yModelScale != 128) {
-                System.out.println("yModelScale of " + yModelScale + " on item def " + id + ' ' + name);
-            }
-            if(zModelScale != 128) {
-                System.out.println("zModelScale of " + zModelScale + " on item def " + id + ' ' + name);
-            }
-        }*/
     }
 
     private void placeholderTransform() {
