@@ -9,11 +9,7 @@ public class CoordinateSettingConverter implements SettingConverter {
     @Override
     public Object fromString(final String s, final Type type) {
         if (type == Coordinate.class) {
-            final var split = s.split(":");
-            int x = Integer.parseInt(split[0]);
-            int y = Integer.parseInt(split[1]);
-            int plane = Integer.parseInt(split[2]);
-            return new Coordinate(x, y, plane);
+            return fromString(s);
         }
         return null;
     }
@@ -25,5 +21,13 @@ public class CoordinateSettingConverter implements SettingConverter {
             return coord.getX() + ":" + coord.getY() + ":" + coord.getPlane();
         }
         return null;
+    }
+
+    public static Coordinate fromString(final String s) {
+        final var split = s.split(":");
+        int x = Integer.parseInt(split[0]);
+        int y = Integer.parseInt(split[1]);
+        int plane = Integer.parseInt(split[2]);
+        return new Coordinate(x, y, plane);
     }
 }

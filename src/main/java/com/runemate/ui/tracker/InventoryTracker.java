@@ -29,7 +29,7 @@ public class InventoryTracker implements InventoryListener, EquipmentListener {
     }
 
     @Nullable
-    public ItemTracker getItem(int id) {
+    public synchronized ItemTracker getItem(int id) {
         var def = ItemDefinition.get(id);
         if (def == null) {
             return null;
