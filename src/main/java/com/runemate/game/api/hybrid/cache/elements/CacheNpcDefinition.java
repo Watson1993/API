@@ -18,6 +18,7 @@ import java.util.*;
 import javax.annotation.*;
 
 public class CacheNpcDefinition extends IncrementallyDecodedItem {
+
     private final String[] actions;
     private final List<Integer> modelIds = new ArrayList<>();
     private final int id;
@@ -152,30 +153,26 @@ public class CacheNpcDefinition extends IncrementallyDecodedItem {
         } else if (opcode == 101) {
             int intensityDelta = stream.readByte();
         } else if (opcode == 102) {
-            if (rs3) {
-                int length = stream.readUnsignedByte();
-                int iconCount = 0;
-                for (int index = length; index != 0; index >>= 1) {
-                    ++iconCount;
+            int length = stream.readUnsignedByte();
+            int iconCount = 0;
+            for (int index = length; index != 0; index >>= 1) {
+                ++iconCount;
+            }
+            int[] headicons1 = new int[iconCount];
+            short[] headicons2 = new short[iconCount];
+            for (int index = 0; index < iconCount; ++index) {
+                if ((length & 1 << index) == 0) {
+                    headicons1[index] = -1;
+                    headicons2[index] = -1;
+                } else {
+                    headicons1[index] = stream.readDefaultableUnsignedSmart();
+                    headicons2[index] = (short) stream.readReducedShortSmart();
                 }
-                int[] headicons1 = new int[iconCount];
-                short[] headicons2 = new short[iconCount];
-                for (int index = 0; index < iconCount; ++index) {
-                    if ((length & 1 << index) == 0) {
-                        headicons1[index] = -1;
-                        headicons2[index] = -1;
-                    } else {
-                        headicons1[index] = stream.readDefaultableUnsignedSmart();
-                        headicons2[index] = (short) stream.readReducedShortSmart();
-                    }
+            }
+            for (int i = 0; i < headicons1.length; ++i) {
+                if (headicons1[i] > 0 && headicons2[i] >= 0) {
+                    overheadIcons.add(new OverheadIcon(headicons2[i], OverheadIcon.Type.PRAYER));
                 }
-                for (int i = 0; i < headicons1.length; ++i) {
-                    if (headicons1[i] > 0 && headicons2[i] >= 0) {
-                        overheadIcons.add(new OverheadIcon(headicons2[i]));
-                    }
-                }
-            } else {
-                overheadIcons.add(new OverheadIcon(stream.readUnsignedShort(), OverheadIcon.Type.PRAYER));
             }
         } else if (opcode == 103) {
             stream.readUnsignedShort();
