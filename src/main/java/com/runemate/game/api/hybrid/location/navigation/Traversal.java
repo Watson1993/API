@@ -66,6 +66,10 @@ public final class Traversal {
         return OSRSTraversal.getRunEnergy();
     }
 
+    public static int getPreciseRunEnergy() {
+        return OSRSTraversal.getPreciseRunEnergy();
+    }
+
     public static boolean toggleRun() {
         return OSRSTraversal.toggleRun();
     }

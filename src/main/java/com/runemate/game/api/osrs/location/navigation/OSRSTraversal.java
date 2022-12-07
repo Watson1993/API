@@ -10,6 +10,10 @@ import com.runemate.game.api.script.*;
 public final class OSRSTraversal {
 
     public static int getRunEnergy() {
+        return getPreciseRunEnergy() / 100;
+    }
+
+    public static int getPreciseRunEnergy() {
         return OpenClient.getPlayerRunEnergy();
     }
 
