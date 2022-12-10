@@ -9,7 +9,17 @@ import com.runemate.game.api.script.*;
 
 public final class OSRSTraversal {
 
+    /**
+     * @return Run energy as a percentage
+     */
     public static int getRunEnergy() {
+        return getPreciseRunEnergy() / 100;
+    }
+
+    /**
+     * @return Run energy read directly from the client, where a value of 10000 is 100%.
+     */
+    public static int getPreciseRunEnergy() {
         return OpenClient.getPlayerRunEnergy();
     }
 

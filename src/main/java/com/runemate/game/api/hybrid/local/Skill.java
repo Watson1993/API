@@ -27,13 +27,13 @@ public enum Skill {
     HUNTER(21, true),
     CONSTRUCTION(22, true),
     @Deprecated
-    SUMMONING(23),
+    SUMMONING(-1),
     @Deprecated
-    DUNGEONEERING(24, 120),
+    DUNGEONEERING(-1, 120),
     @Deprecated
-    DIVINATION(25),
+    DIVINATION(-1),
     @Deprecated
-    INVENTION(26, 120);
+    INVENTION(-1, 120);
     private final int index;
     private final int maxLevel;
     private final boolean eliteSkill, members;
@@ -66,14 +66,23 @@ public enum Skill {
     }
 
     public final int getExperience() {
+        if (index == -1) {
+            return 0;
+        }
         return OpenSkills.getCurrentExp(index);
     }
 
     public final int getBaseLevel() {
+        if (index == -1) {
+            return 0;
+        }
         return OpenSkills.getBaseLevel(index);
     }
 
     public final int getCurrentLevel() {
+        if (index == -1) {
+            return 0;
+        }
         return OpenSkills.getCurrentLevel(index);
     }
 

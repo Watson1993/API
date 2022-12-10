@@ -6,8 +6,10 @@ import com.runemate.game.api.hybrid.queries.results.*;
 import com.runemate.game.api.osrs.entities.*;
 import java.util.*;
 import java.util.function.*;
+import java.util.stream.*;
 
 public final class OSRSPlayers {
+
     private OSRSPlayers() {
     }
 
@@ -24,16 +26,13 @@ public final class OSRSPlayers {
     public static LocatableEntityQueryResults<Player> getLoaded(
         final Predicate<? super Player> predicate
     ) {
-        long[] playerUids = OpenPlayer.getLoadedClean();
-        if (playerUids != null) {
-            ArrayList<Player> players = new ArrayList<>(playerUids.length);
-            for (long playerUid : playerUids) {
-                final Player player = new OSRSPlayer(playerUid);
-                if (predicate == null || predicate.test(player)) {
-                    players.add(player);
-                }
-            }
-            return new LocatableEntityQueryResults<>(players);
+        final var uids = OpenPlayer.getLoadedClean();
+        if (uids != null) {
+            return new LocatableEntityQueryResults<>(Arrays.stream(uids)
+                .filter(uid -> uid > 0)
+                .mapToObj(OSRSPlayer::new)
+                .filter(player -> predicate == null || predicate.test(player))
+                .collect(Collectors.toList()));
         }
         return new LocatableEntityQueryResults<>(Collections.emptyList());
     }

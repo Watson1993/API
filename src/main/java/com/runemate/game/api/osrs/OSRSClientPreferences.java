@@ -38,23 +38,25 @@ public final class OSRSClientPreferences {
         return OpenClientPreferences.getRememberedTwoFactorTokens();
     }
 
-    public static void setRememberedTwoFactorTokens(final Map<Integer, Integer> tokens) {
-        OpenClientPreferences.setRememberedTwoFactorTokens(tokens);
-    }
-
+    @Deprecated
     public static int getRememberedTwoFactorToken(final String username) {
         final Map<Integer, Integer> tokens = getRememberedTwoFactorTokens();
         return tokens.getOrDefault(usernameToKey(username), -1);
     }
 
+    @Deprecated
     public static void putRememberedTwoFactorToken(final String username, final int value) {
-        final Map<Integer, Integer> tokens = getRememberedTwoFactorTokens();
-        tokens.put(usernameToKey(username), value);
-        setRememberedTwoFactorTokens(tokens);
+
     }
 
+    @Deprecated
+    public static void setRememberedTwoFactorTokens(final Map<Integer, Integer> tokens) {
+
+    }
+
+    @Deprecated
     public static void putRememberedTwoFactorTokens(final Map<Integer, Integer> tokens) {
-        OpenClientPreferences.putRememberedTwoFactorTokens(tokens);
+
     }
 
     private static int usernameToKey(CharSequence var0) {
