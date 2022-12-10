@@ -62,6 +62,9 @@ public final class Traversal {
         return OSRSTraversal.isRunEnabled();
     }
 
+    /**
+     * @return Run energy as a percentage
+     */
     public static int getRunEnergy() {
         return OSRSTraversal.getRunEnergy();
     }
