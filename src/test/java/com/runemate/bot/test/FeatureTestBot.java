@@ -1,5 +1,6 @@
 package com.runemate.bot.test;
 
+import com.runemate.client.game.open.*;
 import com.runemate.game.api.hybrid.location.*;
 import com.runemate.game.api.hybrid.util.*;
 import com.runemate.game.api.script.framework.*;
@@ -18,7 +19,7 @@ import lombok.*;
  */
 public class FeatureTestBot extends LoopingBot {
 
-    @SettingsProvider(updatable = true)
+//    @SettingsProvider(updatable = true)
     private ExampleSettings settings;
 
     @Override
@@ -28,8 +29,7 @@ public class FeatureTestBot extends LoopingBot {
 
     @Override
     public void onLoop() {
-        System.out.println(settings.testIntSpinner());
-        settings.setIntSpinner(settings.testIntSpinner() + 1);
+        OpenClientPreferences.setLowDetail(!OpenClientPreferences.getLowDetail());
     }
 
     private void setStatus(@NonNull String status) {

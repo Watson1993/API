@@ -27,11 +27,7 @@ public final class OSRSGameObjects {
         if (objectData != null) {
             Set<GameObject> objects;
             if (filter != null) {
-                objects = new HashSet<>(
-                    Parallelize.collect(
-                        convertToGameObjects(objectData, Region.getBase()),
-                        filter
-                    ));
+                objects = new HashSet<>(Parallelize.collect(convertToGameObjects(objectData, Region.getBase()), filter));
             } else {
                 objects = new HashSet<>(convertToGameObjects(objectData, Region.getBase()));
             }
