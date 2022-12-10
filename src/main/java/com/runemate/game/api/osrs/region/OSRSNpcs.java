@@ -20,22 +20,6 @@ public final class OSRSNpcs {
             .mapToObj(OSRSNpc::new)
             .filter(it -> filter == null || filter.test(it))
             .collect(Collectors.toList()));
-//        ArrayList<Npc> npcs = new ArrayList<>(64);
-//        long[] npcUids = OpenNpc.getLoadedDirty();
-//        if (npcUids != null) {
-//            int[] npcIndices = OpenNpc.getNpcIndices();
-//            for (final int npc_index : npcIndices) {
-//                long npcUid = npcUids[npc_index];
-//                if (npcUid != 0) {
-//                    final Npc npc = new OSRSNpc(npcUid);
-//                    if (filter == null || filter.test(npc)) {
-//                        npcs.add(npc);
-//                    }
-//                }
-//            }
-//        }
-//        npcs.trimToSize();
-//        return new LocatableEntityQueryResults<>(npcs);
     }
 
 
