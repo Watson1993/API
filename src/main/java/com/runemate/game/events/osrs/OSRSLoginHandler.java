@@ -126,18 +126,28 @@ public final class OSRSLoginHandler extends GameEventHandler {
         return new InteractableRectangle(((screen.width - 765) / 2) + 315, 287, 138, 32);
     }
 
-    private static void setNewWorld(boolean free, boolean members) {
+    private static void setNewWorld(boolean free, boolean members, boolean fsw) {
         WorldOverview world = null;
-        if (free && members) {
-            world = Worlds.newQuery().regular().results().random();
-        } else if (free) {
-            world = Worlds.newQuery().regular().free().results().random();
-        } else if (members) {
-            world = Worlds.newQuery().regular().member().results().random();
+        if (fsw) {
+            if (free && members) {
+                world = Worlds.newQuery().include(WorldType.FRESH_START_WORLD).results().random();
+            } else if (free) {
+                world = Worlds.newQuery().include(WorldType.FRESH_START_WORLD).free().results().random();
+            } else if (members) {
+                world = Worlds.newQuery().include(WorldType.FRESH_START_WORLD).member().results().random();
+            }
+        } else {
+            if (free && members) {
+                world = Worlds.newQuery().regular().results().random();
+            } else if (free) {
+                world = Worlds.newQuery().regular().free().results().random();
+            } else if (members) {
+                world = Worlds.newQuery().regular().member().results().random();
+            }
         }
         if (world != null) {
             if (world.getActivity().equals("King of the Skill")) {
-                setNewWorld(free, members);
+                setNewWorld(free, members, fsw);
                 return;
             }
             Environment.getLogger()
@@ -197,11 +207,11 @@ public final class OSRSLoginHandler extends GameEventHandler {
                         logger.fine(
                             "[Login handler] Beta world detected, switching to a different world.");
                         Keyboard.typeKey(KeyEvent.VK_ESCAPE);
-                        setNewWorld(false, true);
+                        setNewWorld(false, true, false);
                     } else {
                         logger.fine("[Login handler] Dismissing high-risk warning");
                         Keyboard.typeKey(KeyEvent.VK_ENTER);
-                        setNewWorld(false, true);
+                        setNewWorld(false, true, false);
                     }
                 } else if (loginState == 2) {
                     if (!OpenAccountDetails.isUsernameEntered()) {
@@ -307,16 +317,25 @@ public final class OSRSLoginHandler extends GameEventHandler {
                                 } else if (response.contains("need a members account")) {
                                     logger.fine(
                                         "[Login handler] Members account required, selecting non-members world");
-                                    setNewWorld(true, false);
+                                    setNewWorld(true, false, false);
                                 } else if (response.contains("in non-member skills")) {
                                     logger.fine(
                                         "[Login handler] Selecting a non-members world with a lower skill requirement.");
-                                    setNewWorld(true, false);
+                                    setNewWorld(true, false, false);
                                 } else if (response.contains("standing in a members")
+                                    || response.contains("log into a members world and move")
                                     || response.contains("need a skill total")) {
                                     logger.fine(
                                         "[Login handler] In members area, selecting members world");
-                                    setNewWorld(false, true);
+                                    setNewWorld(false, true, false);
+                                } else if (response.contains("must be a Fresh Start Player")) {
+                                    logger.fine(
+                                        "[Login handler] Fresh Start account required, selecting non-fresh start world");
+                                    setNewWorld(false, true, false);
+                                } else if (response.contains("can't play on this world as a Fresh Start Player")) {
+                                    logger.fine(
+                                        "[Login handler] Fresh Start account, selecting fresh start world");
+                                    setNewWorld(false, true, true);
                                 } else if (response.contains("is already logged in")
                                     || response.contains("account has not logged out from its last session")
                                     || response.equals("Too many login attempts.")) {
@@ -355,16 +374,25 @@ public final class OSRSLoginHandler extends GameEventHandler {
                     } else if (response.contains("need a members account")) {
                         logger.fine(
                             "[Login handler] Members account required, selecting non-member world");
-                        setNewWorld(true, false);
+                        setNewWorld(true, false, false);
                     } else if (response.contains("in non-member skills")) {
                         logger.fine(
                             "[Login handler] Selecting a non-members world with a lower skill requirement.");
-                        setNewWorld(true, false);
+                        setNewWorld(true, false, false);
                     } else if (response.contains("standing in a members")
+                        || response.contains("log into a members world and move")
                         || response.contains("need a skill total")) {
                         logger.fine(
                             "[Login handler] Standing in members area, selecting members world");
-                        setNewWorld(false, true);
+                        setNewWorld(false, true, false);
+                    } else if (response.contains("must be a Fresh Start Player")) {
+                        logger.fine(
+                            "[Login handler] Fresh Start account required, selecting non-fresh start world");
+                        setNewWorld(false, true, false);
+                    } else if (response.contains("can't play on this world as a Fresh Start Player")) {
+                        logger.fine(
+                            "[Login handler] Fresh Start account, selecting fresh start world");
+                        setNewWorld(false, true, true);
                     }
                 } else if (loginState == 14) {
                     final String response =
