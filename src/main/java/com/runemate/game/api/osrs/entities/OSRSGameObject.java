@@ -45,10 +45,10 @@ public final class OSRSGameObject extends OSRSEntity implements GameObject {
                 animableObject2 = 0;
         }
         if (animableObject1 != 0 || animableObject2 != 0) {
-            if (animableObject1 != 0 && OpenGameObject.testAnimableType(animableObject1)) {
+            if (animableObject1 != 0 && OpenGameObject.isAnimableObject(animableObject1)) {
                 return (int) OpenGameObject.getAnimationSequence(animableObject1);
             }
-            if (animableObject2 != 0 && OpenGameObject.testAnimableType(animableObject2)) {
+            if (animableObject2 != 0 && OpenGameObject.isAnimableObject(animableObject2)) {
                 return (int) OpenGameObject.getAnimationSequence(animableObject2);
             }
         }
@@ -205,7 +205,7 @@ public final class OSRSGameObject extends OSRSEntity implements GameObject {
     public Coordinate.HighPrecision getHighPrecisionPosition(Coordinate regionBase) {
         final String xKey = resolvedClassName + ".regionX";
         final String yKey = resolvedClassName + ".regionY";
-        if (OpenClient.testTranslation(xKey) && OpenClient.testTranslation(yKey)) {
+        if (OpenClient.isMapped(xKey) && OpenClient.isMapped(yKey)) {
             int hpRegionX = OpenGameObject.dynamicRegionX(resolvedClassName, uid);
             if (hpRegionX == -1) {
                 hpRegionX = 0;
