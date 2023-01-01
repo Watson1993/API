@@ -78,9 +78,7 @@ public final class House {
     public static LocatableEntityQueryResults<GameObject> getMountedGlories() {
         //TODO Specify type to vastly improve the speed of this query.
         return GameObjects.newQuery()
-            .actions("Rub", "Teleport: Edgeville", "Teleport: Karamja", "Teleport: Draynor",
-                "Teleport: Al Kharid"
-            )
+            .actions("Remove", "Edgeville", "Karamja", "Draynor", "Al Kharid")
             .names("Amulet of Glory").results();
     }
 
