@@ -90,7 +90,7 @@ public final class OSRSGameObjects {
     private static List<GameObject> convertToGameObjects(Object[] response, Coordinate regionBase) {
         List<GameObject> objects = new ArrayList<>(response.length / 4);
         for (int index = 0; index < response.length; index += 4) {
-            int objectUid = (int) response[index];
+            long objectUid = (long) response[index];
             String objectType = (String) response[index + 1];
             int objectId = (int) response[index + 2];
             Coordinate objectPosition = new Coordinate((int) response[index + 3])
