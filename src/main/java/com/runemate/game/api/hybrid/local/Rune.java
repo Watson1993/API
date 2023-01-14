@@ -23,12 +23,12 @@ public enum Rune {
     BODY(12),
     SOUL(13),
     ASTRAL(14),
-    MIST(15, EnumSet.of(AIR, WATER)),
-    MUD(16, EnumSet.of(EARTH, WATER)),
-    DUST(17, EnumSet.of(AIR, EARTH)),
-    LAVA(18, EnumSet.of(EARTH, FIRE)),
-    STEAM(19, EnumSet.of(WATER, FIRE)),
-    SMOKE(20, EnumSet.of(FIRE, AIR)),
+    MIST(15, AIR, WATER),
+    MUD(16, EARTH, WATER),
+    DUST(17, AIR, EARTH),
+    LAVA(18, EARTH, FIRE),
+    STEAM(19, WATER, FIRE),
+    SMOKE(20, FIRE, AIR),
     WRATH(21);
 
     private static final Pattern TOME_OF_FIRE = Regex.getPatternForExactString("Tome of fire");
@@ -37,16 +37,12 @@ public enum Rune {
     public final int pouchType;
     private final String name;
     private final Pattern staffPattern;
-    private final EnumSet<Rune> replaces;
+    private final Collection<Rune> replaces;
 
-    Rune(int pouchType) {
-        this(pouchType, EnumSet.noneOf(Rune.class));
-    }
-
-    Rune(int pouchType, EnumSet<Rune> replaces) {
+    Rune(int pouchType, Rune... replaces) {
         this.pouchType = pouchType;
         this.name = name().charAt(0) + name().substring(1).toLowerCase() + " rune";
-        this.replaces = replaces;
+        this.replaces = Set.of(replaces);
         this.staffPattern = Pattern.compile("(?=.*staff\\b)(?=.*" + name() + "\\b).*", Pattern.CASE_INSENSITIVE);
     }
 
@@ -122,7 +118,7 @@ public enum Rune {
      * @return the runes that the rune instance replaces, empty if not a combo rune. eg. if this is a MIST rune, return Rune.AIR and Rune.WATER
      */
     public Set<Rune> getReplacedRunes() {
-        return replaces;
+        return replaces.isEmpty() ? EnumSet.noneOf(Rune.class) : EnumSet.copyOf(replaces);
     }
 
     /**
