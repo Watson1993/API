@@ -128,7 +128,6 @@ public final class OSRSNpc extends OSRSActor implements Npc {
 
     @Override
     public boolean isValid() {
-        return OpenClient.validate(uid) &&
-            !Npcs.getLoaded(npc -> ((Entity) npc).uid == uid).isEmpty();
+        return OpenClient.validate(uid);
     }
 }
