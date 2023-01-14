@@ -1,7 +1,10 @@
 package com.runemate.game.api.osrs.local;
 
+import static com.runemate.game.api.hybrid.local.VarbitID.*;
+
 import com.runemate.game.api.hybrid.local.*;
 import javax.annotation.*;
+import lombok.*;
 
 public class RunePouch {
 
@@ -40,25 +43,22 @@ public class RunePouch {
         return empty;
     }
 
+    @AllArgsConstructor
     public enum Slot {
-        ONE(29, 1624),
-        TWO(1622, 1625),
-        THREE(1623, 1626);
+        ONE(RUNE_POUCH_RUNE1, RUNE_POUCH_AMOUNT1),
+        TWO(RUNE_POUCH_RUNE2, RUNE_POUCH_AMOUNT2),
+        THREE(RUNE_POUCH_RUNE3, RUNE_POUCH_AMOUNT3),
+        FOUR(RUNE_POUCH_RUNE4, RUNE_POUCH_AMOUNT4);
 
-        private final int type;
-        private final int quantity;
-
-        Slot(int type, int quantity) {
-            this.type = type;
-            this.quantity = quantity;
-        }
+        private final VarbitID type;
+        private final VarbitID quantity;
 
         public Rune getRune() {
-            final Varbit varbit = Varbits.load(type);
+            final Varbit varbit = Varbits.load(type.getId());
             if (varbit != null) {
                 final int value = varbit.getValue();
                 for (final Rune rune : Rune.values()) {
-                    if (rune.osrsPouchType == value) {
+                    if (rune.pouchType == value) {
                         return rune;
                     }
                 }
@@ -67,7 +67,7 @@ public class RunePouch {
         }
 
         public int getQuantity() {
-            final Varbit varbit = Varbits.load(quantity);
+            final Varbit varbit = Varbits.load(quantity.getId());
             return varbit == null ? 0 : varbit.getValue();
         }
 
