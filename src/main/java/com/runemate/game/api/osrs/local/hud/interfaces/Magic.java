@@ -21,6 +21,12 @@ public enum Magic implements Spell {
     LOW_LEVEL_ALCHEMY(75),
     WATER_BOLT(76, 6),
     VARROCK_TELEPORT(77),
+    GRAND_EXCHANGE_TELEPORT(77) {
+        @Override
+        public boolean activate() {
+            return activate("Grand Exchange");
+        }
+    },
     LVL_2_ENCHANT(78),
     EARTH_BOLT(79, 7),
     LUMBRIDGE_TELEPORT(80),
@@ -32,6 +38,12 @@ public enum Magic implements Spell {
     WIND_BLAST(85, 9),
     SUPERHEAT_ITEM(86),
     CAMELOT_TELEPORT(87),
+    SEERS_TELEPORT(87) {
+        @Override
+        public boolean activate() {
+            return activate("Seers'");
+        }
+    },
     WATER_BLAST(88, 10),
     LVL_3_ENCHANT(89),
     IBAN_BLAST(103, 47),
@@ -43,6 +55,12 @@ public enum Magic implements Spell {
     CHARGE_WATER_ORB(92),
     LVL_4_ENCHANT(93),
     WATCHTOWER_TELEPORT(105),
+    YANILLE_TELEPORT(105) {
+        @Override
+        public boolean activate() {
+            return activate("Yanille");
+        }
+    },
     FIRE_BLAST(94, 12),
     CHARGE_EARTH_ORB(95),
     BONES_TO_PEACHES(404),
