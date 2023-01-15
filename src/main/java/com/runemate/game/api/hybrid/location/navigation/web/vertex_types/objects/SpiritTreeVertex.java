@@ -6,6 +6,8 @@ import com.runemate.game.api.hybrid.local.hud.interfaces.*;
 import com.runemate.game.api.hybrid.location.*;
 import com.runemate.game.api.hybrid.location.navigation.web.requirements.*;
 import com.runemate.game.api.hybrid.location.navigation.web.vertex_types.*;
+import com.runemate.game.api.hybrid.queries.*;
+import com.runemate.game.api.hybrid.queries.results.*;
 import com.runemate.game.api.hybrid.region.*;
 import com.runemate.game.api.hybrid.util.*;
 import com.runemate.game.api.script.*;
@@ -100,6 +102,32 @@ public class SpiritTreeVertex extends ObjectVertex implements SerializableVertex
             }
         }
         return false;
+    }
+
+    @Override
+    public GameObject getObject() {
+        final GameObjectQueryBuilder builder = GameObjects.newQuery().within(new Area.Circular(getPosition(), 5));
+        if (target != null) {
+            builder.names(target);
+        }
+        if (action != null) {
+            builder.actions(action);
+        }
+        if (type != null) {
+            builder.types(type);
+        }
+        if (provider != null) {
+            builder.provider(() -> provider);
+        }
+        LocatableEntityQueryResults<GameObject> results = builder.results();
+        if (results.size() > 1) {
+            System.err.println("[ObjectVertex] " + results.size() + " results when querying " + this);
+        }
+        GameObject object = results.first();
+        if (type == null && object != null) {
+            type = object.getType();
+        }
+        return object;
     }
 
     private InterfaceComponent getOSRSInterfaceComponent() {
