@@ -112,8 +112,9 @@ public class MushTreeVertex extends ObjectVertex implements SerializableVertex {
             .visible()
             .results()
             .first();
-    }    @Override
+    }
 
+    @Override
     public GameObject getObject() {
         final GameObjectQueryBuilder builder = GameObjects.newQuery().within(new Area.Circular(getPosition(), 5));
         if (target != null) {
