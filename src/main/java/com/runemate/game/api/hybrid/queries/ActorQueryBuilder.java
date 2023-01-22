@@ -229,7 +229,7 @@ public abstract class ActorQueryBuilder<T extends Actor, Q extends QueryBuilder>
                     health = gauge.getPercent();
                 }
             }
-            if (health != -1 && health > minimumHealth) {
+            if (health != -1 && health > maximumHealth) {
                 return false;
             }
         }
