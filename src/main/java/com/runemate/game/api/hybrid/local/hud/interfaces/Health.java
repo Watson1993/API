@@ -37,7 +37,7 @@ public final class Health {
 
     @OSRSOnly
     public static boolean isVenomous() {
-        return Varps.getAt(102).getValue() > 1000000;
+        return Varps.getAt(102).getValue() >= 1000000;
     }
 
     /**
