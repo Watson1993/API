@@ -11,7 +11,6 @@ import com.runemate.game.api.osrs.*;
 import com.runemate.game.api.osrs.local.hud.interfaces.*;
 import com.runemate.game.api.script.*;
 import com.runemate.game.api.script.framework.*;
-import com.runemate.game.api.script.framework.logger.*;
 import com.runemate.game.events.*;
 import com.runemate.game.internal.events.*;
 import java.awt.*;
@@ -19,6 +18,7 @@ import java.awt.event.*;
 import java.util.List;
 import java.util.*;
 import javax.annotation.*;
+import lombok.*;
 import lombok.extern.log4j.*;
 
 /*
@@ -56,6 +56,7 @@ Code 30 : This is a members account
  */
 @Log4j2
 public final class OSRSLoginHandler extends GameEventHandler {
+
     private int fails;
 
     public OSRSLoginHandler() {
@@ -152,7 +153,7 @@ public final class OSRSLoginHandler extends GameEventHandler {
                 setNewWorld(free, members, fsw);
                 return;
             }
-            log.debug("[Login Handler] Changing the preferred world to " + world.getId());
+            log.debug("Changing the preferred world to " + world.getId());
             Worlds.setPreferred(world.getId());
         }
     }
@@ -184,10 +185,9 @@ public final class OSRSLoginHandler extends GameEventHandler {
 
     @Override
     public void run() {
-        BotLogger logger = Environment.getLogger();
+        final var handler = GameEvents.LoginManager.getFailedLoginHandler();
         int preferredWorld = Worlds.getPreferred();
-        if (preferredWorld != -1 && !WorldSelect.isSelected(preferredWorld) &&
-            WorldSelect.isSelectable(preferredWorld)) {
+        if (preferredWorld != -1 && !WorldSelect.isSelected(preferredWorld) && WorldSelect.isSelectable(preferredWorld)) {
             log.debug("Switching worlds to " + preferredWorld);
             WorldSelect.select(preferredWorld);
         } else {
@@ -202,11 +202,9 @@ public final class OSRSLoginHandler extends GameEventHandler {
                     }
                 } else if (loginState == 1) {
                     //High-risk pvp world warning
-                    final String response =
-                        OSRSRunescape.getServerResponseMessage().replace("\n", " ");
-                    if (response.contains("Your normal account will not be affected")) {
-                        log.debug(
-                            "Beta world detected, switching to a different world.");
+                    final String response = OSRSRunescape.getServerResponseMessage().replace("\n", " ");
+                    if (contains(response, "Your normal account will not be affected")) {
+                        log.debug("Beta world detected, switching to a different world.");
                         Keyboard.typeKey(KeyEvent.VK_ESCAPE);
                         setNewWorld(false, true, false);
                     } else {
@@ -240,210 +238,134 @@ public final class OSRSLoginHandler extends GameEventHandler {
                         }
                     } else if (Keyboard.typeKey(KeyEvent.VK_ENTER)) {
                         log.debug("Logging in");
-                        if (Execution.delayUntil(() -> "Connecting to server...".equals(
-                            OSRSRunescape.getServerResponseMessage()), 2500)) {
-                            Execution.delayWhile(() -> "Connecting to server...".equals(
-                                OSRSRunescape.getServerResponseMessage())
+                        if (Execution.delayUntil(() -> "Connecting to server...".equals(OSRSRunescape.getServerResponseMessage()), 2500)) {
+                            Execution.delayWhile(() -> "Connecting to server...".equals(OSRSRunescape.getServerResponseMessage())
                                 || OSRSRunescape.getEngineState() == 20, 10000);
                             int state = OSRSRunescape.getEngineState();
                             if (state == 10 || state == 11) {
                                 //banned/invalid credentials/game updated
                                 //TODO tray notifications
-                                final String response =
-                                    OSRSRunescape.getServerResponseMessage().replace("\n", " ");
-                                if (response.contains("Invalid username")) {
-                                    GameEvents.LoginManager.getFailedLoginHandler()
-                                        .handle(
-                                            GameEvents.LoginManager.Fail.INVALID_CREDENTIALS,
-                                            ++fails
-                                        );
+                                final String response = OSRSRunescape.getServerResponseMessage().replace("\n", " ");
+                                if (contains(response, "Invalid username")) {
+                                    handler.handle(GameEvents.LoginManager.Fail.INVALID_CREDENTIALS, ++fails);
                                     log.warn("Unable to log in: " + response);
-                                    GameEventControllerImpl.displayTrayNotification(this,
-                                        '"' + response + '"', TrayIcon.MessageType.NONE
-                                    );
-                                } else if (response.contains("Login limit exceeded")) {
-                                    GameEvents.LoginManager.getFailedLoginHandler()
-                                        .handle(
-                                            GameEvents.LoginManager.Fail.LOGIN_LIMIT_EXCEEDED,
-                                            ++fails
-                                        );
+                                    notify(response);
+                                } else if (contains(response, "Login limit exceeded")) {
+                                    handler.handle(GameEvents.LoginManager.Fail.LOGIN_LIMIT_EXCEEDED, ++fails);
                                     log.warn("Unable to log in: " + response);
-                                    GameEventControllerImpl.displayTrayNotification(this,
-                                        '"' + response + '"', TrayIcon.MessageType.NONE
-                                    );
-                                } else if (response.contains("we suspect it has been stolen")) {
-                                    GameEvents.LoginManager.getFailedLoginHandler()
-                                        .handle(
-                                            GameEvents.LoginManager.Fail.SUSPECTED_STOLEN,
-                                            ++fails
-                                        );
+                                    notify(response);
+                                } else if (contains(response, "we suspect it has been stolen")) {
+                                    handler.handle(GameEvents.LoginManager.Fail.SUSPECTED_STOLEN, ++fails);
                                     log.warn("Unable to log in: " + response);
-                                    GameEventControllerImpl.displayTrayNotification(this,
-                                        '"' + response + '"', TrayIcon.MessageType.NONE
-                                    );
-                                } else if (response.contains("Please reload this page.")) {
-                                    GameEvents.LoginManager.getFailedLoginHandler()
-                                        .handle(
-                                            GameEvents.LoginManager.Fail.RUNESCAPE_UPDATED,
-                                            ++fails
-                                        );
+                                    notify(response);
+                                } else if (contains(response, "Please reload this page.")) {
+                                    handler.handle(GameEvents.LoginManager.Fail.RUNESCAPE_UPDATED, ++fails);
                                     log.warn("Unable to log in: " + response);
-                                    GameEventControllerImpl.displayTrayNotification(this,
-                                        '"' + response + '"', TrayIcon.MessageType.NONE
-                                    );
-                                } else if (response.contains(
-                                    "Please choose yourself a display name via the website before logging in.")) {
-                                    GameEvents.LoginManager.getFailedLoginHandler()
-                                        .handle(
-                                            GameEvents.LoginManager.Fail.MISSING_DISPLAY_NAME,
-                                            ++fails
-                                        );
+                                    notify(response);
+                                } else if (contains(response, "Please choose yourself a display name via the website before logging in.")) {
+                                    handler.handle(GameEvents.LoginManager.Fail.MISSING_DISPLAY_NAME, ++fails);
                                     log.warn("Unable to log in: " + response);
-                                    GameEventControllerImpl.displayTrayNotification(this,
-                                        '"' + response + '"', TrayIcon.MessageType.NONE
-                                    );
-                                }
-                                else if (response.contains("digit code generated by")) {
+                                    notify(response);
+                                } else if (contains(response, "digit code generated by")) {
                                     log.warn("Unable to log in: " + response);
                                     OpenAccountDetails.setAccountAuthenticatorRequired();
-                                    //TODO tray notifications
-                                    GameEventControllerImpl.displayTrayNotification(this,
-                                        '"' + response + '"', TrayIcon.MessageType.NONE
-                                    );
-                                    GameEvents.LoginManager.getFailedLoginHandler()
-                                        .handle(
-                                            GameEvents.LoginManager.Fail.AUTHENTICATOR,
-                                            ++fails
-                                        );
-                                } else if (response.contains("need a members account")) {
-                                    log.debug(
-                                        "Members account required, selecting non-members world");
-                                    setNewWorld(true, false);
-                                    logger.fine(
-                                        "[Login handler] Members account required, selecting non-members world");
+                                    notify(response);
+                                    handler.handle(GameEvents.LoginManager.Fail.AUTHENTICATOR, ++fails);
+                                } else if (contains(response, "need a members account")) {
+                                    log.debug("Members account required, selecting non-members world");
                                     setNewWorld(true, false, false);
-                                } else if (response.contains("in non-member skills")) {
-                                    log.debug(
-                                        "Selecting a non-members world with a lower skill requirement.");
-                                    setNewWorld(true, false);
-                                    logger.fine(
-                                        "[Login handler] Selecting a non-members world with a lower skill requirement.");
+                                } else if (contains(response, "in non-member skills")) {
+                                    log.debug("Selecting a non-members world with a lower skill requirement.");
                                     setNewWorld(true, false, false);
-                                } else if (response.contains("standing in a members")
-                                    || response.contains("log into a members world and move")
-                                    || response.contains("need a skill total")) {
-                                    log.debug(
-                                        "In members area, selecting members world");
-                                    setNewWorld(false, true);
-                                    logger.fine(
-                                        "[Login handler] In members area, selecting members world");
+                                } else if (contains(
+                                    response,
+                                    "standing in a members",
+                                    "log into a members world and move",
+                                    "need a skill total"
+                                )) {
+                                    log.debug("In members area, selecting members world");
                                     setNewWorld(false, true, false);
-                                } else if (response.contains("must be a Fresh Start Player")) {
-                                    logger.fine(
-                                        "[Login handler] Fresh Start account required, selecting non-fresh start world");
+                                } else if (contains(response, "must be a Fresh Start Player")) {
+                                    log.debug("Fresh Start account required, selecting non-fresh start world");
                                     setNewWorld(false, true, false);
-                                } else if (response.contains("can't play on this world as a Fresh Start Player")) {
-                                    logger.fine(
-                                        "[Login handler] Fresh Start account, selecting fresh start world");
+                                } else if (contains(response, "can't play on this world as a Fresh Start Player")) {
+                                    log.debug("Fresh Start account, selecting fresh start world");
                                     setNewWorld(false, true, true);
-                                } else if (response.contains("is already logged in")
-                                    || response.contains("account has not logged out from its last session")
-                                    || response.equals("Too many login attempts.")) {
-                                    GameEventControllerImpl.displayTrayNotification(this,
-                                        '"' + response + '"', TrayIcon.MessageType.NONE
-                                    );
-                                    GameEvents.LoginManager.getFailedLoginHandler()
-                                        .handle(
-                                            GameEvents.LoginManager.Fail.ALREADY_LOGGED_IN,
-                                            ++fails
-                                        );
+                                } else if (contains(
+                                    response,
+                                    "is already logged in",
+                                    "account has not logged out from its last session",
+                                    "Too many login attempts."
+                                )) {
+                                    notify(response);
+                                    handler.handle(GameEvents.LoginManager.Fail.ALREADY_LOGGED_IN, ++fails);
                                 }
                             }
                         } else {
-                            final String response =
-                                OSRSRunescape.getServerResponseMessage().replace("\n", " ");
-                            if (response.equals("Error connecting to server.")) {
-                                GameEventControllerImpl.displayTrayNotification(this,
-                                    '"' + response + '"', TrayIcon.MessageType.NONE
-                                );
+                            final String response = OSRSRunescape.getServerResponseMessage().replace("\n", " ");
+                            if (contains(response, "Error connecting to server.")) {
+                                GameEventControllerImpl.displayTrayNotification(this, '"' + response + '"', TrayIcon.MessageType.NONE);
                                 GameEvents.LoginManager.getFailedLoginHandler()
                                     .handle(GameEvents.LoginManager.Fail.CONNECTION_ERROR, ++fails);
                             }
                         }
                     }
                 } else if (loginState == 4) {
-                    final String response =
-                        OSRSRunescape.getServerResponseMessage().replace("\n", " ");
-                    if (response.contains("PIN") && response.contains("enter a")) {
-                        GameEventControllerImpl.displayTrayNotification(this, '"' + response + '"',
-                            TrayIcon.MessageType.NONE
-                        );
+                    final String response = OSRSRunescape.getServerResponseMessage().replace("\n", " ");
+                    if (contains(response, "PIN", "enter a")) {
+                        notify(response);
                         log.warn("Unable to login: " + response);
-                        GameEvents.LoginManager.getFailedLoginHandler()
-                            .handle(GameEvents.LoginManager.Fail.AUTHENTICATOR, ++fails);
-                    } else if (response.contains("need a members account")) {
-                        log.debug(
-                            "Members account required, selecting non-member world");
-                        setNewWorld(true, false);
-                        logger.fine(
-                            "[Login handler] Members account required, selecting non-member world");
+                        handler.handle(GameEvents.LoginManager.Fail.AUTHENTICATOR, ++fails);
+                    } else if (contains(response, "need a members account")) {
+                        log.debug("Members account required, selecting non-member world");
                         setNewWorld(true, false, false);
-                    } else if (response.contains("in non-member skills")) {
-                        log.debug(
-                            "Selecting a non-members world with a lower skill requirement.");
-                        setNewWorld(true, false);
-                        logger.fine(
-                            "[Login handler] Selecting a non-members world with a lower skill requirement.");
+                    } else if (contains(response, "in non-member skills")) {
+                        log.debug("Selecting a non-members world with a lower skill requirement.");
                         setNewWorld(true, false, false);
-                    } else if (response.contains("standing in a members")
-                        || response.contains("log into a members world and move")
-                        || response.contains("need a skill total")) {
-                        log.debug(
-                            "Standing in members area, selecting members world");
-                        setNewWorld(false, true);
-                        logger.fine(
-                            "[Login handler] Standing in members area, selecting members world");
+                    } else if (contains(response, "standing in a members", "log into a members world and move", "need a skill total")) {
+                        log.debug("Standing in members area, selecting members world");
                         setNewWorld(false, true, false);
-                    } else if (response.contains("must be a Fresh Start Player")) {
-                        logger.fine(
-                            "[Login handler] Fresh Start account required, selecting non-fresh start world");
+                    } else if (contains(response, "must be a Fresh Start Player")) {
+                        log.debug("Fresh Start account required, selecting non-fresh start world");
                         setNewWorld(false, true, false);
-                    } else if (response.contains("can't play on this world as a Fresh Start Player")) {
-                        logger.fine(
-                            "[Login handler] Fresh Start account, selecting fresh start world");
+                    } else if (contains(response, "can't play on this world as a Fresh Start Player")) {
+                        log.debug("Fresh Start account, selecting fresh start world");
                         setNewWorld(false, true, true);
                     }
                 } else if (loginState == 14) {
-                    final String response =
-                        OSRSRunescape.getServerResponseMessage().replace("\n", " ");
-                    if (response.contains("serious rule breaking")) {
-                        GameEvents.LoginManager.getFailedLoginHandler()
-                            .handle(GameEvents.LoginManager.Fail.BAN, ++fails);
+                    final String response = OSRSRunescape.getServerResponseMessage().replace("\n", " ");
+                    if (contains(response, "serious rule breaking")) {
+                        handler.handle(GameEvents.LoginManager.Fail.BAN, ++fails);
                         log.warn("Your account has been temporarily or permanently banned");
-                        GameEventControllerImpl.displayTrayNotification(this,
-                            "\"Your account has been temporarily or permanently banned\"", TrayIcon.MessageType.NONE
-                        );
-                    } else if (response.contains("suspect it has been stolen")) {
-                        GameEvents.LoginManager.getFailedLoginHandler()
-                            .handle(GameEvents.LoginManager.Fail.SUSPECTED_STOLEN, ++fails);
+                        notify("Your account has been temporarily or permanently banned");
+                    } else if (contains(response, "suspect it has been stolen")) {
+                        handler.handle(GameEvents.LoginManager.Fail.SUSPECTED_STOLEN, ++fails);
                         log.warn("Your account has been disabled due to being suspected stolen");
-                        GameEventControllerImpl.displayTrayNotification(this,
-                            "\"Your account has been disabled due to being suspected stolen\"", TrayIcon.MessageType.NONE
-                        );
+                        notify("Your account has been disabled due to being suspected stolen");
                     }
                 } else if (loginState == 24) {
-                    GameEvents.LoginManager.getFailedLoginHandler()
-                        .handle(GameEvents.LoginManager.Fail.DISCONNECTED_FROM_SERVER);
-                    log.debug(
-                        "You were disconnected from the server. Clicking ok and logging back in.");
+                    handler.handle(GameEvents.LoginManager.Fail.DISCONNECTED_FROM_SERVER);
+                    log.debug("You were disconnected from the server. Clicking ok and logging back in.");
                     getDisconnectedFromTheServerButtonBounds().click();
-                    GameEventControllerImpl.displayTrayNotification(
-                        this,
-                        "You were disconnected from the server. Clicking ok and logging back in.",
-                        TrayIcon.MessageType.INFO
-                    );
+                    notify("You were disconnected from the server. Clicking ok and logging back in.");
                 }
             }
         }
+    }
+
+    private void notify(@NonNull String notification) {
+        GameEventControllerImpl.displayTrayNotification(this, notification, TrayIcon.MessageType.INFO);
+    }
+
+    private boolean contains(String response, String... matchers) {
+        if (response == null || response.isEmpty()) {
+            return false;
+        }
+        for (final var matcher : matchers) {
+            if (contains(response, matcher)) {
+                return true;
+            }
+        }
+        return false;
     }
 }
