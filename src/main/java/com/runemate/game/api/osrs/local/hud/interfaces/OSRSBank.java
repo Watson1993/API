@@ -3,7 +3,6 @@ package com.runemate.game.api.osrs.local.hud.interfaces;
 import com.runemate.game.api.hybrid.*;
 import com.runemate.game.api.hybrid.entities.definitions.*;
 import com.runemate.game.api.hybrid.input.*;
-import com.runemate.game.api.hybrid.local.*;
 import com.runemate.game.api.hybrid.local.hud.*;
 import com.runemate.game.api.hybrid.local.hud.interfaces.*;
 import com.runemate.game.api.hybrid.util.*;
@@ -13,24 +12,30 @@ import java.awt.event.*;
 import java.util.*;
 import java.util.regex.*;
 import java.util.stream.*;
+import lombok.*;
 import lombok.extern.log4j.*;
 
 @Log4j2
 public final class OSRSBank {
+
     public static final int DEFAULT_QUANTITY_VARBIT = 6590;
     public static final int CUSTOM_DEFAULT_QUANTITY_VARBIT = 3960;
-    private static final Pattern BANK_OPEN_TITLE_PATTERN =
-        Pattern.compile("The Bank of Gielinor|Tab [1-9]|Bank settings menu|Showing items: .+");
+    private static final Pattern BANK_OPEN_TITLE_PATTERN = Pattern.compile(
+        "The Bank of Gielinor|Tab [1-9]|Bank settings menu|Showing items: .+");
     private static final int BANK_CONTAINER = 12;
 
     private OSRSBank() {
     }
 
     public static boolean isOpen() {
-        return !Interfaces.newQuery().containers(BANK_CONTAINER).grandchildren(false)
+        return !Interfaces.newQuery()
+            .containers(BANK_CONTAINER)
+            .grandchildren(false)
             .types(InterfaceComponent.Type.LABEL)
             .texts(BANK_OPEN_TITLE_PATTERN)
-            .visible().results().isEmpty();
+            .visible()
+            .results()
+            .isEmpty();
     }
 
     public static boolean close(boolean hotkey) {
@@ -43,10 +48,14 @@ public final class OSRSBank {
                 return Execution.delayWhile(Bank::isOpen, 2000, 2500);
             }
         } else {
-            InterfaceComponent button =
-                Interfaces.newQuery().containers(BANK_CONTAINER).grandchildren(true)
-                    .types(InterfaceComponent.Type.SPRITE).actions("Close").visible().results()
-                    .first();
+            InterfaceComponent button = Interfaces.newQuery()
+                .containers(BANK_CONTAINER)
+                .grandchildren(true)
+                .types(InterfaceComponent.Type.SPRITE)
+                .actions("Close")
+                .visible()
+                .results()
+                .first();
             if (button != null && button.interact("Close")) {
                 return Execution.delayWhile(Bank::isOpen, 2000);
             }
@@ -55,7 +64,7 @@ public final class OSRSBank {
     }
 
     public static boolean deposit(final SpriteItem item, final int amount) {
-        if (getCurrentTab() > 0 && !openFirstTab()) {
+        if (Bank.getCurrentTab() > 0 && !openMainTab()) {
             return false;
         }
         if (item == null || !item.hover()) {
@@ -67,8 +76,7 @@ public final class OSRSBank {
         Set<String> actions = Menu.getItems().stream().map(MenuItem::getAction).collect(Collectors.toSet());
         if (Inventory.getQuantity(item.getId()) == 1 && actions.contains(action + "-1")) {
             action += "-1";
-        } else if ((amount == 0 || amount >= item.getQuantity()) &&
-            actions.contains(action + "-All")) {
+        } else if ((amount == 0 || amount >= item.getQuantity()) && actions.contains(action + "-All")) {
             action += "-All";
         } else if (actions.contains(action + '-' + amount)) {
             action += "-" + amount;
@@ -88,8 +96,7 @@ public final class OSRSBank {
         log.debug("Using action {}", action);
         if (actions.contains(action) && item.interact(action)) {
             if (manual && Execution.delayUntil(InputDialog::isOpen, 1400, 2200)) {
-                return InputDialog.enterAmount(amount) &&
-                    Execution.delayWhile(item::isValid, 1400, 2200);
+                return InputDialog.enterAmount(amount) && Execution.delayWhile(item::isValid, 1400, 2200);
             }
             return Execution.delayWhile(item::isValid, 1400, 2200);
         }
@@ -98,11 +105,11 @@ public final class OSRSBank {
 
     @SuppressWarnings("Duplicates")
     public static boolean withdraw(final SpriteItem item, final int quantityToWithdraw) {
-        if (getCurrentTab() > 0 && !openFirstTab()) {
+        if (item == null) {
             return false;
         }
         log.info("Withdrawing {} {}", quantityToWithdraw, item);
-        if (item != null && item.hover()) {
+        if (item.hover()) {
             boolean manual = false;
             String action = "Withdraw";
             int availableQuantity = Bank.getQuantity(item.getId());
@@ -152,14 +159,25 @@ public final class OSRSBank {
     }
 
     private static InterfaceComponent getSearchDialogComponent() {
-        return Interfaces.newQuery().containers(162).types(InterfaceComponent.Type.LABEL)
-            .grandchildren(false).texts("Show items whose names contain the following text:")
-            .results().first();
+        return Interfaces.newQuery()
+            .containers(162)
+            .types(InterfaceComponent.Type.LABEL)
+            .grandchildren(false)
+            .texts("Show items whose names contain the following text:")
+            .results()
+            .first();
     }
 
     private static InterfaceComponent getSearchTextComponent() {
-        return Interfaces.newQuery().containers(162).types(InterfaceComponent.Type.LABEL)
-            .grandchildren(false).heights(20).fonts(496).textContains("*").results().first();
+        return Interfaces.newQuery()
+            .containers(162)
+            .types(InterfaceComponent.Type.LABEL)
+            .grandchildren(false)
+            .heights(20)
+            .fonts(496)
+            .textContains("*")
+            .results()
+            .first();
     }
 
     public static boolean withdrawToBeastOfBurden(final SpriteItem item, final int amount) {
@@ -172,9 +190,13 @@ public final class OSRSBank {
     public static boolean depositInventory() {
         if (!Inventory.getItems().isEmpty()) {
             log.info("Depositing inventory");
-            final InterfaceComponent button = Interfaces.newQuery().containers(BANK_CONTAINER)
-                .types(InterfaceComponent.Type.SPRITE).actions("Deposit inventory")
-                .grandchildren(false).results().first();
+            final InterfaceComponent button = Interfaces.newQuery()
+                .containers(BANK_CONTAINER)
+                .types(InterfaceComponent.Type.SPRITE)
+                .actions("Deposit inventory")
+                .grandchildren(false)
+                .results()
+                .first();
             if (button != null && button.isVisible() && button.click()) {
                 Execution.delayUntil(Inventory::isEmpty, 2000);
             }
@@ -184,7 +206,6 @@ public final class OSRSBank {
 
     public static boolean depositWornItems() {
         if (!Equipment.getItems().isEmpty()) {
-            log.info("Depositing equipment");
             final InterfaceComponent button = Interfaces.newQuery()
                 .containers(BANK_CONTAINER)
                 .types(InterfaceComponent.Type.SPRITE)
@@ -230,7 +251,8 @@ public final class OSRSBank {
             .grandchildren(false)
             .types(InterfaceComponent.Type.CONTAINER)
             .filter(it -> it.getChildQuantity() >= 800)
-            .results().first();
+            .results()
+            .first();
         if (component != null) {
             final InterfaceComponent c = component.getChild(index);
             if (c != null) {
@@ -240,21 +262,44 @@ public final class OSRSBank {
         return null;
     }
 
-    public static int getCurrentTab() {
-        Varbit varbit = Varbits.load(4150);
-        return varbit != null ? varbit.getValue() : -1;
-    }
-
-    public static boolean openFirstTab() {
-        if (getCurrentTab() == 0) {
+    public static boolean openMainTab() {
+        if (Bank.getCurrentTab() == 0) {
             return true;
         }
-        final InterfaceComponent first = getFirstTabComponent();
+        final InterfaceComponent first = Interfaces.newQuery()
+            .containers(BANK_CONTAINER)
+            .types(InterfaceComponent.Type.SPRITE)
+            .actions("View all items")
+            .results()
+            .first();
         return first != null && first.isVisible() && first.interact("View all items");
     }
 
-    private static InterfaceComponent getFirstTabComponent() {
-        return Interfaces.newQuery().containers(BANK_CONTAINER)
-            .types(InterfaceComponent.Type.SPRITE).actions("View all items").results().first();
+    public static boolean openTabContaining(@NonNull SpriteItem item) {
+        final var targetTab = Bank.getTabContaining(item);
+        if (targetTab == -1) {
+            return false;
+        }
+        final var currentTab = Bank.getCurrentTab();
+        if (currentTab == targetTab) {
+            return true;
+        }
+
+        if (targetTab == 0) {
+            return openMainTab();
+        }
+
+        final var tabs = Interfaces.newQuery()
+            .containers(BANK_CONTAINER)
+            .types(InterfaceComponent.Type.SPRITE)
+            .actions("View tab")
+            .results();
+
+        if (tabs.size() < targetTab) {
+            return false;
+        }
+
+        final var targetHeader = tabs.get(targetTab - 1);
+        return targetHeader != null && targetHeader.interact("View tab");
     }
 }

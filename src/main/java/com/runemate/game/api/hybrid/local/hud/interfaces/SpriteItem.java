@@ -3,7 +3,6 @@ package com.runemate.game.api.hybrid.local.hud.interfaces;
 import com.google.common.cache.*;
 import com.runemate.client.framework.open.*;
 import com.runemate.client.game.open.*;
-import com.runemate.game.api.hybrid.cache.sprites.*;
 import com.runemate.game.api.hybrid.entities.*;
 import com.runemate.game.api.hybrid.entities.definitions.*;
 import com.runemate.game.api.hybrid.entities.details.*;
@@ -168,24 +167,17 @@ public class SpriteItem implements Item, Interactable, Validatable, Renderable {
             InteractableRectangle viewport;
             switch (origin) {
                 case BANK:
-                    return Bank.isOpen() && (
-                        (viewport = Bank.getViewport()) != null &&
-                            Interfaces.isVisibleInScrollpane(bounds, viewport)
-                    );
-                case BEAST_OF_BURDEN:
-                    return BeastOfBurden.isOpen();
+                    final var currentTab = Bank.getCurrentTab();
+                    return Bank.isOpen()
+                        && ((viewport = Bank.getViewport()) != null
+                        && Interfaces.isVisibleInScrollpane(bounds, viewport))
+                        && (currentTab == 0 || currentTab == Bank.getTabContaining(this));
                 case EQUIPMENT:
-                    return InterfaceWindows.getEquipment().isOpen() &&
-                        ((viewport = Equipment.getViewport()) == null || viewport.contains(bounds));
+                    return InterfaceWindows.getEquipment().isOpen()
+                        && ((viewport = Equipment.getViewport()) == null || viewport.contains(bounds));
                 case INVENTORY:
-                    return InterfaceWindows.getInventory().isOpen() &&
-                        ((viewport = Inventory.getViewport()) == null || viewport.contains(bounds));
-                case LOOT_INVENTORY:
-                    return LootInventory.isOpen() &&
-                        (
-                            (viewport = LootInventory.getViewport()) == null ||
-                                Interfaces.isVisibleInScrollpane(bounds, viewport)
-                        ) && isValid();
+                    return InterfaceWindows.getInventory().isOpen()
+                        && ((viewport = Inventory.getViewport()) == null || viewport.contains(bounds));
                 case SHOP:
                 case SHOP_FREE:
                     if (Shop.isOpen()) {
@@ -268,6 +260,7 @@ public class SpriteItem implements Item, Interactable, Validatable, Renderable {
         InteractableRectangle viewport;
         switch (origin) {
             case BANK:
+                OSRSBank.openTabContaining(this);
                 viewport = Bank.getViewport();
                 break;
             case EQUIPMENT:
