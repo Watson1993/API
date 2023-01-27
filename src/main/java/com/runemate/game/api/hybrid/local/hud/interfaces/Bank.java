@@ -20,6 +20,7 @@ import java.util.*;
 import java.util.function.*;
 import java.util.regex.*;
 import javax.annotation.*;
+import lombok.*;
 
 public final class Bank {
 
@@ -103,10 +104,11 @@ public final class Bank {
     }
 
     /**
-     * Gets the currently opened bank tab where 1 is the main tab
+     * Gets the currently opened bank tab where 0 is the main tab
      */
     public static int getCurrentTab() {
-        return OSRSBank.getCurrentTab() + 1;
+        Varbit varbit = Varbits.load(VarbitID.CURRENT_BANK_TAB.getId());
+        return varbit != null ? varbit.getValue() : -1;
     }
 
     /**
@@ -229,6 +231,51 @@ public final class Bank {
     }
 
     /**
+     * Returns the index of the bank tab containing `item`, where `0` is the main tab
+     * @param item the {@link SpriteItem} to lookup
+     * @return index of the containing bank tab.
+     */
+    public static int getTabContaining(@NonNull SpriteItem item) {
+        if (!SpriteItem.Origin.BANK.equals(item.getOrigin())) {
+            return -1;
+        }
+
+        final var tabSizeVarbits = Arrays.asList(
+            VarbitID.BANK_TAB_ONE_COUNT,
+            VarbitID.BANK_TAB_TWO_COUNT,
+            VarbitID.BANK_TAB_THREE_COUNT,
+            VarbitID.BANK_TAB_FOUR_COUNT,
+            VarbitID.BANK_TAB_FIVE_COUNT,
+            VarbitID.BANK_TAB_SIX_COUNT,
+            VarbitID.BANK_TAB_SEVEN_COUNT,
+            VarbitID.BANK_TAB_EIGHT_COUNT,
+            VarbitID.BANK_TAB_NINE_COUNT
+        );
+
+        var running = 0;
+        for (int i = 0; i < tabSizeVarbits.size(); i++) {
+            final VarbitID tabSizeVarbit = tabSizeVarbits.get(i);
+            final var varbit = Varbits.load(tabSizeVarbit.getId());
+            if (varbit == null) {
+                return -1;
+            }
+
+            final var tabSize = varbit.getValue();
+            if (tabSize == 0) { //Tab is not in use, therefore slot must be in the "main" tab
+                return 0;
+            }
+
+            running += tabSize;
+            if (item.getIndex() < running) {
+                return i + 1;
+            }
+        }
+
+        //Not in any of the tabs 1-9, so must be in the main tab
+        return 0;
+    }
+
+    /**
      * Withdraws the specified item directly to the Beast of Burden if available.
      * To withdraw all of a specific item pass in 0 for the amount
      */
@@ -323,7 +370,7 @@ public final class Bank {
     }
 
     public static boolean openFirstTab() {
-        return isOpen() && (OSRSBank.openFirstTab());
+        return isOpen() && (OSRSBank.openMainTab());
     }
 
     public static SpriteItemQueryResults getItems(final Pattern... names) {
