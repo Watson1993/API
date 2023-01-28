@@ -1,8 +1,9 @@
 package com.runemate.bot.test;
 
-import com.runemate.client.game.open.*;
+import com.runemate.game.api.hybrid.local.hud.interfaces.*;
 import com.runemate.game.api.hybrid.location.*;
 import com.runemate.game.api.hybrid.util.*;
+import com.runemate.game.api.osrs.local.hud.interfaces.*;
 import com.runemate.game.api.script.framework.*;
 import com.runemate.ui.setting.annotation.open.*;
 import com.runemate.ui.setting.open.*;
@@ -18,9 +19,12 @@ import lombok.*;
  * testJar launch --args="--dev"
  */
 public class FeatureTestBot extends LoopingBot {
-
-//    @SettingsProvider(updatable = true)
+//
+    @SettingsProvider(updatable = true)
     private ExampleSettings settings;
+//
+//    @SettingsProvider
+//    private ExampleSettings2 settings2;
 
     @Override
     public void onStart(final String... arguments) {
@@ -29,15 +33,65 @@ public class FeatureTestBot extends LoopingBot {
 
     @Override
     public void onLoop() {
-        OpenClientPreferences.setLowDetail(!OpenClientPreferences.getLowDetail());
+        Bank.withdraw("Mystic hat", 1);
+
+//        final var item = Bank.getItems("Coins").first();
+//        if (item != null) {
+//            OSRSBank.openTabContaining(item);
+//        }
     }
 
     private void setStatus(@NonNull String status) {
         getConfiguration().put("bot.status", status);
     }
 
-    @SettingsGroup
+    @SettingsGroup(group = "group1")
     public interface ExampleSettings extends Settings {
+
+        @Setting(key = "testCheckbox", title = "Test Checkbox")
+        default boolean testCheckbox() {
+            return true;
+        }
+
+        @Suffix(Suffix.PERCENT)
+        @Range(min = 1, max = 10)
+        @Setting(key = "testIntSpinner", title = "Test Integer")
+        default int testIntSpinner() {
+            return 1;
+        }
+
+        @Setting(key = "testIntSpinner", title = "Test Integer")
+        void setIntSpinner(int value);
+
+        @Setting(key = "testDoubleSpinner", title = "Test Double")
+        default double testDoubleSpinner() {
+            return 1.15;
+        }
+
+        @Setting(key = "testText", title = "Test TextField")
+        default String testText() {
+            return "Default Text";
+        }
+
+        @Setting(key = "testPassword", title = "Test Password", secret = true)
+        default String testPassword() {
+            return "Default Text";
+        }
+
+        @Setting(key = "playerPosition", title = "Player Position", converter = CoordinateSettingConverter.class)
+        default Coordinate testCoordinate() {
+            return null;
+        }
+
+        @Setting(key = "testState", title = "Test Enum")
+        default AbstractBot.State testEnum() {
+            return State.RESTARTING;
+        }
+
+    }
+
+    @SettingsGroup(group = "group2")
+    public interface ExampleSettings2 extends Settings {
 
         @Setting(key = "testCheckbox", title = "Test Checkbox")
         default boolean testCheckbox() {

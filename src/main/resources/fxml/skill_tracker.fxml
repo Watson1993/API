@@ -9,7 +9,7 @@
 <?import javafx.scene.layout.StackPane?>
 <?import javafx.scene.text.Font?>
 <?import javafx.scene.text.Text?>
-<?import javafx.scene.text.TextFlow?>
+<?import javafx.scene.layout.VBox?>
 
 <fx:root hgap="4.0" maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" styleClass="root" type="GridPane" vgap="3.0" xmlns="http://javafx.com/javafx/17" xmlns:fx="http://javafx.com/fxml/1">
   <columnConstraints>
@@ -23,9 +23,9 @@
       <RowConstraints minHeight="10.0" valignment="CENTER" vgrow="NEVER" />
   </rowConstraints>
    <children>
-      <TextFlow GridPane.rowIndex="1">
+      <VBox GridPane.rowIndex="1">
          <children>
-            <Text strokeType="OUTSIDE" strokeWidth="0.0" text="XP Gained: ">
+            <Text strokeType="OUTSIDE" strokeWidth="0.0" text="XP Gained">
                <font>
                   <Font name="System Bold" size="12.0" />
                </font></Text>
@@ -34,19 +34,19 @@
          <GridPane.margin>
             <Insets left="2.0" />
          </GridPane.margin>
-      </TextFlow>
-      <TextFlow layoutX="10.0" layoutY="10.0" textAlignment="RIGHT" GridPane.columnIndex="1" GridPane.halignment="RIGHT" GridPane.rowIndex="1">
+      </VBox>
+      <VBox layoutX="10.0" layoutY="10.0" alignment="TOP_RIGHT" GridPane.columnIndex="1" GridPane.halignment="RIGHT" GridPane.rowIndex="1">
          <children>
-            <Text strokeType="OUTSIDE" strokeWidth="0.0" text="XP Left: ">
+            <Text strokeType="OUTSIDE" strokeWidth="0.0" text="XP Left">
                <font>
                   <Font name="System Bold" size="12.0" />
                </font></Text>
             <Text layoutX="10.0" layoutY="10.0" strokeType="OUTSIDE" strokeWidth="0.0" text="100k" fx:id="xpLeft" />
          </children>
-      </TextFlow>
-      <TextFlow layoutX="110.0" layoutY="10.0" GridPane.rowIndex="2">
+      </VBox>
+      <VBox layoutX="110.0" layoutY="10.0" GridPane.rowIndex="2">
          <children>
-            <Text strokeType="OUTSIDE" strokeWidth="0.0" text="XP /hr: ">
+            <Text strokeType="OUTSIDE" strokeWidth="0.0" text="XP /hr">
                <font>
                   <Font name="System Bold" size="12.0" />
                </font></Text>
@@ -55,16 +55,16 @@
          <GridPane.margin>
             <Insets left="2.0" />
          </GridPane.margin>
-      </TextFlow>
-      <TextFlow layoutX="10.0" layoutY="26.0" textAlignment="RIGHT" GridPane.columnIndex="1" GridPane.halignment="RIGHT" GridPane.rowIndex="2">
+      </VBox>
+      <VBox layoutX="10.0" layoutY="26.0" alignment="TOP_RIGHT" GridPane.columnIndex="1" GridPane.halignment="RIGHT" GridPane.rowIndex="2">
          <children>
-            <Text strokeType="OUTSIDE" strokeWidth="0.0" text="TTL: ">
+            <Text strokeType="OUTSIDE" strokeWidth="0.0" text="TTL">
                <font>
                   <Font name="System Bold" size="12.0" />
                </font></Text>
             <Text fx:id="ttl" layoutX="10.0" layoutY="10.0" strokeType="OUTSIDE" strokeWidth="0.0" text="01:23:45" />
          </children>
-      </TextFlow>
+      </VBox>
       <StackPane GridPane.columnSpan="2" GridPane.rowIndex="3">
          <children>
             <ProgressBar fx:id="progressBar" maxWidth="1.7976931348623157E308" prefHeight="24.0" progress="0.5" />
