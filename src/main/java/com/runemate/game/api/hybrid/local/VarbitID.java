@@ -693,6 +693,13 @@ public enum VarbitID {
     BANK_TAB_NINE_COUNT(4179),
 
     /**
+     * Number of additional bank slots purchased in chunks of 40
+     * <p>
+     * eg. 0 = 0, 1 = 40, 2 = 80 etc...
+     */
+    BANK_SPACES_PURCHASED(13119),
+
+    /**
      * Type of GE offer currently being created
      * 0 = buy
      * 1 = sell
