@@ -166,18 +166,17 @@ public final class Menu {
 
 
     public static boolean open() {
-        return OpenMenu.isOpen() || Mouse.click(Mouse.Button.RIGHT) && Execution.delayUntil(
-            OpenMenu::isOpen, 150, 300);
+        return OpenMenu.isOpen() || Mouse.click(Mouse.Button.RIGHT) && Execution.delayUntil(OpenMenu::isOpen, 150, 300);
     }
 
 
     public static boolean close() {
+        log.info("Closing menu");
         if (!OpenMenu.isOpen()) {
             return true;
         }
         final MenuItem item = getItem("Cancel");
-        return item != null && item.click() && Execution.delayUntil(
-            () -> !OpenMenu.isOpen(), 150, 300);
+        return item != null && item.click() && Execution.delayUntil(() -> !OpenMenu.isOpen(), 150, 300);
     }
 
     public static boolean click(final Interactable entity, final String action) {
@@ -211,6 +210,7 @@ public final class Menu {
     }
 
     public static boolean click(Interactable entity, final Pattern action, final Pattern target) {
+        log.debug("Clicking '{}' '{}' on {}", action, target, entity);
         if (entity == null) {
             return click(action, target);
         }
@@ -222,8 +222,7 @@ public final class Menu {
         }
         fixOSRSItemSelectionGlitch();
         MenuItem item = null;
-        if (!entity.isHovered()
-            || (item = getInteractionMenuItem(entity, action, target)) == null) {
+        if (!entity.isHovered() || (item = getInteractionMenuItem(entity, action, target)) == null) {
             if (Menu.isOpen()) {
                 Menu.close();
             }

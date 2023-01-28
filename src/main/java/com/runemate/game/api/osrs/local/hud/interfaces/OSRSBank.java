@@ -37,6 +37,7 @@ public final class OSRSBank {
         if (!Bank.isOpen()) {
             return false;
         }
+        log.info("Closing bank");
         if (hotkey && OptionsTab.AllSettings.INTERFACES_CLOSABLE_WITH_ESCAPE.isEnabled()) {
             if (Keyboard.typeKey(KeyEvent.VK_ESCAPE)) {
                 return Execution.delayWhile(Bank::isOpen, 2000, 2500);
@@ -60,10 +61,10 @@ public final class OSRSBank {
         if (item == null || !item.hover()) {
             return false;
         }
+        log.info("Depositing {} {}", amount, item);
         boolean manual = false;
         String action = "Deposit";
-        Set<String> actions =
-            Menu.getItems().stream().map(MenuItem::getAction).collect(Collectors.toSet());
+        Set<String> actions = Menu.getItems().stream().map(MenuItem::getAction).collect(Collectors.toSet());
         if (Inventory.getQuantity(item.getId()) == 1 && actions.contains(action + "-1")) {
             action += "-1";
         } else if ((amount == 0 || amount >= item.getQuantity()) &&
@@ -84,7 +85,7 @@ public final class OSRSBank {
         } else {
             log.warn("Action not found in {}", actions);
         }
-        log.debug("Depositing with action {}", action);
+        log.debug("Using action {}", action);
         if (actions.contains(action) && item.interact(action)) {
             if (manual && Execution.delayUntil(InputDialog::isOpen, 1400, 2200)) {
                 return InputDialog.enterAmount(amount) &&
@@ -100,6 +101,7 @@ public final class OSRSBank {
         if (getCurrentTab() > 0 && !openFirstTab()) {
             return false;
         }
+        log.info("Withdrawing {} {}", quantityToWithdraw, item);
         if (item != null && item.hover()) {
             boolean manual = false;
             String action = "Withdraw";
@@ -137,7 +139,7 @@ public final class OSRSBank {
                     }
                 }
             }
-            log.debug("Withdrawing with action {}", action);
+            log.debug("Using action {}", action);
             if (actions.contains(action) && item.interact(action)) {
                 if (manual && Execution.delayUntil(InputDialog::isOpen, 1200, 2400)) {
                     return InputDialog.enterAmount(quantityToWithdraw) &&
@@ -169,6 +171,7 @@ public final class OSRSBank {
 
     public static boolean depositInventory() {
         if (!Inventory.getItems().isEmpty()) {
+            log.info("Depositing inventory");
             final InterfaceComponent button = Interfaces.newQuery().containers(BANK_CONTAINER)
                 .types(InterfaceComponent.Type.SPRITE).actions("Deposit inventory")
                 .grandchildren(false).results().first();
@@ -181,9 +184,14 @@ public final class OSRSBank {
 
     public static boolean depositWornItems() {
         if (!Equipment.getItems().isEmpty()) {
-            final InterfaceComponent button = Interfaces.newQuery().containers(BANK_CONTAINER)
-                .types(InterfaceComponent.Type.SPRITE).actions("Deposit worn items")
-                .grandchildren(false).results().first();
+            log.info("Depositing equipment");
+            final InterfaceComponent button = Interfaces.newQuery()
+                .containers(BANK_CONTAINER)
+                .types(InterfaceComponent.Type.SPRITE)
+                .actions("Deposit worn items")
+                .grandchildren(false)
+                .results()
+                .first();
             if (button != null && button.isVisible() && button.click()) {
                 Execution.delayUntil(Equipment::isEmpty, 2000);
             }
@@ -192,23 +200,27 @@ public final class OSRSBank {
     }
 
     public static InteractableRectangle getViewport() {
-        InterfaceComponent viewport =
-            Interfaces.newQuery().grandchildren(false).containers(BANK_CONTAINER)
-                .types(InterfaceComponent.Type.CONTAINER)
-                .widths(460).visible().results().first();
+        InterfaceComponent viewport = Interfaces.newQuery()
+            .grandchildren(false)
+            .containers(BANK_CONTAINER)
+            .types(InterfaceComponent.Type.CONTAINER)
+            .widths(460)
+            .visible()
+            .results()
+            .first();
         return viewport != null ? viewport.getBounds() : null;
     }
 
     public static List<InteractableRectangle> getSlotBounds() {
-        final InterfaceComponent container =
-            Interfaces.newQuery().containers(BANK_CONTAINER)
-                .grandchildren(false)
-                .types(InterfaceComponent.Type.CONTAINER)
-                .filter(it -> it.getChildQuantity() >= 800)
-                .results().first();
+        final InterfaceComponent container = Interfaces.newQuery()
+            .containers(BANK_CONTAINER)
+            .grandchildren(false)
+            .types(InterfaceComponent.Type.CONTAINER)
+            .filter(it -> it.getChildQuantity() >= 800)
+            .results()
+            .first();
         return container != null
-            ?
-            Parallelize.mapAndCollectToList(container.getChildren(), InterfaceComponent::getBounds)
+            ? Parallelize.mapAndCollectToList(container.getChildren(), InterfaceComponent::getBounds)
             : Collections.emptyList();
     }
 

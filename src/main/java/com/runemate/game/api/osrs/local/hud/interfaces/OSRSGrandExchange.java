@@ -32,6 +32,7 @@ public final class OSRSGrandExchange {
     }
 
     public static boolean collectToBank() {
+        log.info("Collecting closing offers to bank");
         final GrandExchange.Screen screen = getOpenedScreen();
         if (screen == GrandExchange.Screen.ACTIVE_BUY_OFFER || screen == GrandExchange.Screen.ACTIVE_SELL_OFFER) {
             final InterfaceComponent collect = Interfaces.newQuery()
@@ -52,6 +53,7 @@ public final class OSRSGrandExchange {
     }
 
     public static boolean collectToInventory() {
+        log.info("Collecting closing offers to inventory");
         final GrandExchange.Screen screen = getOpenedScreen();
         if (screen == GrandExchange.Screen.ACTIVE_BUY_OFFER || screen == GrandExchange.Screen.ACTIVE_SELL_OFFER) {
             final InterfaceComponent collect = Interfaces.newQuery()
@@ -72,6 +74,7 @@ public final class OSRSGrandExchange {
     }
 
     public static boolean close() {
+        log.info("Closing Grand Exchange");
         final InterfaceComponent component = Interfaces.newQuery()
             .containers(GE_CONTAINER)
             .types(InterfaceComponent.Type.SPRITE)
@@ -85,6 +88,7 @@ public final class OSRSGrandExchange {
         if (getOpenedScreen() == GrandExchange.Screen.OVERVIEW) {
             return true;
         }
+        log.info("Returning to overview screen");
         final InterfaceComponent back = Interfaces.newQuery()
             .containers(GE_CONTAINER)
             .types(InterfaceComponent.Type.SPRITE)
@@ -92,13 +96,11 @@ public final class OSRSGrandExchange {
             .grandchildren(false)
             .results()
             .first();
-        return back != null && back.interact("Back") && Execution.delayUntil(
-            () -> getOpenedScreen() == GrandExchange.Screen.OVERVIEW,
-            1200
-        );
+        return back != null && back.interact("Back") && Execution.delayUntil(() -> getOpenedScreen() == GrandExchange.Screen.OVERVIEW, 1200);
     }
 
     public static boolean abortOffer(GrandExchange.Slot slot) {
+        log.info("Aborting offer in slot {}", slot);
         GrandExchange.Screen screen = getOpenedScreen();
         if (!GrandExchange.Screen.OVERVIEW.equals(screen)) {
             returnToOverview();
@@ -113,12 +115,11 @@ public final class OSRSGrandExchange {
         return false;
     }
 
-    public static boolean newOffer(
-        String item, GrandExchange.Offer.Type type, int quantity, int price
-    ) {
+    public static boolean newOffer(String item, GrandExchange.Offer.Type type, int quantity, int price) {
         if (!isOpen() || type == null) {
             return false;
         }
+        log.info("Starting new {} offer for {} {} at {}gp", type, quantity, item, price);
         final GrandExchange.Slot empty = GrandExchange.getUnusedSlots().random();
         if (empty == null) {
             return false;
@@ -133,9 +134,7 @@ public final class OSRSGrandExchange {
         return buyOffer ? newBuyOffer(empty, item, quantity, price) : newSellOffer(empty, item, quantity, price);
     }
 
-    private static boolean newBuyOffer(
-        GrandExchange.Slot slot, String itemName, int quantity, int price
-    ) {
+    private static boolean newBuyOffer(GrandExchange.Slot slot, String itemName, int quantity, int price) {
         GrandExchange.Screen screen = getOpenedScreen();
         if (screen == GrandExchange.Screen.SETUP_SELL_OFFER) {
             if (!returnToOverview()) {
@@ -232,9 +231,7 @@ public final class OSRSGrandExchange {
             .first();
     }
 
-    private static boolean newSellOffer(
-        GrandExchange.Slot slot, String item, int quantity, int price
-    ) {
+    private static boolean newSellOffer(GrandExchange.Slot slot, String item, int quantity, int price) {
         GrandExchange.Screen screen = getOpenedScreen();
         log.info("Current screen: {}", screen);
         if (screen == GrandExchange.Screen.SETUP_BUY_OFFER) {

@@ -32,6 +32,7 @@ public class OSRSWorldHop {
     }
 
     public static boolean to(int targetWorld) {
+        log.info("Hopping to world {}", targetWorld);
         if (targetWorld < 0) {
             log.warn("Invalid request to hop to world {}", targetWorld);
             return false;

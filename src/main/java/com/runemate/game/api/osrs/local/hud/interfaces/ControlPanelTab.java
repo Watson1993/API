@@ -178,7 +178,7 @@ public enum ControlPanelTab implements Tab {
             if (isOpen()) {
                 return true;
             }
-            log.warn("Opening {}", name());
+            log.info("Opening {}", name());
             if (!isParentOpen()) {
                 if (!forceClick && LOGOUT.openWithHotkey() || LOGOUT.openWithClick()) {
                     if (!Execution.delayUntil(this::isParentOpen, 600)) {
@@ -207,9 +207,14 @@ public enum ControlPanelTab implements Tab {
     WORLD_HOP(-1, 10, 8374, 1, "World Hop") {
         @Override
         public boolean isOpen() {
-            final InterfaceComponent container =
-                Interfaces.newQuery().containers(69).widths(190).types(InterfaceComponent.Type.BOX)
-                    .grandchildren(false).heights(204).results().first();
+            final InterfaceComponent container = Interfaces.newQuery()
+                .containers(69)
+                .widths(190)
+                .types(InterfaceComponent.Type.BOX)
+                .grandchildren(false)
+                .heights(204)
+                .results()
+                .first();
             return container != null && container.isVisible();
         }
 
@@ -218,11 +223,15 @@ public enum ControlPanelTab implements Tab {
             if (isOpen()) {
                 return true;
             }
+            log.info("Opening {}", name());
             if (ControlPanelTab.LOGOUT.open(force)) {
-                final InterfaceComponent button =
-                    Interfaces.newQuery().containers(182).grandchildren(false)
-                        .actions("World Switcher").types(InterfaceComponent.Type.CONTAINER)
-                        .results().first();
+                final InterfaceComponent button = Interfaces.newQuery()
+                    .containers(182)
+                    .grandchildren(false)
+                    .actions("World Switcher")
+                    .types(InterfaceComponent.Type.CONTAINER)
+                    .results()
+                    .first();
                 return button != null
                     && button.isVisible()
                     && button.interact("World Switcher")
@@ -336,7 +345,7 @@ public enum ControlPanelTab implements Tab {
         if (isOpen()) {
             return true;
         }
-        log.warn("Opening: {}", name());
+        log.warn("Opening {}", name());
         if (!isParentOpen()) {
             if (!forceClick && openWithHotkey() || openWithClick()) {
                 if (!Execution.delayUntil(this::isParentOpen, 600)) {

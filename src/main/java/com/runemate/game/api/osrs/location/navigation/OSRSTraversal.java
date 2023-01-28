@@ -6,7 +6,9 @@ import com.runemate.game.api.hybrid.local.*;
 import com.runemate.game.api.hybrid.local.hud.interfaces.*;
 import com.runemate.game.api.osrs.local.hud.interfaces.*;
 import com.runemate.game.api.script.*;
+import lombok.extern.log4j.*;
 
+@Log4j2
 public final class OSRSTraversal {
 
     /**
@@ -28,16 +30,22 @@ public final class OSRSTraversal {
     }
 
     public static boolean toggleRun() {
+        log.info("Toggling run");
         final boolean start = isRunEnabled();
-        InterfaceComponent button =
-            Interfaces.newQuery().containers(160).types(InterfaceComponent.Type.CONTAINER)
-                .grandchildren(false).actions("Toggle Run").results().first();
+        InterfaceComponent button = Interfaces.newQuery()
+            .containers(160)
+            .types(InterfaceComponent.Type.CONTAINER)
+            .grandchildren(false)
+            .actions("Toggle Run")
+            .results()
+            .first();
         if ((button == null || !button.isVisible()) && ControlPanelTab.SETTINGS.open()) {
             button = Interfaces.newQuery()
                 .containers(RemoteConstants.getAsInt("OSRS-Options-Tab-Widget"))
-                .actions("Toggle Run").results().first();
+                .actions("Toggle Run")
+                .results()
+                .first();
         }
-        return button != null && button.interact("Toggle Run") &&
-            Execution.delayUntil(() -> start != isRunEnabled(), 1250, 2500);
+        return button != null && button.interact("Toggle Run") && Execution.delayUntil(() -> start != isRunEnabled(), 1250, 2500);
     }
 }

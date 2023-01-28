@@ -45,6 +45,7 @@ public final class OSRSWorldSelect {
 
 
     public static boolean select(final int id) {
+        log.info("Selecting world {}", id);
         Iterator<WorldOverview> iterator = getWorlds(worldOverview -> worldOverview.getId() == id).iterator();
         if (!iterator.hasNext()) {
             return false;

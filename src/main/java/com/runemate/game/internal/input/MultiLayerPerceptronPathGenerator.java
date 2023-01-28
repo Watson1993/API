@@ -13,7 +13,7 @@ import java.util.*;
 import lombok.extern.log4j.*;
 import org.jblas.*;
 
-@Log4j2
+@Log4j2(topic = "MLP")
 public class MultiLayerPerceptronPathGenerator extends Mouse.PathGenerator {
     private MultilayerPerceptron model;
     private MinMaxScalar xScalar, yScalar;
@@ -109,36 +109,29 @@ public class MultiLayerPerceptronPathGenerator extends Mouse.PathGenerator {
         }
         boolean hovered = interactable.isHovered();
         if (hovered) {
-            log.debug("Hovered " + interactable + " on the first attempt.");
+            log.trace("Hovered " + interactable + " on the first attempt.");
             return true;
         }
         // If we're close enough just set the position and move, jagex only grab the position every 50 ms
         if (this.distance(position, target) <= 4) {
-            log.debug(
-                "Attempting to hover " + interactable + " since the target of " + target
-                    + " is less then 4 pixels away.");
+            log.trace("Hopping to {} since it is less than 4 pixels away", target);
             Mouse.PathGenerator.hop(target);
             Execution.delayUntilCycle(RuneScape.getCurrentCycle() + 2);
             hovered = interactable.isHovered();
-            log.debug("Attempted to hover " + interactable + " since " + target
-                + " was less than 4 pixels away (success: " + hovered + ")");
             if (hovered) {
                 return true;
             }
         } else {
             hovered = interactable.isHovered();
             if (hovered) {
-                log.debug(
-                    "We're hovering " + interactable + " although our distance to " + target
-                        + " is " + distance(position, target));
+                log.trace("We're hovering {} although our distance to {} is {}", interactable, target, distance(position, target));
                 return true;
             } else {
                 return move(interactable, velocityMultiplier, previousTries + 1);
             }
         }
         if (Objects.equals(position, target)) {
-            log.debug("We're not hovering " + interactable
-                + " according to Interactable#isHovered() but our position does equal the desired target.");
+            log.debug("We're not hovering {} according to Interactable#isHovered() but our position does equal the desired target.", target);
             return true;
         }
         return false;

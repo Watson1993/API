@@ -1,6 +1,5 @@
 package com.runemate.game.api.hybrid.local.hud.interfaces;
 
-import com.runemate.game.api.hybrid.input.*;
 import com.runemate.game.api.hybrid.local.*;
 import com.runemate.game.api.hybrid.local.hud.*;
 import com.runemate.game.api.hybrid.player_sense.*;
@@ -10,7 +9,6 @@ import com.runemate.game.api.hybrid.util.*;
 import com.runemate.game.api.osrs.local.hud.interfaces.*;
 import com.runemate.game.api.script.*;
 import com.runemate.game.api.script.annotations.*;
-import java.awt.event.*;
 import java.util.*;
 import java.util.function.*;
 import java.util.regex.*;
@@ -41,7 +39,7 @@ public final class Trade {
             .visible()
             .results()
             .first();
-        log.debug("Accepting on the {} screen by clicking {} ", getCurrentScreen().name(), component);
+        log.info("Accepting on the {} screen by clicking {} ", getCurrentScreen().name(), component);
         return component != null && component.interact("Accept");
     }
 
@@ -78,6 +76,7 @@ public final class Trade {
             .visible()
             .results()
             .first();
+        log.info("Declining on the {} screen by clicking {} ", getCurrentScreen().name(), component);
         return component != null && component.interact("Decline");
     }
 

@@ -9,11 +9,14 @@ import java.awt.event.*;
 import java.util.*;
 import java.util.regex.*;
 import javax.annotation.*;
+import lombok.extern.log4j.*;
+import lombok.extern.slf4j.*;
 
 
 /**
  * A utility for interacting with the game's various chat dialog boxes
  */
+@Log4j2
 public final class ChatDialog {
 
     private ChatDialog() {
@@ -135,6 +138,7 @@ public final class ChatDialog {
             if (!component.isVisible()) {
                 return false;
             }
+            log.info("Selecting {}", this);
             String currentText = getText();
             String currentTitle = getTitle();
             if (keybind) {
@@ -196,6 +200,7 @@ public final class ChatDialog {
             if (!component.isVisible()) {
                 return false;
             }
+            log.info("Selecting {}", this);
             String currentText = getText();
             String currentTitle = getTitle();
             if (keybind) {

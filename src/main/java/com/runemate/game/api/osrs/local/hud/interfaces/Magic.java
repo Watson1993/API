@@ -3,7 +3,9 @@ package com.runemate.game.api.osrs.local.hud.interfaces;
 import com.runemate.game.api.hybrid.local.*;
 import com.runemate.game.api.hybrid.local.hud.interfaces.*;
 import com.runemate.game.api.script.*;
+import lombok.extern.log4j.*;
 
+@Log4j2
 public enum Magic implements Spell {
     LUMBRIDGE_HOME_TELEPORT(406),
     WIND_STRIKE(65, 1),
@@ -182,8 +184,11 @@ public enum Magic implements Spell {
      */
     public boolean activate(final String action) {
         final InterfaceComponent button;
-        return (ControlPanelTab.MAGIC.isOpen() || ControlPanelTab.MAGIC.open()) &&
-            (button = getComponent()) != null && button.isVisible() && button.interact(action);
+        log.info("Activating {} with action {}", this, action);
+        return (ControlPanelTab.MAGIC.isOpen() || ControlPanelTab.MAGIC.open())
+            && (button = getComponent()) != null
+            && button.isVisible()
+            && button.interact(action);
     }
 
 
@@ -207,6 +212,7 @@ public enum Magic implements Spell {
         if (!isSelected()) {
             return true;
         }
+        log.info("Deactivating {}", this);
         final InterfaceComponent button;
         return (ControlPanelTab.MAGIC.isOpen() || ControlPanelTab.MAGIC.open())
             && (button = getComponent()) != null
@@ -328,9 +334,12 @@ public enum Magic implements Spell {
          * @see Magic#activate(String)
          */
         public boolean activate(final String action) {
+            log.info("Activating {} with action {}", this, action);
             final InterfaceComponent button;
-            return (ControlPanelTab.MAGIC.isOpen() || ControlPanelTab.MAGIC.open()) &&
-                (button = getComponent()) != null && button.isVisible() && button.interact(action);
+            return (ControlPanelTab.MAGIC.isOpen() || ControlPanelTab.MAGIC.open())
+                && (button = getComponent()) != null
+                && button.isVisible()
+                && button.interact(action);
         }
 
         /**
@@ -345,6 +354,7 @@ public enum Magic implements Spell {
          * @see Magic#deactivate()
          */
         public boolean deactivate() {
+            log.info("Deactivating {}", this);
             final InterfaceComponent button;
             return (ControlPanelTab.MAGIC.isOpen() || ControlPanelTab.MAGIC.open())
                 && (button = getComponent()) != null
@@ -509,6 +519,7 @@ public enum Magic implements Spell {
          * @see Magic#activate(String)
          */
         public boolean activate(final String action) {
+            log.info("Activating {} with action {}", this, action);
             final InterfaceComponent button;
             return (ControlPanelTab.MAGIC.isOpen() || ControlPanelTab.MAGIC.open()) &&
                 (button = getComponent()) != null && button.isVisible() && button.interact(action);
@@ -527,6 +538,7 @@ public enum Magic implements Spell {
          * @see Magic#deactivate()
          */
         public boolean deactivate() {
+            log.info("Deactivating {}", this);
             final InterfaceComponent button;
             return (ControlPanelTab.MAGIC.isOpen() || ControlPanelTab.MAGIC.open())
                 && (button = getComponent()) != null
@@ -651,9 +663,12 @@ public enum Magic implements Spell {
          * @see Magic#activate(String)
          */
         public boolean activate(final String action) {
+            log.info("Activating {} with action {}", this, action);
             final InterfaceComponent button;
-            return (ControlPanelTab.MAGIC.isOpen() || ControlPanelTab.MAGIC.open()) &&
-                (button = getComponent()) != null && button.isVisible() && button.interact(action);
+            return (ControlPanelTab.MAGIC.isOpen() || ControlPanelTab.MAGIC.open())
+                && (button = getComponent()) != null
+                && button.isVisible()
+                && button.interact(action);
         }
 
         /**
@@ -667,19 +682,25 @@ public enum Magic implements Spell {
          * @see Magic#deactivate()
          */
         public boolean deactivate() {
+            log.info("Deactivating {}", this);
             final InterfaceComponent button;
             return (ControlPanelTab.MAGIC.isOpen() || ControlPanelTab.MAGIC.open())
                 && (button = getComponent()) != null
-                && button.isVisible() && button.interact("Cancel");
+                && button.isVisible()
+                && button.interact("Cancel");
         }
 
         /**
          * @see Magic#getComponent()
          */
         public InterfaceComponent getComponent() {
-            return Interfaces.newQuery().containers(CONTAINER).grandchildren(false)
+            return Interfaces.newQuery()
+                .containers(CONTAINER)
+                .grandchildren(false)
                 .types(InterfaceComponent.Type.SPRITE)
-                .sprites(disabledSpriteId, enabledSpriteId).results().first();
+                .sprites(disabledSpriteId, enabledSpriteId)
+                .results()
+                .first();
         }
 
         /**

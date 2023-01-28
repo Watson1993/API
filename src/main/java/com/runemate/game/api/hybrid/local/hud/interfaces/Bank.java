@@ -219,8 +219,7 @@ public final class Bank {
      */
     public static boolean withdraw(final SpriteItem item, final int amount) {
         if (amount < -1) {
-            throw new IllegalArgumentException(
-                amount + " is not a valid value for Bank.withdraw's amount argument.");
+            throw new IllegalArgumentException(amount + " is not a valid value for Bank.withdraw's amount argument.");
         } else if (amount == Integer.MAX_VALUE) {
             log.warn("Integer.MAX_VALUE was provided as the withdraw amount, if you want to withdraw all of the item instead pass in 0.");
         }

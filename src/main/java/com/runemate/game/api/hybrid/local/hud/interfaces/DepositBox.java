@@ -1,6 +1,5 @@
 package com.runemate.game.api.hybrid.local.hud.interfaces;
 
-import com.runemate.game.api.hybrid.*;
 import com.runemate.game.api.hybrid.entities.*;
 import com.runemate.game.api.hybrid.entities.definitions.*;
 import com.runemate.game.api.hybrid.input.*;
@@ -107,6 +106,7 @@ public final class DepositBox {
      * @return true if the item is deposited
      */
     public static boolean deposit(final SpriteItem item, final int amount) {
+        log.info("Depositing {} {}", amount, item);
         if (item != null && item.hover()) {
             boolean manual = false;
             String action = "Deposit";

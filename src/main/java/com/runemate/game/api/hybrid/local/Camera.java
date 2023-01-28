@@ -290,13 +290,13 @@ public final class Camera {
                 boolean moveY = Math.abs(currentPitch - desiredPitch) > tolerance;
                 if (moveX && !Keyboard.isPressed(xKey)) {
                     if (log.isDebugEnabled()) {
-                        log.debug("Pressing {} to change yaw to {} from {} [{}]", xKey, desiredYaw, getYaw(), xStr);
+                        log.debug("Pressing {} to change yaw to {} from {} [{}]", KeyEvent.getKeyText(xKey), desiredYaw, getYaw(), xStr);
                     }
                     Keyboard.pressKey(xKey);
                 }
                 if (moveY && !Keyboard.isPressed(yKey)) {
                     if (log.isDebugEnabled()) {
-                        log.debug("Pressing {} to change pitch to {} from {} [{}]", yKey, desiredPitch, getPitch(), yStr);
+                        log.debug("Pressing {} to change pitch to {} from {} [{}]", KeyEvent.getKeyText(yKey), desiredPitch, getPitch(), yStr);
                     }
                     Keyboard.pressKey(yKey);
                 }

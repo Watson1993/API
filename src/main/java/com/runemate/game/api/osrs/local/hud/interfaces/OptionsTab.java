@@ -35,6 +35,7 @@ public class OptionsTab {
         if (mode.equals(getCanvasMode())) {
             return true;
         } else if (Menu.DISPLAY.open()) {
+            log.info("Setting canvas mode to {}", mode);
             InterfaceComponent dropdownComponent = Interfaces.newQuery()
                 .containers(116)
                 .types(InterfaceComponent.Type.LABEL)
@@ -81,6 +82,7 @@ public class OptionsTab {
         if (isAcceptingAid() == accept) {
             return true;
         }
+        log.info("Toggling accept aid {}", accept ? "on" : "off");
         if (ControlPanelTab.SETTINGS.open()) {
             InterfaceComponent button = Interfaces.newQuery()
                 .containers(116)
@@ -139,6 +141,7 @@ public class OptionsTab {
         if (isAdvancedOptionsMenuOpen()) {
             return true;
         }
+        log.info("Opening advanced options menu");
         if (ControlPanelTab.SETTINGS.open()) {
             final InterfaceComponent advancedOptionsButton = Interfaces.newQuery()
                 .containers(116)
@@ -147,11 +150,8 @@ public class OptionsTab {
                 .results()
                 .first();
             if (advancedOptionsButton != null) {
-                return advancedOptionsButton.interact("All Settings") && Execution.delayUntil(
-                    OptionsTab::isAdvancedOptionsMenuOpen,
-                    700,
-                    1000
-                );
+                return advancedOptionsButton.interact("All Settings")
+                    && Execution.delayUntil(OptionsTab::isAdvancedOptionsMenuOpen, 700, 1000);
             }
         }
         return false;
@@ -166,6 +166,7 @@ public class OptionsTab {
         if (!isAdvancedOptionsMenuOpen()) {
             return true;
         }
+        log.info("Closing advanced options menu");
         final InterfaceComponent closeButton = Interfaces.newQuery()
             .containers(134)
             .types(InterfaceComponent.Type.SPRITE)
@@ -267,6 +268,7 @@ public class OptionsTab {
         if (attackOption == null) {
             return false;
         }
+        log.info("Setting npc attack option {}", attackOption);
         AttackOption currentOption = getNpcAttackOption();
         if (currentOption != null && currentOption == attackOption) {
             return true;
@@ -321,6 +323,7 @@ public class OptionsTab {
         if (attackOption == null) {
             return false;
         }
+        log.info("Setting player attack option {}", attackOption);
         AttackOption currentOption = getPlayerAttackOption();
         if (currentOption != null && currentOption == attackOption) {
             return true;
@@ -461,6 +464,7 @@ public class OptionsTab {
          */
         @Override
         public boolean open() {
+            log.info("Opening {} settings", this);
             Menu menu = OptionsTab.getOpenedMenu();
             if (menu == null) {
                 if (ControlPanelTab.SETTINGS.open()) {
@@ -580,6 +584,7 @@ public class OptionsTab {
         }
 
         public boolean toggle() {
+            log.info("Toggling {}", this);
             boolean initialState = isEnabled();
             if (OptionsTab.openAdvancedOptionsMenu()) {
                 if (!isSearching()) {
@@ -603,9 +608,8 @@ public class OptionsTab {
                             .results()
                             .first();
                         if (toggle != null) {
-                            return toggle.interact(Regex.getPatternContainingOneOf("Select", "Toggle")) && Execution.delayUntil(() ->
-                                isEnabled()
-                                    != initialState, 500, 1000);
+                            return toggle.interact(Regex.getPatternContainingOneOf("Select", "Toggle"))
+                                && Execution.delayUntil(() -> isEnabled() != initialState, 500, 1000);
                         }
                     } else {
                         Keyboard.typeKey(KeyEvent.VK_BACK_SPACE);

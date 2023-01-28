@@ -5,7 +5,9 @@ import com.runemate.game.api.hybrid.local.hud.interfaces.InterfaceComponent;
 import com.runemate.game.api.hybrid.local.hud.interfaces.Interfaces;
 import com.runemate.game.api.hybrid.player_sense.PlayerSense;
 import com.runemate.game.api.osrs.local.hud.interfaces.ControlPanelTab;
+import lombok.extern.log4j.*;
 
+@Log4j2
 public final class SpecialAttack {
 
     public static int getEnergy() {
@@ -17,6 +19,7 @@ public final class SpecialAttack {
     }
 
     public static boolean activate(boolean useCombatOptions) {
+        log.info("Activating special attack using {}", useCombatOptions ? "bar" : "orb");
         return isActivated() || useCombatOptions ? toggleWithBar() : toggleWithOrb();
     }
 
