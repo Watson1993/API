@@ -600,7 +600,7 @@ public final class Chatbox {
             TEN_SECOND_TIMEOUT(107),
             UNKNOWN();
 
-            private static final Logger log = LogManager.getLogger(Type.class);
+            private static final Logger log = LogManager.getLogger("Chatbox.Type");
 
             static {
                 HashSet<Long> unique_values = new HashSet<>();
