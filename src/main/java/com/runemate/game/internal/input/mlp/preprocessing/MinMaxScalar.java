@@ -31,7 +31,7 @@ public class MinMaxScalar {
                 this.featureScalars.add(new FeatureScalar(dataMax, dataMin, dataRange, min, scale));
             }
         } catch (Exception e) {
-            e.printStackTrace();
+            log.warn(e);
         }
     }
 

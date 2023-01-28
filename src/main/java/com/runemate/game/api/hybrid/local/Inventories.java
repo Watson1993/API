@@ -79,15 +79,13 @@ public final class Inventories {
             final Map<Long, List<Pair<Integer, Integer>>> results = OpenInventory.lookup();
             results.forEach((inventoryId, inventoryContents) -> {
                 final Documented location = Documented.resolve(false, inventoryId);
-                final String locationString =
-                    (location == null ? "UNMAPPED" : location.name()) + "{" + "uid=" + inventoryId +
-                        '}';
+                final String locationString = (location == null ? "UNMAPPED" : location.name()) + "{" + "uid=" + inventoryId + '}';
                 final List<SpriteItem> items = from(location, inventoryContents);
                 res.put(locationString, items);
             });
             return res;
         } catch (RemoteException e) {
-            e.printStackTrace();
+            log.warn("Failed to lookup all inventories", e);
             return null;
         }
     }

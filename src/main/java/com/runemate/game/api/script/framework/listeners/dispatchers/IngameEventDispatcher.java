@@ -3,7 +3,9 @@ package com.runemate.game.api.script.framework.listeners.dispatchers;
 import com.runemate.game.api.hybrid.*;
 import com.runemate.game.api.script.framework.*;
 import com.runemate.game.api.script.framework.core.*;
+import lombok.extern.log4j.*;
 
+@Log4j2
 public abstract class IngameEventDispatcher implements Runnable {
     public abstract int getIterationRateInMilliseconds();
 
@@ -19,7 +21,7 @@ public abstract class IngameEventDispatcher implements Runnable {
                 clear();
             }
         } catch (RuntimeException re) {
-            re.printStackTrace();
+            log.warn(re);
             throw re;
         }
     }

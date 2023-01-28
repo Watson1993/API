@@ -238,7 +238,7 @@ public class EventDispatcherImpl extends EventDispatcher {
             });
         } catch (final Throwable t) {
             ClientAlarms.handle(bot, t);
-            t.printStackTrace();
+            log.warn("Failed to dispatch {}", event, t);
             if (!bot.isStopped()) {
                 bot.stop(t.getMessage());
             }

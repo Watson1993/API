@@ -136,7 +136,7 @@ public final class Keyboard {
         } catch (Throwable t) {
             if (t instanceof ConnectException) {
             } else {
-                t.printStackTrace();
+                log.warn("Failed to press key {}", key, t);
             }
             return false;
         }

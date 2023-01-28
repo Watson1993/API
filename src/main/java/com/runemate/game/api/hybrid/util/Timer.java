@@ -37,7 +37,7 @@ public final class Timer {
         try {
             result = callable.call();
         } catch (Exception e) {
-            e.printStackTrace();
+            log.warn("Execution of '{}' failed", name, e);
         }
 
         final long duration = TimeUnit.NANOSECONDS.toMillis(System.nanoTime() - start);

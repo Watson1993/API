@@ -71,14 +71,10 @@ public abstract class InterfaceCloser extends GameEventHandler {
                             }
                         }
                     } catch (Exception e) {
-                        e.printStackTrace();
-                        log.warn(
-                            "Failed to determine if the unwanted component \"" + component
-                                + "\" could be closed with a hotkey.");
+                        log.warn("Failed to determine if the unwanted component '{}' could be closed with a hotkey", component, e);
                     }
                 }
-                log.debug(
-                    "Clicking the unwanted component \"" + unwanted.comment + '"');
+                log.debug("Clicking the unwanted component \"" + unwanted.comment + '"');
                 List<String> actions = component.getActions();
                 if (actions.isEmpty() ? component.click() : component.interact(actions.get(0))) {
                     Execution.delayUntil(() -> !component.isVisible(), 1500, 3000);

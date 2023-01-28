@@ -22,11 +22,13 @@ import java.util.function.*;
 import java.util.stream.*;
 import javafx.scene.canvas.*;
 import javax.annotation.*;
+import lombok.extern.log4j.*;
 
 /**
  * A graph of nodes and vertices used to build WebPaths for complex navigation.
  * Webs are fast, can operate on regions that are not currently loaded, and can navigate with obstacles and teleports.
  */
+@Log4j2
 public class Web implements Renderable, IWeb {
     private final List<TeleportVertex> teleports;
     private final Map<Integer, List<WebVertex>> vertex_map;
@@ -425,7 +427,7 @@ public class Web implements Renderable, IWeb {
             this.vertices.retainAll(set);
             this.teleports.retainAll(set);
         } catch (Throwable t) {
-            t.printStackTrace();
+            log.warn(t);
         }
     }
 

@@ -168,7 +168,7 @@ public final class MenuItem implements Interactable, Renderable {
                         return resolved;
                     }
                 } catch (Exception e) {
-                    e.printStackTrace(System.out);
+                    log.warn("Failed to resolve target entity of type {} {}", type, this, e);
                     OSRS_UNSUPPORTED_OPCODES.add(opcode);
                     ClientAlarms.onClientWarn(
                         "Error resolving menu target",

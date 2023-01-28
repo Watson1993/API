@@ -20,9 +20,6 @@ import javax.annotation.*;
  * The definition of an in-game object
  */
 public abstract class GameObjectDefinition implements Onymous, Identifiable {
-
-    private static final Cache<Integer, GameObjectDefinition> RS3_CACHE =
-        CacheBuilder.newBuilder().maximumSize(10000).expireAfterAccess(1, TimeUnit.MINUTES).build();
     private static final Cache<Integer, GameObjectDefinition> OSRS_CACHE =
         CacheBuilder.newBuilder().maximumSize(10000).expireAfterAccess(1, TimeUnit.MINUTES).build();
     private static final ObjectDefinitionLoader osrsDefLoader = new ObjectDefinitionLoader(2);

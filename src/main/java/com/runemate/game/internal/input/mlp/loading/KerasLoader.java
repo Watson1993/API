@@ -1,5 +1,6 @@
 package com.runemate.game.internal.input.mlp.loading;
 
+import lombok.extern.log4j.*;
 import org.jblas.DoubleMatrix;
 import org.json.JSONArray;
 import org.json.JSONObject;
@@ -11,6 +12,7 @@ import java.io.InputStreamReader;
 import java.util.ArrayList;
 import java.util.List;
 
+@Log4j2
 public class KerasLoader {
 
     private final InputStream weightFile, configFile;
@@ -99,7 +101,7 @@ public class KerasLoader {
             return new ModelConfig(layerConfigs).buildModel();
 
         } catch (Exception e) {
-            e.printStackTrace();
+            log.warn("Failed to build model", e);
             return null;
         }
     }

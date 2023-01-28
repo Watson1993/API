@@ -29,7 +29,7 @@ public class MultiLayerPerceptronPathGenerator extends Mouse.PathGenerator {
             this.yScalar = new MinMaxScalar(yScalar, "y");
             initialized = true;
         } catch (Exception e) {
-            e.printStackTrace();
+            log.warn("Failed to initialize MLP", e);
         }
     }
 
@@ -46,7 +46,7 @@ public class MultiLayerPerceptronPathGenerator extends Mouse.PathGenerator {
                     OpenResources.getAsStream(OpenResource.MLP_SCALE),
                     OpenResources.getAsStream(OpenResource.MLP_SCALE));
             } catch (IOException e) {
-                e.printStackTrace();
+                log.warn("Failed to initialize MLP", e);
             }
         }
         //TODO player sense the 10 try timeout.
