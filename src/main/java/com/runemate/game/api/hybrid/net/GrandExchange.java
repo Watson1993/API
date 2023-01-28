@@ -182,10 +182,10 @@ public final class GrandExchange {
                     }
                 }
                 if (unexpectedFormat) {
-                    log.trace("Failed to get the price of {} in the official item database - unexpected result.", itemId);
+                    log.warn("Failed to get the price of {} in the official item database - unexpected result.", itemId);
                 }
             } catch (final IOException | JsonSyntaxException | InterruptedException e) {
-                log.error("Failed to lookup the price of {} in the official item database.", itemId, e);
+                log.warn("Failed to lookup the price of {} in the official item database.", itemId, e);
             }
         }
         return items;
@@ -222,10 +222,10 @@ public final class GrandExchange {
                     }
                 }
                 if (unexpectedFormat) {
-                    log.error("Failed to lookup the price of {} in the wiki item database - unexpected result.", itemId);
+                    log.warn("Failed to lookup the price of {} in the wiki item database - unexpected result.", itemId);
                 }
             } catch (final IOException | JsonSyntaxException | InterruptedException e) {
-                log.error("Failed to lookup the price of {} in the wiki item database.", itemId, e);
+                log.warn("Failed to lookup the price of {} in the wiki item database.", itemId, e);
             }
         }
         return items;

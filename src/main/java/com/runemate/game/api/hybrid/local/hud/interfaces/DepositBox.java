@@ -122,9 +122,9 @@ public final class DepositBox {
                 manual = true;
                 action += "-X";
             } else {
-                log.warn("[DepositBox] Action not found in " + actions);
+                log.warn("Action not found in " + actions);
             }
-            log.trace("[DepositBox] Depositing with action: " + action);
+            log.debug("Depositing with action: " + action);
             if (actions.contains(action) && item.interact(action)) {
                 if (manual) {
                     if (Execution.delayUntil(InputDialog::isOpen, 1400, 2200)) {

@@ -84,7 +84,7 @@ public final class OSRSBank {
         } else {
             log.warn("Action not found in {}", actions);
         }
-        log.trace("Depositing with action {}", action);
+        log.debug("Depositing with action {}", action);
         if (actions.contains(action) && item.interact(action)) {
             if (manual && Execution.delayUntil(InputDialog::isOpen, 1400, 2200)) {
                 return InputDialog.enterAmount(amount) &&
@@ -137,7 +137,7 @@ public final class OSRSBank {
                     }
                 }
             }
-            log.trace("Withdrawing with action {}", action);
+            log.debug("Withdrawing with action {}", action);
             if (actions.contains(action) && item.interact(action)) {
                 if (manual && Execution.delayUntil(InputDialog::isOpen, 1200, 2400)) {
                     return InputDialog.enterAmount(quantityToWithdraw) &&

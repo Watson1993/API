@@ -161,12 +161,12 @@ public enum ControlPanelTab implements Tab {
         @Override
         public InterfaceComponent getComponent() {
             if (WORLD_HOP.isOpen()) {
-                log.trace("World-hop is open, using \"Close\" component");
+                log.debug("World-hop is open, using \"Close\" component");
                 return Interfaces.newQuery().containers(69).actions("Close")
                     .types(InterfaceComponent.Type.SPRITE).results().first();
             }
             if (OSRSInterfaceOptions.isViewportResizable() && OptionsTab.isUsingSidePanels()) {
-                log.trace("Side-panels are configured, using alternate InterfaceComponent for LOGOUT");
+                log.debug("Side-panels are configured, using alternate InterfaceComponent for LOGOUT");
                 return Interfaces.newQuery().types(InterfaceComponent.Type.SPRITE)
                     .grandchildren(false).containers(164).actions("Logout").results().first();
             }
@@ -178,11 +178,11 @@ public enum ControlPanelTab implements Tab {
             if (isOpen()) {
                 return true;
             }
-            log.warn("Opening: " + name());
+            log.warn("Opening {}", name());
             if (!isParentOpen()) {
                 if (!forceClick && LOGOUT.openWithHotkey() || LOGOUT.openWithClick()) {
                     if (!Execution.delayUntil(this::isParentOpen, 600)) {
-                        log.warn("Failed to open parent: " + name());
+                        log.warn("Failed to open parent {}", name());
                         return false;
                     }
                 }
@@ -336,11 +336,11 @@ public enum ControlPanelTab implements Tab {
         if (isOpen()) {
             return true;
         }
-        log.warn("Opening: " + name());
+        log.warn("Opening: {}", name());
         if (!isParentOpen()) {
             if (!forceClick && openWithHotkey() || openWithClick()) {
                 if (!Execution.delayUntil(this::isParentOpen, 600)) {
-                    log.warn("Failed to open parent: " + name());
+                    log.warn("Failed to open parent: {}", name());
                     return false;
                 }
             }
@@ -368,8 +368,7 @@ public enum ControlPanelTab implements Tab {
     }
 
     private HotKey getHotKey() {
-        if (OSRSInterfaceOptions.getTabLayout() != OSRSInterfaceOptions.TabLayout.LINE
-            || !OptionsTab.areSidePanelsClosableByHotkeys()) {
+        if (OSRSInterfaceOptions.getTabLayout() != OSRSInterfaceOptions.TabLayout.LINE || !OptionsTab.areSidePanelsClosableByHotkeys()) {
             return null;
         }
         final Varbit hkValue = Varbits.load(hotkeyVarbit);
@@ -454,12 +453,9 @@ public enum ControlPanelTab implements Tab {
 
     private static class Actions {
 
-        private final static String[] PROGRESS_TAB =
-            new String[] {
-                "Character Summary", "Quest List", "Achievement Diaries", "Kourend Tasks",
-                "Kourend Favour"
+        private final static String[] PROGRESS_TAB = new String[] {
+                "Character Summary", "Quest List", "Achievement Diaries", "Kourend Tasks", "Kourend Favour"
             };
-        private final static String[] SOCIAL_TAB =
-            new String[] { "Chat-channel", "Your Clan", "View another clan", "Grouping" };
+        private final static String[] SOCIAL_TAB = new String[] { "Chat-channel", "Your Clan", "View another clan", "Grouping" };
     }
 }

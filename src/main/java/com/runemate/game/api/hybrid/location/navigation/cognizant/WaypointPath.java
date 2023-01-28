@@ -98,9 +98,7 @@ public class WaypointPath extends Path {
                             path = RegionPath.buildTo(waypoint_entity.getCoordinates());
                         }
                     } else {
-                        log.warn(
-                            "WaypointPath doesn't know how to handle the waypoint " +
-                                waypoint);
+                        log.warn("WaypointPath doesn't know how to handle the waypoint {}", waypoint);
                     }
                     if (path != null) {
                         return path.getNext(preferViewportTraversal);

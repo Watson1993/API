@@ -67,7 +67,7 @@ public class EventNpcDismisser extends GameEventHandler {
     public void run() {
         final SpriteItem selected = Inventory.getSelectedItem();
         if (selected != null) {
-            log.trace("[NpcDismisser] Deselecting the selected inventory: " + selected);
+            log.debug("Deselecting the selected inventory: " + selected);
             if (selected.click()) {
                 Execution.delayUntil(() -> Inventory.getSelectedItem() == null, 1200, 2400);
             }
@@ -75,13 +75,13 @@ public class EventNpcDismisser extends GameEventHandler {
         }
         final Magic spell = Magic.getSelected();
         if (spell != null) {
-            log.trace("[NpcDismisser] Deselecting the magic spell: " + spell);
+            log.debug("Deselecting the magic spell: " + spell);
             if (spell.deactivate()) {
                 Execution.delayUntil(() -> Magic.getSelected() == null, 1200, 2400);
             }
             return;
         }
-        log.trace("[NpcDismisser] Dismissing the npc: " + dismissable);
+        log.debug("Dismissing the npc: " + dismissable);
         if (dismissable != null && dismissable.interact("Dismiss")) {
             Execution.delayWhile(dismissable::isValid, 1800, 2400);
         }

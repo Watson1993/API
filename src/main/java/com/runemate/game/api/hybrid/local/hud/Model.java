@@ -106,7 +106,7 @@ public abstract class Model implements LocatableEntity, Rotatable, Animable {
     @Nullable
     private InteractablePoint getInteractionPoint(@Nonnull List<Triangle> triangles) {
         if (triangles.isEmpty()) {
-            log.trace("No triangles were provided for point selection on {}", owner);
+            log.debug("No triangles were provided for point selection on {}", owner);
             return null;
         }
         Triangle selected = null;
@@ -127,7 +127,7 @@ public abstract class Model implements LocatableEntity, Rotatable, Animable {
                 //TODO Confirm that this will never return the exact value sidePoints.size()
                 int index = (int) Random.nextGaussian(0, sidePoints.size());
                 if (index == sidePoints.size()) {
-                    log.trace("The index can indeed equal sidePoints.size()");
+                    log.debug("The index can indeed equal sidePoints.size()");
                 }
                 Point sidePoint = sidePoints.get((int) Random.nextGaussian(0, sidePoints.size()));
                 return new InteractablePoint(sidePoint);

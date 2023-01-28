@@ -163,7 +163,7 @@ public class BasicObjectVertex extends ObjectVertex implements SerializableVerte
                 final Coordinate start_base = Region.getBase();
                 final Coordinate start_position = avatar.getPosition(start_base);
                 if (behavior() == Behavior.UNDEFINED) {
-                    log.trace("No behavior is defined for {}", this);
+                    log.debug("No behavior is defined for {}", this);
                     return start_position != null && Execution.delayWhile(() -> {
                         if (object.isValid() || avatar.isMoving()) {
                             Coordinate position = avatar.getPosition();

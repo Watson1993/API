@@ -66,12 +66,8 @@ public final class Npcs {
         return OSRSNpcs.getLoaded(filter);
     }
 
-    public static LocatableEntityQueryResults<Npc> getLoadedOn(
-        final Coordinate position,
-        final Predicate<? super Npc> filter
-    ) {
-        return getLoaded(filter != null ? getPositionPredicate(position).and(filter) :
-            getPositionPredicate(position));
+    public static LocatableEntityQueryResults<Npc> getLoadedOn(final Coordinate position, final Predicate<? super Npc> filter) {
+        return getLoaded(filter != null ? getPositionPredicate(position).and(filter) : getPositionPredicate(position));
     }
 
     public static LocatableEntityQueryResults<Npc> getLoadedOn(final Coordinate position) {
@@ -82,25 +78,15 @@ public final class Npcs {
         return getLoadedWithin(area, (Predicate<? super Npc>) null);
     }
 
-    public static LocatableEntityQueryResults<Npc> getLoadedWithin(
-        final Area area,
-        final Predicate<? super Npc> filter
-    ) {
-        return getLoaded(
-            filter != null ? getAreaPredicate(area).and(filter) : getAreaPredicate(area));
+    public static LocatableEntityQueryResults<Npc> getLoadedWithin(final Area area, final Predicate<? super Npc> filter) {
+        return getLoaded(filter != null ? getAreaPredicate(area).and(filter) : getAreaPredicate(area));
     }
 
-    public static LocatableEntityQueryResults<Npc> getLoadedWithin(
-        final Area area,
-        final int... ids
-    ) {
+    public static LocatableEntityQueryResults<Npc> getLoadedWithin(final Area area, final int... ids) {
         return getLoaded(getIdPredicate(ids).and(getAreaPredicate(area)));
     }
 
-    public static LocatableEntityQueryResults<Npc> getLoadedWithin(
-        final Area area,
-        final String... names
-    ) {
+    public static LocatableEntityQueryResults<Npc> getLoadedWithin(final Area area, final String... names) {
         return getLoaded(getNamePredicate(names).and(getAreaPredicate(area)));
     }
 

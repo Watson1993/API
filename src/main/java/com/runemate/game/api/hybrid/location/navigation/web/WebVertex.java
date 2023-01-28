@@ -335,7 +335,5 @@ public abstract class WebVertex implements SerializableVertex, Locatable, Usable
     public abstract boolean step(boolean prefersViewport);
 
     @Nonnull
-    protected abstract Pair<WebVertex, WebPath.VertexSearchAction> getStep(
-        Map<String, Object> args
-    );
+    protected abstract Pair<WebVertex, WebPath.VertexSearchAction> getStep(Map<String, Object> args);
 }

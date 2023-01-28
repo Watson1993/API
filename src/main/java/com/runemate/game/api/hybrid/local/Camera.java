@@ -1,6 +1,5 @@
 package com.runemate.game.api.hybrid.local;
 
-import com.google.common.util.concurrent.*;
 import com.runemate.client.game.open.*;
 import com.runemate.game.api.hybrid.*;
 import com.runemate.game.api.hybrid.entities.*;
@@ -17,6 +16,7 @@ import com.runemate.game.api.osrs.local.hud.interfaces.*;
 import com.runemate.game.api.script.*;
 import com.runemate.game.api.script.annotations.*;
 import com.runemate.game.api.script.framework.*;
+import com.google.common.util.concurrent.*;
 import java.awt.*;
 import java.awt.event.*;
 import java.util.concurrent.*;
@@ -263,15 +263,11 @@ public final class Camera {
             return null;
         }
         if (desiredYaw < 0 || desiredYaw > 359) {
-            log.debug(
-                "[Camera] The desired yaw must be value between 0 and 359 [" + desiredYaw +
-                    " is out of range]");
+            log.warn("The desired yaw ({}) must be value between 0 and 359", desiredYaw);
             return null;
         }
         if (desiredPitch < 0 || desiredPitch > 1) {
-            log.debug(
-                "[Camera] The desired pitch must be value between 0 and 1 [" + desiredPitch +
-                    " is out of range]");
+            log.warn("The desired yaw ({}) must be value between 0 and 1", desiredPitch);
             return null;
         }
         final AbstractBot bot = Environment.getBot();
@@ -281,47 +277,27 @@ public final class Camera {
         FutureTask<Boolean> new_task = new FutureTask<>(() -> {
             Thread thread = Thread.currentThread();
             Timer timer = new Timer(2500, 3750);
-
-            boolean wasd = false;
-          /*boolean wasd = client.isRS3()
-                    && PlayerSense.getAsBoolean(PlayerSense.Key.USE_WASD_KEYS)
-                    && RS3Chat.getIsAlwaysOnChatState() == 0
-                    && !Bank.isOpen()
-                    && ChatDialog.getContinue() == null
-                    && ChatDialog.getOptions().isEmpty();
-            if (wasd) {
-                String textEntry = getEnteredChatText();
-                if (textEntry != null && Keyboard.typeKey(KeyEvent.VK_ESCAPE)
-                        && Execution.delayWhile(() -> textEntry.equals(getEnteredChatText()), 700, 1250)) {
-                    String textEntry2 = getEnteredChatText();
-                    if (textEntry2 != null && Keyboard.typeKey(KeyEvent.VK_ESCAPE)
-                            && !Execution.delayWhile(() -> textEntry.equals(getEnteredChatText()), 700, 1250)) {
-                        return false;
-                    }
-                }
-            }*/
             int yawOffset = RotatableCommons.getYawOffset(desiredYaw);
             double currentPitch = getPitch();
-            boolean left =
-                yawOffset < PlayerSense.getAsInteger(PlayerSense.Key.CAMERA_DIRECTION_BIAS);
+            boolean left = yawOffset < PlayerSense.getAsInteger(PlayerSense.Key.CAMERA_DIRECTION_BIAS);
             boolean down = currentPitch > desiredPitch;
-            final int xKey = left ? KeyEvent.VK_LEFT :
-                KeyEvent.VK_RIGHT; //left ? (wasd ? KeyEvent.VK_A : KeyEvent.VK_LEFT) : (wasd ? KeyEvent.VK_D : KeyEvent.VK_RIGHT);
-            final int yKey = down ? KeyEvent.VK_DOWN :
-                KeyEvent.VK_UP; //down ? (wasd ? KeyEvent.VK_S : KeyEvent.VK_DOWN) : (wasd ? KeyEvent.VK_W : KeyEvent.VK_UP);
+            final int xKey = left ? KeyEvent.VK_LEFT : KeyEvent.VK_RIGHT;
+            final int yKey = down ? KeyEvent.VK_DOWN : KeyEvent.VK_UP;
+            final var xStr = left ? "LEFT" : "RIGHT";
+            final var yStr = down ? "DOWN" : "UP";
             try {
                 boolean moveX = Math.abs(yawOffset) > (360 * tolerance);
                 boolean moveY = Math.abs(currentPitch - desiredPitch) > tolerance;
                 if (moveX && !Keyboard.isPressed(xKey)) {
-                    log.trace(
-                        "[Camera] Pressing " + xKey + " to change yaw to " + desiredYaw + " from " +
-                            getYaw() + " [" + (left ? "LEFT" : "RIGHT") + "]");
+                    if (log.isDebugEnabled()) {
+                        log.debug("Pressing {} to change yaw to {} from {} [{}]", xKey, desiredYaw, getYaw(), xStr);
+                    }
                     Keyboard.pressKey(xKey);
                 }
                 if (moveY && !Keyboard.isPressed(yKey)) {
-                    log.trace(
-                        "[Camera] Pressing " + yKey + " to change pitch to " + desiredPitch +
-                            " from " + currentPitch + " [" + (down ? "DOWN" : "UP") + "]");
+                    if (log.isDebugEnabled()) {
+                        log.debug("Pressing {} to change pitch to {} from {} [{}]", yKey, desiredPitch, getPitch(), yStr);
+                    }
                     Keyboard.pressKey(yKey);
                 }
 
@@ -329,66 +305,45 @@ public final class Camera {
                 while (bot.isRunning() && !thread.isInterrupted() && timer.isRunning() &&
                     (moveX || moveY)) {
                     if (moveX) {
-                        moveX = left ? RotatableCommons.getYawOffset(desiredYaw) < (360 * tolerance) :
-                            RotatableCommons.getYawOffset(desiredYaw) > (360 * tolerance);
+                        moveX = left
+                            ? RotatableCommons.getYawOffset(desiredYaw) < (360 * tolerance)
+                            : RotatableCommons.getYawOffset(desiredYaw) > (360 * tolerance);
 
-                        if (!moveX) {
-                            log.trace("[Camera] It should now release the key " +
-                                (left ? "LEFT" : "RIGHT") + " which is currently " +
-                                (Keyboard.isPressed(xKey) ? "pressed." : "not pressed!"));
-                        }
                         if (!moveX && Keyboard.isPressed(xKey)) {
-                            log.trace("[Camera] Releasing key " + (left ? "LEFT" : "RIGHT"));
+                            log.debug("Releasing {} key ", xStr);
                             Keyboard.releaseKey(xKey);
                         }
                         if (moveX && !Keyboard.isPressed(xKey)) {
-                            log.trace(
-                                "[Camera] Pressing the " + (left ? "LEFT" : "RIGHT") +
-                                    " key again because we released it too early");
+                            log.debug("Pressing the {} key again because we released it too early", xStr);
                             Keyboard.pressKey(xKey);
                         }
                     }
                     if (moveY) {
                         moveY = down ? getPitch() - desiredPitch > tolerance : getPitch() - desiredPitch < tolerance;
-                        if (!moveY) {
-                            log.trace(
-                                "[Camera] It should now release the key " + (down ? "DOWN" : "UP") +
-                                    " which is currently " +
-                                    (Keyboard.isPressed(yKey) ? "pressed." : "not pressed!"));
-                        }
                         if (!moveY && Keyboard.isPressed(yKey)) {
-                            log.trace("[Camera] Releasing key " + (down ? "DOWN" : "UP"));
+                            log.debug("Releasing {} key", yStr);
                             Keyboard.releaseKey(yKey);
                         }
                         if (moveY && !Keyboard.isPressed(yKey)) {
-                            log.trace(
-                                "[Camera] Pressing the " + (down ? "DOWN" : "UP") +
-                                    " key again because we released it too early");
+                            log.debug("Pressing the {} key again because we released it too early", yStr);
                             Keyboard.pressKey(yKey);
                         }
                     }
                     Execution.delay(10, 40, 20);
                 }
-                return Math.abs(RotatableCommons.getYawOffset(desiredYaw)) <= (360 * tolerance) &&
-                    Math.abs(getPitch() - desiredPitch) <= tolerance;
+                return Math.abs(RotatableCommons.getYawOffset(desiredYaw)) <= (360 * tolerance)
+                    && Math.abs(getPitch() - desiredPitch) <= tolerance;
             } catch (Exception e) {
-                e.printStackTrace();
+                log.warn("Error while moving camera", e);
                 return false;
             } finally {
-                if ((!bot.isRunning() || thread.isInterrupted() || !timer.isRunning()) &&
-                    (Keyboard.isPressed(xKey) || Keyboard.isPressed(yKey))) {
-                    log.trace(
-                        "[Camera] Releasing keys due to either the bot not running, the thread being interrupted, or the safety timeout expiring.");
+                if (!bot.isRunning() || thread.isInterrupted() || !timer.isRunning()) {
                     if (Keyboard.isPressed(xKey)) {
-                        log.trace(
-                            "[Camera] Releasing the yaw controlling key which has a keycode of " +
-                                xKey + ".");
+                        log.debug("Releasing the yaw controlling key {}", KeyEvent.getKeyText(xKey));
                         Keyboard.releaseKey(xKey);
                     }
                     if (Keyboard.isPressed(yKey)) {
-                        log.trace(
-                            "[Camera] Releasing the pitch controlling key which has a keycode of " +
-                                yKey + ".");
+                        log.debug("Releasing the pitch controlling key {}", KeyEvent.getKeyText(yKey));
                         Keyboard.releaseKey(yKey);
                     }
                 }
@@ -409,16 +364,18 @@ public final class Camera {
             executorMap.computeIfAbsent(
                 bot,
                 as -> Executors.newSingleThreadExecutor(getCameraMovementThreadFactory(bot))
-            )
-                .submit(new_task);
+            ).submit(new_task);
         }
         return new_task;
     }
 
     private static ThreadFactory getCameraMovementThreadFactory(AbstractBot bot) {
         return new ThreadFactoryBuilder().setNameFormat(
-            "camera-thread-" + Environment.getRuneScapeProcessId() + '-' +
-                bot.getMetaData().getName().replace("%", "")).build();
+                "camera-thread-"
+                    + Environment.getRuneScapeProcessId()
+                    + '-'
+                    + bot.getMetaData().getName().replace("%", ""))
+            .build();
     }
 
     /**

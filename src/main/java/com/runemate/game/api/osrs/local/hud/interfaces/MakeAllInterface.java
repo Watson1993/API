@@ -139,7 +139,7 @@ public class MakeAllInterface {
                         try {
                             items.add(Integer.valueOf(action));
                         } catch (NumberFormatException nfe) {
-                            log.error(nfe);
+                            log.warn("Failed to resolve selectable quantity for {}", quantityButton, nfe);
                         }
                         break;
                 }

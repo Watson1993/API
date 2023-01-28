@@ -236,17 +236,12 @@ public final class Menu {
     }
 
     private static void fixOSRSItemSelectionGlitch() {
-        if (Environment.isOSRS() && Inventory.isItemSelected()
-            && Inventory.getSelectedItem() == null) {
-            log.info(
-                "[OSRS Glitch] The OSRS game engine has a glitch when using consumable items on entities. This breaks most bots, so we're correcting things.");
+        if (Environment.isOSRS() && Inventory.isItemSelected() && Inventory.getSelectedItem() == null) {
+            log.info("Fixing OSRS item selection glitch");
             //Fix glitch where it "selects" an item and consumes it in one go
             InteractableRectangle slot = Random.nextElement(Inventory.getSlotBounds());
             if (slot != null && slot.click()) {
-                Execution.delayUntil(
-                    () -> !Inventory.isItemSelected() || Inventory.getSelectedItem() != null, 300,
-                    600
-                );
+                Execution.delayUntil(() -> !Inventory.isItemSelected() || Inventory.getSelectedItem() != null, 300, 600);
             }
         }
     }

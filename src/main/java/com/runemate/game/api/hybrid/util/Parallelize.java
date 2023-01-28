@@ -84,11 +84,9 @@ public class Parallelize {
             return null;
         }
         try {
-            return getForkJoinPool(bot)
-                .submit(() -> func.apply(collection.parallelStream()))
-                .get();
+            return getForkJoinPool(bot).submit(() -> func.apply(collection.parallelStream())).get();
         } catch (InterruptedException | ExecutionException | CancellationException e) {
-            log.debug("Parallel collect task were cancelled");
+            log.debug("Parallel execute tasks were cancelled");
             return null;
         }
     }

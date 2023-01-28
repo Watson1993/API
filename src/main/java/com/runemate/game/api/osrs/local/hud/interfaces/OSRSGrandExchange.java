@@ -302,7 +302,7 @@ public final class OSRSGrandExchange {
             }
         }
         final int selectedPrice = getOfferedPrice();
-        log.trace("Selected price is {}, we need {}", selectedPrice, price);
+        log.debug("Selected price is {}, we need {}", selectedPrice, price);
         if (selectedPrice != price) {
             log.info("Changing the current quantity from {} to {}", selectedPrice, price);
             if (!InputDialog.isOpen()) {

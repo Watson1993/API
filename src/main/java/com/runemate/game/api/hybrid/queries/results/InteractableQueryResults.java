@@ -55,10 +55,7 @@ public abstract class InteractableQueryResults<T extends Interactable, QR extend
                 } else if (key instanceof Locatable) {
                     bounds = ((Locatable) key).getArea().getCenter().getBounds().getBounds();
                 } else {
-                    log.error(
-                        "[Report to Executives] Cannot sort by the distance between " + key +
-                            " and " + point + " because value isn't supported.");
-                    bounds = null;
+                    log.warn("Cannot sort by the distance between {} and {} because type isn't supported.", key, point);
                 }
                 if (bounds == null) {
                     return Double.NaN;

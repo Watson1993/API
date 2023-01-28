@@ -41,10 +41,6 @@ public final class Mouse {
      */
     public static boolean click(final Button button) {
         int clickPressLength = Random.nextInt(10, 100);
-        if (clickPressLength < 0) {
-            log.trace("The ClickPressLength biostatistic returned an unusable value of {}", clickPressLength);
-            return click(button);
-        }
         return click(button, clickPressLength);
     }
 

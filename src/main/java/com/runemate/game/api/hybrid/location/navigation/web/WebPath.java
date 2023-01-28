@@ -1,5 +1,6 @@
 package com.runemate.game.api.hybrid.location.navigation.web;
 
+import com.beust.jcommander.*;
 import com.google.common.math.*;
 import com.runemate.game.api.hybrid.*;
 import com.runemate.game.api.hybrid.entities.*;
@@ -22,6 +23,7 @@ import com.runemate.game.api.hybrid.util.calculations.*;
 import com.runemate.game.api.hybrid.util.collections.*;
 import java.util.*;
 import java.util.function.*;
+import java.util.stream.*;
 import javax.annotation.*;
 import lombok.*;
 import lombok.extern.log4j.*;
@@ -236,16 +238,14 @@ public class WebPath extends Path {
             cache.put(WebVertex.INDEX_IN_STEPS, i);
             final Pair<WebVertex, VertexSearchAction> step = current.getStep(cache);
             if (step == null) {
-                log.warn("ERROR: Failed to get the potential step of " +
-                    current.getClass().getSimpleName());
+                log.warn("Failed to get the potential step of " + current.getClass().getSimpleName());
                 return null;
             }
             final WebVertex suggested = step.getLeft();
             if (suggested != null) {
                 if (suggested instanceof TeleportVertex) {
                     if (teleport != null) {
-                        throw new MalformedWebPathException(
-                            "The WebPath in usage contains more than one teleport vertex.");
+                        throw new MalformedWebPathException("The WebPath in usage contains more than one teleport vertex.");
                     }
                     teleport = (TeleportVertex) suggested;
                 } else {
@@ -261,12 +261,13 @@ public class WebPath extends Path {
             recommended = teleport;
         }
         current = recommended;
-        log.trace(
-            "[Web] Next step is " + current + " at distance " +
-                CommonMath.round(Distance.between(avatar, current), 2) +
-                " having scanned " + scanned + " vertices.");
-        Parallelize.collect(steps, FilterableVertex.class::isInstance)
-            .forEach(v -> ((FilterableVertex) v).invalidateCache());
+        log.debug(
+            "Next step is {} at distance {} having scanned {} vertices.",
+            current,
+            CommonMath.round(Distance.between(avatar, current), 2),
+            scanned
+        );
+        Parallelize.collect(steps, FilterableVertex.class::isInstance).forEach(v -> ((FilterableVertex<?>) v).invalidateCache());
         return recommended;
     }
 
@@ -280,30 +281,17 @@ public class WebPath extends Path {
 
     @Override
     public String toString() {
-        StringBuilder string = new StringBuilder(
-            "WebPath[Cost: " +
-                (
-                    DoubleMath.isMathematicalInteger(traversalCost) ? Math.round(traversalCost) :
-                        traversalCost
-                ));
+        final var join = new StringJoiner(", ", "WebPath(", ")");
+        join.add("cost=" + Math.round(traversalCost));
+
         if (!getRequirements().isEmpty()) {
-            string.append(", Requirements: ").append(Arrays.toString(getRequirements().toArray()));
+            join.add("reqs=" + getRequirements());
         }
         if (!getBlockingConditions().isEmpty()) {
-            string.append(", Blocking Condition: ")
-                .append(Arrays.toString(getBlockingConditions().toArray()));
+            join.add("blocking=" + getBlockingConditions());
         }
-        string.append(", Vertices: ");
-        Iterator<WebVertex> iterator = steps.iterator();
-        while (iterator.hasNext()) {
-            WebVertex next = iterator.next();
-            string.append(next);
-            if (iterator.hasNext()) {
-                string.append(" -> ");
-            }
-        }
-        string.append(']');
-        return string.toString();
+        join.add("vertices=" + Strings.join(" -> ", steps.stream().map(Objects::toString).collect(Collectors.toList())));
+        return join.toString();
     }
 
     public enum VertexSearchAction {
@@ -313,10 +301,7 @@ public class WebPath extends Path {
 
     @ToString
     public static class PseudoCoordinateVertex extends CoordinateVertex {
-        public PseudoCoordinateVertex(
-            Coordinate position,
-            Collection<WebRequirement> requirements
-        ) {
+        public PseudoCoordinateVertex(Coordinate position, Collection<WebRequirement> requirements) {
             super(position, requirements);
         }
     }

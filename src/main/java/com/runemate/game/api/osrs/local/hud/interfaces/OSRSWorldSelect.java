@@ -106,7 +106,7 @@ public final class OSRSWorldSelect {
                     }
                 }
             } catch (IOException e) {
-                log.trace("Failed to download and cache the world list", e);
+                log.warn("Failed to download and cache the world list", e);
             }
         }
         return new WorldQueryResults(worlds, null);

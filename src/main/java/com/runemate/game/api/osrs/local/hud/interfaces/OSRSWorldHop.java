@@ -41,7 +41,7 @@ public class OSRSWorldHop {
             log.info("The target world of {} is already loaded.", targetWorld);
             return true;
         }
-        log.trace("Attempting to hop to world {} from {}", targetWorld, initialWorld);
+        log.debug("Attempting to hop to world {} from {}", targetWorld, initialWorld);
         if (open()) {
             final InterfaceComponent wc = getWorldComponent(targetWorld);
             if (wc == null) {

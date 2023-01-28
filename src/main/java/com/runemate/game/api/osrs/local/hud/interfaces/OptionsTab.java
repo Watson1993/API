@@ -1,7 +1,6 @@
 package com.runemate.game.api.osrs.local.hud.interfaces;
 
 import com.runemate.client.game.open.*;
-import com.runemate.game.api.hybrid.*;
 import com.runemate.game.api.hybrid.input.*;
 import com.runemate.game.api.hybrid.local.*;
 import com.runemate.game.api.hybrid.local.hud.interfaces.*;
@@ -36,16 +35,23 @@ public class OptionsTab {
         if (mode.equals(getCanvasMode())) {
             return true;
         } else if (Menu.DISPLAY.open()) {
-            InterfaceComponent dropdownComponent =
-                Interfaces.newQuery().containers(116).types(InterfaceComponent.Type.LABEL).visible()
-                    .widths(142).results().first();
+            InterfaceComponent dropdownComponent = Interfaces.newQuery()
+                .containers(116)
+                .types(InterfaceComponent.Type.LABEL)
+                .visible()
+                .widths(142)
+                .results()
+                .first();
             if (dropdownComponent != null && dropdownComponent.click()) {
                 Execution.delay(100, 250);
             }
             InterfaceComponent dropdownBox;
-            InterfaceComponentQueryResults dropdownEntries =
-                Interfaces.newQuery().containers(116).grandchildren(true).actions("Select")
-                    .visible().results();
+            InterfaceComponentQueryResults dropdownEntries = Interfaces.newQuery()
+                .containers(116)
+                .grandchildren(true)
+                .actions("Select")
+                .visible()
+                .results();
             if (dropdownEntries.size() == 3) {
                 if (CanvasMode.FIXED.equals(mode)) {
                     dropdownBox = dropdownEntries.get(0);
@@ -54,9 +60,7 @@ public class OptionsTab {
                         There are now two different resizable game client layouts, the modern which has the tabs in a line
                         and the classic which has the tabs laid out similarly to fixed - classic
                      */
-                    dropdownBox = dropdownEntries.get(
-                        PlayerSense.getAsBoolean(PlayerSense.Key.PREFER_CLASSIC_RESIZABLE_HUD) ? 1 :
-                            2);
+                    dropdownBox = dropdownEntries.get(PlayerSense.getAsBoolean(PlayerSense.Key.PREFER_CLASSIC_RESIZABLE_HUD) ? 1 : 2);
                 }
             } else {
                 return false;
@@ -78,9 +82,13 @@ public class OptionsTab {
             return true;
         }
         if (ControlPanelTab.SETTINGS.open()) {
-            InterfaceComponent button =
-                Interfaces.newQuery().containers(116).types(InterfaceComponent.Type.CONTAINER)
-                    .grandchildren(false).actions("Toggle Accept Aid").results().first();
+            InterfaceComponent button = Interfaces.newQuery()
+                .containers(116)
+                .types(InterfaceComponent.Type.CONTAINER)
+                .grandchildren(false)
+                .actions("Toggle Accept Aid")
+                .results()
+                .first();
             if (button != null && button.interact("Toggle Accept Aid")) {
                 return Execution.delayUntil(() -> isAcceptingAid() == accept, 300, 600);
             }
@@ -132,12 +140,18 @@ public class OptionsTab {
             return true;
         }
         if (ControlPanelTab.SETTINGS.open()) {
-            final InterfaceComponent advancedOptionsButton =
-                Interfaces.newQuery().containers(116).types(InterfaceComponent.Type.CONTAINER)
-                    .actions("All Settings").results().first();
+            final InterfaceComponent advancedOptionsButton = Interfaces.newQuery()
+                .containers(116)
+                .types(InterfaceComponent.Type.CONTAINER)
+                .actions("All Settings")
+                .results()
+                .first();
             if (advancedOptionsButton != null) {
                 return advancedOptionsButton.interact("All Settings") && Execution.delayUntil(
-                    OptionsTab::isAdvancedOptionsMenuOpen, 700, 1000);
+                    OptionsTab::isAdvancedOptionsMenuOpen,
+                    700,
+                    1000
+                );
             }
         }
         return false;
@@ -152,19 +166,20 @@ public class OptionsTab {
         if (!isAdvancedOptionsMenuOpen()) {
             return true;
         }
-        final InterfaceComponent closeButton =
-            Interfaces.newQuery().containers(134).types(InterfaceComponent.Type.SPRITE)
-                .actions("Close").results().first();
-        return closeButton != null && closeButton.interact("Close") && Execution.delayWhile(
-            OptionsTab::isAdvancedOptionsMenuOpen, 100);
+        final InterfaceComponent closeButton = Interfaces.newQuery()
+            .containers(134)
+            .types(InterfaceComponent.Type.SPRITE)
+            .actions("Close")
+            .results()
+            .first();
+        return closeButton != null && closeButton.interact("Close") && Execution.delayWhile(OptionsTab::isAdvancedOptionsMenuOpen, 100);
     }
 
     /**
      * @return <code>true</code> if the <code>InterfaceContainer</code> of the advanced options menu is loaded
      */
     public static boolean isAdvancedOptionsMenuOpen() {
-        return !Interfaces.newQuery().containers(134).types(InterfaceComponent.Type.SPRITE)
-            .actions("Close").results().isEmpty();
+        return !Interfaces.newQuery().containers(134).types(InterfaceComponent.Type.SPRITE).actions("Close").results().isEmpty();
     }
 
     /**
@@ -257,29 +272,41 @@ public class OptionsTab {
             return true;
         }
         if (OptionsTab.Menu.CONTROLS.isOpen() || OptionsTab.Menu.CONTROLS.open()) {
-            InterfaceComponentQueryResults menuStateIndicatorArrows =
-                Interfaces.newQuery().containers(116).grandchildren(true)
-                    .types(InterfaceComponent.Type.SPRITE).sprites(297, 773, 788).widths(16)
-                    .heights(16).visible().results();
+            InterfaceComponentQueryResults menuStateIndicatorArrows = Interfaces.newQuery()
+                .containers(116)
+                .grandchildren(true)
+                .types(InterfaceComponent.Type.SPRITE)
+                .sprites(297, 773, 788)
+                .widths(16)
+                .heights(16)
+                .visible()
+                .results();
             if (menuStateIndicatorArrows.size() != 2) {
-                log.warn("Identified " + menuStateIndicatorArrows.size()
-                    + " instead of 2 interfaces while looking for the menu state indicator arrows");
+                log.warn(
+                    "Identified {} instead of 2 interfaces while looking for the menu state indicator arrows",
+                    menuStateIndicatorArrows.size()
+                );
                 return false;
             }
             InterfaceComponent menuStateIndicatorArrow = menuStateIndicatorArrows.get(1);
             if (menuStateIndicatorArrow.getSpriteId() == 788) {
                 if (menuStateIndicatorArrow.click()) {
-                    Execution.delayUntil(() -> menuStateIndicatorArrow.getSpriteId() == 773, 300,
-                        600
-                    );
+                    Execution.delayUntil(() -> menuStateIndicatorArrow.getSpriteId() == 773, 300, 600);
                 }
             }
-            InterfaceComponent select =
-                Interfaces.newQuery().containers(116).types(InterfaceComponent.Type.LABEL)
-                    .grandchildren(true).actions("Select").texts(attackOption.getInterfaceText())
-                    .results().first();
+            InterfaceComponent select = Interfaces.newQuery()
+                .containers(116)
+                .types(InterfaceComponent.Type.LABEL)
+                .grandchildren(true)
+                .actions("Select")
+                .texts(attackOption.getInterfaceText())
+                .results()
+                .first();
             return select != null && select.interact("Select") && Execution.delayUntil(
-                () -> getNpcAttackOption() == attackOption, 400, 800);
+                () -> getNpcAttackOption() == attackOption,
+                400,
+                800
+            );
         }
         return false;
     }
@@ -299,29 +326,41 @@ public class OptionsTab {
             return true;
         }
         if (Menu.CONTROLS.isOpen() || Menu.CONTROLS.open()) {
-            InterfaceComponentQueryResults menuStateIndicatorArrows =
-                Interfaces.newQuery().containers(116).grandchildren(true)
-                    .types(InterfaceComponent.Type.SPRITE).sprites(297, 773, 788).widths(16)
-                    .heights(16).visible().results();
+            InterfaceComponentQueryResults menuStateIndicatorArrows = Interfaces.newQuery()
+                .containers(116)
+                .grandchildren(true)
+                .types(InterfaceComponent.Type.SPRITE)
+                .sprites(297, 773, 788)
+                .widths(16)
+                .heights(16)
+                .visible()
+                .results();
             if (menuStateIndicatorArrows.size() != 2) {
-                log.warn("Identified " + menuStateIndicatorArrows.size()
-                    + " instead of 2 interfaces while looking for the menu state indicator arrows");
+                log.warn(
+                    "Identified {} instead of 2 interfaces while looking for the menu state indicator arrows",
+                    menuStateIndicatorArrows.size()
+                );
                 return false;
             }
             InterfaceComponent menuStateIndicatorArrow = menuStateIndicatorArrows.get(0);
             if (menuStateIndicatorArrow.getSpriteId() == 788) {
                 if (menuStateIndicatorArrow.click()) {
-                    Execution.delayUntil(() -> menuStateIndicatorArrow.getSpriteId() == 773, 300,
-                        600
-                    );
+                    Execution.delayUntil(() -> menuStateIndicatorArrow.getSpriteId() == 773, 300, 600);
                 }
             }
-            InterfaceComponent select =
-                Interfaces.newQuery().containers(116).types(InterfaceComponent.Type.LABEL)
-                    .grandchildren(true).actions("Select").texts(attackOption.getInterfaceText())
-                    .results().first();
+            InterfaceComponent select = Interfaces.newQuery()
+                .containers(116)
+                .types(InterfaceComponent.Type.LABEL)
+                .grandchildren(true)
+                .actions("Select")
+                .texts(attackOption.getInterfaceText())
+                .results()
+                .first();
             return select != null && select.interact("Select") && Execution.delayUntil(
-                () -> getPlayerAttackOption() == attackOption, 400, 800);
+                () -> getPlayerAttackOption() == attackOption,
+                400,
+                800
+            );
         }
         return false;
     }
@@ -338,7 +377,7 @@ public class OptionsTab {
             case 3:
                 return AttackOption.HIDDEN;
             default:
-                log.error("Can not determine Npc 'Attack' Option setting");
+                log.warn("Can not determine Npc 'Attack' Option setting for value {}", npcAttackOptionSetting);
         }
         return null;
     }
@@ -355,7 +394,7 @@ public class OptionsTab {
             case 3:
                 return AttackOption.HIDDEN;
             default:
-                log.error("Can not determine Player 'Attack' Option setting");
+                log.warn("Can not determine Player 'Attack' Option setting for value {}", playerAttackOptionSetting);
         }
         return null;
     }
@@ -372,8 +411,13 @@ public class OptionsTab {
 
     @Nullable
     private static InterfaceComponent getSearchBar() {
-        return Interfaces.newQuery().containers(134).grandchildren(false)
-            .types(InterfaceComponent.Type.CONTAINER).actions("Search").results().first();
+        return Interfaces.newQuery()
+            .containers(134)
+            .grandchildren(false)
+            .types(InterfaceComponent.Type.CONTAINER)
+            .actions("Search")
+            .results()
+            .first();
     }
 
     @Nullable
@@ -381,9 +425,13 @@ public class OptionsTab {
         if (!isSearching()) {
             return null;
         }
-        final InterfaceComponent searchTerm =
-            Interfaces.newQuery().containers(134).types(InterfaceComponent.Type.LABEL)
-                .texts(SEARCH_PATTERN).grandchildren(false).results().first();
+        final InterfaceComponent searchTerm = Interfaces.newQuery()
+            .containers(134)
+            .types(InterfaceComponent.Type.LABEL)
+            .texts(SEARCH_PATTERN)
+            .grandchildren(false)
+            .results()
+            .first();
 
         String text;
         if (searchTerm == null || (text = searchTerm.getText()) == null) {
@@ -423,9 +471,14 @@ public class OptionsTab {
                 return true;
             }
             if (ControlPanelTab.SETTINGS.open()) {
-                InterfaceComponent button =
-                    Interfaces.newQuery().containers(116).types(InterfaceComponent.Type.CONTAINER)
-                        .grandchildren(false).actions(action).visible().results().first();
+                InterfaceComponent button = Interfaces.newQuery()
+                    .containers(116)
+                    .types(InterfaceComponent.Type.CONTAINER)
+                    .grandchildren(false)
+                    .actions(action)
+                    .visible()
+                    .results()
+                    .first();
                 if (button != null && button.interact(action)) {
                     return Execution.delayUntil(() -> equals(getOpenedMenu()), 1000);
                 }
@@ -441,8 +494,14 @@ public class OptionsTab {
             if (!ControlPanelTab.SETTINGS.isOpen()) {
                 return false;
             }
-            return Interfaces.newQuery().containers(116).types(InterfaceComponent.Type.CONTAINER)
-                .grandchildren(false).actions(action).visible().results().isEmpty();
+            return Interfaces.newQuery()
+                .containers(116)
+                .types(InterfaceComponent.Type.CONTAINER)
+                .grandchildren(false)
+                .actions(action)
+                .visible()
+                .results()
+                .isEmpty();
         }
 
         private String getAction() {
@@ -477,18 +536,10 @@ public class OptionsTab {
 
     public enum AllSettings {
         ACCEPT_AID("accept", 4180, 1),
-        DISABLE_TABLET_WARNINGS("disable tab", -1,
-            -1
-        ), //Button that disables all tablet warnings, is not a checkbox
-        DISABLE_TELEPORT_WARNINGS("disable tele", -1,
-            -1
-        ), //Button that disables all teleport warnings, is not a checkbox
-        ENABLE_TABLET_WARNINGS("enable tab", -1,
-            -1
-        ),//Button that enables all tablet warnings, is not a checkbox
-        ENABLE_TELEPORT_WARNINGS("enable tele", -1,
-            -1
-        ),//Button that enables all teleport warnings, is not a checkbox
+        DISABLE_TABLET_WARNINGS("disable tab", -1, -1), //Button that disables all tablet warnings, is not a checkbox
+        DISABLE_TELEPORT_WARNINGS("disable tele", -1, -1), //Button that disables all teleport warnings, is not a checkbox
+        ENABLE_TABLET_WARNINGS("enable tab", -1, -1),//Button that enables all tablet warnings, is not a checkbox
+        ENABLE_TELEPORT_WARNINGS("enable tele", -1, -1),//Button that enables all teleport warnings, is not a checkbox
         INTERFACES_CLOSABLE_WITH_ESCAPE("esc", 4681, 1),
         ALWAYS_HIDE_ROOFS("hide r", -1, -1) {
             @Override
@@ -541,21 +592,20 @@ public class OptionsTab {
                     String currentSearchTerm = getCurrentSearchTerm();
                     if (currentSearchTerm == null || currentSearchTerm.isEmpty()) {
                         Keyboard.type(searchTerm, false);
-                        Execution.delayUntil(() -> searchTerm.equals(getCurrentSearchTerm()), 600,
-                            1200
-                        );
+                        Execution.delayUntil(() -> searchTerm.equals(getCurrentSearchTerm()), 600, 1200);
                         currentSearchTerm = getCurrentSearchTerm();
                     }
                     if (currentSearchTerm != null && currentSearchTerm.equals(searchTerm)) {
-                        final InterfaceComponent toggle =
-                            Interfaces.newQuery().containers(134).types(InterfaceComponent.Type.BOX)
-                                .actions("Select", "Toggle").results().first();
+                        final InterfaceComponent toggle = Interfaces.newQuery()
+                            .containers(134)
+                            .types(InterfaceComponent.Type.BOX)
+                            .actions("Select", "Toggle")
+                            .results()
+                            .first();
                         if (toggle != null) {
-                            return
-                                toggle.interact(Regex.getPatternContainingOneOf("Select", "Toggle"))
-                                    && Execution.delayUntil(() -> isEnabled() != initialState, 500,
-                                    1000
-                                );
+                            return toggle.interact(Regex.getPatternContainingOneOf("Select", "Toggle")) && Execution.delayUntil(() ->
+                                isEnabled()
+                                    != initialState, 500, 1000);
                         }
                     } else {
                         Keyboard.typeKey(KeyEvent.VK_BACK_SPACE);

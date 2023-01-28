@@ -58,7 +58,7 @@ public class GenieHandler extends GameEventHandler {
         }
         final var selectedItem = Inventory.getSelectedItem();
         if (selectedItem != null) {
-            log.trace("[GenieHandler] Deselecting item: " + selectedItem);
+            log.debug("Deselecting item: " + selectedItem);
             if (selectedItem.click()) {
                 Execution.delayWhile(() -> Inventory.getSelectedItem() != null, 1200, 2400);
             }
@@ -66,7 +66,7 @@ public class GenieHandler extends GameEventHandler {
         }
         final var selectedSpell = Magic.getSelected();
         if (selectedSpell != null) {
-            log.trace("[GenieHandler] Deselecting spell: " + selectedSpell);
+            log.debug("Deselecting spell: " + selectedSpell);
             if (selectedSpell.deactivate()) {
                 Execution.delayWhile(() -> Magic.getSelected() != null, 1200, 2400);
             }
@@ -75,7 +75,7 @@ public class GenieHandler extends GameEventHandler {
 
         final var cont = ChatDialog.getContinue();
         if (cont != null) {
-            log.trace("[GenieHandler] Continuing dialog");
+            log.debug("Continuing dialog");
             if (cont.select()) {
                 Execution.delayWhile(() -> ChatDialog.getContinue() != null, 1200, 2400);
             }
@@ -83,7 +83,7 @@ public class GenieHandler extends GameEventHandler {
         }
 
         if (genie != null && genie.interact("Talk-to")) {
-            log.trace("[GenieHandler] Talking to Genie");
+            log.debug("Talking to Genie");
             if (!Execution.delayUntil(ChatDialog::isOpen, local::isMoving, 1200, 2400)) {
                 failures++;
             }
@@ -92,7 +92,7 @@ public class GenieHandler extends GameEventHandler {
 
         final var confirmComponent = getConfirmationButton();
         if (validateSelection(confirmComponent, skill)) {
-            log.trace("[GenieHandler] Confirming selection");
+            log.debug("Confirming selection");
             if (confirmComponent.click()) {
                 if (Execution.delayWhile(confirmComponent::isVisible, 1200, 2400)) {
                     failures = 0;
@@ -102,7 +102,7 @@ public class GenieHandler extends GameEventHandler {
             }
             return;
         } else if (confirmComponent != null) {
-            log.trace("[GenieHandler] Selecting " + skill);
+            log.debug("Selecting " + skill);
             final var skillComponent = getSelectorForSkill(skill);
             if (skillComponent != null && skillComponent.click()) {
                 if (!Execution.delayUntil(() -> validateSelection(getConfirmationButton(), skill), 1200, 2400)) {
@@ -114,7 +114,7 @@ public class GenieHandler extends GameEventHandler {
 
 
         if (lamp != null) {
-            log.trace("[GenieHandler] Rubbing lamp");
+            log.debug("Rubbing lamp");
             if (lamp.interact("Rub")) {
                 if (!Execution.delayUntil(() -> getConfirmationButton() != null, 1200, 2400)) {
                     failures++;

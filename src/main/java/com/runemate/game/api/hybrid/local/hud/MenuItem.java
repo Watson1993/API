@@ -214,7 +214,7 @@ public final class MenuItem implements Interactable, Renderable {
                 }
                 return Parallelize.anyMatch(((InterfaceComponent) actualTarget).getChildren(), ic -> ic.getContainedItemId() == id);
             } else {
-                log.debug("[DEBUG] Desired target was " + desiredTarget + " but actual target was " + actualTarget);
+                log.debug("Desired target was {} but actual target was {}", desiredTarget, actualTarget);
             }
         } else {
             if (Objects.equals(actualTarget, desiredTarget)) {
@@ -305,7 +305,7 @@ public final class MenuItem implements Interactable, Renderable {
             if (size == 1 && OpenMenu.isOpen()) {
                 int height = OpenMenu.getHeight();
                 if (height > 37) {
-                    log.warn("Closing the menu in response to a bug in the game where the menu is " + "enlarged to a height of " + height
+                    log.warn("Closing the menu in response to a bug in the game where the menu is enlarged to a height of " + height
                         + " yet only contains the Cancel option.");
                     if (!Menu.close()) {
                         log.warn("Failed to close the menu in response to the games enlarged menu bug.");
