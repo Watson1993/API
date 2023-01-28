@@ -238,6 +238,7 @@ public interface Quest {
         WHAT_LIES_BELOW(159, 131, "What Lies Below", 150, VarbitID.QUEST_WHAT_LIES_BELOW),
         WITCHS_HOUSE(160, 20, "Witch's House", 7, VarpID.QUEST_WITCHS_HOUSE),
         ZOGRE_FLESH_EATERS(163, 82, "Zogre Flesh Eaters", 14, VarbitID.QUEST_ZOGRE_FLESH_EATERS),
+        SECRETS_OF_THE_NORTH(2338, 183, "Secrets of the North", 90),
 
         /* Miniquests */
         ALFRED_GRIMHANDS_BARCRAWL(4, 23, "Alfred Grimhand's Barcrawl", 2, VarpID.QUEST_ALFRED_GRIMHANDS_BARCRAWL),
