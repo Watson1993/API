@@ -105,15 +105,10 @@ public class MushTreeVertex extends ObjectVertex implements SerializableVertex {
     }
 
     private InterfaceComponent getOSRSInterfaceComponent() {
-        return Interfaces.newQuery()
-            .containers(608)
-            .types(InterfaceComponent.Type.LABEL)
-            .textContains(text)
-            .visible()
-            .results()
-            .first();
-    }    @Override
+        return Interfaces.newQuery().containers(608).types(InterfaceComponent.Type.LABEL).textContains(text).visible().results().first();
+    }
 
+    @Override
     public GameObject getObject() {
         final GameObjectQueryBuilder builder = GameObjects.newQuery().within(new Area.Circular(getPosition(), 5));
         if (target != null) {
@@ -141,9 +136,12 @@ public class MushTreeVertex extends ObjectVertex implements SerializableVertex {
 
     @Override
     public String toString() {
-        return "MushTreeVertex(name=" + getTargetPattern().pattern()
-            + ", action=" + getActionPattern().pattern()
-            + ", destination=" + text
+        return "MushTreeVertex(name="
+            + getTargetPattern().pattern()
+            + ", action="
+            + getActionPattern().pattern()
+            + ", destination="
+            + text
             + ')';
     }
 }
