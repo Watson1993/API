@@ -1,14 +1,12 @@
-import org.jetbrains.kotlin.gradle.tasks.KotlinCompile
-
 plugins {
     java
     idea
     `java-library`
     `maven-publish`
-    kotlin("jvm") version "1.6.10"
     id("io.freefair.lombok") version "6.3.0"
     id("org.jetbrains.dokka") version "1.6.10"
     id("com.github.johnrengelman.shadow") version "7.1.2"
+    id("org.openjfx.javafxplugin") version "0.0.10"
 }
 
 group = "com.runemate"
@@ -22,16 +20,25 @@ repositories {
 
 val bootClass by extra("com.runemate.client.boot.Boot")
 
-val externalRepositoryUrl: String by project
+val externalRepositoryUrl: String? by project
 val externalRepositoryPrivateToken: String? by project
 
 val runemate by configurations.creating {
-    configurations["implementation"].extendsFrom(this)
+    configurations["compileOnly"].extendsFrom(this)
+    configurations["testCompileOnly"].extendsFrom(this)
 }
 
 dependencies {
-    compileOnly(kotlin("stdlib"))
-    runemate("com.runemate:runemate-client:3.7.0.0:all")
+    //Provided transitively at runtime
+    runemate("com.runemate:runemate-client:3.6.7.1-SNAPSHOT:standalone")
+    runemate("com.google.code.gson:gson:2.8.9")
+    runemate("org.jetbrains:annotations:22.0.0")
+    runemate("com.google.guava:guava:31.0.1-jre")
+    runemate("org.apache.commons:commons-lang3:3.12.0")
+    runemate("org.apache.commons:commons-math3:3.6.1")
+    runemate("org.apache.commons:commons-text:1.10.0")
+    runemate("commons-io:commons-io:2.11.0")
+
     implementation("org.json:json:20211205")
     implementation("org.jblas:jblas:1.2.5")
 
@@ -48,33 +55,25 @@ dependencies {
     runemate("org.apache.logging.log4j:log4j-core")
 }
 
-tasks {
-    withType<JavaCompile> {
-        options.encoding = "UTF-8"
-    }
+val javafxVersion = "18-ea+9"
+val javafxModules = arrayOf(
+        "javafx.base", "javafx.fxml", "javafx.controls", "javafx.media", "javafx.web", "javafx.graphics", "javafx.swing"
+)
 
-    withType<KotlinCompile> {
-        kotlinOptions.jvmTarget = JavaVersion.VERSION_11.toString()
-    }
-
-    java {
-        sourceCompatibility = JavaVersion.VERSION_11
-        targetCompatibility = JavaVersion.VERSION_11
-
-        withSourcesJar()
-    }
+tasks.withType<JavaCompile> {
+    options.encoding = "UTF-8"
 }
 
-val dokkaJavadocJar by tasks.register<Jar>("dokkaJavadocJar") {
-    dependsOn(tasks.dokkaJavadoc)
-    from(tasks.dokkaJavadoc.flatMap { it.outputDirectory })
-    archiveClassifier.set("javadoc")
+javafx {
+    version = javafxVersion
+    configuration = "runemate"
+    modules(*javafxModules)
 }
 
-val dokkaHtmlJar by tasks.register<Jar>("dokkaHtmlJar") {
-    dependsOn(tasks.dokkaHtml)
-    from(tasks.dokkaHtml.flatMap { it.outputDirectory })
-    archiveClassifier.set("html-doc")
+java {
+    sourceCompatibility = JavaVersion.VERSION_11
+    targetCompatibility = JavaVersion.VERSION_11
+    withSourcesJar()
 }
 
 task("launch", JavaExec::class) {
@@ -83,15 +82,7 @@ task("launch", JavaExec::class) {
     mainClass.set(bootClass)
 }
 
-tasks.shadowJar {
-    dependencies {
-        runemate.dependencies.forEach {
-            exclude(dependency(it))
-        }
-    }
-}
-
-tasks.register("testJar", Jar::class) {
+task("testJar", Jar::class) {
     group = "build"
     from(sourceSets.test.get().output)
     archiveClassifier.set("test")
@@ -101,20 +92,18 @@ publishing {
     publications {
         register("mavenJava", MavenPublication::class) {
             from(components["java"])
-            artifact(dokkaJavadocJar)
-            artifact(dokkaHtmlJar)
-        }
-        register("localMavenJava", MavenPublication::class) {
-            from(components["java"])
         }
     }
-    repositories.maven {
-        name = "external"
-        url = uri(externalRepositoryUrl)
-        if (externalRepositoryPrivateToken != null) {
+
+    val repoUrl = externalRepositoryUrl
+    val repoToken = externalRepositoryPrivateToken
+    if (repoUrl != null && repoToken != null) {
+        repositories.maven {
+            name = "external"
+            url = uri(repoUrl)
             credentials(HttpHeaderCredentials::class) {
                 name = "Private-Token"
-                value = externalRepositoryPrivateToken
+                value = repoToken
             }
             authentication.create<HttpHeaderAuthentication>("header")
         }
