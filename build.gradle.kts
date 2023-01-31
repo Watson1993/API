@@ -12,7 +12,7 @@ plugins {
 }
 
 group = "com.runemate"
-version = "1.9.1"
+version = "1.9.2"
 
 repositories {
     maven("https://gitlab.com/api/v4/projects/10471880/packages/maven")
@@ -31,7 +31,7 @@ val runemate by configurations.creating {
 
 dependencies {
     compileOnly(kotlin("stdlib"))
-    runemate("com.runemate:runemate-client:3.6.7.0-SNAPSHOT:all")
+    runemate("com.runemate:runemate-client:3.6.7.0:all")
     implementation("org.json:json:20211205")
     implementation("org.jblas:jblas:1.2.5")
 
