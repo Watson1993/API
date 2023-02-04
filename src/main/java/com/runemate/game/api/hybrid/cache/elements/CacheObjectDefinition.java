@@ -631,6 +631,16 @@ public class CacheObjectDefinition extends IncrementallyDecodedItem {
             return interactable == 1;
         }
 
+        @Override
+        public Varp getStateVarp() {
+            return varpIndex != -1 ? Varps.getAt(varpIndex) : null;
+        }
+
+        @Override
+        public Varbit getStateVarbit() {
+            return varbitIndex != -1 ? Varbits.load(varbitIndex) : null;
+        }
+
         //@Override
         // public int getInset() {
         //     return insets;
