@@ -433,10 +433,8 @@ public abstract class InterfaceComponent
         if (cachedType == null) {
             int typeId = component().getType();
             cachedType = Type.resolve(typeId);
-            if (typeId != -1 && Type.UNDOCUMENTED.equals(cachedType) && Environment.isSDK()) {
-                log.warn(
-                    "[SDK] " + this + " has an undocumented type opcode of " + typeId +
-                        " and should be reported with screenshots from the developer toolkit and of the game.");
+            if (typeId != -1 && Type.UNDOCUMENTED.equals(cachedType) && Environment.isDevMode()) {
+                log.warn("{} has an undocumented type opcode of {}, please alert the RuneMate team!", this, typeId);
             }
         }
         return cachedType;

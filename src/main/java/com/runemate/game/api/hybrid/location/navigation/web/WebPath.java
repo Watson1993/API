@@ -126,24 +126,18 @@ public class WebPath extends Path {
                         if (next instanceof ObjectVertex) {
                             lastSuccess++;
                         }
-                        log.debug(
-                            "[WebPath] Incremented the last successful step index cache to " +
-                                lastSuccess + ". ");
+                        log.debug("Incremented the last successful step index cache to {}", lastSuccess);
                         scanIndex = lastSuccess;
                     } else {
-                        throw new IllegalStateException(
-                            "[WebPath] The vertex for the most recently taken step isn't in the vertex list!");
+                        throw new IllegalStateException("The vertex for the most recently taken step isn't in the vertex list!");
                     }
                 }
             } else {
                 if (scanIndex != 0) {
-                    log.debug(
-                        "[WebPath] getNext() returned null after analyzing " + scanIndex +
-                            " steps, resetting.");
+                    log.debug("getNext() returned null after analyzing {} steps, resetting.", scanIndex);
                     reset();
                 } else {
-                    log
-                        .debug("[WebPath] getNext() returned null, construct a new path.");
+                    log.debug("getNext() returned null, construct a new path.");
                 }
                 return false;
             }

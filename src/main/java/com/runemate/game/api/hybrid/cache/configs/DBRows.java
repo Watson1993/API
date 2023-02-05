@@ -10,7 +10,6 @@ import java.util.concurrent.*;
 import java.util.function.*;
 import lombok.experimental.*;
 import lombok.extern.log4j.*;
-import lombok.extern.slf4j.*;
 
 @Log4j2
 @UtilityClass

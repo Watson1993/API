@@ -345,7 +345,7 @@ public enum ControlPanelTab implements Tab {
         if (isOpen()) {
             return true;
         }
-        log.warn("Opening {}", name());
+        log.info("Opening {}", name());
         if (!isParentOpen()) {
             if (!forceClick && openWithHotkey() || openWithClick()) {
                 if (!Execution.delayUntil(this::isParentOpen, 600)) {
