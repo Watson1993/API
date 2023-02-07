@@ -7,10 +7,11 @@ import com.runemate.game.cache.io.*;
 import com.runemate.game.cache.item.*;
 import java.io.*;
 import lombok.*;
+import lombok.extern.log4j.*;
 
 @EqualsAndHashCode(callSuper = false)
 @Data
-@CustomLog
+@Log4j2
 public class DBTable extends IncrementallyDecodedItem {
 
     private final int id;
@@ -45,7 +46,7 @@ public class DBTable extends IncrementallyDecodedItem {
             setTypes(types);
             setDefaultColumnValues(defaultValues);
         } else {
-            log.warn("Unrecognized dbtable opcode {}" + opcode);
+            log.warn("Unrecognized dbtable opcode {}", opcode);
         }
     }
 }

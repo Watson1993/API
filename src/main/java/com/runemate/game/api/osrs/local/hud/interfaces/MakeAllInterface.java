@@ -8,8 +8,11 @@ import com.runemate.game.api.script.*;
 import java.util.*;
 import java.util.function.*;
 import java.util.regex.*;
+import lombok.extern.log4j.*;
 
+@Log4j2
 public class MakeAllInterface {
+
     private static final int CONTAINER = 270;
     private static final Predicate<InterfaceComponent> HAS_TEXT_PREDICATE = ic -> {
         String text = ic.getText();
@@ -21,8 +24,12 @@ public class MakeAllInterface {
     };
 
     public static boolean isOpen() {
-        return !Interfaces.newQuery().containers(CONTAINER).grandchildren(false)
-            .types(InterfaceComponent.Type.LABEL).textContains("Choose a quantity").results()
+        return !Interfaces.newQuery()
+            .containers(CONTAINER)
+            .grandchildren(false)
+            .types(InterfaceComponent.Type.LABEL)
+            .textContains("Choose a quantity")
+            .results()
             .isEmpty();
     }
 
@@ -34,8 +41,11 @@ public class MakeAllInterface {
     public static int getSelectedQuantity() {
         for (InterfaceComponent quantityButton : getQuantityButtons()) {
             if (quantityButton.getActions().isEmpty() && quantityButton.getChildQuantity() == 10) {
-                InterfaceComponent childButton = quantityButton.newQuery().containers(CONTAINER)
-                    .types(InterfaceComponent.Type.LABEL).filter(HAS_TEXT_PREDICATE).results()
+                InterfaceComponent childButton = quantityButton.newQuery()
+                    .containers(CONTAINER)
+                    .types(InterfaceComponent.Type.LABEL)
+                    .filter(HAS_TEXT_PREDICATE)
+                    .results()
                     .first();
                 if (childButton != null) {
                     String text = childButton.getText();
@@ -46,7 +56,7 @@ public class MakeAllInterface {
                             case "X":
                                 return -1;
                             default:
-                                return Integer.valueOf(text);
+                                return Integer.parseInt(text);
                         }
                     }
                 }
@@ -81,17 +91,14 @@ public class MakeAllInterface {
         }
         if (quantity == 0 && allButton != null) {
             if (allButton.click()) {
-                return Execution.delayUntil(
-                    () -> MakeAllInterface.getSelectedQuantity() == quantity, 600, 1200);
+                return Execution.delayUntil(() -> MakeAllInterface.getSelectedQuantity() == quantity, 600, 1200);
             }
         } else if (exactQuantityButton != null) {
             if (exactQuantityButton.click()) {
-                return Execution.delayUntil(
-                    () -> MakeAllInterface.getSelectedQuantity() == quantity, 600, 1200);
+                return Execution.delayUntil(() -> MakeAllInterface.getSelectedQuantity() == quantity, 600, 1200);
             }
         } else if (otherQuantityButton != null) {
-            if (otherQuantityButton.click()
-                && Execution.delayUntil(InputDialog::isOpen, 600, 1200)) {
+            if (otherQuantityButton.click() && Execution.delayUntil(InputDialog::isOpen, 600, 1200)) {
                 return InputDialog.enterAmount(quantity);
             }
         }
@@ -132,8 +139,7 @@ public class MakeAllInterface {
                         try {
                             items.add(Integer.valueOf(action));
                         } catch (NumberFormatException nfe) {
-                            System.err.println("[MakeAllInterface] " + nfe.getMessage() +
-                                " while parsing the value of \"" + action + "\" as an integer");
+                            log.warn("Failed to resolve selectable quantity for {}", quantityButton, nfe);
                         }
                         break;
                 }
@@ -192,12 +198,22 @@ public class MakeAllInterface {
     }
 
     private static InterfaceComponentQueryResults getQuantityButtons() {
-        return Interfaces.newQuery().containers(CONTAINER).types(InterfaceComponent.Type.CONTAINER)
-            .grandchildren(false).widths(30, 35).heights(30).results();
+        return Interfaces.newQuery()
+            .containers(CONTAINER)
+            .types(InterfaceComponent.Type.CONTAINER)
+            .grandchildren(false)
+            .widths(30, 35)
+            .heights(30)
+            .results();
     }
 
     private static InterfaceComponentQueryResults getItemButtons() {
-        return Interfaces.newQuery().containers(CONTAINER).types(InterfaceComponent.Type.CONTAINER)
-            .grandchildren(false).heights(72, 75).filter(HAS_NAME_PREDICATE).results();
+        return Interfaces.newQuery()
+            .containers(CONTAINER)
+            .types(InterfaceComponent.Type.CONTAINER)
+            .grandchildren(false)
+            .heights(72, 75)
+            .filter(HAS_NAME_PREDICATE)
+            .results();
     }
 }

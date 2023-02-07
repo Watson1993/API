@@ -1,7 +1,9 @@
 package com.runemate.ui.control;
 
 import com.runemate.ui.*;
+import com.runemate.ui.setting.descriptor.open.*;
 import com.runemate.ui.setting.open.*;
+import java.util.*;
 import javafx.geometry.*;
 import javafx.scene.control.*;
 import javafx.scene.layout.*;
@@ -53,16 +55,19 @@ public class SettingsPane extends TitledPane {
     }
 
     private void addSections() {
-        final var settings = manager.getSettingsDescriptor();
-        for (final var section : settings.sections()) {
-            final var pane = new SettingsSectionPane(parent, section, section.section().collapsed());
-            pane.init(manager, settings);
-            container.getChildren().add(pane);
-        }
+        final var settings = new ArrayList<SettingsDescriptor>(manager.getSettingsDescriptors());
+        Collections.reverse(settings);
+        for (final var group : settings) {
+            for (final var section : group.sections()) {
+                final var pane = new SettingsSectionPane(parent, section, section.section().collapsed());
+                pane.init(manager, group);
+                container.getChildren().add(pane);
+            }
 
-        //Add the top-level group
-        final var pane = new SettingsSectionPane(parent);
-        pane.init(manager, settings);
-        container.getChildren().add(0, pane);
+            //Add the top-level group
+            final var pane = new SettingsSectionPane(parent);
+            pane.init(manager, group);
+            container.getChildren().add(0, pane);
+        }
     }
 }

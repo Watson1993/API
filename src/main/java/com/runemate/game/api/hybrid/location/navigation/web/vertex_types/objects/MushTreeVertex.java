@@ -15,8 +15,10 @@ import java.io.*;
 import java.util.*;
 import java.util.regex.*;
 import lombok.*;
+import lombok.extern.log4j.*;
 import org.apache.commons.lang3.builder.*;
 
+@Log4j2
 public class MushTreeVertex extends ObjectVertex implements SerializableVertex {
 
     private String text;
@@ -125,7 +127,7 @@ public class MushTreeVertex extends ObjectVertex implements SerializableVertex {
         }
         LocatableEntityQueryResults<GameObject> results = builder.results();
         if (results.size() > 1) {
-            System.err.println("[ObjectVertex] " + results.size() + " results when querying " + this);
+            log.warn(results.size() + " results when querying " + this);
         }
         GameObject object = results.first();
         if (type == null && object != null) {

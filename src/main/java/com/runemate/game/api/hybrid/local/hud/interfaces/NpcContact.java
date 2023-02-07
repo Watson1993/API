@@ -17,6 +17,7 @@ public final class NpcContact {
         return OSRSNpcContact.cast(contact);
     }
 
+    @Deprecated
     @RS3Only
     public enum RS3 implements Contact {
         HONEST_JIMMY(39610),

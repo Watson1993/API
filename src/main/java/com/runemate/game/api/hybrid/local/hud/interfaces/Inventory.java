@@ -13,7 +13,9 @@ import java.util.*;
 import java.util.function.*;
 import java.util.regex.*;
 import javax.annotation.*;
+import lombok.extern.log4j.*;
 
+@Log4j2
 public final class Inventory {
 
     public static final Pattern EQUIP_ACTIONS = Pattern.compile("^Equip|Wear|Wield|Carry$");
@@ -320,10 +322,12 @@ public final class Inventory {
     }
 
     public static boolean equip(SpriteItem item) {
+        log.info("Equipping {}", item);
         return item.interact(EQUIP_ACTIONS) && Execution.delayWhile(item::isValid, 1800, 2400);
     }
 
     public static boolean equip(SpriteItem... items) {
+        log.info("Equipping {}", Arrays.toString(items));
         for (SpriteItem item : items) {
             item.interact(EQUIP_ACTIONS);
         }

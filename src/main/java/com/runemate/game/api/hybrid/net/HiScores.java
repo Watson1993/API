@@ -8,7 +8,9 @@ import com.runemate.io.*;
 import java.io.*;
 import java.net.*;
 import java.util.*;
+import lombok.extern.log4j.*;
 
+@Log4j2
 public class HiScores {
 
     public static PlayerInfo lookup(String playerName, PlayerType playerType) {
@@ -32,8 +34,7 @@ public class HiScores {
 
         PlayerType(GameType gameType, String urlSuffix) {
             this.gameType = gameType;
-            this.lookupURL =
-                "http://services.runescape.com/m=hiscore" + urlSuffix + "/index_lite.ws?player=";
+            this.lookupURL = "http://services.runescape.com/m=hiscore" + urlSuffix + "/index_lite.ws?player=";
         }
     }
 
@@ -77,9 +78,7 @@ public class HiScores {
     }
 
     public enum SkillKey {
-        RANK,
-        LEVEL,
-        EXPERIENCE;
+        RANK, LEVEL, EXPERIENCE;
 
         @Override
         public String toString() {
@@ -126,11 +125,11 @@ public class HiScores {
     }
 
     public enum ActivityKey {
-        RANK,
-        SCORE
+        RANK, SCORE
     }
 
     public static class PlayerInfo {
+
         private final String name;
         private final PlayerType playerType;
         private final Map<Skill, Map<SkillKey, Long>> skillInfo;
@@ -139,8 +138,7 @@ public class HiScores {
         PlayerInfo(String playerName, PlayerType playerType) {
             this.name = playerName;
             this.playerType = playerType;
-            final int skillLength =
-                GameType.RS3 == playerType.gameType ? Skill.values().length : 24;
+            final int skillLength = GameType.RS3 == playerType.gameType ? Skill.values().length : 24;
             this.skillInfo = new LinkedHashMap<>(skillLength);
             this.activityInfo = new LinkedHashMap<>(Activity.values().length);
             final String urlLink = playerType.lookupURL + playerName;
@@ -165,10 +163,7 @@ public class HiScores {
                     lineCount++;
                 }
             } catch (IOException e) {
-                final AbstractBot bot = Environment.getBot();
-                bot.getLogger()
-                    .fine("[HiScores lookup] Failed to lookup PlayerInfo for " + playerName + ".");
-                e.printStackTrace(bot.getLogger().getPrintStream());
+                log.warn("Failed to lookup PlayerInfo for {}", playerName, e);
             }
         }
 

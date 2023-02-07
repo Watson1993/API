@@ -7,8 +7,10 @@ import com.runemate.game.api.script.framework.*;
 import com.runemate.game.internal.*;
 import com.runemate.ui.control.*;
 import javafx.animation.*;
+import javafx.application.*;
 import javafx.beans.property.*;
 import javafx.scene.*;
+import javafx.scene.control.*;
 import javafx.util.*;
 import lombok.*;
 import lombok.experimental.*;
@@ -61,6 +63,29 @@ public class DefaultUI implements EmbeddableUI {
     @InternalAPI
     public ObjectProperty<? extends Node> botInterfaceProperty() {
         return controlPanel;
+    }
+
+    public static void addPanel(@NonNull String title, @NonNull Node content) {
+        final var bot = Environment.getBot();
+        if (bot != null) {
+            addPanel(bot, title, content);
+        }
+    }
+
+    public static void addPanel(@NonNull AbstractBot bot, @NonNull String title, @NonNull Node content) {
+        addPanel(bot, title, content, false);
+    }
+
+    public static void addPanel(@NonNull AbstractBot bot, @NonNull String title, @NonNull Node content, boolean expanded) {
+        final var ui = bot.getEmbeddableUI();
+        if (ui instanceof DefaultUI) {
+            final var cp = ((DefaultUI) ui).controlPanel.get();
+            Platform.runLater(() -> {
+                final var pane = new TitledPane(title, content);
+                pane.setExpanded(expanded);
+                cp.getChildren().add(pane);
+            });
+        }
     }
 
     public static void setStatus(@NonNull String status) {

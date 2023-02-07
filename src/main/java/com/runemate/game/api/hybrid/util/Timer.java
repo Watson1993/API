@@ -3,11 +3,13 @@ package com.runemate.game.api.hybrid.util;
 import com.runemate.game.api.hybrid.*;
 import com.runemate.game.api.hybrid.util.calculations.*;
 import java.util.concurrent.*;
+import lombok.extern.log4j.*;
 
 /**
  * A utility class for counting down runtime. Runs from start to 0.
  * Can be paused, but must also be manually started.
  */
+@Log4j2
 public final class Timer {
     private final long length;
     private long runtime;
@@ -35,11 +37,11 @@ public final class Timer {
         try {
             result = callable.call();
         } catch (Exception e) {
-            e.printStackTrace();
+            log.warn("Execution of '{}' failed", name, e);
         }
 
         final long duration = TimeUnit.NANOSECONDS.toMillis(System.nanoTime() - start);
-        Environment.getLogger().debug(String.format("Timed action (%s) took %sms", name, duration));
+        log.debug("Timed action ({}) took {}ms", name, duration);
         return result;
     }
 

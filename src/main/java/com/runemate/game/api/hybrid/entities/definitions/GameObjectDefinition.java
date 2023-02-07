@@ -7,6 +7,7 @@ import com.runemate.game.api.hybrid.cache.loaders.*;
 import com.runemate.game.api.hybrid.cache.materials.*;
 import com.runemate.game.api.hybrid.entities.attributes.*;
 import com.runemate.game.api.hybrid.entities.details.*;
+import com.runemate.game.api.hybrid.local.*;
 import com.runemate.game.internal.exception.*;
 import com.runemate.game.cache.*;
 import java.awt.*;
@@ -14,15 +15,13 @@ import java.util.List;
 import java.util.*;
 import java.util.concurrent.*;
 import java.util.function.*;
-import javax.annotation.*;
+import lombok.*;
+import org.jetbrains.annotations.*;
 
 /**
  * The definition of an in-game object
  */
 public abstract class GameObjectDefinition implements Onymous, Identifiable {
-
-    private static final Cache<Integer, GameObjectDefinition> RS3_CACHE =
-        CacheBuilder.newBuilder().maximumSize(10000).expireAfterAccess(1, TimeUnit.MINUTES).build();
     private static final Cache<Integer, GameObjectDefinition> OSRS_CACHE =
         CacheBuilder.newBuilder().maximumSize(10000).expireAfterAccess(1, TimeUnit.MINUTES).build();
     private static final ObjectDefinitionLoader osrsDefLoader = new ObjectDefinitionLoader(2);
@@ -30,7 +29,7 @@ public abstract class GameObjectDefinition implements Onymous, Identifiable {
     /**
      * Gets a list of definitions within the range of [first, last]
      */
-    @Nonnull
+    @NonNull
     public static List<GameObjectDefinition> get(final int first, final int last) {
         return get(first, last, null);
     }
@@ -38,7 +37,7 @@ public abstract class GameObjectDefinition implements Onymous, Identifiable {
     /**
      * Gets a list of definitions within the range of [first, last] that are accepted by the filter
      */
-    @Nonnull
+    @NonNull
     public static List<GameObjectDefinition> get(final int first, final int last, final Predicate<GameObjectDefinition> filter) {
         ArrayList<GameObjectDefinition> definitions = new ArrayList<>(last - first + 1);
         for (int id = first; id <= last; ++id) {
@@ -92,7 +91,7 @@ public abstract class GameObjectDefinition implements Onymous, Identifiable {
     /**
      * Loads all definitions
      */
-    @Nonnull
+    @NonNull
     public static List<GameObjectDefinition> loadAll() {
         return loadAll(null);
     }
@@ -100,7 +99,7 @@ public abstract class GameObjectDefinition implements Onymous, Identifiable {
     /**
      * Loads all definitions that are accepted by the filter
      */
-    @Nonnull
+    @NonNull
     public static List<GameObjectDefinition> loadAll(final Predicate<GameObjectDefinition> filter) {
         int quantity = osrsDefLoader.getFiles(JS5CacheController.getLargestJS5CacheController(), 6).length;
         ArrayList<GameObjectDefinition> definitions = new ArrayList<>(quantity);
@@ -131,30 +130,30 @@ public abstract class GameObjectDefinition implements Onymous, Identifiable {
      *
      * @return a non-null Collection of all possible transformations.
      */
-    @Nonnull
+    @NonNull
     public abstract Collection<GameObjectDefinition> getTransformations();
 
-    @Nonnull
+    @NonNull
     @Override
     public abstract String getName();
 
     /**
      * Gets the powers that can be performed on the object
      */
-    @Nonnull
+    @NonNull
     public abstract List<String> getActions();
 
     /**
      * Gets a list of all possible animations that can be performed by this object
      */
-    @Nonnull
+    @NonNull
     public abstract List<Integer> getAnimationIds();
 
     /**
      * Gets a list of integers that are used to represent this entities appearance.
      * Internally these are used to generate a GameObject's Model.
      */
-    @Nonnull
+    @NonNull
     public abstract List<Integer> getAppearance();
 
     /**
@@ -245,6 +244,19 @@ public abstract class GameObjectDefinition implements Onymous, Identifiable {
     public abstract boolean isModelMirrorable();
 
     public abstract boolean isInteractable();
+
+    /**
+     * The {@link Varp} responsible for controlling the state (GameObjectDefinition) of the GameObject, if present.
+     */
+    @Nullable
+    public abstract Varp getStateVarp();
+
+
+    /**
+     * The {@link Varbit} responsible for controlling the state (GameObjectDefinition) of the GameObject, if present.
+     */
+    @Nullable
+    public abstract Varbit getStateVarbit();
 
     //public abstract int getInset();
 }

@@ -10,10 +10,12 @@ import com.runemate.game.api.osrs.region.*;
 import java.util.*;
 import java.util.function.*;
 import java.util.regex.*;
+import lombok.extern.log4j.*;
 
 /**
  * For retrieval, sorting, and analysis of Npcs
  */
+@Log4j2
 public final class Npcs {
     private Npcs() {
     }
@@ -64,12 +66,8 @@ public final class Npcs {
         return OSRSNpcs.getLoaded(filter);
     }
 
-    public static LocatableEntityQueryResults<Npc> getLoadedOn(
-        final Coordinate position,
-        final Predicate<? super Npc> filter
-    ) {
-        return getLoaded(filter != null ? getPositionPredicate(position).and(filter) :
-            getPositionPredicate(position));
+    public static LocatableEntityQueryResults<Npc> getLoadedOn(final Coordinate position, final Predicate<? super Npc> filter) {
+        return getLoaded(filter != null ? getPositionPredicate(position).and(filter) : getPositionPredicate(position));
     }
 
     public static LocatableEntityQueryResults<Npc> getLoadedOn(final Coordinate position) {
@@ -80,25 +78,15 @@ public final class Npcs {
         return getLoadedWithin(area, (Predicate<? super Npc>) null);
     }
 
-    public static LocatableEntityQueryResults<Npc> getLoadedWithin(
-        final Area area,
-        final Predicate<? super Npc> filter
-    ) {
-        return getLoaded(
-            filter != null ? getAreaPredicate(area).and(filter) : getAreaPredicate(area));
+    public static LocatableEntityQueryResults<Npc> getLoadedWithin(final Area area, final Predicate<? super Npc> filter) {
+        return getLoaded(filter != null ? getAreaPredicate(area).and(filter) : getAreaPredicate(area));
     }
 
-    public static LocatableEntityQueryResults<Npc> getLoadedWithin(
-        final Area area,
-        final int... ids
-    ) {
+    public static LocatableEntityQueryResults<Npc> getLoadedWithin(final Area area, final int... ids) {
         return getLoaded(getIdPredicate(ids).and(getAreaPredicate(area)));
     }
 
-    public static LocatableEntityQueryResults<Npc> getLoadedWithin(
-        final Area area,
-        final String... names
-    ) {
+    public static LocatableEntityQueryResults<Npc> getLoadedWithin(final Area area, final String... names) {
         return getLoaded(getNamePredicate(names).and(getAreaPredicate(area)));
     }
 
@@ -108,8 +96,7 @@ public final class Npcs {
     public static Npc getAt(final long uid) {
         int index = (int) uid;
         if (index != uid) {
-            System.err.println(
-                "[ERROR] We lost information converting the npc uid " + uid + " to " + index + ".");
+            log.warn("Information was lost converting the npc uid {} to {}", uid, index);
         }
         return OSRSNpcs.getByIndex(index);
     }

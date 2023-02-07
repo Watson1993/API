@@ -3,7 +3,9 @@ package com.runemate.bot.test;
 import com.runemate.game.api.hybrid.cache.elements.*;
 import com.runemate.game.api.hybrid.local.*;
 import java.util.*;
+import lombok.extern.log4j.*;
 
+@Log4j2
 public class QuestDumper {
 
     private static final Comparator<QuestDefinition> comparator = Comparator.comparing(QuestDefinition::getType)
@@ -13,7 +15,7 @@ public class QuestDumper {
     public static void main(final String... arguments) {
         var defs = QuestDefinitions.loadAll();
         defs.sort(comparator);
-        System.out.println(defs.size());
+        log.info(defs.size());
         for (QuestDefinition def : defs) {
 
             final var key = def.getDisplayName()
@@ -46,7 +48,7 @@ public class QuestDumper {
 
             joiner.add(Objects.requireNonNullElseGet(varp, () -> Objects.requireNonNullElse(varbit, "MISSING")));
 
-            System.out.println(joiner);
+            log.info(joiner);
         }
     }
 }

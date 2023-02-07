@@ -10,8 +10,11 @@ import java.nio.*;
 import java.util.*;
 import java.util.concurrent.atomic.*;
 import java.util.zip.*;
+import lombok.extern.log4j.*;
 
+@Log4j2
 public class ReferenceTable {
+
     private final Js5IndexFile file;
     private final AtomicBoolean initialized;
     private int version;
@@ -179,8 +182,7 @@ public class ReferenceTable {
                     fileIndices[groupIndex] = new int[count];
 
                     for (int index = 0; index < count; index++) {
-                        avar =
-                            fileIndices[groupIndex][index] = offset += buffer.readUnsignedSmart();
+                        avar = fileIndices[groupIndex][index] = offset += buffer.readUnsignedSmart();
                         if (avar > maxIndex) {
                             maxIndex = avar;
                         }
@@ -203,8 +205,7 @@ public class ReferenceTable {
                     int maxIndex = -1;
                     fileIndices[groupIndex] = new int[count];
                     for (int child = 0; child < count; child++) {
-                        avar =
-                            fileIndices[groupIndex][child] = offset += buffer.readUnsignedShort();
+                        avar = fileIndices[groupIndex][child] = offset += buffer.readUnsignedShort();
                         if (avar > maxIndex) {
                             maxIndex = avar;
                         }
@@ -239,13 +240,11 @@ public class ReferenceTable {
                         }
                         fileNameHashes[groupIndex][child] = buffer.readInt();
                     }
-                    filesNameTables[groupIndex] =
-                        new HashedNameLookupTable(fileNameHashes[groupIndex]);
+                    filesNameTables[groupIndex] = new HashedNameLookupTable(fileNameHashes[groupIndex]);
                 }
             }
         } catch (IOException e) {
-            System.out.println("Unable to decode reference table.");
-            e.printStackTrace();
+            log.info("Unable to decode reference table.", e);
         }
     }
 
@@ -271,7 +270,6 @@ public class ReferenceTable {
             return false;
         }
         if (data.length < 2 || data.length != query.getSize()) {
-            //System.out.println("Incorrect query size for " + this.file.archiveIndex() + " " + group + ". Expected " + query.getSize() + " but actual is " + data.length);
             return false;
         }
         CRC32 crc32 = new CRC32();
@@ -306,7 +304,6 @@ public class ReferenceTable {
             return null;
         }
         if (data.length < 2 || data.length != query.getSize()) {
-            //System.out.println("Incorrect query size for " + this.file.archiveIndex() + " " + group + ". Expected " + query.getSize() + " but actual is " + data.length);
             return null;
         }
         CRC32 crc32 = new CRC32();
@@ -319,9 +316,7 @@ public class ReferenceTable {
             return null;
         }
         Map<Integer, byte[]> groups = new HashMap<>();
-        new ArchiveGroupDecoder(fileCounts[group], fileIndices[group]).decode(groups, data,
-            xtea_keys
-        );
+        new ArchiveGroupDecoder(fileCounts[group], fileIndices[group]).decode(groups, data, xtea_keys);
         return groups;
     }
 
@@ -340,7 +335,7 @@ public class ReferenceTable {
             return null;
         }
         if (data.length < 2 || data.length != query.getSize()) {
-            //System.out.println("Incorrect query size for " + this.file.archiveIndex() + " " + group + ". Expected " + query.getSize() + " but actual is " + data.length);
+            //log.info("Incorrect query size for " + this.file.archiveIndex() + " " + group + ". Expected " + query.getSize() + " but actual is " + data.length);
             return null;
         }
         CRC32 crc32 = new CRC32();
@@ -356,9 +351,7 @@ public class ReferenceTable {
             throw new EmptyLandscapeException();
         }
         Map<Integer, byte[]> groups = new HashMap<>();
-        new ArchiveGroupDecoder(fileCounts[group], fileIndices[group]).decode(groups, data,
-            xtea_keys
-        );
+        new ArchiveGroupDecoder(fileCounts[group], fileIndices[group]).decode(groups, data, xtea_keys);
         return groups;
     }
 

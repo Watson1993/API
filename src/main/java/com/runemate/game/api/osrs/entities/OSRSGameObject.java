@@ -10,8 +10,11 @@ import com.runemate.game.api.hybrid.region.*;
 import com.runemate.game.api.osrs.region.*;
 import java.util.*;
 import javax.annotation.*;
+import lombok.extern.log4j.*;
 
+@Log4j2
 public final class OSRSGameObject extends OSRSEntity implements GameObject {
+
     private final String resolvedClassName;
     private final Coordinate position;
     private int id;
@@ -66,11 +69,9 @@ public final class OSRSGameObject extends OSRSEntity implements GameObject {
         }
         if (!modelLoaded) {
             modelLoaded = true;
-            CacheObjectDefinition.Extended definition =
-                (CacheObjectDefinition.Extended) getDefinition();
+            CacheObjectDefinition.Extended definition = (CacheObjectDefinition.Extended) getDefinition();
             if (definition != null) {
-                final CacheObjectDefinition.Extended local_state =
-                    (CacheObjectDefinition.Extended) definition.getLocalState();
+                final CacheObjectDefinition.Extended local_state = (CacheObjectDefinition.Extended) definition.getLocalState();
                 if (local_state != null) {
                     definition = local_state;
                 }
@@ -82,7 +83,7 @@ public final class OSRSGameObject extends OSRSEntity implements GameObject {
                         int specializedType = getSpecializedTypeIndicator();
                         int[] modelTypes = definition.getModelTypes();
                         if (modelTypes == null) {
-                            if(specializedType == 10 || specializedType == 11){
+                            if (specializedType == 10 || specializedType == 11) {
                                 for (int modelID : appearance) {
                                     components.add(CacheModel.load(modelID));
                                 }
@@ -109,20 +110,13 @@ public final class OSRSGameObject extends OSRSEntity implements GameObject {
                         components.removeIf(Objects::isNull);
 
                         if (!components.isEmpty()) {
-                            int heightOffset =
-                                OpenGameObject.dynamicHeight(resolvedClassName, uid);
+                            int heightOffset = OpenGameObject.dynamicHeight(resolvedClassName, uid);
                             if (heightOffset == -1) {
                                 heightOffset = 0;
                             }
-                            CompositeCacheModel model =
-                                new CompositeCacheModel(this, /*heightOffset*/0,
-                                    components
-                                );
-                            model.setScale(definition.getModelXScale(), definition.getModelYScale(),
-                                definition.getModelZScale()
-                            );
-                            model.setTranslation(
-                                definition.getModelXTranslation(),
+                            CompositeCacheModel model = new CompositeCacheModel(this, /*heightOffset*/0, components);
+                            model.setScale(definition.getModelXScale(), definition.getModelYScale(), definition.getModelZScale());
+                            model.setTranslation(definition.getModelXTranslation(),
                                 definition.getModelYTranslation(),
                                 definition.getModelZTranslation()
                             );
@@ -171,8 +165,7 @@ public final class OSRSGameObject extends OSRSEntity implements GameObject {
                     type = Type.WALL_DECORATION;
                     break;
                 default:
-                    System.err.println(
-                        "[OSRS GameObject] Unknown object type \"" + resolvedClassName + "\"");
+                    log.warn("Unknown object type {}", resolvedClassName);
                     type = Type.UNKNOWN;
                     break;
             }
@@ -242,11 +235,7 @@ public final class OSRSGameObject extends OSRSEntity implements GameObject {
                 yInset = (new int[]{-1, -1, 1, 1}[orientation] * inset);*/
             }
             final Coordinate.HighPrecision hp = regionBase.getHighPrecisionPosition();
-            return new Coordinate.HighPrecision(
-                hp.getX() + hpRegionX + xInset,
-                hp.getY() + hpRegionY + yInset,
-                position.getPlane()
-            );
+            return new Coordinate.HighPrecision(hp.getX() + hpRegionX + xInset, hp.getY() + hpRegionY + yInset, position.getPlane());
         }
         int x = position.getX() << 7;
         int y = position.getY() << 7;
@@ -273,7 +262,7 @@ public final class OSRSGameObject extends OSRSEntity implements GameObject {
                 byte specializedTypeIndicator = getSpecializedTypeIndicator();
                 //only types 10 and 11 appear to be having larger areas? type 4 does in basement of wizards tower on 2 objects but they're not within the area it seems....
                 if (specializedTypeIndicator != 10 && specializedTypeIndicator != 11) {
-                    System.out.println("OSRS GameObject of type " + specializedTypeIndicator + " named " + def.getName() + " (" + getId() + ") has a width of " + width + " and height of " + height);
+                    log.info("OSRS GameObject of type " + specializedTypeIndicator + " named " + def.getName() + " (" + getId() + ") has a width of " + width + " and height of " + height);
                 }
             }*/
             if (width != height) {
@@ -311,8 +300,7 @@ public final class OSRSGameObject extends OSRSEntity implements GameObject {
         }
         final Coordinate position = getPosition();
         return (name != null ? name : "#" + getId()) + " [" + (
-            position != null ?
-                position.getX() + ", " + position.getY() + ", " + position.getPlane() : ""
+            position != null ? position.getX() + ", " + position.getY() + ", " + position.getPlane() : ""
         ) + ']';
     }
 
@@ -328,8 +316,7 @@ public final class OSRSGameObject extends OSRSEntity implements GameObject {
             orientationInset = 256;
         }
 
-        return direction != null ? direction.getHighPrecisionOrientation(false) + orientationInset :
-            0;
+        return direction != null ? direction.getHighPrecisionOrientation(false) + orientationInset : 0;
     }
 
     @Override

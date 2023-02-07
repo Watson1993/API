@@ -18,7 +18,9 @@ import java.util.concurrent.*;
 import java.util.function.*;
 import java.util.stream.*;
 import lombok.*;
+import lombok.extern.log4j.*;
 
+@Log4j2
 public final class Inventories {
     public static final Set<Long> UNDOCUMENTED_INVENTORIES =
         Collections.newSetFromMap(new ConcurrentHashMap<>());
@@ -77,15 +79,13 @@ public final class Inventories {
             final Map<Long, List<Pair<Integer, Integer>>> results = OpenInventory.lookup();
             results.forEach((inventoryId, inventoryContents) -> {
                 final Documented location = Documented.resolve(false, inventoryId);
-                final String locationString =
-                    (location == null ? "UNMAPPED" : location.name()) + "{" + "uid=" + inventoryId +
-                        '}';
+                final String locationString = (location == null ? "UNMAPPED" : location.name()) + "{" + "uid=" + inventoryId + '}';
                 final List<SpriteItem> items = from(location, inventoryContents);
                 res.put(locationString, items);
             });
             return res;
         } catch (RemoteException e) {
-            e.printStackTrace();
+            log.warn("Failed to lookup all inventories", e);
             return null;
         }
     }
@@ -134,11 +134,7 @@ public final class Inventories {
                     if (position != null) {
                         Actor target = avatar.getTarget();
                         Actor targeted = Npcs.newQuery().targeting(avatar).results().nearest();
-                        String string =
-                            "[OSRS] An undocumented inventory was uncovered (id=" + uid + ")";
-                        if (Environment.isVerbose()) {
-                            Environment.getLogger().fine(string);
-                        }
+                        log.trace("An undocumented inventory was uncovered: {}", uid);
                         final String descpription =
                             "Bot: " + Environment.getBot().getMetaData().getName()
                                 + ", User: " + Environment.getForumName()
@@ -157,7 +153,7 @@ public final class Inventories {
                             }).results().nearest() + "], Contents: " +
                                 Arrays.toString(items.toArray());
 
-                        ClientAlarms.onClientError(string, descpription);
+                        ClientAlarms.onClientError("An undocumented inventory was uncovered: " + uid, descpription);
                         UNDOCUMENTED_INVENTORIES.add(uid);
                     }
                 }

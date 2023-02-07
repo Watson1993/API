@@ -37,10 +37,6 @@ public abstract class GameEventHandler implements Runnable, GameEvents.GameEvent
     public void onStart() {
     }
 
-    protected BotLogger getLogger() {
-        return Environment.getBot().getLogger();
-    }
-
     @Override
     public String toString() {
         return getAPIEventInstance().getName() + " (priority=" + priority + ')';

@@ -8,7 +8,9 @@ import com.runemate.game.api.hybrid.region.*;
 import com.runemate.game.api.osrs.local.hud.*;
 import com.runemate.game.api.osrs.local.hud.interfaces.*;
 import com.runemate.game.api.script.*;
+import lombok.extern.log4j.*;
 
+@Log4j2
 public final class OSRSRunescape {
     private static final int LOGOUT_WIDGET = 182;
 
@@ -46,6 +48,7 @@ public final class OSRSRunescape {
         if (!isLoggedIn()) {
             return true;
         }
+        log.info("Logging out");
         if (ControlPanelTab.LOGOUT.open()) {
             InterfaceComponent button =
                 Interfaces.newQuery().containers(LOGOUT_WIDGET).types(InterfaceComponent.Type.LABEL)

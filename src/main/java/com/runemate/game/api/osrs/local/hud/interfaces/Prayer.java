@@ -7,7 +7,9 @@ import com.runemate.game.api.script.*;
 import java.util.*;
 import java.util.regex.*;
 import java.util.stream.*;
+import lombok.extern.log4j.*;
 
+@Log4j2
 public enum Prayer {
     THICK_SKIN(115, 0),
     BURST_OF_STRENGTH(116, 1),
@@ -77,8 +79,7 @@ public enum Prayer {
     }
 
     public static List<Prayer> getSelectedQuickPrayers() {
-        return Arrays.stream(values()).filter(Prayer::isSelectedAsQuickPrayer)
-            .collect(Collectors.toList());
+        return Arrays.stream(values()).filter(Prayer::isSelectedAsQuickPrayer).collect(Collectors.toList());
     }
 
     public static boolean isQuickPraying() {
@@ -86,6 +87,7 @@ public enum Prayer {
     }
 
     public static boolean toggleQuickPrayers() {
+        log.info("Toggling quick-prayers");
         InterfaceComponent toggleComponent = getQuickPrayerToggle();
         if (toggleComponent != null) {
             boolean activated = isQuickPraying();
@@ -97,13 +99,20 @@ public enum Prayer {
     }
 
     private static InterfaceComponent getQuickPrayerToggle() {
-        return Interfaces.newQuery().containers(QUICK_PRAYER_BUTTON_CONTAINER)
-            .types(InterfaceComponent.Type.CONTAINER).actions(TOGGLE_ACTION).results().first();
+        return Interfaces.newQuery()
+            .containers(QUICK_PRAYER_BUTTON_CONTAINER)
+            .types(InterfaceComponent.Type.CONTAINER)
+            .actions(TOGGLE_ACTION)
+            .results()
+            .first();
     }
 
     private static boolean openQuickPrayerSetup() {
+        log.info("Opening quick-prayer configuration");
         final InterfaceComponent mmButton = getQuickPrayerToggle();
-        return isQuickPrayerSetupOpen() || mmButton != null && mmButton.interact("Setup")
+        return isQuickPrayerSetupOpen()
+            || mmButton != null
+            && mmButton.interact("Setup")
             && Execution.delayUntil(Prayer::isQuickPrayerSetupOpen, 1200, 1800);
     }
 
@@ -118,26 +127,31 @@ public enum Prayer {
     }
 
     public static boolean setQuickPrayers(final Collection<Prayer> prayers) {
+        log.info("Adding {} to quick-prayers", prayers);
         if (openQuickPrayerSetup()) {
             for (final Prayer prayer : values()) {
-                if (prayer.isSelectedAsQuickPrayer() != prayers.contains(prayer)
-                    && toggleQuickPrayerSelected(prayer)) {
+                if (prayer.isSelectedAsQuickPrayer() != prayers.contains(prayer) && toggleQuickPrayerSelected(prayer)) {
                     break;
                 }
             }
         }
-        return Arrays.stream(Prayer.values())
-            .allMatch(p -> p.isSelectedAsQuickPrayer() == prayers.contains(p))
+        return Arrays.stream(Prayer.values()).allMatch(p -> p.isSelectedAsQuickPrayer() == prayers.contains(p))
             && confirmQuickPrayerSelection();
     }
 
     private static boolean toggleQuickPrayerSelected(final Prayer prayer) {
         final boolean selected = prayer.isSelectedAsQuickPrayer();
-        final InterfaceComponent ic =
-            Interfaces.newQuery().containers(77).types(InterfaceComponent.Type.SPRITE)
-                .names(prayer.toString()).actions("Toggle").results().first();
-        return ic != null && ic.isVisible() && ic.interact("Toggle") && Execution.delayUntil(
-            () -> prayer.isSelectedAsQuickPrayer() != selected, 1200, 1800);
+        final InterfaceComponent ic = Interfaces.newQuery()
+            .containers(77)
+            .types(InterfaceComponent.Type.SPRITE)
+            .names(prayer.toString())
+            .actions("Toggle")
+            .results()
+            .first();
+        return ic != null
+            && ic.isVisible()
+            && ic.interact("Toggle")
+            && Execution.delayUntil(() -> prayer.isSelectedAsQuickPrayer() != selected, 1200, 1800);
     }
 
     /**
@@ -152,15 +166,16 @@ public enum Prayer {
     }
 
     private static InterfaceComponent getQuickPrayerConfirmButton() {
-        return Interfaces.newQuery().containers(77).types(InterfaceComponent.Type.SPRITE)
-            .actions("Done").results().first();
+        return Interfaces.newQuery().containers(77).types(InterfaceComponent.Type.SPRITE).actions("Done").results().first();
     }
 
     public static boolean confirmQuickPrayerSelection() {
-        final InterfaceComponent ic =
-            Interfaces.newQuery().containers(77).types(InterfaceComponent.Type.SPRITE)
-                .actions("Done").results().first();
-        return !isQuickPrayerSetupOpen() || ic != null && ic.isVisible() && ic.interact("Done")
+        log.info("Confirming quick-prayer configuration");
+        final var ic = Interfaces.newQuery().containers(77).types(InterfaceComponent.Type.SPRITE).actions("Done").results().first();
+        return !isQuickPrayerSetupOpen()
+            || ic != null
+            && ic.isVisible()
+            && ic.interact("Done")
             && Execution.delayWhile(Prayer::isQuickPrayerSetupOpen, 1200, 1800);
     }
 
@@ -203,54 +218,40 @@ public enum Prayer {
                 break;
             case 24:
                 Varbit rigourVarbit = Varbits.load(5451);
-                if ((
-                    unidentifiedVarbitValue == 0 && (
-                        rigourVarbit == null
-                            || rigourVarbit.getValue() == 0
-                    )
-                ) || !worldOverview.isMembersOnly()
+                if ((unidentifiedVarbitValue == 0 && (rigourVarbit == null || rigourVarbit.getValue() == 0))
+                    || !worldOverview.isMembersOnly()
                     || Skill.DEFENCE.getBaseLevel() < 70) {
                     return false;
                 }
                 break;
             case 25:
-                if ((
-                    unidentifiedVarbitValue == 0 && (
-                        kingsRansomVarbit == null
-                            || kingsRansomVarbit.getValue() < 8
-                    )
-                ) || !worldOverview.isMembersOnly()
+                if ((unidentifiedVarbitValue == 0 && (kingsRansomVarbit == null || kingsRansomVarbit.getValue() < 8))
+                    || !worldOverview.isMembersOnly()
                     || Skill.DEFENCE.getBaseLevel() < 65) {
                     return false;
                 }
                 break;
             case 26:
-                if ((
-                    unidentifiedVarbitValue == 0 && (
-                        kingsRansomVarbit == null
-                            || kingsRansomVarbit.getValue() < 8
-                    )
-                ) || !worldOverview.isMembersOnly()
+                if ((unidentifiedVarbitValue == 0 && (kingsRansomVarbit == null || kingsRansomVarbit.getValue() < 8))
+                    || !worldOverview.isMembersOnly()
                     || Skill.DEFENCE.getBaseLevel() < 70) {
                     return false;
                 }
                 break;
             case 27:
                 Varbit auguryVarbit = Varbits.load(5452);
-                if ((
-                    unidentifiedVarbitValue == 0 && (
-                        auguryVarbit == null
-                            || auguryVarbit.getValue() == 0
-                    )
-                ) || !worldOverview.isMembersOnly()
+                if ((unidentifiedVarbitValue == 0 && (auguryVarbit == null || auguryVarbit.getValue() == 0))
+                    || !worldOverview.isMembersOnly()
                     || Skill.DEFENCE.getBaseLevel() < 70) {
                     return false;
                 }
                 break;
             case 28:
                 Varbit preserveVarbit = Varbits.load(5453);
-                if (unidentifiedVarbitValue == 1 || preserveVarbit == null
-                    || preserveVarbit.getValue() == 0 || !worldOverview.isMembersOnly()) {
+                if (unidentifiedVarbitValue == 1
+                    || preserveVarbit == null
+                    || preserveVarbit.getValue() == 0
+                    || !worldOverview.isMembersOnly()) {
                     return false;
                 }
                 break;
@@ -261,10 +262,12 @@ public enum Prayer {
     }
 
     public boolean activate() {
+        log.info("Activating {}", this);
         return isActivated() || toggle();
     }
 
     public boolean deactivate() {
+        log.info("Deactivating {}", this);
         return !isActivated() || toggle();
     }
 

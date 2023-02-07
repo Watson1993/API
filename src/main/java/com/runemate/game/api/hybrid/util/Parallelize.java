@@ -6,8 +6,10 @@ import java.util.*;
 import java.util.concurrent.*;
 import java.util.function.*;
 import java.util.stream.*;
+import lombok.extern.log4j.*;
 import org.jetbrains.annotations.*;
 
+@Log4j2
 public class Parallelize {
 
     public static final int MAX_PARALLELISM = 16;
@@ -82,11 +84,9 @@ public class Parallelize {
             return null;
         }
         try {
-            return getForkJoinPool(bot)
-                .submit(() -> func.apply(collection.parallelStream()))
-                .get();
+            return getForkJoinPool(bot).submit(() -> func.apply(collection.parallelStream())).get();
         } catch (InterruptedException | ExecutionException | CancellationException e) {
-            Environment.getLogger().debug("Parallel collect task were cancelled");
+            log.debug("Parallel execute tasks were cancelled");
             return null;
         }
     }

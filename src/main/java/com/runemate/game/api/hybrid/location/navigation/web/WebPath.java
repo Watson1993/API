@@ -1,5 +1,6 @@
 package com.runemate.game.api.hybrid.location.navigation.web;
 
+import com.beust.jcommander.*;
 import com.google.common.math.*;
 import com.runemate.game.api.hybrid.*;
 import com.runemate.game.api.hybrid.entities.*;
@@ -22,12 +23,15 @@ import com.runemate.game.api.hybrid.util.calculations.*;
 import com.runemate.game.api.hybrid.util.collections.*;
 import java.util.*;
 import java.util.function.*;
+import java.util.stream.*;
 import javax.annotation.*;
 import lombok.*;
+import lombok.extern.log4j.*;
 
 /**
  * A path that is generated from a Web instance.
  */
+@Log4j2
 public class WebPath extends Path {
     private final List<WebVertex> steps;
     private final double traversalCost;
@@ -122,24 +126,18 @@ public class WebPath extends Path {
                         if (next instanceof ObjectVertex) {
                             lastSuccess++;
                         }
-                        Environment.getLogger().debug(
-                            "[WebPath] Incremented the last successful step index cache to " +
-                                lastSuccess + ". ");
+                        log.debug("Incremented the last successful step index cache to {}", lastSuccess);
                         scanIndex = lastSuccess;
                     } else {
-                        throw new IllegalStateException(
-                            "[WebPath] The vertex for the most recently taken step isn't in the vertex list!");
+                        throw new IllegalStateException("The vertex for the most recently taken step isn't in the vertex list!");
                     }
                 }
             } else {
                 if (scanIndex != 0) {
-                    Environment.getLogger().debug(
-                        "[WebPath] getNext() returned null after analyzing " + scanIndex +
-                            " steps, resetting.");
+                    log.debug("getNext() returned null after analyzing {} steps, resetting.", scanIndex);
                     reset();
                 } else {
-                    Environment.getLogger()
-                        .debug("[WebPath] getNext() returned null, construct a new path.");
+                    log.debug("getNext() returned null, construct a new path.");
                 }
                 return false;
             }
@@ -226,7 +224,7 @@ public class WebPath extends Path {
         cache.put(WebVertex.PREFERS_VIEWPORT, preferViewportTraversal);
 
         int scanned = 0;
-        //System.out.println("Last successful step: " + (scanIndex != -1 ? steps.get(scanIndex) : "-1"));
+        //log.info("Last successful step: " + (scanIndex != -1 ? steps.get(scanIndex) : "-1"));
         for (int i = scanIndex; i < steps.size(); i++) {
             final WebVertex current = steps.get(i);
             final Locatable previous = i > 0 ? steps.get(i - 1) : null;
@@ -234,16 +232,14 @@ public class WebPath extends Path {
             cache.put(WebVertex.INDEX_IN_STEPS, i);
             final Pair<WebVertex, VertexSearchAction> step = current.getStep(cache);
             if (step == null) {
-                System.err.println("ERROR: Failed to get the potential step of " +
-                    current.getClass().getSimpleName());
+                log.warn("Failed to get the potential step of " + current.getClass().getSimpleName());
                 return null;
             }
             final WebVertex suggested = step.getLeft();
             if (suggested != null) {
                 if (suggested instanceof TeleportVertex) {
                     if (teleport != null) {
-                        throw new MalformedWebPathException(
-                            "The WebPath in usage contains more than one teleport vertex.");
+                        throw new MalformedWebPathException("The WebPath in usage contains more than one teleport vertex.");
                     }
                     teleport = (TeleportVertex) suggested;
                 } else {
@@ -259,12 +255,13 @@ public class WebPath extends Path {
             recommended = teleport;
         }
         current = recommended;
-        Environment.getLogger().fine(
-            "[Web] Next step is " + current + " at distance " +
-                CommonMath.round(Distance.between(avatar, current), 2) +
-                " having scanned " + scanned + " vertices.");
-        Parallelize.collect(steps, FilterableVertex.class::isInstance)
-            .forEach(v -> ((FilterableVertex) v).invalidateCache());
+        log.debug(
+            "Next step is {} at distance {} having scanned {} vertices.",
+            current,
+            CommonMath.round(Distance.between(avatar, current), 2),
+            scanned
+        );
+        Parallelize.collect(steps, FilterableVertex.class::isInstance).forEach(v -> ((FilterableVertex<?>) v).invalidateCache());
         return recommended;
     }
 
@@ -278,30 +275,17 @@ public class WebPath extends Path {
 
     @Override
     public String toString() {
-        StringBuilder string = new StringBuilder(
-            "WebPath[Cost: " +
-                (
-                    DoubleMath.isMathematicalInteger(traversalCost) ? Math.round(traversalCost) :
-                        traversalCost
-                ));
+        final var join = new StringJoiner(", ", "WebPath(", ")");
+        join.add("cost=" + Math.round(traversalCost));
+
         if (!getRequirements().isEmpty()) {
-            string.append(", Requirements: ").append(Arrays.toString(getRequirements().toArray()));
+            join.add("reqs=" + getRequirements());
         }
         if (!getBlockingConditions().isEmpty()) {
-            string.append(", Blocking Condition: ")
-                .append(Arrays.toString(getBlockingConditions().toArray()));
+            join.add("blocking=" + getBlockingConditions());
         }
-        string.append(", Vertices: ");
-        Iterator<WebVertex> iterator = steps.iterator();
-        while (iterator.hasNext()) {
-            WebVertex next = iterator.next();
-            string.append(next);
-            if (iterator.hasNext()) {
-                string.append(" -> ");
-            }
-        }
-        string.append(']');
-        return string.toString();
+        join.add("vertices=" + Strings.join(" -> ", steps.stream().map(Objects::toString).collect(Collectors.toList())));
+        return join.toString();
     }
 
     public enum VertexSearchAction {
@@ -311,10 +295,7 @@ public class WebPath extends Path {
 
     @ToString
     public static class PseudoCoordinateVertex extends CoordinateVertex {
-        public PseudoCoordinateVertex(
-            Coordinate position,
-            Collection<WebRequirement> requirements
-        ) {
+        public PseudoCoordinateVertex(Coordinate position, Collection<WebRequirement> requirements) {
             super(position, requirements);
         }
     }

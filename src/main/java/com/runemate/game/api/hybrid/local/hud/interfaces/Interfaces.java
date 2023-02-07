@@ -387,8 +387,7 @@ public final class Interfaces {
         final Callable<Rectangle> viewableCall,
         final InteractableRectangle viewport
     ) {
-        final double acceptable_visibility =
-            PlayerSense.getAsDouble(PlayerSense.Key.ACCEPTABLE_INTERFACE_VISIBILITY);
+        final double acceptable_visibility = PlayerSense.getAsDouble(PlayerSense.Key.ACCEPTABLE_INTERFACE_VISIBILITY);
         return Execution.delayUntil(() -> {
             Rectangle child;
 
@@ -405,9 +404,7 @@ public final class Interfaces {
                 return false;
             }
             //Delay between scroll ticks, increases as we get closer for rapid "bursts"
-            final double baseDelay =
-                PlayerSense.getAsDouble(PlayerSense.Key.SCROLL_DELAY_NUMERATOR) /
-                    Math.pow(Math.abs(dist), 0.4);
+            final double baseDelay = PlayerSense.getAsDouble(PlayerSense.Key.SCROLL_DELAY_NUMERATOR) / Math.pow(Math.abs(dist), 0.4);
             //Delay after each bursts, gets shorter and smooth the closer we get to similar the player "scanning"
             final double postScrollDelay = Math.pow(Math.abs(dist), 0.4) * Math.sqrt(baseDelay);
             //Random number of scroll ticks each iteration

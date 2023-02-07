@@ -12,8 +12,9 @@ import com.runemate.game.api.osrs.local.hud.interfaces.*;
 import com.runemate.game.api.script.*;
 import com.runemate.game.events.*;
 import lombok.*;
+import lombok.extern.log4j.*;
 
-@CustomLog
+@Log4j2
 public class GenieHandler extends GameEventHandler {
 
     private static final int MAX_FAILURES = 10;
@@ -57,7 +58,7 @@ public class GenieHandler extends GameEventHandler {
         }
         final var selectedItem = Inventory.getSelectedItem();
         if (selectedItem != null) {
-            log.fine("[GenieHandler] Deselecting item: " + selectedItem);
+            log.debug("Deselecting item: " + selectedItem);
             if (selectedItem.click()) {
                 Execution.delayWhile(() -> Inventory.getSelectedItem() != null, 1200, 2400);
             }
@@ -65,7 +66,7 @@ public class GenieHandler extends GameEventHandler {
         }
         final var selectedSpell = Magic.getSelected();
         if (selectedSpell != null) {
-            log.fine("[GenieHandler] Deselecting spell: " + selectedSpell);
+            log.debug("Deselecting spell: " + selectedSpell);
             if (selectedSpell.deactivate()) {
                 Execution.delayWhile(() -> Magic.getSelected() != null, 1200, 2400);
             }
@@ -74,7 +75,7 @@ public class GenieHandler extends GameEventHandler {
 
         final var cont = ChatDialog.getContinue();
         if (cont != null) {
-            log.fine("[GenieHandler] Continuing dialog");
+            log.debug("Continuing dialog");
             if (cont.select()) {
                 Execution.delayWhile(() -> ChatDialog.getContinue() != null, 1200, 2400);
             }
@@ -82,7 +83,7 @@ public class GenieHandler extends GameEventHandler {
         }
 
         if (genie != null && genie.interact("Talk-to")) {
-            log.fine("[GenieHandler] Talking to Genie");
+            log.debug("Talking to Genie");
             if (!Execution.delayUntil(ChatDialog::isOpen, local::isMoving, 1200, 2400)) {
                 failures++;
             }
@@ -91,7 +92,7 @@ public class GenieHandler extends GameEventHandler {
 
         final var confirmComponent = getConfirmationButton();
         if (validateSelection(confirmComponent, skill)) {
-            log.fine("[GenieHandler] Confirming selection");
+            log.debug("Confirming selection");
             if (confirmComponent.click()) {
                 if (Execution.delayWhile(confirmComponent::isVisible, 1200, 2400)) {
                     failures = 0;
@@ -101,7 +102,7 @@ public class GenieHandler extends GameEventHandler {
             }
             return;
         } else if (confirmComponent != null) {
-            log.fine("[GenieHandler] Selecting " + skill);
+            log.debug("Selecting " + skill);
             final var skillComponent = getSelectorForSkill(skill);
             if (skillComponent != null && skillComponent.click()) {
                 if (!Execution.delayUntil(() -> validateSelection(getConfirmationButton(), skill), 1200, 2400)) {
@@ -113,7 +114,7 @@ public class GenieHandler extends GameEventHandler {
 
 
         if (lamp != null) {
-            log.fine("[GenieHandler] Rubbing lamp");
+            log.debug("Rubbing lamp");
             if (lamp.interact("Rub")) {
                 if (!Execution.delayUntil(() -> getConfirmationButton() != null, 1200, 2400)) {
                     failures++;

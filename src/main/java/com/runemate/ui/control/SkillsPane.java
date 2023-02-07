@@ -11,7 +11,9 @@ import javafx.scene.control.*;
 import javafx.scene.layout.*;
 import lombok.*;
 import lombok.experimental.*;
+import lombok.extern.log4j.*;
 
+@Log4j2
 @InternalAPI
 @FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
 public class SkillsPane extends TitledPane {
@@ -40,7 +42,7 @@ public class SkillsPane extends TitledPane {
 
     private void trackSkill(@NonNull SkillsTracker.SkillTracker tracker) {
         Platform.runLater(() -> {
-            ui.bot().getLogger().info("[SkillTracker] Adding tracker for " + tracker.getSkill().name());
+            log.info("Adding tracker for " + tracker.getSkill().name());
             container.getChildren().add(new SkillControl(ui, tracker));
         });
     }

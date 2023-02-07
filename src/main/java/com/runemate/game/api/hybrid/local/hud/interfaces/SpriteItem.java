@@ -19,10 +19,12 @@ import java.util.regex.*;
 import javafx.scene.canvas.*;
 import javax.annotation.*;
 import lombok.*;
+import lombok.extern.log4j.*;
 
 /**
  * An item represented by a Sprite, typically on a InterfaceComponent
  */
+@Log4j2
 public class SpriteItem implements Item, Interactable, Validatable, Renderable {
 
     private final int id, quantity, index;
@@ -345,7 +347,7 @@ public class SpriteItem implements Item, Interactable, Validatable, Renderable {
                 IMAGE_CACHE.put(key, buffered);
                 return buffered;
             } catch (Exception e) {
-                e.printStackTrace();
+                log.warn("Failed to load image for {}", item, e);
             }
             return null;
         }

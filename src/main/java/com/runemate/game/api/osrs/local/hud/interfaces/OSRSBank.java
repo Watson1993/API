@@ -13,7 +13,9 @@ import java.util.*;
 import java.util.regex.*;
 import java.util.stream.*;
 import lombok.*;
+import lombok.extern.log4j.*;
 
+@Log4j2
 public final class OSRSBank {
 
     public static final int DEFAULT_QUANTITY_VARBIT = 6590;
@@ -40,6 +42,7 @@ public final class OSRSBank {
         if (!Bank.isOpen()) {
             return false;
         }
+        log.info("Closing bank");
         if (hotkey && OptionsTab.AllSettings.INTERFACES_CLOSABLE_WITH_ESCAPE.isEnabled()) {
             if (Keyboard.typeKey(KeyEvent.VK_ESCAPE)) {
                 return Execution.delayWhile(Bank::isOpen, 2000, 2500);
@@ -67,6 +70,7 @@ public final class OSRSBank {
         if (item == null || !item.hover()) {
             return false;
         }
+        log.info("Depositing {} {}", amount, item);
         boolean manual = false;
         String action = "Deposit";
         Set<String> actions = Menu.getItems().stream().map(MenuItem::getAction).collect(Collectors.toSet());
@@ -87,9 +91,9 @@ public final class OSRSBank {
             manual = true;
             action += " X";
         } else {
-            Environment.getLogger().warn("[Bank] Action not found in " + actions);
+            log.warn("Action not found in {}", actions);
         }
-        Environment.getLogger().fine("[Bank] Depositing with action: " + action);
+        log.debug("Using action {}", action);
         if (actions.contains(action) && item.interact(action)) {
             if (manual && Execution.delayUntil(InputDialog::isOpen, 1400, 2200)) {
                 return InputDialog.enterAmount(amount) && Execution.delayWhile(item::isValid, 1400, 2200);
@@ -104,22 +108,16 @@ public final class OSRSBank {
         if (item == null) {
             return false;
         }
-//        if (!openTabContaining(item)) {
-//            return false;
-//        }
-        if (!item.hover()) {
-            return false;
-        }
-        boolean manual = false;
-        String action = "Withdraw";
-        int availableQuantity = Bank.getQuantity(item.getId());
-        Set<String> actions = Menu.getItems().stream().map(MenuItem::getAction).collect(Collectors.toSet());
-        if (Objects.equals(Bank.getDefaultQuantity(), Bank.DefaultQuantity.ALL) && quantityToWithdraw == 0) {
-            action += "-" + Bank.DefaultQuantity.ALL.getText();
-        } else {
-            int defaultQuantity = Bank.getExactDefaultQuantity();
-            if (quantityToWithdraw == defaultQuantity) {
-                action += "-" + defaultQuantity;
+        log.info("Withdrawing {} {}", quantityToWithdraw, item);
+        if (item.hover()) {
+            boolean manual = false;
+            String action = "Withdraw";
+            int availableQuantity = Bank.getQuantity(item.getId());
+            Set<String> actions =
+                Menu.getItems().stream().map(MenuItem::getAction).collect(Collectors.toSet());
+            if (Objects.equals(Bank.getDefaultQuantity(), Bank.DefaultQuantity.ALL) &&
+                quantityToWithdraw == 0) {
+                action += "-" + Bank.DefaultQuantity.ALL.getText();
             } else {
                 ItemDefinition def = item.getDefinition();
                 final boolean willFillInventory = def != null && !def.stacks() && !Objects.equals(Bank.getWithdrawMode(),
@@ -136,14 +134,16 @@ public final class OSRSBank {
                     manual = true;
                     action += "-X";
                 } else {
-                    Environment.getLogger().warn("[Bank] Action not found in " + actions);
+                    log.warn("Action not found in {}", actions);
                 }
             }
-        }
-        Environment.getLogger().fine("[Bank] Withdrawing with action: " + action);
-        if (actions.contains(action) && item.interact(action)) {
-            if (manual && Execution.delayUntil(InputDialog::isOpen, 1200, 2400)) {
-                return InputDialog.enterAmount(quantityToWithdraw) && Execution.delayWhile(item::isValid, 1200, 2400);
+            log.debug("Using action {}", action);
+            if (actions.contains(action) && item.interact(action)) {
+                if (manual && Execution.delayUntil(InputDialog::isOpen, 1200, 2400)) {
+                    return InputDialog.enterAmount(quantityToWithdraw) &&
+                        Execution.delayWhile(item::isValid, 1200, 2400);
+                }
+                return Execution.delayWhile(item::isValid, 1200, 2400);
             }
             return Execution.delayWhile(item::isValid, 1200, 2400);
         }
@@ -181,6 +181,7 @@ public final class OSRSBank {
 
     public static boolean depositInventory() {
         if (!Inventory.getItems().isEmpty()) {
+            log.info("Depositing inventory");
             final InterfaceComponent button = Interfaces.newQuery()
                 .containers(BANK_CONTAINER)
                 .types(InterfaceComponent.Type.SPRITE)

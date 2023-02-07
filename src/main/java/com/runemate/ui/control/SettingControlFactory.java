@@ -13,12 +13,14 @@ import javafx.scene.*;
 import javafx.scene.control.*;
 import javafx.util.*;
 import lombok.experimental.*;
+import lombok.extern.log4j.*;
 import org.apache.commons.text.*;
 
 /**
  * Utility class for producing JavaFX controls for settings. This can be useful if the author wants to create
  * their own implementation of the settings UI rather than using the default implementation.
  */
+@Log4j2
 @UtilityClass
 public class SettingControlFactory {
 
@@ -106,7 +108,7 @@ public class SettingControlFactory {
                 cb.getSelectionModel().select(initial);
             }
         } catch (NullPointerException e) {
-            Environment.getLogger().warn("No enum constant named '" + initialText + "' found");
+            log.warn("No enum constant named '" + initialText + "' found");
         }
 
         cb.getSelectionModel().selectedItemProperty().addListener((obs, old, value) -> changeConfiguration(manager, group, setting, cb));
@@ -134,7 +136,6 @@ public class SettingControlFactory {
 
     private void applyNodeDefaults(Node node, SettingsManager manager, SettingDescriptor setting) {
         node.managedProperty().bind(node.visibleProperty());
-        node.setVisible(!setting.setting().hidden());
         node.setDisable(setting.setting().disabled());
         node.setFocusTraversable(true);
         node.disableProperty().bind(manager.lockedProperty());

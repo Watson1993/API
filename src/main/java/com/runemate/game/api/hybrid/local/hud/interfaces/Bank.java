@@ -20,8 +20,10 @@ import java.util.*;
 import java.util.function.*;
 import java.util.regex.*;
 import javax.annotation.*;
+import lombok.extern.log4j.*;
 import lombok.*;
 
+@Log4j2
 public final class Bank {
 
     private Bank() {
@@ -128,11 +130,9 @@ public final class Bank {
 
     public static boolean deposit(final SpriteItem item, final int amount) {
         if (amount < -1) {
-            throw new IllegalArgumentException(
-                amount + " is not a valid value for Bank.deposit's amount argument.");
+            throw new IllegalArgumentException(amount + " is not a valid value for Bank.deposit's amount argument.");
         } else if (amount == Integer.MAX_VALUE) {
-            Environment.getLogger().warn(
-                "Integer.MAX_VALUE was provided as the deposit amount, if you simply want to deposit all pass in 0.");
+            log.warn("Integer.MAX_VALUE was provided as the deposit amount, if you simply want to deposit all pass in 0.");
         }
         return OSRSBank.deposit(item, amount);
     }
@@ -221,11 +221,9 @@ public final class Bank {
      */
     public static boolean withdraw(final SpriteItem item, final int amount) {
         if (amount < -1) {
-            throw new IllegalArgumentException(
-                amount + " is not a valid value for Bank.withdraw's amount argument.");
+            throw new IllegalArgumentException(amount + " is not a valid value for Bank.withdraw's amount argument.");
         } else if (amount == Integer.MAX_VALUE) {
-            Environment.getLogger().warn(
-                "Integer.MAX_VALUE was provided as the withdraw amount, if you want to withdraw all of the item instead pass in 0.");
+            log.warn("Integer.MAX_VALUE was provided as the withdraw amount, if you want to withdraw all of the item instead pass in 0.");
         }
         return OSRSBank.withdraw(item, amount);
     }
@@ -304,7 +302,7 @@ public final class Bank {
 
     @RS3Only
     public static boolean withdrawToBeastOfBurden(final SpriteItem item, final int amount) {
-        return OSRSBank.withdrawToBeastOfBurden(item, amount);
+        return false;
     }
 
     public static boolean isUsingCachedContents() {

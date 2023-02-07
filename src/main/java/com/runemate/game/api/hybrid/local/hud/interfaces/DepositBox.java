@@ -1,6 +1,5 @@
 package com.runemate.game.api.hybrid.local.hud.interfaces;
 
-import com.runemate.game.api.hybrid.*;
 import com.runemate.game.api.hybrid.entities.*;
 import com.runemate.game.api.hybrid.entities.definitions.*;
 import com.runemate.game.api.hybrid.input.*;
@@ -17,7 +16,9 @@ import java.util.*;
 import java.util.function.*;
 import java.util.regex.*;
 import java.util.stream.*;
+import lombok.extern.log4j.*;
 
+@Log4j2
 public final class DepositBox {
     private static final int OSRS_CONTAINER = 192;
 
@@ -105,6 +106,7 @@ public final class DepositBox {
      * @return true if the item is deposited
      */
     public static boolean deposit(final SpriteItem item, final int amount) {
+        log.info("Depositing {} {}", amount, item);
         if (item != null && item.hover()) {
             boolean manual = false;
             String action = "Deposit";
@@ -120,9 +122,9 @@ public final class DepositBox {
                 manual = true;
                 action += "-X";
             } else {
-                Environment.getLogger().warn("[DepositBox] Action not found in " + actions);
+                log.warn("Action not found in " + actions);
             }
-            Environment.getLogger().fine("[DepositBox] Depositing with action: " + action);
+            log.debug("Depositing with action: " + action);
             if (actions.contains(action) && item.interact(action)) {
                 if (manual) {
                     if (Execution.delayUntil(InputDialog::isOpen, 1400, 2200)) {

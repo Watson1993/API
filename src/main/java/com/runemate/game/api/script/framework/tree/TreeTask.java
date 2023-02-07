@@ -2,7 +2,9 @@ package com.runemate.game.api.script.framework.tree;
 
 import com.runemate.game.api.hybrid.*;
 import com.runemate.game.api.script.framework.logger.*;
+import lombok.extern.log4j.*;
 
+@Log4j2
 public abstract class TreeTask {
     /**
      * This constructor is default access so that it cannot be
@@ -33,6 +35,7 @@ public abstract class TreeTask {
     /**
      * @return the logger instance associated with this bot instance.
      */
+    @Deprecated
     public final BotLogger getLogger() {
         return Environment.getLogger();
     }

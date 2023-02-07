@@ -10,7 +10,9 @@ import java.util.*;
 import javafx.geometry.*;
 import javafx.scene.control.*;
 import javafx.scene.layout.*;
+import lombok.extern.log4j.*;
 
+@Log4j2
 public class SettingsGridPane extends GridPane {
 
     private final DefaultUI parent;
@@ -37,6 +39,9 @@ public class SettingsGridPane extends GridPane {
     public void addItems(DefaultUI parent, SettingsManager manager, SettingsDescriptor settings, List<SettingDescriptor> items) {
         for (int row = 0; row < items.size(); row++) {
             final var item = items.get(row);
+            if (item.setting().hidden()) {
+                continue;
+            }
             final var label = new Label(item.title());
 
             //TODO Enum, List etc
@@ -58,7 +63,7 @@ public class SettingsGridPane extends GridPane {
             }
 
             if (control == null) {
-                Environment.getLogger()
+                log
                     .warn("[SettingsManager] Unknown setting type: "
                         + item.type().getTypeName()
                         + " @ "

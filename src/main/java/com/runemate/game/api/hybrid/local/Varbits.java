@@ -11,7 +11,9 @@ import java.util.*;
 import java.util.concurrent.*;
 import java.util.function.*;
 import javax.annotation.*;
+import lombok.extern.log4j.*;
 
+@Log4j2
 public class Varbits {
     private static final VarbitLoader LOADER = new VarbitLoader();
     private static final Cache<Integer, Varbit> CACHE = CacheBuilder.newBuilder().expireAfterAccess(5, TimeUnit.MINUTES).build();
@@ -35,7 +37,7 @@ public class Varbits {
                     return vb;
                 }
             } catch (final IOException ioe) {
-                System.err.println("Unable to load Varbit at " + id + ": \"" + ioe.getMessage() + '"');
+                log.warn("Unable to load Varbit at {}", id, ioe);
             }
         }
         return null;
@@ -60,9 +62,7 @@ public class Varbits {
                             }
                         }
                     } catch (final IOException ioe) {
-                        ioe.printStackTrace();
-                        System.err.println("Unable to load Varbit at " + entry.getKey() + ": \"" +
-                            ioe.getMessage() + '"');
+                        log.warn("Unable to load Varbit at {}", entry.getKey(), ioe);
                     }
                 }
                 return varbits;

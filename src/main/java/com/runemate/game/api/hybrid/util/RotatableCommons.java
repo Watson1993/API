@@ -84,8 +84,6 @@ public final class RotatableCommons {
     }
 
     public static int getYawOffset(int start, int goal) {
-        int modulo = getCorrectModuloOf(((goal - start) + 180), 360) - 180;
-        //Environment.getLogger().fine("[Camera] Start: " + start + ", Goal: " + goal + ", Modulo: " + modulo);
-        return modulo;
+        return getCorrectModuloOf(((goal - start) + 180), 360) - 180;
     }
 }

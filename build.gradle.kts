@@ -12,7 +12,7 @@ plugins {
 }
 
 group = "com.runemate"
-version = "1.9.2"
+version = "1.10.0"
 
 repositories {
     maven("https://gitlab.com/api/v4/projects/10471880/packages/maven")
@@ -31,7 +31,7 @@ val runemate by configurations.creating {
 
 dependencies {
     compileOnly(kotlin("stdlib"))
-    runemate("com.runemate:runemate-client:3.6.7.0:all")
+    runemate("com.runemate:runemate-client:3.7.0.0:all")
     implementation("org.json:json:20211205")
     implementation("org.jblas:jblas:1.2.5")
 
@@ -42,6 +42,10 @@ dependencies {
     compileOnly("org.apache.commons:commons-math3:3.6.1")
     compileOnly("org.apache.commons:commons-text:1.10.0")
     compileOnly("commons-io:commons-io:2.11.0")
+
+    runemate(platform("org.apache.logging.log4j:log4j-bom:2.18.0"))
+    runemate("org.apache.logging.log4j:log4j-api")
+    runemate("org.apache.logging.log4j:log4j-core")
 }
 
 tasks {

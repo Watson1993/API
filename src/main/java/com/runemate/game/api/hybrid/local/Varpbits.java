@@ -8,6 +8,7 @@ import com.runemate.game.cache.file.*;
 import java.io.*;
 import java.util.*;
 import java.util.concurrent.*;
+import lombok.extern.log4j.*;
 
 /**
  * Used to extract a single piece of data from a Varp that has multiple pieces of information packed into it.
@@ -17,10 +18,11 @@ import java.util.concurrent.*;
  *
  * @see Varbits
  */
+@Log4j2
 @Deprecated
 public final class Varpbits {
-    private static final Cache<Integer, Varpbit> CACHE =
-        CacheBuilder.newBuilder().expireAfterAccess(1, TimeUnit.MINUTES).build();
+
+    private static final Cache<Integer, Varpbit> CACHE = CacheBuilder.newBuilder().expireAfterAccess(1, TimeUnit.MINUTES).build();
 
     private static final VarbitLoader LOADER = new VarbitLoader();
 
@@ -39,15 +41,10 @@ public final class Varpbits {
                 try {
                     CacheVarbit parsed = (LOADER).form(14, entry.getKey(), entry.getValue());
                     if (parsed != null) {
-                        varpbits.add(
-                            new Varpbit(entry.getKey(), parsed.typeId, parsed.varIndex, parsed.msb,
-                                parsed.lsb
-                            ));
+                        varpbits.add(new Varpbit(entry.getKey(), parsed.typeId, parsed.varIndex, parsed.msb, parsed.lsb));
                     }
                 } catch (final IOException ioe) {
-                    ioe.printStackTrace();
-                    System.err.println(
-                        "Unable to load Varpbit at " + entry.getKey() + ": \"" + ioe.getMessage() + '"');
+                    log.warn("Unable to load Varpbit at {}", entry.getKey(), ioe);
                 }
             }
             return varpbits;
@@ -65,17 +62,14 @@ public final class Varpbits {
                 return varpbits;
             }
             try {
-                CacheVarbit parsed =
-                    (LOADER).load(JS5CacheController.getLargestJS5CacheController(), 14, index);
+                CacheVarbit parsed = (LOADER).load(JS5CacheController.getLargestJS5CacheController(), 14, index);
                 if (parsed != null) {
-                    Varpbit vb =
-                        new Varpbit(index, parsed.typeId, parsed.varIndex, parsed.msb, parsed.lsb);
+                    Varpbit vb = new Varpbit(index, parsed.typeId, parsed.varIndex, parsed.msb, parsed.lsb);
                     CACHE.put(index, vb);
                     return vb;
                 }
             } catch (final IOException ioe) {
-                System.err.println(
-                    "Unable to load Varpbit at " + index + ": \"" + ioe.getMessage() + '"');
+                log.warn("Unable to load Varpbit at {}", index, ioe);
             }
         }
         return null;

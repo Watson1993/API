@@ -4,7 +4,9 @@ import com.runemate.game.api.hybrid.local.*;
 import com.runemate.game.api.hybrid.local.hud.interfaces.*;
 import com.runemate.game.api.script.*;
 import java.util.*;
+import lombok.extern.log4j.*;
 
+@Log4j2
 public final class OSRSNpcContact {
 
     private final static int CONTAINER_ID = 75;
@@ -23,11 +25,12 @@ public final class OSRSNpcContact {
     }
 
     private static boolean open() {
-        return hasRunes() && Magic.Lunar.NPC_CONTACT.activate() &&
-            Execution.delayUntil(OSRSNpcContact::isOpen, 1200, 1800);
+        log.info("Casting NPC Contact");
+        return hasRunes() && Magic.Lunar.NPC_CONTACT.activate() && Execution.delayUntil(OSRSNpcContact::isOpen, 1200, 1800);
     }
 
     public static boolean cast(NpcContact.Contact contact) {
+        log.info("Contacting {}", contact);
         if (!isOpen()) {
             if (isPreviousCast(contact)) {
                 final InterfaceComponent component = Magic.Lunar.NPC_CONTACT.getComponent();

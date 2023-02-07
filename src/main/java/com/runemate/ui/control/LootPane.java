@@ -10,7 +10,9 @@ import javafx.scene.control.*;
 import javafx.scene.layout.*;
 import lombok.*;
 import lombok.experimental.*;
+import lombok.extern.log4j.*;
 
+@Log4j2
 @InternalAPI
 @FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
 public class LootPane extends TitledPane {
@@ -42,7 +44,7 @@ public class LootPane extends TitledPane {
     private void addTracker(@NonNull InventoryTracker.ItemTracker tracker) {
         synchronized (container) {
             Platform.runLater(() -> {
-                ui.bot().getLogger().info("[LootTracker] Adding tracker for " + tracker.getName());
+                log.info("Adding tracker for " + tracker.getName());
                 container.getChildren().add(new ItemControl(ui, tracker));
             });
         }

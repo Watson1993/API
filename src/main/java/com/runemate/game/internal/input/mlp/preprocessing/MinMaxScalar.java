@@ -1,16 +1,12 @@
 package com.runemate.game.internal.input.mlp.preprocessing;
 
-import org.jblas.DoubleMatrix;
-import org.json.JSONArray;
-import org.json.JSONObject;
+import java.io.*;
+import java.util.*;
+import lombok.extern.log4j.*;
+import org.jblas.*;
+import org.json.*;
 
-import java.io.BufferedReader;
-import java.io.IOException;
-import java.io.InputStream;
-import java.io.InputStreamReader;
-import java.util.ArrayList;
-import java.util.List;
-
+@Log4j2
 @SuppressWarnings("Duplicates")
 public class MinMaxScalar {
 
@@ -35,7 +31,7 @@ public class MinMaxScalar {
                 this.featureScalars.add(new FeatureScalar(dataMax, dataMin, dataRange, min, scale));
             }
         } catch (Exception e) {
-            e.printStackTrace();
+            log.warn(e);
         }
     }
 
@@ -54,7 +50,7 @@ public class MinMaxScalar {
     public void mutateTransform(final DoubleMatrix matrix) {
 
         if (matrix.columns != this.featureScalars.size()) {
-            System.out.println("Matrix does not fit the size of the feature scalars");
+            log.info("Matrix does not fit the size of the feature scalars");
             return;
         }
 
@@ -75,7 +71,7 @@ public class MinMaxScalar {
     public void mutateInverseTransform(final DoubleMatrix matrix) {
 
         if (matrix.rows != this.featureScalars.size()) {
-            System.out.println("Matrix does not fit the size of the feature scalars");
+            log.info("Matrix does not fit the size of the feature scalars");
             return;
         }
 

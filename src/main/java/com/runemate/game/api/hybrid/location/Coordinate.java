@@ -24,10 +24,12 @@ import java.util.*;
 import java.util.regex.*;
 import javafx.scene.canvas.*;
 import javax.annotation.*;
+import lombok.extern.log4j.*;
 
 /**
  * A position on the world-graph, also known as a Tile
  */
+@Log4j2
 public class Coordinate implements Serializable, Locatable, Interactable, Renderable {
     private static final int DATA_ORBS_VARBIT = 4084, DATA_ORBS_ENABLED_VALUE = 0;
     private final int x, y, plane;
@@ -62,33 +64,14 @@ public class Coordinate implements Serializable, Locatable, Interactable, Render
     }
 
     private static InteractablePoint getDesiredInteractionPoint(
-        Point origin, int minX, int minY,
-        int maxX, int maxY
+        Point origin, int minX, int minY, int maxX, int maxY
     ) {
         double unroundedX = Random.nextGaussian(minX, maxX);
         double unroundedY = Random.nextGaussian(minY, maxY);
-        if (Environment.isVerbose()) {
-            System.out.println(
-                "[Coordinate.getInteractablePoint] Generated normally distributed Point(" +
-                    unroundedX + "," + unroundedY + ") when the minimum was Point(" + minX + "," +
-                    minY + ") and the maximum was Point(" + maxX + "," + maxY + ").");
-        }
         long roundedX = Math.round(unroundedX);
         long roundedY = Math.round(unroundedY);
-        if (Environment.isVerbose()) {
-            System.out.println(
-                "[Coordinate.getInteractablePoint] Generated rounded Point(" + roundedX + "," +
-                    roundedY + ") when the minimum was Point(" + minX + "," + minY +
-                    ") and the maximum was Point(" + maxX + "," + maxY + ").");
-        }
         int castedX = (int) roundedX;
         int castedY = (int) roundedY;
-        if (Environment.isVerbose()) {
-            System.out.println(
-                "[Coordinate.getInteractablePoint] Generated casted Point(" + castedX + "," +
-                    castedY + ") when the minimum was Point(" + minX + "," + minY +
-                    ") and the maximum was Point(" + maxX + "," + maxY + ").");
-        }
         return new InteractablePoint(castedX, castedY);
     }
 
@@ -752,13 +735,9 @@ public class Coordinate implements Serializable, Locatable, Interactable, Render
     public final class MinimapCoordinate implements Interactable {
 
         public boolean isVisible(Area.Rectangular region, Map<String, Object> cache) {
-            if (region == null || !region.contains(Coordinate.this) || Environment.isOSRS() &&
-                !(
-                    (boolean) cache.computeIfAbsent(
-                        "minimap_interactable",
-                        f -> Minimap.isInteractable()
-                    )
-                )) {
+            if (region == null || !region.contains(Coordinate.this) || Environment.isOSRS() && !((boolean) cache.computeIfAbsent("minimap_interactable",
+                f -> Minimap.isInteractable()
+            ))) {
                 return false;
             }
             Player local = (Player) cache.get("LocalPlayer");
@@ -774,53 +753,18 @@ public class Coordinate implements Serializable, Locatable, Interactable, Render
             if (center == null) {
                 return false;
             }
-            final int xOff = (
-                (
-                    offset(region.getBottomLeft()).getX() -
-                        center.offset(region.getBottomLeft()).getX()
-                ) << 2
-            ) + 2;
-            final int yOff = (
-                (
-                    offset(region.getBottomLeft()).getY() -
-                        center.offset(region.getBottomLeft()).getY()
-                ) << 2
-            ) + 2;
+            final int xOff = ((offset(region.getBottomLeft()).getX() - center.offset(region.getBottomLeft()).getX()) << 2) + 2;
+            final int yOff = ((offset(region.getBottomLeft()).getY() - center.offset(region.getBottomLeft()).getY()) << 2) + 2;
             if ((xOff * xOff) + (yOff * yOff) <= (58 * 58)) {
                 Varbit dataOrbsVarbit = Varbits.load(DATA_ORBS_VARBIT);
                 if (dataOrbsVarbit == null) {
-                    Environment.getLogger().info("The data orbs varbit is null.");
+                    log.info("The data orbs varbit is null.");
                 }
-                if (dataOrbsVarbit != null &&
-                    dataOrbsVarbit.getValue() == DATA_ORBS_ENABLED_VALUE) {
+                if (dataOrbsVarbit != null && dataOrbsVarbit.getValue() == DATA_ORBS_ENABLED_VALUE) {
                     //TODO make this accept and use a cache
-                    final Point projected =
-                        OSRSProjection.coordinateToMinimap(Coordinate.this, cache);
+                    final Point projected = OSRSProjection.coordinateToMinimap(Coordinate.this, cache);
                     if (projected != null) {
-                        List<Rectangle> minimap_orb_bounds =
-                            (List<Rectangle>) cache.get("BlockingOrbs");
-                        if (minimap_orb_bounds == null) {
-                            InterfaceComponentQueryResults orbs = Interfaces.newQuery()
-                                .containers(160, InterfaceContainers.getRootIndex())
-                                .types(
-                                    InterfaceComponent.Type.SPRITE,
-                                    InterfaceComponent.Type.LABEL
-                                )
-                                .actions("Floating", "Look North").results();
-                            orbs.addAll(Interfaces.newQuery().containers(160)
-                                .types(InterfaceComponent.Type.CONTAINER).grandchildren(false)
-                                .widths(49, 50).heights(26).results());
-                            minimap_orb_bounds = new ArrayList<>(orbs.size());
-                            for (InterfaceComponent orb : orbs) {
-                                Rectangle bounds = orb.getBounds();
-                                if (bounds != null) {
-                                    minimap_orb_bounds.add(bounds);
-                                }
-                            }
-                            cache.put("BlockingOrbs", minimap_orb_bounds);
-                        }
-                        return minimap_orb_bounds.stream()
-                            .noneMatch(rectangle -> rectangle.contains(projected));
+                        return getMinimapObscuringRectangles(cache).stream().noneMatch(rectangle -> rectangle.contains(projected));
                     }
                 }
                 return true;
@@ -828,11 +772,58 @@ public class Coordinate implements Serializable, Locatable, Interactable, Render
             return false;
         }
 
+        @SuppressWarnings("unchecked")
+        private List<Rectangle> getMinimapObscuringRectangles(Map<String, Object> cache) {
+            var minimapOrbBounds = (List<Rectangle>) cache.get("BlockingOrbs");
+            if (minimapOrbBounds != null) {
+                return minimapOrbBounds;
+            }
+            final var provider = Interfaces.newQuery()
+                .containers(160, InterfaceContainers.getRootIndex())
+                .types(InterfaceComponent.Type.SPRITE, InterfaceComponent.Type.LABEL, InterfaceComponent.Type.CONTAINER)
+                .results()
+                .asList();
+            InterfaceComponentQueryResults orbs = Interfaces.newQuery()
+                .provider(() -> provider)
+                .containers(160, InterfaceContainers.getRootIndex())
+                .types(InterfaceComponent.Type.SPRITE, InterfaceComponent.Type.LABEL)
+                .actions("Floating", "Look North")
+                .results();
+            orbs.addAll(Interfaces.newQuery()
+                .provider(() -> provider)
+                .containers(160)
+                .types(InterfaceComponent.Type.CONTAINER)
+                .grandchildren(false)
+                .widths(49, 50)
+                .heights(26)
+                .results());
+            orbs.addAll(Interfaces.newQuery()
+                .provider(() -> provider)
+                .containers(160)
+                .types(InterfaceComponent.Type.CONTAINER)
+                .actions("Open Activity Adviser")
+                .results());
+            orbs.addAll(Interfaces.newQuery()
+                .provider(() -> provider)
+                .containers(160)
+                .types(InterfaceComponent.Type.CONTAINER)
+                .names("Special Attack")
+                .results());
+            minimapOrbBounds = new ArrayList<>(orbs.size());
+            for (InterfaceComponent orb : orbs) {
+                Rectangle bounds = orb.getBounds();
+                if (bounds != null) {
+                    minimapOrbBounds.add(bounds);
+                }
+            }
+            cache.put("BlockingOrbs", minimapOrbBounds);
+            return minimapOrbBounds;
+        }
+
         @Override
         public boolean isVisible() {
             Area.Rectangular area = Region.getArea();
-            return area != null && area.contains(Coordinate.this) &&
-                isVisible(area, new HashMap<>());
+            return area != null && area.contains(Coordinate.this) && isVisible(area, new HashMap<>());
         }
 
         @Override
