@@ -304,9 +304,8 @@ public final class OSRSLoginHandler extends GameEventHandler {
                         } else {
                             final String response = OSRSRunescape.getServerResponseMessage().replace("\n", " ");
                             if (contains(response, "Error connecting to server.")) {
-                                GameEventControllerImpl.displayTrayNotification(this, '"' + response + '"', TrayIcon.MessageType.NONE);
-                                GameEvents.LoginManager.getFailedLoginHandler()
-                                    .handle(GameEvents.LoginManager.Fail.CONNECTION_ERROR, ++fails);
+                                notify(response);
+                                handler.handle(GameEvents.LoginManager.Fail.CONNECTION_ERROR, ++fails);
                             }
                         }
                     }

@@ -96,7 +96,7 @@ public final class Npcs {
     public static Npc getAt(final long uid) {
         int index = (int) uid;
         if (index != uid) {
-            log.warn("We lost information converting the npc uid {} to {}", uid, index);
+            log.warn("Information was lost converting the npc uid {} to {}", uid, index);
         }
         return OSRSNpcs.getByIndex(index);
     }

@@ -42,7 +42,8 @@ public abstract class InterfaceCloser extends GameEventHandler {
         }
         if (Environment.isOSRS()) {
             final Magic magic = Magic.getSelected();
-            if (magic != null) {log.debug("Deselecting " + magic);
+            if (magic != null) {
+                log.debug("Deselecting " + magic);
                 magic.deactivate();
             }
         }
