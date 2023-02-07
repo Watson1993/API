@@ -48,11 +48,17 @@ public class SettingsSectionPane extends TitledPane {
     public void init(SettingsManager manager, SettingsDescriptor settings) {
         final var items = settings.settings().stream()
             .filter(this::belongsToSection)
+            .filter(sd -> !sd.hidden())
             .sorted((a, b) -> ComparisonChain.start()
                 .compare(a.order(), b.order())
                 .compare(a.title(), b.title())
                 .result())
             .collect(Collectors.toList());
+
+        if (items.isEmpty()) {
+            setVisible(false);
+            setManaged(false);
+        }
 
         contents.addItems(parent, manager, settings, items);
     }

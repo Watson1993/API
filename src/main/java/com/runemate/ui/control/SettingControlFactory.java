@@ -134,7 +134,6 @@ public class SettingControlFactory {
 
     private void applyNodeDefaults(Node node, SettingsManager manager, SettingDescriptor setting) {
         node.managedProperty().bind(node.visibleProperty());
-        node.setVisible(!setting.setting().hidden());
         node.setDisable(setting.setting().disabled());
         node.setFocusTraversable(true);
         node.disableProperty().bind(manager.lockedProperty());

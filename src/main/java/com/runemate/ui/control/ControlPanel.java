@@ -38,7 +38,7 @@ public class ControlPanel extends VBox implements Initializable {
 
         runtimeText.textProperty().bind(new TimestampBinding(parent.runtimeProperty()));
 
-        final var settings = (SettingsManager) parent.bot().getConfiguration().get(SettingsManager.CONFIG_KEY);
+        final var settings = parent.bot().getSettingsManager();
         if (settings.hasSettings()) {
             contentContainer.getChildren().add(new SettingsPane(parent, settings));
             setStatusText("Waiting for settings...");
