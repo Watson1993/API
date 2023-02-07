@@ -30,7 +30,7 @@ val runemate by configurations.creating {
 
 dependencies {
     //Provided transitively at runtime
-    runemate("com.runemate:runemate-client:3.6.7.1-SNAPSHOT")
+    runemate("com.runemate:runemate-client:3.7.1.0")
     runemate("com.google.code.gson:gson:2.8.9")
     runemate("org.jetbrains:annotations:22.0.0")
     runemate("com.google.guava:guava:31.0.1-jre")
@@ -39,20 +39,12 @@ dependencies {
     runemate("org.apache.commons:commons-text:1.10.0")
     runemate("commons-io:commons-io:2.11.0")
 
-    implementation("org.json:json:20211205")
-    implementation("org.jblas:jblas:1.2.5")
-
-    compileOnly("com.google.code.gson:gson:2.8.9")
-    compileOnly("org.jetbrains:annotations:22.0.0")
-    compileOnly("com.google.guava:guava:31.0.1-jre")
-    compileOnly("org.apache.commons:commons-lang3:3.12.0")
-    compileOnly("org.apache.commons:commons-math3:3.6.1")
-    compileOnly("org.apache.commons:commons-text:1.10.0")
-    compileOnly("commons-io:commons-io:2.11.0")
-
     runemate(platform("org.apache.logging.log4j:log4j-bom:2.18.0"))
     runemate("org.apache.logging.log4j:log4j-api")
     runemate("org.apache.logging.log4j:log4j-core")
+
+    implementation("org.json:json:20211205")
+    implementation("org.jblas:jblas:1.2.5")
 }
 
 val javafxVersion = "18-ea+9"
