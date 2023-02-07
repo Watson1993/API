@@ -55,7 +55,7 @@ public class SettingsPane extends TitledPane {
     }
 
     private void addSections() {
-        final var settings = new ArrayList<>(manager.getSettingsDescriptors());
+        final var settings = new ArrayList<SettingsDescriptor>(manager.getSettingsDescriptors());
         Collections.reverse(settings);
         for (final var group : settings) {
             for (final var section : group.sections()) {
