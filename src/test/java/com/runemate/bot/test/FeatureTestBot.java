@@ -41,11 +41,6 @@ public class FeatureTestBot extends LoopingBot {
 //        if (item != null) {
 //            OSRSBank.openTabContaining(item);
 //        }
-        log.info("INFO");
-        log.debug("DEBUG");
-        log.error("ERROR");
-        log.warn("WARN");
-        log.trace("TRACE");
     }
 
     private void setStatus(@NonNull String status) {

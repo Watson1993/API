@@ -119,9 +119,20 @@ public final class OSRSBank {
                 quantityToWithdraw == 0) {
                 action += "-" + Bank.DefaultQuantity.ALL.getText();
             } else {
-                int defaultQuantity = Bank.getExactDefaultQuantity();
-                if (quantityToWithdraw == defaultQuantity) {
-                    action += "-" + defaultQuantity;
+                ItemDefinition def = item.getDefinition();
+                final boolean willFillInventory = def != null && !def.stacks() && !Objects.equals(Bank.getWithdrawMode(),
+                    Bank.WithdrawMode.NOTE
+                ) && (Inventory.getEmptySlots() - quantityToWithdraw) <= 0;
+                if ((quantityToWithdraw == 0 || willFillInventory || availableQuantity <= quantityToWithdraw) && actions.contains(action
+                    + "-All")) {
+                    action += "-All";
+                } else if (quantityToWithdraw == -1 && actions.contains(action + "-All-but-1")) {
+                    action += "-All-but-1";
+                } else if (actions.contains(action + '-' + quantityToWithdraw)) {
+                    action += "-" + quantityToWithdraw;
+                } else if (quantityToWithdraw != 0 && actions.contains(action + "-X")) {
+                    manual = true;
+                    action += "-X";
                 } else {
                     ItemDefinition def = item.getDefinition();
                     final boolean willFillInventory = def != null && !def.stacks() &&
@@ -154,6 +165,7 @@ public final class OSRSBank {
                 }
                 return Execution.delayWhile(item::isValid, 1200, 2400);
             }
+            return Execution.delayWhile(item::isValid, 1200, 2400);
         }
         return false;
     }
