@@ -159,11 +159,9 @@ public final class OSRSGrandExchange {
                         .actions("Choose item")
                         .results()
                         .first();
-                    if (search == null || !search.interact("Choose item") || !Execution.delayUntil(
-                        OSRSGrandExchange::isSearchBoxOpen,
-                        1800,
-                        2400
-                    )) {
+                    if (search == null
+                        || !search.interact("Choose item")
+                        || !Execution.delayUntil(OSRSGrandExchange::isSearchBoxOpen, 1800, 2400)) {
                         return false;
                     }
                 }
@@ -188,17 +186,13 @@ public final class OSRSGrandExchange {
                         }
                     }
                     if (continuation == null) {
-                        if (!Keyboard.type(itemName, false) || !Execution.delayUntil(() -> getSearchedItemComponent(itemName) != null,
-                            1200,
-                            1800
-                        )) {
+                        if (!Keyboard.type(itemName, false)
+                            || !Execution.delayUntil(() -> getSearchedItemComponent(itemName) != null, 1200, 1800)) {
                             return false;
                         }
                     } else {
-                        if (!Keyboard.type(continuation, false) || !Execution.delayUntil(() -> getSearchedItemComponent(itemName) != null,
-                            1200,
-                            1800
-                        )) {
+                        if (!Keyboard.type(continuation, false)
+                            || !Execution.delayUntil(() -> getSearchedItemComponent(itemName) != null, 1200, 1800)) {
                             return false;
                         }
                     }
@@ -219,7 +213,7 @@ public final class OSRSGrandExchange {
             final GrandExchange.Offer offer = slot.getOffer();
             final ItemDefinition definition;
             return offer != null && (definition = offer.getItem()) != null && definition.getName().equals(itemName);
-        }, 1200, 1800);
+            }, 1200, 1800);
     }
 
     private static InterfaceComponent getSearchedItemComponent(String item) {
@@ -278,11 +272,9 @@ public final class OSRSGrandExchange {
             if (!InputDialog.isOpen()) {
                 final InterfaceComponent quantityButton = getEnterQuantityButton();
                 log.info("Opening enter quantity dialog via {}", quantityButton);
-                if (quantityButton == null || !quantityButton.interact("Enter quantity") || !Execution.delayUntil(
-                    InputDialog::isOpen,
-                    1200,
-                    1800
-                )) {
+                if (quantityButton == null
+                    || !quantityButton.interact("Enter quantity")
+                    || !Execution.delayUntil(InputDialog::isOpen, 1200, 1800)) {
                     return false;
                 }
             }
