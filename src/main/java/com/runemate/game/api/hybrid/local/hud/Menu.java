@@ -14,10 +14,12 @@ import java.util.List;
 import java.util.regex.*;
 import java.util.stream.*;
 import javax.annotation.*;
+import lombok.extern.log4j.*;
 
 /**
  * Used for interacting with the game's right-click context menu
  */
+@Log4j2
 public final class Menu {
 
     private Menu() {
@@ -164,18 +166,17 @@ public final class Menu {
 
 
     public static boolean open() {
-        return OpenMenu.isOpen() || Mouse.click(Mouse.Button.RIGHT) && Execution.delayUntil(
-            OpenMenu::isOpen, 150, 300);
+        return OpenMenu.isOpen() || Mouse.click(Mouse.Button.RIGHT) && Execution.delayUntil(OpenMenu::isOpen, 150, 300);
     }
 
 
     public static boolean close() {
+        log.info("Closing menu");
         if (!OpenMenu.isOpen()) {
             return true;
         }
         final MenuItem item = getItem("Cancel");
-        return item != null && item.click() && Execution.delayUntil(
-            () -> !OpenMenu.isOpen(), 150, 300);
+        return item != null && item.click() && Execution.delayUntil(() -> !OpenMenu.isOpen(), 150, 300);
     }
 
     public static boolean click(final Interactable entity, final String action) {
@@ -209,6 +210,7 @@ public final class Menu {
     }
 
     public static boolean click(Interactable entity, final Pattern action, final Pattern target) {
+        log.debug("Clicking '{}' '{}' on {}", action, target, entity);
         if (entity == null) {
             return click(action, target);
         }
@@ -220,8 +222,7 @@ public final class Menu {
         }
         fixOSRSItemSelectionGlitch();
         MenuItem item = null;
-        if (!entity.isHovered()
-            || (item = getInteractionMenuItem(entity, action, target)) == null) {
+        if (!entity.isHovered() || (item = getInteractionMenuItem(entity, action, target)) == null) {
             if (Menu.isOpen()) {
                 Menu.close();
             }
@@ -234,17 +235,12 @@ public final class Menu {
     }
 
     private static void fixOSRSItemSelectionGlitch() {
-        if (Environment.isOSRS() && Inventory.isItemSelected()
-            && Inventory.getSelectedItem() == null) {
-            Environment.getLogger().info(
-                "[OSRS Glitch] The OSRS game engine has a glitch when using consumable items on entities. This breaks most bots, so we're correcting things.");
+        if (Environment.isOSRS() && Inventory.isItemSelected() && Inventory.getSelectedItem() == null) {
+            log.info("Fixing OSRS item selection glitch");
             //Fix glitch where it "selects" an item and consumes it in one go
             InteractableRectangle slot = Random.nextElement(Inventory.getSlotBounds());
             if (slot != null && slot.click()) {
-                Execution.delayUntil(
-                    () -> !Inventory.isItemSelected() || Inventory.getSelectedItem() != null, 300,
-                    600
-                );
+                Execution.delayUntil(() -> !Inventory.isItemSelected() || Inventory.getSelectedItem() != null, 300, 600);
             }
         }
     }

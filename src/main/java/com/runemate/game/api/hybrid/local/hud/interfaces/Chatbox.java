@@ -1,6 +1,5 @@
 package com.runemate.game.api.hybrid.local.hud.interfaces;
 
-import com.google.common.hash.*;
 import com.runemate.client.framework.open.*;
 import com.runemate.client.game.open.*;
 import com.runemate.game.api.hybrid.entities.details.*;
@@ -11,15 +10,20 @@ import com.runemate.game.api.osrs.local.hud.interfaces.*;
 import com.runemate.game.api.rs3.local.*;
 import com.runemate.game.api.script.*;
 import com.runemate.game.api.script.data.*;
+import com.google.common.hash.*;
 import java.awt.*;
 import java.util.List;
 import java.util.*;
 import java.util.regex.*;
 import java.util.stream.*;
 import javax.annotation.*;
+import lombok.extern.log4j.*;
+import org.apache.logging.log4j.*;
 import org.json.*;
 
+@Log4j2
 public final class Chatbox {
+
     private final static int[] OSRS_CONTAINERS = { 162 };
 
     private Chatbox() {
@@ -338,6 +342,7 @@ public final class Chatbox {
     }
 
     public static class Message implements Comparable<Message>, Interactable {
+
         private final long cycle;
         private final String message;
         private final String sender;
@@ -443,7 +448,7 @@ public final class Chatbox {
                 res.put("sender", sender);
                 res.put("message", message);
             } catch (JSONException e) {
-                e.printStackTrace();
+                log.warn("Failed to marshal {}", this, e);
                 return null;
             }
             return res;
@@ -451,11 +456,7 @@ public final class Chatbox {
 
         @Override
         public int hashCode() {
-            return Hashing.goodFastHash(32).newHasher()
-                .putShort((short) opcode).putLong(cycle)
-                .putUnencodedChars(sender != null ? sender : "")
-                .putUnencodedChars(message != null ? message : "")
-                .hash().hashCode();
+            return Objects.hash(opcode, cycle, sender, message);
         }
 
         @Override
@@ -599,13 +600,14 @@ public final class Chatbox {
             TEN_SECOND_TIMEOUT(107),
             UNKNOWN();
 
+            private static final Logger log = LogManager.getLogger("Chatbox.Type");
+
             static {
                 HashSet<Long> unique_values = new HashSet<>();
                 for (Type type : values()) {
                     for (long opcode : type.opcodes) {
                         if (!unique_values.add(opcode)) {
-                            System.err.println(
-                                "[Chatbox.Message] Configuration error related to chat-box messages.");
+                            log.warn("Duplicate chat opcode {} identified", opcode);
                         }
                     }
                 }

@@ -53,7 +53,7 @@ public class Js5Dat2File extends Js5File {
             int id = stream.readUnsignedShort();
             int nextId = stream.readBytes(3);
             int archiveIndex = stream.readUnsignedByte();
-            //System.out.println(groupId+" catalog="+catalog_+" current="+id+" next="+nextId+" archive="+archiveIndex);
+            //log.info(groupId+" catalog="+catalog_+" current="+id+" next="+nextId+" archive="+archiveIndex);
             return new Chunk(
                 id,
                 nextId,

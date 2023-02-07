@@ -5,9 +5,10 @@ import com.runemate.game.cache.*;
 import java.io.*;
 import java.util.*;
 import lombok.*;
+import lombok.extern.log4j.*;
 import org.apache.commons.lang3.exception.*;
 
-@CustomLog
+@Log4j2
 public abstract class FileLoader<V> extends DataLoader {
 
     public FileLoader(int archive) {

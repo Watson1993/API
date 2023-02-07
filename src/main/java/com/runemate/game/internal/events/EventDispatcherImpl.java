@@ -19,11 +19,13 @@ import com.runemate.game.api.script.framework.listeners.events.*;
 import java.util.*;
 import java.util.concurrent.*;
 import java.util.function.*;
+import lombok.extern.log4j.*;
 import org.jetbrains.annotations.*;
 
 /**
  * Processes and dispatches events to the registered listeners.
  */
+@Log4j2
 public class EventDispatcherImpl extends EventDispatcher {
 
     private final HashSet<Class<? extends EventListener>> using = new HashSet<>();
@@ -116,7 +118,7 @@ public class EventDispatcherImpl extends EventDispatcher {
                                     ((EngineListener) listener).onTickStart();
                                     break;
                                 default:
-                                    System.err.println("Unsupported engine event type of " + type);
+                                    log.warn("Unsupported engine event type of {}", type);
                             }
                         }
                     }
@@ -236,7 +238,7 @@ public class EventDispatcherImpl extends EventDispatcher {
             });
         } catch (final Throwable t) {
             ClientAlarms.handle(bot, t);
-            t.printStackTrace();
+            log.warn("Failed to dispatch {}", event, t);
             if (!bot.isStopped()) {
                 bot.stop(t.getMessage());
             }

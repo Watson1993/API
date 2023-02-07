@@ -10,7 +10,9 @@ import java.awt.*;
 import java.util.*;
 import java.util.concurrent.*;
 import java.util.function.*;
+import lombok.extern.log4j.*;
 
+@Log4j2
 public abstract class InteractableQueryResults<T extends Interactable, QR extends InteractableQueryResults>
     extends QueryResults<T, QR> {
     public InteractableQueryResults(final Collection<? extends T> results) {
@@ -53,10 +55,7 @@ public abstract class InteractableQueryResults<T extends Interactable, QR extend
                 } else if (key instanceof Locatable) {
                     bounds = ((Locatable) key).getArea().getCenter().getBounds().getBounds();
                 } else {
-                    Environment.getLogger().severe(
-                        "[Report to Executives] Cannot sort by the distance between " + key +
-                            " and " + point + " because value isn't supported.");
-                    bounds = null;
+                    log.warn("Cannot sort by the distance between {} and {} because type isn't supported.", key, point);
                 }
                 if (bounds == null) {
                     return Double.NaN;

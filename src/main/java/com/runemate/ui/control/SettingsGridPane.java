@@ -10,7 +10,9 @@ import java.util.*;
 import javafx.geometry.*;
 import javafx.scene.control.*;
 import javafx.scene.layout.*;
+import lombok.extern.log4j.*;
 
+@Log4j2
 public class SettingsGridPane extends GridPane {
 
     private final DefaultUI parent;
@@ -58,7 +60,7 @@ public class SettingsGridPane extends GridPane {
             }
 
             if (control == null) {
-                Environment.getLogger()
+                log
                     .warn("[SettingsManager] Unknown setting type: "
                         + item.type().getTypeName()
                         + " @ "

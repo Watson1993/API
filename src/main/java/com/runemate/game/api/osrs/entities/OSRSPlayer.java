@@ -115,11 +115,11 @@ public final class OSRSPlayer extends OSRSActor implements Player {
         final OpenPlayerComposite composite = composite();
         if (composite.getUid() != 0) {
             int[] clothing = composite.getClothing();
-            //System.out.println("Equipment Size: " + clothing.length);
+            //log.info("Equipment Size: " + clothing.length);
             List<ItemDefinition> equipment = new ArrayList<>(clothing.length);
             for (int clothingPiece : clothing) {
                 if (clothingPiece != 0) {
-                    //System.out.println("Appearance ID of " + clothingPiece + " for slot " + index);
+                    //log.info("Appearance ID of " + clothingPiece + " for slot " + index);
                     if (clothingPiece >= 256 && clothingPiece < 512) {
                         //It's an IdentityKit instead of an Item
                         continue;

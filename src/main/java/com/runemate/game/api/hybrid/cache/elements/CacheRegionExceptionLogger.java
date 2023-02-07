@@ -33,20 +33,13 @@ public class CacheRegionExceptionLogger {
         return writeException(game, null, error, base);
     }
 
-    public static boolean writeException(
-        String game, String subfolderName, Throwable error,
-        Coordinate base
-    ) {
+    public static boolean writeException(String game, String subfolderName, Throwable error, Coordinate base) {
         return writeException(game, subfolderName, error,
-            "Region " + base.getContainingRegionId() + " (" + base.getX() + ", " + base.getY() +
-                ')' + ".log"
+            "Region " + base.getContainingRegionId() + " (" + base.getX() + ", " + base.getY() + ')' + ".log"
         );
     }
 
-    public static boolean writeException(
-        String game, String subfolderName, Throwable error,
-        String fileName
-    ) {
+    public static boolean writeException(String game, String subfolderName, Throwable error, String fileName) {
         File errors = new File(getErrorDirectory(game, subfolderName, error), fileName);
         if (!errors.getParentFile().exists()) {
             errors.getParentFile().mkdirs();

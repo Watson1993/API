@@ -38,10 +38,7 @@ public abstract class ItemDefinition implements Onymous, Identifiable {
     /**
      * A list of definitions in the range [first, last] that are accepted by the filter.
      */
-    public static List<ItemDefinition> get(
-        final int first, final int last,
-        final Predicate<ItemDefinition> predicate
-    ) {
+    public static List<ItemDefinition> get(final int first, final int last, final Predicate<ItemDefinition> predicate) {
         final List<ItemDefinition> definitions = new ArrayList<>();
         for (int id = first; id <= last; ++id) {
             final ItemDefinition definition = get(id);

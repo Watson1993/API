@@ -1,6 +1,5 @@
 package com.runemate.game.api.osrs.local.hud.interfaces;
 
-import com.runemate.game.api.hybrid.*;
 import com.runemate.game.api.hybrid.input.*;
 import com.runemate.game.api.hybrid.local.*;
 import com.runemate.game.api.hybrid.local.hud.interfaces.*;
@@ -11,7 +10,9 @@ import com.runemate.game.api.script.*;
 import com.runemate.game.api.script.annotations.*;
 import java.awt.event.*;
 import java.util.*;
+import lombok.extern.log4j.*;
 
+@Log4j2
 public enum ControlPanelTab implements Tab {
     COMBAT_OPTIONS(4675, 0, "Combat Options"),
     /**
@@ -160,14 +161,12 @@ public enum ControlPanelTab implements Tab {
         @Override
         public InterfaceComponent getComponent() {
             if (WORLD_HOP.isOpen()) {
-                Environment.getLogger()
-                    .fine("[ControlPanelTab] World-hop is open, using \"Close\" component");
+                log.debug("World-hop is open, using \"Close\" component");
                 return Interfaces.newQuery().containers(69).actions("Close")
                     .types(InterfaceComponent.Type.SPRITE).results().first();
             }
             if (OSRSInterfaceOptions.isViewportResizable() && OptionsTab.isUsingSidePanels()) {
-                Environment.getLogger().fine(
-                    "[ControlPanelTab] Side-panels are configured, using alternate InterfaceComponent for LOGOUT");
+                log.debug("Side-panels are configured, using alternate InterfaceComponent for LOGOUT");
                 return Interfaces.newQuery().types(InterfaceComponent.Type.SPRITE)
                     .grandchildren(false).containers(164).actions("Logout").results().first();
             }
@@ -179,11 +178,11 @@ public enum ControlPanelTab implements Tab {
             if (isOpen()) {
                 return true;
             }
-            Environment.getLogger().warn("Opening: " + name());
+            log.info("Opening {}", name());
             if (!isParentOpen()) {
                 if (!forceClick && LOGOUT.openWithHotkey() || LOGOUT.openWithClick()) {
                     if (!Execution.delayUntil(this::isParentOpen, 600)) {
-                        Environment.getLogger().warn("Failed to open parent: " + name());
+                        log.warn("Failed to open parent {}", name());
                         return false;
                     }
                 }
@@ -208,9 +207,14 @@ public enum ControlPanelTab implements Tab {
     WORLD_HOP(-1, 10, 8374, 1, "World Hop") {
         @Override
         public boolean isOpen() {
-            final InterfaceComponent container =
-                Interfaces.newQuery().containers(69).widths(190).types(InterfaceComponent.Type.BOX)
-                    .grandchildren(false).heights(204).results().first();
+            final InterfaceComponent container = Interfaces.newQuery()
+                .containers(69)
+                .widths(190)
+                .types(InterfaceComponent.Type.BOX)
+                .grandchildren(false)
+                .heights(204)
+                .results()
+                .first();
             return container != null && container.isVisible();
         }
 
@@ -219,11 +223,15 @@ public enum ControlPanelTab implements Tab {
             if (isOpen()) {
                 return true;
             }
+            log.info("Opening {}", name());
             if (ControlPanelTab.LOGOUT.open(force)) {
-                final InterfaceComponent button =
-                    Interfaces.newQuery().containers(182).grandchildren(false)
-                        .actions("World Switcher").types(InterfaceComponent.Type.CONTAINER)
-                        .results().first();
+                final InterfaceComponent button = Interfaces.newQuery()
+                    .containers(182)
+                    .grandchildren(false)
+                    .actions("World Switcher")
+                    .types(InterfaceComponent.Type.CONTAINER)
+                    .results()
+                    .first();
                 return button != null
                     && button.isVisible()
                     && button.interact("World Switcher")
@@ -337,11 +345,11 @@ public enum ControlPanelTab implements Tab {
         if (isOpen()) {
             return true;
         }
-        Environment.getLogger().warn("Opening: " + name());
+        log.info("Opening {}", name());
         if (!isParentOpen()) {
             if (!forceClick && openWithHotkey() || openWithClick()) {
                 if (!Execution.delayUntil(this::isParentOpen, 600)) {
-                    Environment.getLogger().warn("Failed to open parent: " + name());
+                    log.warn("Failed to open parent: {}", name());
                     return false;
                 }
             }
@@ -369,8 +377,7 @@ public enum ControlPanelTab implements Tab {
     }
 
     private HotKey getHotKey() {
-        if (OSRSInterfaceOptions.getTabLayout() != OSRSInterfaceOptions.TabLayout.LINE
-            || !OptionsTab.areSidePanelsClosableByHotkeys()) {
+        if (OSRSInterfaceOptions.getTabLayout() != OSRSInterfaceOptions.TabLayout.LINE || !OptionsTab.areSidePanelsClosableByHotkeys()) {
             return null;
         }
         final Varbit hkValue = Varbits.load(hotkeyVarbit);
@@ -455,12 +462,9 @@ public enum ControlPanelTab implements Tab {
 
     private static class Actions {
 
-        private final static String[] PROGRESS_TAB =
-            new String[] {
-                "Character Summary", "Quest List", "Achievement Diaries", "Kourend Tasks",
-                "Kourend Favour"
+        private final static String[] PROGRESS_TAB = new String[] {
+                "Character Summary", "Quest List", "Achievement Diaries", "Kourend Tasks", "Kourend Favour"
             };
-        private final static String[] SOCIAL_TAB =
-            new String[] { "Chat-channel", "Your Clan", "View another clan", "Grouping" };
+        private final static String[] SOCIAL_TAB = new String[] { "Chat-channel", "Your Clan", "View another clan", "Grouping" };
     }
 }

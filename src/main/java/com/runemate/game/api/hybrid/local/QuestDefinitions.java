@@ -8,7 +8,9 @@ import com.runemate.game.api.hybrid.cache.elements.*;
 import java.util.*;
 import java.util.function.*;
 import java.util.stream.*;
+import lombok.extern.log4j.*;
 
+@Log4j2
 public class QuestDefinitions {
 
     /**
@@ -63,8 +65,7 @@ public class QuestDefinitions {
             def.decode(row);
             return def;
         } catch (Exception e) {
-            e.printStackTrace();
-            Environment.getLogger().warn("Error occurred when decoding QuestDefinition for row " + row.getId());
+            log.warn("Error occurred when decoding QuestDefinition for row {}", row.getId(), e);
         }
         return null;
     }

@@ -5,24 +5,23 @@ import com.runemate.game.api.hybrid.cache.loaders.*;
 import com.runemate.game.cache.*;
 import java.io.*;
 import javax.annotation.*;
+import lombok.extern.log4j.*;
 
+@Log4j2
 public abstract class AttributeDefinition {
-    private static final ParameterDefinitionLoader osrsDefLoader =
-        new ParameterDefinitionLoader(-1, true);
+
+    private static final ParameterDefinitionLoader osrsDefLoader = new ParameterDefinitionLoader(-1, true);
 
     @Nullable
     public static AttributeDefinition load(int id) {
         if (id >= 0) {
             try {
-                CacheParameterDefinition bdef =
-                    osrsDefLoader.load(JS5CacheController.getLargestJS5CacheController(), -1, id);
+                CacheParameterDefinition bdef = osrsDefLoader.load(JS5CacheController.getLargestJS5CacheController(), -1, id);
                 if (bdef != null) {
                     return bdef.extended();
                 }
             } catch (final IOException ioe) {
-                System.err.println(
-                    "Unable to load attribute definition for " + id + ": \"" + ioe.getMessage() +
-                        '"');
+                log.warn("Unable to load attribute definition for {}", id, ioe);
             }
         }
         return null;

@@ -1,58 +1,35 @@
 package com.runemate.game.api.hybrid.input;
 
 import com.runemate.client.game.open.*;
-import com.runemate.game.api.hybrid.*;
-import com.runemate.game.api.hybrid.util.*;
 import com.runemate.game.api.hybrid.util.calculations.*;
 import com.runemate.game.api.script.*;
 import java.awt.event.*;
 import java.rmi.*;
 import lombok.*;
+import lombok.extern.log4j.*;
 
+@Log4j2
 public final class Keyboard {
-    public static final int[] KEYCODE_MAPPING =
-        {
-            -1, -1, -1, -1, -1, -1, -1, -1, 85, 80, 84, -1, 91, -1, -1, -1, 81, 82,
-            86, -1, -1, -1, -1, -1, -1, -1, -1, 13, -1, -1, -1, -1, 83, 104, 105, 103, 102, 96, 98,
-            97, 99, -1, -1, -1,
-            -1, -1, -1, -1, 25, 16, 17, 18, 19, 20, 21, 22, 23, 24, -1, -1, -1, -1, -1, -1, -1, 48,
-            68, 66, 50, 34, 51,
-            52, 53, 39, 54, 55, 56, 70, 69, 40, 41, 32, 35, 49, 36, 38, 67, 33, 65, 37, 64, -1, -1,
-            -1, -1, -1, 228, 231,
-            227, 233, 224, 219, 225, 230, 226, 232, 89, 87, -1, 88, 229, 90, 1, 2, 3, 4, 5, 6, 7, 8,
-            9, 10, 11, 12,
-            -1, -1, -1, 101, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1,
-            -1, -1, -1, -1,
-            -1, -1, -1, -1, -1, 100, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1,
-            -1, -1, -1, -1,
-            -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1,
-            -1, -1, -1, -1,
-            -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1,
-            -1, -1, -1, -1,
-            -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1,
-            -1, -1, -1, -1,
-            -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1,
-            -1, -1, -1, -1,
-            -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1,
-            -1, -1, -1, -1,
-            -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1,
-            -1, -1, -1, -1,
-            -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1,
-            -1, -1, -1, -1,
-            -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1,
-            -1, -1, -1, -1,
-            -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1,
-            -1, -1, -1, -1,
-            -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1,
-            -1, -1, -1, -1,
-            -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1,
-            -1, -1, -1, -1,
-            -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1,
-            -1, -1, -1, -1,
-            -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1,
-            -1, -1, -1, -1,
-            -1, -1, -1, -1, -1, -1, -1
-        };
+
+    public static final int[] KEYCODE_MAPPING = { 
+        -1, -1, -1, -1, -1, -1, -1, -1, 85, 80, 84, -1, 91, -1, -1, -1, 81, 82, 86, -1, -1, -1, -1, -1, -1, -1, -1, 13, -1, -1, -1, -1, 
+        83, 104, 105, 103, 102, 96, 98, 97, 99, -1, -1, -1, -1, -1, -1, -1, 25, 16, 17, 18, 19, 20, 21, 22, 23, 24, -1, -1, -1, -1, -1, 
+        -1, -1, 48, 68, 66, 50, 34, 51, 52, 53, 39, 54, 55, 56, 70, 69, 40, 41, 32, 35, 49, 36, 38, 67, 33, 65, 37, 64, -1, -1, -1, -1, 
+        -1, 228, 231, 227, 233, 224, 219, 225, 230, 226, 232, 89, 87, -1, 88, 229, 90, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, -1, -1, -1, 
+        101, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, 100, -1, -1, -1, 
+        -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, 
+        -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, 
+        -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, 
+        -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, 
+        -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, 
+        -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, 
+        -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, 
+        -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, 
+        -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, 
+        -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, 
+        -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, 
+        -1, -1, -1, -1, -1, -1, -1, -1, -1, -1
+    };
 
     static {
         if (System.getProperty("java.vendor").toLowerCase().contains("microsoft")) {
@@ -127,8 +104,13 @@ public final class Keyboard {
 
     @SneakyThrows(RemoteException.class)
     public static boolean pressKey(Key key) {
-        OpenInput.pressKey(key.keycode, key.keychar, key.default_location, getModifiers(),
-            key.rawCode, key.primaryLevelUnicode, isWindows() ? key.scancode : 0
+        OpenInput.pressKey(key.keycode,
+            key.keychar,
+            key.default_location,
+            getModifiers(),
+            key.rawCode,
+            key.primaryLevelUnicode,
+            isWindows() ? key.scancode : 0
         );
         if (!key.isModifierKey() && !key.isActionKey()) {
             OpenInput.typeKey(key.keychar, getModifiers(), key.rawCode, key.primaryLevelUnicode, isWindows() ? key.scancode : 0);
@@ -143,13 +125,18 @@ public final class Keyboard {
 
     public static boolean releaseKey(Key key) {
         try {
-            OpenInput.releaseKey(key.keycode, key.keychar, key.default_location, getModifiers(),
-                key.rawCode, key.primaryLevelUnicode, isWindows() ? key.scancode : 0
+            OpenInput.releaseKey(key.keycode,
+                key.keychar,
+                key.default_location,
+                getModifiers(),
+                key.rawCode,
+                key.primaryLevelUnicode,
+                isWindows() ? key.scancode : 0
             );
         } catch (Throwable t) {
             if (t instanceof ConnectException) {
             } else {
-                t.printStackTrace();
+                log.warn("Failed to press key {}", key, t);
             }
             return false;
         }
@@ -203,8 +190,7 @@ public final class Keyboard {
      */
     public static boolean typeKey(final String character) {
         if (character == null || character.length() != 1) {
-            throw new IllegalArgumentException(
-                "The provided string must be non-null and have a length of 1.");
+            throw new IllegalArgumentException("The provided string must be non-null and have a length of 1.");
         }
         return typeKey(character.charAt(0));
     }
@@ -223,7 +209,7 @@ public final class Keyboard {
         boolean success = true;
         for (final char c : text.toCharArray()) {
             if (!typeKey(c)) {
-                //System.err.println("[Error] Failed to type key " + c);
+                //log.warn("[Error] Failed to type key " + c);
                 success = false;
             }
         }
@@ -242,8 +228,7 @@ public final class Keyboard {
      */
     @Deprecated
     public static void toggleInput() {
-        Environment.getLogger().warn(
-            "[Deprecated API Usage] Keyboard.toggleInput() is deprecated and could be removed at a later date.");
+        log.warn("[Deprecated API Usage] Keyboard.toggleInput() is deprecated and could be removed at a later date.");
     }
 
     private static boolean isWindows() {
@@ -254,9 +239,7 @@ public final class Keyboard {
         //TODO make some players use left side shift, ctrl, etc and some use right.
         //TODO make some players use numpad and some use others. For numbers on the numpad, they have unique keycodes.
         KEY_BACKSPACE(8, (char) KeyEvent.VK_BACK_SPACE, KeyEvent.KEY_LOCATION_STANDARD, 22, 8, 14),
-        KEY_TAB(9, (char) KeyEvent.VK_TAB, KeyEvent.KEY_LOCATION_STANDARD, 0, 0,
-            0
-        ),//why is this practically blank at the end
+        KEY_TAB(9, (char) KeyEvent.VK_TAB, KeyEvent.KEY_LOCATION_STANDARD, 0, 0, 0),//why is this practically blank at the end
         KEY_ENTER(10, (char) KeyEvent.VK_ENTER, KeyEvent.KEY_LOCATION_STANDARD, 36, 13, 28),
         KEY_SHIFT(16, KeyEvent.CHAR_UNDEFINED, KeyEvent.KEY_LOCATION_LEFT, 50, 0, 42),
         KEY_CTRL(17, KeyEvent.CHAR_UNDEFINED, KeyEvent.KEY_LOCATION_LEFT, 37, 0, 29),
@@ -379,10 +362,7 @@ public final class Keyboard {
         public final long rawCode, primaryLevelUnicode, scancode;
         public final char keychar;
 
-        Key(
-            int keycode, char keychar, int default_location, long rawCode, long primaryLevelUnicode,
-            long scancode
-        ) {
+        Key(int keycode, char keychar, int default_location, long rawCode, long primaryLevelUnicode, long scancode) {
             this.keycode = keycode;
             this.keychar = keychar;
             this.default_location = default_location;
@@ -397,8 +377,7 @@ public final class Keyboard {
                     return key;
                 }
             }
-            System.out.println(
-                "Unable to resolve '" + keycode + "' - Unmapped keycode (Please report)");
+            log.warn("Unable to resolve '{}' - Unmapped keycode (Please report)", keycode);
             return null;
         }
 
@@ -408,61 +387,91 @@ public final class Keyboard {
                     return key;
                 }
             }
-            System.out.println(
-                "Unable to resolve '" + keychar + "' - Unmapped keychar (Please report)");
+            log.warn("Unable to resolve '{}' - Unmapped keychar (Please report)", keychar);
             return null;
         }
 
         public boolean isActionKey() {
-            return keycode == KeyEvent.VK_HOME || keycode == KeyEvent.VK_END ||
-                keycode == KeyEvent.VK_PAGE_UP
-                || keycode == KeyEvent.VK_PAGE_DOWN || keycode == KeyEvent.VK_UP ||
-                keycode == KeyEvent.VK_DOWN
-                || keycode == KeyEvent.VK_LEFT || keycode == KeyEvent.VK_RIGHT ||
-                keycode == KeyEvent.VK_BEGIN
-                || keycode == KeyEvent.VK_KP_LEFT || keycode == KeyEvent.VK_KP_UP ||
-                keycode == KeyEvent.VK_KP_RIGHT
-                || keycode == KeyEvent.VK_KP_DOWN || keycode == KeyEvent.VK_F1 ||
-                keycode == KeyEvent.VK_F2
-                || keycode == KeyEvent.VK_F3 || keycode == KeyEvent.VK_F4 ||
-                keycode == KeyEvent.VK_F5
-                || keycode == KeyEvent.VK_F6 || keycode == KeyEvent.VK_F7 ||
-                keycode == KeyEvent.VK_F8
-                || keycode == KeyEvent.VK_F9 || keycode == KeyEvent.VK_F10 ||
-                keycode == KeyEvent.VK_F11
-                || keycode == KeyEvent.VK_F12 || keycode == KeyEvent.VK_F13 ||
-                keycode == KeyEvent.VK_F14
-                || keycode == KeyEvent.VK_F15 || keycode == KeyEvent.VK_F16 ||
-                keycode == KeyEvent.VK_F17
-                || keycode == KeyEvent.VK_F18 || keycode == KeyEvent.VK_F19 ||
-                keycode == KeyEvent.VK_F20
-                || keycode == KeyEvent.VK_F21 || keycode == KeyEvent.VK_F22 ||
-                keycode == KeyEvent.VK_F23
-                || keycode == KeyEvent.VK_F24 || keycode == KeyEvent.VK_PRINTSCREEN
-                || keycode == KeyEvent.VK_SCROLL_LOCK || keycode == KeyEvent.VK_CAPS_LOCK
-                || keycode == KeyEvent.VK_NUM_LOCK || keycode == KeyEvent.VK_PAUSE ||
-                keycode == KeyEvent.VK_INSERT
-                || keycode == KeyEvent.VK_FINAL || keycode == KeyEvent.VK_CONVERT ||
-                keycode == KeyEvent.VK_NONCONVERT
-                || keycode == KeyEvent.VK_ACCEPT || keycode == KeyEvent.VK_MODECHANGE ||
-                keycode == KeyEvent.VK_KANA
-                || keycode == KeyEvent.VK_KANJI || keycode == KeyEvent.VK_ALPHANUMERIC ||
-                keycode == KeyEvent.VK_KATAKANA
-                || keycode == KeyEvent.VK_HIRAGANA || keycode == KeyEvent.VK_FULL_WIDTH ||
-                keycode == KeyEvent.VK_HALF_WIDTH
-                || keycode == KeyEvent.VK_ROMAN_CHARACTERS || keycode == KeyEvent.VK_ALL_CANDIDATES
-                || keycode == KeyEvent.VK_PREVIOUS_CANDIDATE || keycode == KeyEvent.VK_CODE_INPUT
-                || keycode == KeyEvent.VK_JAPANESE_KATAKANA ||
-                keycode == KeyEvent.VK_JAPANESE_HIRAGANA
-                || keycode == KeyEvent.VK_JAPANESE_ROMAN || keycode == KeyEvent.VK_KANA_LOCK
-                || keycode == KeyEvent.VK_INPUT_METHOD_ON_OFF || keycode == KeyEvent.VK_AGAIN ||
-                keycode == KeyEvent.VK_UNDO
-                || keycode == KeyEvent.VK_COPY || keycode == KeyEvent.VK_PASTE ||
-                keycode == KeyEvent.VK_CUT
-                || keycode == KeyEvent.VK_FIND || keycode == KeyEvent.VK_PROPS ||
-                keycode == KeyEvent.VK_STOP
-                || keycode == KeyEvent.VK_HELP || keycode == KeyEvent.VK_WINDOWS ||
-                keycode == KeyEvent.VK_CONTEXT_MENU;
+            switch (keycode) {
+                case KeyEvent.VK_HOME:
+                case KeyEvent.VK_END:
+                case KeyEvent.VK_PAGE_UP:
+                case KeyEvent.VK_PAGE_DOWN:
+                case KeyEvent.VK_UP:
+                case KeyEvent.VK_DOWN:
+                case KeyEvent.VK_LEFT:
+                case KeyEvent.VK_RIGHT:
+                case KeyEvent.VK_BEGIN:
+                case KeyEvent.VK_KP_LEFT:
+                case KeyEvent.VK_KP_UP:
+                case KeyEvent.VK_KP_RIGHT:
+                case KeyEvent.VK_KP_DOWN:
+                case KeyEvent.VK_F1:
+                case KeyEvent.VK_F2:
+                case KeyEvent.VK_F3:
+                case KeyEvent.VK_F4:
+                case KeyEvent.VK_F5:
+                case KeyEvent.VK_F6:
+                case KeyEvent.VK_F7:
+                case KeyEvent.VK_F8:
+                case KeyEvent.VK_F9:
+                case KeyEvent.VK_F10:
+                case KeyEvent.VK_F11:
+                case KeyEvent.VK_F12:
+                case KeyEvent.VK_F13:
+                case KeyEvent.VK_F14:
+                case KeyEvent.VK_F15:
+                case KeyEvent.VK_F16:
+                case KeyEvent.VK_F17:
+                case KeyEvent.VK_F18:
+                case KeyEvent.VK_F19:
+                case KeyEvent.VK_F20:
+                case KeyEvent.VK_F21:
+                case KeyEvent.VK_F22:
+                case KeyEvent.VK_F23:
+                case KeyEvent.VK_F24:
+                case KeyEvent.VK_PRINTSCREEN:
+                case KeyEvent.VK_SCROLL_LOCK:
+                case KeyEvent.VK_CAPS_LOCK:
+                case KeyEvent.VK_NUM_LOCK:
+                case KeyEvent.VK_PAUSE:
+                case KeyEvent.VK_INSERT:
+                case KeyEvent.VK_FINAL:
+                case KeyEvent.VK_CONVERT:
+                case KeyEvent.VK_NONCONVERT:
+                case KeyEvent.VK_ACCEPT:
+                case KeyEvent.VK_MODECHANGE:
+                case KeyEvent.VK_KANA:
+                case KeyEvent.VK_KANJI:
+                case KeyEvent.VK_ALPHANUMERIC:
+                case KeyEvent.VK_KATAKANA:
+                case KeyEvent.VK_HIRAGANA:
+                case KeyEvent.VK_FULL_WIDTH:
+                case KeyEvent.VK_HALF_WIDTH:
+                case KeyEvent.VK_ROMAN_CHARACTERS:
+                case KeyEvent.VK_ALL_CANDIDATES:
+                case KeyEvent.VK_PREVIOUS_CANDIDATE:
+                case KeyEvent.VK_CODE_INPUT:
+                case KeyEvent.VK_JAPANESE_KATAKANA:
+                case KeyEvent.VK_JAPANESE_HIRAGANA:
+                case KeyEvent.VK_JAPANESE_ROMAN:
+                case KeyEvent.VK_KANA_LOCK:
+                case KeyEvent.VK_INPUT_METHOD_ON_OFF:
+                case KeyEvent.VK_AGAIN:
+                case KeyEvent.VK_UNDO:
+                case KeyEvent.VK_COPY:
+                case KeyEvent.VK_PASTE:
+                case KeyEvent.VK_CUT:
+                case KeyEvent.VK_FIND:
+                case KeyEvent.VK_PROPS:
+                case KeyEvent.VK_STOP:
+                case KeyEvent.VK_HELP:
+                case KeyEvent.VK_WINDOWS:
+                case KeyEvent.VK_CONTEXT_MENU:
+                    return true;
+                default:
+                    return false;
+            }
         }
 
         public boolean isModifierKey() {

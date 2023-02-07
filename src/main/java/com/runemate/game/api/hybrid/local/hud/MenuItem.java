@@ -18,9 +18,10 @@ import java.util.concurrent.*;
 import java.util.regex.*;
 import javafx.scene.canvas.*;
 import lombok.*;
+import lombok.extern.log4j.*;
 import org.jetbrains.annotations.*;
 
-@CustomLog
+@Log4j2
 @Getter
 @ToString(of = { "index", "action", "target", "opcode", "arg0", "arg1", "arg2" })
 @EqualsAndHashCode(of = { "index", "action", "target", "opcode", "arg0", "arg1", "arg2" })
@@ -98,8 +99,7 @@ public final class MenuItem implements Interactable, Renderable {
         //This can happen occasionally, since 'action' should never be null we will just give it an empty value
         action = JagTags.remove(action);
         if (action == null) {
-            //TODO change back to debug at a later stage
-            Environment.getLogger().warn("MenuItem has null 'action': " + this);
+            log.debug("MenuItem has null 'action': {}", this);
             this.action = "";
         } else {
             this.action = action;
@@ -168,7 +168,7 @@ public final class MenuItem implements Interactable, Renderable {
                         return resolved;
                     }
                 } catch (Exception e) {
-                    e.printStackTrace(System.out);
+                    log.warn("Failed to resolve target entity of type {} {}", type, this, e);
                     OSRS_UNSUPPORTED_OPCODES.add(opcode);
                     ClientAlarms.onClientWarn(
                         "Error resolving menu target",
@@ -188,7 +188,7 @@ public final class MenuItem implements Interactable, Renderable {
         final Interactable actualTarget = getTargetEntity();
         if (actualTarget == FAILED_TO_RESOLVE_TARGET_ENTITY) {
             //Rather be safe than sorry...
-            log.debug("[Interaction] Failed to resolve target entity, but interacting anyway");
+            log.debug("Failed to resolve target entity, but interacting anyway");
             return true;
         } else if (actualTarget instanceof InteractablePoint && desiredTarget instanceof Coordinate) {
             return desiredTarget.contains((InteractablePoint) actualTarget);
@@ -214,7 +214,7 @@ public final class MenuItem implements Interactable, Renderable {
                 }
                 return Parallelize.anyMatch(((InterfaceComponent) actualTarget).getChildren(), ic -> ic.getContainedItemId() == id);
             } else {
-                log.debug("[DEBUG] Desired target was " + desiredTarget + " but actual target was " + actualTarget);
+                log.debug("Desired target was {} but actual target was {}", desiredTarget, actualTarget);
             }
         } else {
             if (Objects.equals(actualTarget, desiredTarget)) {
@@ -305,7 +305,7 @@ public final class MenuItem implements Interactable, Renderable {
             if (size == 1 && OpenMenu.isOpen()) {
                 int height = OpenMenu.getHeight();
                 if (height > 37) {
-                    log.warn("Closing the menu in response to a bug in the game where the menu is " + "enlarged to a height of " + height
+                    log.warn("Closing the menu in response to a bug in the game where the menu is enlarged to a height of " + height
                         + " yet only contains the Cancel option.");
                     if (!Menu.close()) {
                         log.warn("Failed to close the menu in response to the games enlarged menu bug.");

@@ -9,7 +9,9 @@ import java.util.*;
 import java.util.concurrent.*;
 import java.util.function.*;
 import lombok.experimental.*;
+import lombok.extern.log4j.*;
 
+@Log4j2
 @UtilityClass
 public class DBRows {
 
@@ -30,7 +32,7 @@ public class DBRows {
                 try {
                     def = LOADER.load(controller, ConfigType.DBROW, row);
                 } catch (IOException e) {
-                    e.printStackTrace();
+                    log.warn("Failed to load DBRow {}", row, e);
                 }
             }
             if (def != null) {

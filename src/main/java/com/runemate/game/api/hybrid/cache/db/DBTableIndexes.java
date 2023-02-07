@@ -5,7 +5,9 @@ import com.runemate.game.api.hybrid.cache.loaders.*;
 import com.runemate.game.cache.*;
 import java.io.*;
 import java.util.concurrent.*;
+import lombok.extern.log4j.*;
 
+@Log4j2
 public class DBTableIndexes {
 
     private static final DBTableIndexLoader LOADER = new DBTableIndexLoader();
@@ -23,7 +25,7 @@ public class DBTableIndexes {
                     CACHE.put(index, def);
                 }
             } catch (IOException e) {
-                e.printStackTrace();
+                log.warn("Failed to load DBTableIndex {}", index, e);
             }
         }
         return def;

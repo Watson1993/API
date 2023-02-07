@@ -16,7 +16,9 @@ import com.runemate.game.events.*;
 import java.util.*;
 import java.util.regex.*;
 import javax.annotation.*;
+import lombok.extern.log4j.*;
 
+@Log4j2
 public class EventNpcDismisser extends GameEventHandler {
     private static final Pattern EVENT_NPCS = Regex.getPatternForExactStrings(
         "Evil Bob", "Postie Pete", "Frog", "Drunken Dwarf",
@@ -63,10 +65,9 @@ public class EventNpcDismisser extends GameEventHandler {
 
     @Override
     public void run() {
-        final BotLogger logger = Environment.getLogger();
         final SpriteItem selected = Inventory.getSelectedItem();
         if (selected != null) {
-            logger.fine("[NpcDismisser] Deselecting the selected inventory: " + selected);
+            log.debug("Deselecting the selected inventory: " + selected);
             if (selected.click()) {
                 Execution.delayUntil(() -> Inventory.getSelectedItem() == null, 1200, 2400);
             }
@@ -74,13 +75,13 @@ public class EventNpcDismisser extends GameEventHandler {
         }
         final Magic spell = Magic.getSelected();
         if (spell != null) {
-            logger.fine("[NpcDismisser] Deselecting the magic spell: " + spell);
+            log.debug("Deselecting the magic spell: " + spell);
             if (spell.deactivate()) {
                 Execution.delayUntil(() -> Magic.getSelected() == null, 1200, 2400);
             }
             return;
         }
-        logger.fine("[NpcDismisser] Dismissing the npc: " + dismissable);
+        log.debug("Dismissing the npc: " + dismissable);
         if (dismissable != null && dismissable.interact("Dismiss")) {
             Execution.delayWhile(dismissable::isValid, 1800, 2400);
         }

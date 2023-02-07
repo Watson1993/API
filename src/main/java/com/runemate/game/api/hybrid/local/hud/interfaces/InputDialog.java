@@ -5,6 +5,7 @@ import com.runemate.game.api.hybrid.player_sense.*;
 import com.runemate.game.api.hybrid.util.*;
 import com.runemate.game.api.script.*;
 import java.util.regex.*;
+import lombok.extern.log4j.*;
 
 /**
  * <p>
@@ -12,6 +13,7 @@ import java.util.regex.*;
  * <p>
  * Searches for EnterTextDialog for titles matching any of the following: "Enter amount", "Enter name", "How many ", "Set a price"
  **/
+@Log4j2
 public class InputDialog {
 
     private final static int OSRS_WIDGET = 162;
@@ -58,8 +60,8 @@ public class InputDialog {
      * @return if successfully typed the amount, selected enter and confirmed the dialog has closed
      */
     public static boolean enterText(final String text, final boolean pressEnter) {
-        return isOpen() && Keyboard.type(text, pressEnter) &&
-            Execution.delayWhile(InputDialog::isOpen, 1000, 1200);
+        log.info("{} '{}' into the dialog", pressEnter ? "Entering" : "Typing", text);
+        return isOpen() && Keyboard.type(text, pressEnter) && Execution.delayWhile(InputDialog::isOpen, 1000, 1200);
     }
 
     /**
