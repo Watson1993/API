@@ -39,6 +39,9 @@ public class SettingsGridPane extends GridPane {
     public void addItems(DefaultUI parent, SettingsManager manager, SettingsDescriptor settings, List<SettingDescriptor> items) {
         for (int row = 0; row < items.size(); row++) {
             final var item = items.get(row);
+            if (item.setting().hidden()) {
+                continue;
+            }
             final var label = new Label(item.title());
 
             //TODO Enum, List etc
