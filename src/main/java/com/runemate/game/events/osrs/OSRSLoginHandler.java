@@ -361,7 +361,7 @@ public final class OSRSLoginHandler extends GameEventHandler {
             return false;
         }
         for (final var matcher : matchers) {
-            if (contains(response, matcher)) {
+            if (response.contains(matcher)) {
                 return true;
             }
         }
