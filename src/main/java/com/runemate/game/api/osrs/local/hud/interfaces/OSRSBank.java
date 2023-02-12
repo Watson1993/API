@@ -74,9 +74,14 @@ public final class OSRSBank {
         boolean manual = false;
         String action = "Deposit";
         Set<String> actions = Menu.getItems().stream().map(MenuItem::getAction).collect(Collectors.toSet());
-        if (Inventory.getQuantity(item.getId()) == 1 && actions.contains(action + "-1")) {
+        int inInventory = Inventory.getQuantity(item.getId());
+        int defaultQuantity = Bank.getExactDefaultQuantity();
+        boolean depositRemaining = amount == 0 || amount >= inInventory;
+        if (depositRemaining && defaultQuantity >= inInventory && actions.contains(action + "-" + defaultQuantity)) {
+            action += "-" + defaultQuantity;
+        } else if (inInventory == 1 && actions.contains(action + "-1")) {
             action += "-1";
-        } else if ((amount == 0 || amount >= item.getQuantity()) && actions.contains(action + "-All")) {
+        } else if ((amount == 0 || amount >= inInventory) && actions.contains(action + "-All")) {
             action += "-All";
         } else if (actions.contains(action + '-' + amount)) {
             action += "-" + amount;
@@ -123,8 +128,12 @@ public final class OSRSBank {
                 final boolean willFillInventory = def != null && !def.stacks() && !Objects.equals(Bank.getWithdrawMode(),
                     Bank.WithdrawMode.NOTE
                 ) && (Inventory.getEmptySlots() - quantityToWithdraw) <= 0;
-                if ((quantityToWithdraw == 0 || willFillInventory || availableQuantity <= quantityToWithdraw) && actions.contains(action
-                    + "-All")) {
+                int defaultQuantity = Bank.getExactDefaultQuantity();
+                if ((willFillInventory || availableQuantity <= quantityToWithdraw) && actions.contains(action
+                        + "-" + defaultQuantity)) {
+                    action += "-" + defaultQuantity;
+                } else if ((quantityToWithdraw == 0 || willFillInventory || availableQuantity <= quantityToWithdraw)
+                        && actions.contains(action + "-All")) {
                     action += "-All";
                 } else if (quantityToWithdraw == -1 && actions.contains(action + "-All-but-1")) {
                     action += "-All-but-1";
