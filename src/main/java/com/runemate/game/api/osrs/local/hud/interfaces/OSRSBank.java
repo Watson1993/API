@@ -76,9 +76,10 @@ public final class OSRSBank {
         Set<String> actions = Menu.getItems().stream().map(MenuItem::getAction).collect(Collectors.toSet());
         int inInventory = Inventory.getQuantity(item.getId());
         int defaultQuantity = Bank.getExactDefaultQuantity();
+        String defaultQuantityAction = action + "-" + (defaultQuantity == 0 ? "All" : defaultQuantity);
         boolean depositRemaining = amount == 0 || amount >= inInventory;
-        if (depositRemaining && defaultQuantity >= inInventory && actions.contains(action + "-" + defaultQuantity)) {
-            action += "-" + defaultQuantity;
+        if (depositRemaining && (defaultQuantity == 0 ||defaultQuantity >= inInventory) && actions.contains(defaultQuantityAction)) {
+            action = defaultQuantityAction;
         } else if (inInventory == 1 && actions.contains(action + "-1")) {
             action += "-1";
         } else if ((amount == 0 || amount >= inInventory) && actions.contains(action + "-All")) {
