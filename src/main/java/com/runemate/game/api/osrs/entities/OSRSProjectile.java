@@ -127,8 +127,8 @@ public final class OSRSProjectile extends OSRSEntity implements Projectile {
             regionBase = OSRSRegion.getBase();
         }
         return new Coordinate(
-            regionBase.getX() + (rmi().getRegionX() >> 7),
-            regionBase.getY() + (rmi().getRegionY() >> 7),
+            regionBase.getX() + (getRegionX() >> 7),
+            regionBase.getY() + (getRegionY() >> 7),
             regionBase.getPlane()
         );
     }
@@ -139,18 +139,24 @@ public final class OSRSProjectile extends OSRSEntity implements Projectile {
             regionBase = OSRSRegion.getBase();
         }
         return new Coordinate.HighPrecision(
-            (regionBase.getX() << 7) + rmi().getRegionX(),
-            (regionBase.getY() << 7) + rmi().getRegionY(),
+            (regionBase.getX() << 7) + getRegionX(),
+            (regionBase.getY() << 7) + getRegionY(),
             regionBase.getPlane()
         );
+    }
+
+    private int getRegionX() {
+        return (int) rmi().getRegionX();
+    }
+
+    private int getRegionY() {
+        return (int) rmi().getRegionY();
     }
 
     @Override
     public boolean isValid() {
         return super.isValid()
-            &&
-            !Projectiles.newQuery().ids(getSpotAnimationId()).on(getPosition()).target(getTarget())
-                .results().isEmpty();
+            && !Projectiles.newQuery().ids(getSpotAnimationId()).on(getPosition()).target(getTarget()).results().isEmpty();
     }
 
     @Override

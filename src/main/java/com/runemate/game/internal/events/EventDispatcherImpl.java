@@ -100,6 +100,11 @@ public class EventDispatcherImpl extends EventDispatcher {
                             }
                             break;
                         }
+                        case GAMEOBJECT: {
+                            if (event instanceof GameObjectSpawnEvent) {
+                                forEach(GameObjectListener.class, l -> l.onGameObjectSpawned((GameObjectSpawnEvent) event));
+                            }
+                        }
                         default:
                             //Simply serves as a reminder in case we ever add other EntityType listeners
                             throw new IllegalStateException("Unsupported EntityEvent: " + event.getClass().getSimpleName());
@@ -418,5 +423,12 @@ public class EventDispatcherImpl extends EventDispatcher {
         } else {
             return OSRSPlayers.getAt(targetIndex - 0x10000);
         }
+    }
+
+    @Override
+    public void createEventObjectSpawnEvent(int x, int y, int plane, long uid, String type, int id) {
+        final var base = Region.getBase();
+        final var pos = new Coordinate(base.getX() + x, base.getY() + y, plane);
+        dispatchLater(new GameObjectSpawnEvent(new OSRSGameObject(uid, type, id, pos), pos));
     }
 }
