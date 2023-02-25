@@ -1,15 +1,12 @@
 package com.runemate.bot.test;
 
-import com.runemate.game.api.hybrid.*;
-import com.runemate.game.api.hybrid.local.hud.interfaces.*;
 import com.runemate.game.api.hybrid.location.*;
 import com.runemate.game.api.hybrid.util.*;
-import com.runemate.game.api.osrs.local.hud.interfaces.*;
 import com.runemate.game.api.script.framework.*;
-import com.runemate.ui.*;
+import com.runemate.game.api.script.framework.listeners.*;
+import com.runemate.game.api.script.framework.listeners.events.*;
 import com.runemate.ui.setting.annotation.open.*;
 import com.runemate.ui.setting.open.*;
-import javafx.scene.control.*;
 import lombok.*;
 import lombok.extern.log4j.*;
 
@@ -23,20 +20,24 @@ import lombok.extern.log4j.*;
  * testJar launch --args="--dev"
  */
 @Log4j2
-public class FeatureTestBot extends LoopingBot {
+public class FeatureTestBot extends LoopingBot implements GameObjectListener {
 
     @SettingsProvider(updatable = true)
     private ExampleSettings settings;
 
     @Override
     public void onStart(final String... arguments) {
-        GameEvents.Universal.LOGIN_HANDLER.disable();
-        DefaultUI.addPanel(this, "Test Panel", new Label("asd"), false);
+        getEventDispatcher().addListener(this);
     }
 
     @Override
     public void onLoop() {
 
+    }
+
+    @Override
+    public void onGameObjectSpawned(final GameObjectSpawnEvent event) {
+        log.info(event);
     }
 
     private void setStatus(@NonNull String status) {
