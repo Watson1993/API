@@ -6,14 +6,17 @@ import com.runemate.game.api.hybrid.local.hud.interfaces.*;
 import com.runemate.game.api.hybrid.location.*;
 import com.runemate.game.api.hybrid.location.navigation.web.requirements.*;
 import com.runemate.game.api.hybrid.location.navigation.web.vertex_types.*;
+import com.runemate.game.api.hybrid.queries.*;
 import com.runemate.game.api.hybrid.queries.results.*;
 import com.runemate.game.api.hybrid.region.*;
 import com.runemate.game.api.script.*;
 import java.io.*;
 import java.util.*;
 import lombok.*;
+import lombok.extern.log4j.*;
 import org.apache.commons.lang3.builder.*;
 
+@Log4j2
 public class FairyRingVertex extends ObjectVertex implements SerializableVertex {
     private final static int OSRS_CONTAINER = 398;
     private final static int RS3_CONTAINER = 734;
@@ -134,6 +137,33 @@ public class FairyRingVertex extends ObjectVertex implements SerializableVertex 
             }
         }
         return false;
+    }
+
+    @Override
+    public GameObject getObject() {
+        //Temporary fix until we add dedicated FairyRing API
+        final GameObjectQueryBuilder builder = GameObjects.newQuery().within(new Area.Circular(getPosition(), 3));
+        if (target != null) {
+            builder.names(target);
+        }
+        if (action != null) {
+            builder.actions(action);
+        }
+        if (type != null) {
+            builder.types(type);
+        }
+        if (provider != null) {
+            builder.provider(() -> provider);
+        }
+        LocatableEntityQueryResults<GameObject> results = builder.results();
+        if (results.size() > 1) {
+            log.warn("{} results when querying {}", results.size(), this);
+        }
+        GameObject object = results.first();
+        if (type == null && object != null) {
+            type = object.getType();
+        }
+        return object;
     }
 
     private enum Dial {
