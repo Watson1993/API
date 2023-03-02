@@ -126,11 +126,12 @@ public final class OSRSBank {
                 action += "-" + Bank.DefaultQuantity.ALL.getText();
             } else {
                 ItemDefinition def = item.getDefinition();
-                final boolean willFillInventory = def != null && !def.stacks() && !Objects.equals(Bank.getWithdrawMode(),
-                    Bank.WithdrawMode.NOTE
-                ) && (Inventory.getEmptySlots() - quantityToWithdraw) <= 0;
+                int emptySlots = Inventory.getEmptySlots();
+                final boolean willFillInventory = def != null && !def.stacks()
+                        && !Objects.equals(Bank.getWithdrawMode(), Bank.WithdrawMode.NOTE)
+                        && emptySlots <= quantityToWithdraw;
                 int defaultQuantity = Bank.getExactDefaultQuantity();
-                if ((willFillInventory || availableQuantity <= quantityToWithdraw) && actions.contains(action
+                if (((willFillInventory && emptySlots <= defaultQuantity) || availableQuantity <= quantityToWithdraw) && actions.contains(action
                         + "-" + defaultQuantity)) {
                     action += "-" + defaultQuantity;
                 } else if ((quantityToWithdraw == 0 || willFillInventory || availableQuantity <= quantityToWithdraw)
