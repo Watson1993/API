@@ -98,16 +98,12 @@ public class FairyRingVertex extends ObjectVertex implements SerializableVertex 
         InterfaceComponent confirmButton = getConfirmButton();
         if (confirmButton == null) {
             GameObject object = getObject();
-            if (object != null
-                && (object.getVisibility() >= 25 || Camera.turnTo(object))) {
+            if (object != null && (object.getVisibility() >= 25 || Camera.turnTo(object))) {
                 if (!object.interact(action, target)) {
                     return false;
                 } else {
                     Player local = Players.getLocal();
-                    if (local == null ||
-                        !Execution.delayUntil(() -> getConfirmButton() != null, local::isMoving,
-                            1200, 1800
-                        )) {
+                    if (local == null || !Execution.delayUntil(() -> getConfirmButton() != null, local::isMoving, 1200, 1800)) {
                         return false;
                     }
                 }

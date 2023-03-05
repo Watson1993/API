@@ -302,7 +302,9 @@ public class Coordinate implements Serializable, Locatable, Interactable, Render
                 }
                 final int flags = collisionFlags[offsetX][offsetY];
                 if (hasFlags(flags, Offsets.O) || results.contains(c)) {
-                    continue;
+                    if (!c.equals(start)) { //You can walk from the start position even if it's blocked (eg. center of fairy ring)
+                        continue;
+                    }
                 }
                 results.add(c);
                 if (!hasFlags(flags, Offsets.N)) {
