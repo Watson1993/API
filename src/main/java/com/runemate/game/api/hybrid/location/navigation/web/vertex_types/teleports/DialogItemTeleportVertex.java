@@ -5,6 +5,7 @@ import com.runemate.game.api.hybrid.location.*;
 import com.runemate.game.api.hybrid.location.navigation.web.requirements.*;
 import com.runemate.game.api.hybrid.net.*;
 import com.runemate.game.api.hybrid.queries.*;
+import com.runemate.game.api.hybrid.region.*;
 import com.runemate.game.api.hybrid.util.*;
 import com.runemate.game.api.rs3.local.hud.interfaces.*;
 import com.runemate.game.api.script.*;
@@ -17,6 +18,7 @@ import org.apache.commons.lang3.builder.*;
 
 public class DialogItemTeleportVertex extends ItemTeleportVertex
     implements SerializableRequirement {
+
     private int id = -1;
     private Pattern name;
     private Pattern action;
@@ -270,27 +272,59 @@ public class DialogItemTeleportVertex extends ItemTeleportVertex
     @Override
     public boolean step() {
         if (Bank.isOpen()) {
-            Bank.close();
+            return Bank.close();
         }
         if (GrandExchange.isOpen()) {
-            GrandExchange.close();
+            return GrandExchange.close();
         }
-        boolean success = false;
-        ChatDialog.Continue chatContinue;
-        ChatDialog.Option chatOption =
-            dialog_option != null ? ChatDialog.getOption(dialog_option) : null;
-        if (chatOption != null) {
-            success = chatOption.select();
-        } else if (shouldClickContinue() && (chatContinue = ChatDialog.getContinue()) != null) {
-            success = chatContinue.select();
-        } else {
-            SpriteItem item = getItem();
-            if (item != null && (!Bank.isOpen() || Bank.close()) && item.interact(action, name)) {
-                return Execution.delayUntil(
-                    () -> dialog_option != null && !ChatDialog.getOptions().isEmpty() ||
-                        shouldClickContinue() && ChatDialog.getContinue() != null, 2000, 3000);
-            }
+        if (DepositBox.isOpen()) {
+            return DepositBox.close();
         }
-        return Execution.delay(Math.max(delay_length, 0)) && success;
+
+        final var local = Players.getLocal();
+        if (local == null) {
+            return false;
+        }
+
+        final var start = local.getPosition();
+        if (start == null) {
+            return false;
+        }
+
+        if (isDialogAvailable()) {
+            return handleDialog()
+                && Execution.delayWhile(() -> start.equals(local.getPosition()), () -> local.getAnimationId() != -1, 1800);
+        }
+
+        final var item = getItem();
+        return item != null && item.interact(action, name) && Execution.delayUntil(this::isDialogAvailable, 2000, 3000);
+    }
+
+    private boolean isDialogAvailable() {
+        return ChatDialog.getContinue() != null
+            || ChatDialog.getOption(dialog_option) != null
+            || !Interfaces.newQuery()
+            .containers(187)
+            .types(InterfaceComponent.Type.LABEL)
+            .texts(dialog_option)
+            .results()
+            .isEmpty();
+    }
+
+    private boolean handleDialog() {
+        ChatDialog.Selectable selectable;
+        if ((selectable = ChatDialog.getContinue()) != null) {
+            return selectable.select();
+        } else if ((selectable = ChatDialog.getOption(dialog_option)) != null) {
+            return selectable.select();
+        }
+
+        var iface = Interfaces.newQuery()
+            .containers(187)
+            .types(InterfaceComponent.Type.LABEL)
+            .texts(dialog_option)
+            .results().first();
+
+        return iface != null && iface.click();
     }
 }
