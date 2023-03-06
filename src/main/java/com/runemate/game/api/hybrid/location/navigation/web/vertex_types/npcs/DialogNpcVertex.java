@@ -225,6 +225,6 @@ public class DialogNpcVertex extends NpcVertex implements SerializableVertex {
                         shouldClickContinue() && ChatDialog.getContinue() != null, 2000, 3000);
             }
         }
-        return Execution.delay(delay_length) && success;
+        return Execution.delay(Math.max(delay_length, 1)) && success;
     }
 }

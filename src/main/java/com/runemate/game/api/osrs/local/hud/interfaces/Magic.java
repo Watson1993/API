@@ -37,6 +37,12 @@ public enum Magic implements Spell {
     FALADOR_TELEPORT(83),
     CRUMBLE_UNDEAD(84),
     TELEPORT_TO_HOUSE(405),
+    TELEPORT_OUTSIDE_HOUSE(405) {
+        @Override
+        public boolean activate() {
+            return activate("Outside");
+        }
+    },
     WIND_BLAST(85, 9),
     SUPERHEAT_ITEM(86),
     CAMELOT_TELEPORT(87),
