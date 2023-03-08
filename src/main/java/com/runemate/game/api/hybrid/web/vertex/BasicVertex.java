@@ -4,6 +4,7 @@ import com.runemate.game.api.hybrid.entities.details.*;
 import com.runemate.game.api.hybrid.location.*;
 import com.runemate.game.api.hybrid.util.calculations.*;
 import com.runemate.game.api.hybrid.web.*;
+import com.runemate.game.internal.*;
 import java.util.*;
 import lombok.*;
 import org.jetbrains.annotations.*;
@@ -58,6 +59,7 @@ public class BasicVertex implements Vertex {
         return new ScanResult(position.minimap().isVisible() ? this : null, ScanAction.CONTINUE);
     }
 
+    @InternalAPI
     public static class Fake extends BasicVertex {
 
         public Fake(@NonNull final Coordinate position) {

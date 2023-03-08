@@ -189,7 +189,7 @@ public abstract class ObjectVertex extends WebVertex {
     }
 
     @Override
-    public final boolean  step(boolean prefersViewport) {
+    public final boolean step(boolean prefersViewport) {
         return step();
     }
 
