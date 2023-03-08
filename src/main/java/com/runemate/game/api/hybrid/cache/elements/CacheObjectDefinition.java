@@ -490,6 +490,10 @@ public class CacheObjectDefinition extends IncrementallyDecodedItem {
             return list;
         }
 
+        public int[] transformationIds() {
+            return transformationIds;
+        }
+
         @Override
         public int getClippingType() {
             return reachableState;

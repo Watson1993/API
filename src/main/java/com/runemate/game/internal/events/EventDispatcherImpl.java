@@ -138,8 +138,6 @@ public class EventDispatcherImpl extends EventDispatcher {
                     forEach(EngineListener.class, l -> l.onEngineStateChanged((EngineStateEvent) event));
                 } else if (event instanceof MenuInteractionEvent) {
                     forEach(MenuInteractionListener.class, l -> l.onInteraction((MenuInteractionEvent) event));
-                } else if (event instanceof ProjectileLaunchEvent) {
-                    forEach(ProjectileLaunchListener.class, l -> l.onProjectileLaunched((ProjectileLaunchEvent) event));
                 } else if (event instanceof ItemEvent) {
                     final ItemEvent itemEvent = (ItemEvent) event;
                     for (final EventListener listener : listeners) {
@@ -190,8 +188,6 @@ public class EventDispatcherImpl extends EventDispatcher {
                     forEach(VarbitListener.class, l -> l.onValueChanged((VarbitEvent) event));
                 } else if (event instanceof GrandExchangeEvent) {
                     forEach(GrandExchangeListener.class, l -> l.onSlotUpdated((GrandExchangeEvent) event));
-                } else if (event instanceof GroundItemSpawnedEvent) {
-                    forEach(GroundItemListener.class, l -> l.onGroundItemSpawned((GroundItemSpawnedEvent) event));
                 } else if (event instanceof RegionLoadedEvent) {
                     forEach(RegionListener.class, l -> l.onRegionLoaded((RegionLoadedEvent) event));
                 } else if (event instanceof SettingChangedEvent) {
@@ -203,16 +199,6 @@ public class EventDispatcherImpl extends EventDispatcher {
                         //Leaving this here so we don't break existing bots that rely on this listener
                         if (listener instanceof HitsplatListener) {
                             ((HitsplatListener) listener).onHitsplatAdded((HitsplatEvent) event);
-                        }
-                        final var e = (HitsplatEvent) event;
-                        if (e.getType() == HitsplatEvent.Type.NPC) {
-                            if (listener instanceof NpcListener) {
-                                ((NpcListener) listener).onNpcHitsplat(e);
-                            }
-                        } else if (e.getType() == HitsplatEvent.Type.PLAYER) {
-                            if (listener instanceof PlayerListener) {
-                                ((PlayerListener) listener).onPlayerHitsplat(e);
-                            }
                         }
                     }
                 } else if (event instanceof TargetEvent) { //TODO Handled by EntityEvent branch - remove this at a later date

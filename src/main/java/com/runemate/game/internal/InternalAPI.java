@@ -7,6 +7,6 @@ import java.lang.annotation.*;
  * will be automatically rejected
  */
 @Retention(RetentionPolicy.SOURCE)
-@Target({ElementType.TYPE, ElementType.METHOD})
+@Target({ElementType.TYPE, ElementType.METHOD, ElementType.FIELD})
 public @interface InternalAPI {
 }
