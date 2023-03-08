@@ -8,6 +8,7 @@ import com.runemate.game.api.hybrid.player_sense.*;
 import com.runemate.game.api.hybrid.region.*;
 import com.runemate.game.api.hybrid.util.calculations.*;
 import com.runemate.game.api.hybrid.web.vertex.*;
+import com.runemate.game.internal.*;
 import java.util.*;
 import lombok.*;
 import lombok.experimental.*;
@@ -19,16 +20,16 @@ import org.jetbrains.annotations.*;
 @RequiredArgsConstructor
 public class WebPath extends Path {
 
-    public static final String PREVIOUS = "PREVIOUS";
-    public static final String STEPS = "STEPS";
-    public static final String AVATAR = "AVATAR";
-    public static final String REGION = "REGION";
-    public static final String REACHABLE = "REACHABLE";
-    public static final String REGION_BASE = "REGION_BASE";
-    public static final String AVATAR_POS = "AVATAR_POS";
-    public static final String NPC_CACHE = "NPC_CACHE";
-    public static final String ITEM_CACHE = "ITEM_CACHE";
-    public static final String PREFERS_VIEWPORT = "PREFERS_VIEWPORT";
+    public static final @InternalAPI String PREVIOUS = "PREVIOUS";
+    public static final @InternalAPI String STEPS = "STEPS";
+    public static final @InternalAPI String AVATAR = "AVATAR";
+    public static final @InternalAPI String REGION = "REGION";
+    public static final @InternalAPI String REACHABLE = "REACHABLE";
+    public static final @InternalAPI String REGION_BASE = "REGION_BASE";
+    public static final @InternalAPI String AVATAR_POS = "AVATAR_POS";
+    public static final @InternalAPI String NPC_CACHE = "NPC_CACHE";
+    public static final @InternalAPI String ITEM_CACHE = "ITEM_CACHE";
+    public static final @InternalAPI String PREFERS_VIEWPORT = "PREFERS_VIEWPORT";
 
     private final List<Vertex> vertices;
     private Vertex current;
