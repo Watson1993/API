@@ -7,6 +7,7 @@ import com.runemate.game.api.script.*;
 import java.util.*;
 import java.util.regex.*;
 import java.util.stream.*;
+import lombok.*;
 import lombok.extern.log4j.*;
 
 @Log4j2
@@ -272,8 +273,13 @@ public enum Prayer {
     }
 
     public InterfaceComponent getComponent() {
-        return Interfaces.newQuery().containers(PRAYER_INTERFACE).grandchildren(false)
-            .types(InterfaceComponent.Type.CONTAINER).names(name).results().first();
+        return Interfaces.newQuery()
+            .containers(PRAYER_INTERFACE)
+            .grandchildren(false)
+            .types(InterfaceComponent.Type.CONTAINER)
+            .names(name, "\"" + name + "\"")
+            .results()
+            .first();
     }
 
     public int getRequiredLevel() {
@@ -310,5 +316,21 @@ public enum Prayer {
             }
         }
         return isActivated() != initial;
+    }
+
+    @RequiredArgsConstructor
+    public enum Filter {
+        SHOW_LOWER_TIERS(6605),
+        SHOW_LOWER_TIERS_MULTISKILL(6609),
+        SHOW_RAPID_HEALING(6606),
+        SHOW_MISSING_LEVEL(6607),
+        SHOW_MISSING_REQUIREMENTS(12137);
+
+        private final int varbit;
+
+        public boolean isEnabled() {
+            final var varbit = Varbits.load(this.varbit);
+            return varbit != null && varbit.getValue() == 0;
+        }
     }
 }
