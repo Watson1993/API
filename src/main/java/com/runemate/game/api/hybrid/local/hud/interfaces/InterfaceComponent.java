@@ -629,8 +629,9 @@ public abstract class InterfaceComponent
          */
         CONTAINER(0),
         /**
-         * Essentially an inventory
+         * Removed in 09th March 2023 game update
          */
+        @Deprecated
         SPRITE_GRID(2),
         /**
          * Also known as a box

@@ -3,6 +3,7 @@ package com.runemate.game.api.osrs.local.hud.interfaces;
 import com.runemate.game.api.hybrid.local.*;
 import com.runemate.game.api.hybrid.local.hud.interfaces.*;
 import com.runemate.game.api.script.*;
+import lombok.*;
 import lombok.extern.log4j.*;
 
 @Log4j2
@@ -769,6 +770,24 @@ public enum Magic implements Spell {
         @Override
         public boolean isCurrent() {
             return this == getCurrent();
+        }
+    }
+
+    @RequiredArgsConstructor
+    public enum Filter {
+        SHOW_COMBAT_SPELLS(6605),
+        SHOW_TELEPORT_SPELLS(6609),
+        SHOW_UTILITY_SPELLS(6606),
+        SHOW_MISSING_LEVEL(6607),
+        SHOW_MISSING_RUNES(6608),
+        SHOW_MISSING_REQUIREMENTS(12137),
+        ICON_RESIZING(6548);
+
+        private final int varbit;
+
+        public boolean isEnabled() {
+            final var varbit = Varbits.load(this.varbit);
+            return varbit != null && varbit.getValue() == 0;
         }
     }
 }
