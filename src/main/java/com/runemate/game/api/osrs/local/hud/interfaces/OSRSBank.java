@@ -27,6 +27,9 @@ public final class OSRSBank {
     private static final String WITHDRAW_ALL_BUT_ONE = "Withdraw-All-but-1";
     private static final String WITHDRAW_X = "Withdraw-X";
     private static final Pattern WITHDRAW_NUMBER_PATTERN = Regex.getPattern("^Withdraw-(\\d+)$");
+    private static final Pattern DEPOSIT_ALL_PATTERN = Regex.getPattern("^Deposit[- ]All$");
+    private static final Pattern DEPOSIT_X_PATTERN = Regex.getPattern("^Deposit[- ]X$");
+    private static final Pattern DEPOSIT_NUMBER_PATTERN = Regex.getPattern("^Deposit[- ](\\d+)$");
 
     private OSRSBank() {
     }
@@ -75,36 +78,46 @@ public final class OSRSBank {
             return false;
         }
         log.info("Depositing {} {}", amount, item);
-        boolean manual = false;
-        String action = "Deposit";
         Set<String> actions = Menu.getItems().stream().map(MenuItem::getAction).collect(Collectors.toSet());
-        int inInventory = Inventory.getQuantity(item.getId());
-        int defaultQuantity = Bank.getExactDefaultQuantity();
-        String defaultQuantityAction = action + "-" + (defaultQuantity == 0 ? "All" : defaultQuantity);
-        boolean depositRemaining = amount == 0 || amount >= inInventory;
-        if (depositRemaining && (defaultQuantity == 0 || defaultQuantity >= inInventory) && actions.contains(defaultQuantityAction)) {
-            action = defaultQuantityAction;
-        } else if (inInventory == 1 && actions.contains(action + "-1")) {
-            action += "-1";
-        } else if ((amount == 0 || amount >= inInventory) && actions.contains(action + "-All")) {
-            action += "-All";
-        } else if (actions.contains(action + '-' + amount)) {
-            action += "-" + amount;
-        } else if (amount != 0 && actions.contains(action + "-X")) {
-            manual = true;
-            action += "-X";
-        } else if (amount == 0 && actions.contains(action + " All")) {//DepositBoxes
-            action += " All";
-        } else if (actions.contains(action + ' ' + amount)) {//DepositBoxes
-            action += " " + amount;
-        } else if (amount != 0 && actions.contains(action + " X")) {
-            manual = true;
-            action += " X";
+
+        int invQuantity = Inventory.getQuantity(item.getId());
+        final int quantityToDeposit = amount == 0 ? invQuantity : amount;
+        boolean willDepositRemaining = quantityToDeposit >= invQuantity;
+
+        Set<String> validActions = actions.stream()
+            .filter(action -> {
+                int quantity;
+                Matcher matcher;
+                if (DEPOSIT_ALL_PATTERN.matcher(action).find()) {
+                    quantity = invQuantity;
+                } else if ((matcher = DEPOSIT_NUMBER_PATTERN.matcher(action)).find()) {
+                    quantity = Integer.parseInt(matcher.group(1));
+                } else {
+                    return false;
+                }
+                return quantity == quantityToDeposit
+                    || (willDepositRemaining && quantity >= invQuantity);
+            })
+            .collect(Collectors.toSet());
+
+        Pattern action;
+        boolean manual = false;
+        if (!validActions.isEmpty()) {
+            //We make a pattern with all valid actions and let .interact() select the correct one (i.e left-click)
+            action = Regex.getPatternForExactStrings(validActions.toArray(new String[0]));
         } else {
-            log.warn("Action not found in {}", actions);
+            //We default to Withdraw-X if no other action is valid
+            if (actions.stream().anyMatch(a -> DEPOSIT_X_PATTERN.matcher(a).find())) {
+                action = DEPOSIT_X_PATTERN;
+                manual = true;
+            } else {
+                log.warn("Action not found in {}", actions);
+                return false;
+            }
         }
+
         log.debug("Using action {}", action);
-        if (actions.contains(action) && item.interact(action)) {
+        if (item.interact(action)) {
             if (manual && Execution.delayUntil(InputDialog::isOpen, 1400, 2200)) {
                 return InputDialog.enterAmount(amount) && Execution.delayWhile(item::isValid, 1400, 2200);
             }
@@ -114,23 +127,23 @@ public final class OSRSBank {
     }
 
     @SuppressWarnings("Duplicates")
-    public static boolean withdraw(final SpriteItem item, final int requestedQuantity) {
+    public static boolean withdraw(final SpriteItem item, final int amount) {
         if (item == null) {
             return false;
         }
-        log.info("Withdrawing {} {}", requestedQuantity, item);
+        log.info("Withdrawing {} {}", amount, item);
         if (item.hover()) {
             int availableQuantity = Bank.getQuantity(item.getId());
             final int quantityToWithdraw;
-            if (requestedQuantity == 0) {
+            if (amount == 0) {
                 quantityToWithdraw = availableQuantity;
-            } else if (requestedQuantity == -1) {
+            } else if (amount == -1) {
                 quantityToWithdraw = availableQuantity - 1;
             } else {
-                quantityToWithdraw = requestedQuantity;
+                quantityToWithdraw = amount;
             }
 
-            if(quantityToWithdraw <= 0) {
+            if (quantityToWithdraw <= 0) {
                 log.info("There must be at least 1 item available for withdrawal");
                 return false;
             }
@@ -143,11 +156,11 @@ public final class OSRSBank {
 
             boolean willEmptyBank = quantityToWithdraw >= availableQuantity;
 
-            List<String> actions = Menu.getItems().stream()
+            Set<String> actions = Menu.getItems().stream()
                 .map(MenuItem::getAction)
-                .collect(Collectors.toList());
+                .collect(Collectors.toSet());
 
-            List<String> validActions = actions.stream()
+            Set<String> validActions = actions.stream()
                 .filter(action -> {
                     int quantity;
                     Matcher matcher;
@@ -164,7 +177,7 @@ public final class OSRSBank {
                         || (willFillInventory && quantity >= emptySlots)
                         || (willEmptyBank && quantity >= availableQuantity);
                 })
-                .collect(Collectors.toList());
+                .collect(Collectors.toSet());
 
             Pattern action;
             boolean manual = false;
@@ -173,7 +186,7 @@ public final class OSRSBank {
                 action = Regex.getPatternForExactStrings(validActions.toArray(new String[0]));
             } else {
                 //We default to Withdraw-X if no other action is valid
-                if(actions.contains(WITHDRAW_X)) {
+                if (actions.contains(WITHDRAW_X)) {
                     action = Regex.getPatternForExactString(WITHDRAW_X);
                     manual = true;
                 } else {
