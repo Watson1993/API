@@ -2,6 +2,7 @@ package com.runemate.bot.test;
 
 import com.runemate.game.api.hybrid.location.*;
 import com.runemate.game.api.hybrid.util.*;
+import com.runemate.game.api.hybrid.web.*;
 import com.runemate.game.api.script.framework.*;
 import com.runemate.game.api.script.framework.listeners.*;
 import com.runemate.game.api.script.framework.listeners.events.*;
@@ -32,7 +33,13 @@ public class FeatureTestBot extends LoopingBot implements GameObjectListener {
 
     @Override
     public void onLoop() {
+        final var destination = new Coordinate(1248, 3720, 0);
+        final var path = WebPath.buildTo(destination);
+        log.info("Path {}", path);
 
+        if (path != null) {
+            path.step();
+        }
     }
 
     @Override

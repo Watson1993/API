@@ -4,7 +4,10 @@ import com.runemate.ui.*;
 import com.runemate.ui.setting.descriptor.open.*;
 import com.runemate.ui.setting.open.*;
 import java.util.*;
+
+import javafx.beans.binding.Bindings;
 import javafx.geometry.*;
+import javafx.scene.Node;
 import javafx.scene.control.*;
 import javafx.scene.layout.*;
 import lombok.*;
@@ -45,17 +48,16 @@ public class SettingsPane extends TitledPane {
         setText("Settings");
         setContent(parent);
         addSections();
-
-        if (!container.getChildren().isEmpty()) {
-            final var first = (SettingsSectionPane) container.getChildren().get(0);
-            startButton.prefWidthProperty().bind(first.widthProperty());
+        final var firstVisible = (SettingsSectionPane) container.getChildren().stream().filter(Node::isVisible).findFirst().orElse(null);
+        if (firstVisible != null) {
+            startButton.prefWidthProperty().bind(firstVisible.widthProperty());
         } else {
             startButton.setPrefWidth(250);
         }
     }
 
     private void addSections() {
-        final var settings = new ArrayList<SettingsDescriptor>(manager.getSettingsDescriptors());
+        final var settings = new ArrayList<>(manager.getSettingsDescriptors());
         Collections.reverse(settings);
         for (final var group : settings) {
             for (final var section : group.sections()) {
