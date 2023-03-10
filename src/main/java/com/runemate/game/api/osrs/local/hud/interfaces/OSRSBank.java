@@ -78,11 +78,15 @@ public final class OSRSBank {
             return false;
         }
         log.info("Depositing {} {}", amount, item);
-        Set<String> actions = Menu.getItems().stream().map(MenuItem::getAction).collect(Collectors.toSet());
+
 
         int invQuantity = Inventory.getQuantity(item.getId());
         final int quantityToDeposit = amount == 0 ? invQuantity : amount;
         boolean willDepositRemaining = quantityToDeposit >= invQuantity;
+
+        Set<String> actions = Menu.getItems().stream()
+            .map(MenuItem::getAction)
+            .collect(Collectors.toSet());
 
         Set<String> validActions = actions.stream()
             .filter(action -> {
