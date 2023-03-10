@@ -114,7 +114,7 @@ public final class OSRSBank {
     }
 
     @SuppressWarnings("Duplicates")
-    public static boolean withdraw(final SpriteItem item, int requestedQuantity) {
+    public static boolean withdraw(final SpriteItem item, final int requestedQuantity) {
         if (item == null) {
             return false;
         }
