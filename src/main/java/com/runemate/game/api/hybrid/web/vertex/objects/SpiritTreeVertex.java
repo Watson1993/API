@@ -47,7 +47,7 @@ public class SpiritTreeVertex extends ObjectVertex {
             Camera.concurrentlyTurnTo(object);
         }
 
-        return object.interact("Use")
+        return object.interact(action)
             && Execution.delayUntil(() -> getInterfaceComponent() != null, local::isMoving, 2400);
     }
 
