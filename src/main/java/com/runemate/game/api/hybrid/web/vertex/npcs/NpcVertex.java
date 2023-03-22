@@ -12,7 +12,6 @@ import lombok.extern.log4j.*;
 import org.jetbrains.annotations.*;
 
 @Log4j2
-@ToString
 public abstract class NpcVertex implements Vertex {
 
     protected final Coordinate position;
@@ -53,5 +52,13 @@ public abstract class NpcVertex implements Vertex {
     @Nullable
     public Npc getNpc() {
         return builder.results().nearest();
+    }
+
+    @Override
+    public String toString() {
+        return new StringJoiner(",", "NpcVertex(", ")")
+            .add("position=" + position)
+            .add("action=" + action.pattern())
+            .toString();
     }
 }
