@@ -8,11 +8,9 @@ import com.runemate.game.api.hybrid.web.*;
 import com.runemate.game.api.script.*;
 import java.util.*;
 import java.util.regex.*;
-import lombok.*;
 import lombok.extern.log4j.*;
 
 @Log4j2
-@ToString
 public class BasicNpcVertex extends NpcVertex {
 
     public BasicNpcVertex(final Coordinate position, final Pattern action, final NpcQueryBuilder builder) {
@@ -44,5 +42,13 @@ public class BasicNpcVertex extends NpcVertex {
             () -> local.isMoving() || local.getAnimationId() != -1,
             3000
         );
+    }
+
+    @Override
+    public String toString() {
+        return new StringJoiner(",", "BasicNpcVertex(", ")")
+            .add("position=" + position)
+            .add("action=" + action.pattern())
+            .toString();
     }
 }

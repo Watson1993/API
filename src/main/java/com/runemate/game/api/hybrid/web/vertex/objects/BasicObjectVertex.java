@@ -8,13 +8,10 @@ import com.runemate.game.api.hybrid.web.*;
 import com.runemate.game.api.script.*;
 import java.util.*;
 import java.util.regex.*;
-import lombok.*;
 import lombok.extern.log4j.*;
 
 @Log4j2
-@ToString
 public class BasicObjectVertex extends ObjectVertex {
-
 
     public BasicObjectVertex(final Coordinate position, final Pattern action, final GameObjectQueryBuilder builder) {
         super(position, action, builder);
@@ -45,5 +42,13 @@ public class BasicObjectVertex extends ObjectVertex {
             () -> local.isMoving() || local.getAnimationId() != -1,
             3000
         );
+    }
+
+    @Override
+    public String toString() {
+        return new StringJoiner(",", "BasicObjectVertex(", ")")
+            .add("position=" + position)
+            .add("action=" + action.pattern())
+            .toString();
     }
 }

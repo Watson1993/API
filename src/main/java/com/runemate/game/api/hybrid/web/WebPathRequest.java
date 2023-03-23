@@ -37,8 +37,8 @@ public class WebPathRequest {
         }
 
         if (landmark != null) {
-            if (landmark != Landmark.BANK) {
-                log.warn("Default web currently only supports Landmark.BANK");
+            if (landmark != Landmark.BANK && landmark != Landmark.PRAYER_ALTAR) {
+                log.warn("Default web currently only supports Landmark.BANK and Landmark.PRAYER_ALTAR");
                 return false;
             }
         }

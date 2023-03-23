@@ -178,7 +178,13 @@ public class CacheNpcDefinition extends IncrementallyDecodedItem {
             stream.readUnsignedShort();
         } else if (opcode == 106 || opcode == 118) {
             varbitIndex = stream.readUnsignedShort();
+            if (varbitIndex == 0xffff) {
+                varbitIndex = -1;
+            }
             varpIndex = stream.readUnsignedShort();
+            if (varpIndex == 0xffff) {
+                varpIndex = -1;
+            }
             int finalChild = -1;
             if (opcode == 118) {
                 finalChild = stream.readUnsignedShort();
@@ -488,8 +494,7 @@ public class CacheNpcDefinition extends IncrementallyDecodedItem {
         public Collection<NpcDefinition> getTransformations() {
             if (transformationIds != null && transformationIds.length > 0) {
                 Set<Integer> ids = new HashSet<>();
-                Collection<NpcDefinition> transformations =
-                    new ArrayList<>(transformationIds.length);
+                Collection<NpcDefinition> transformations = new ArrayList<>(transformationIds.length);
                 for (int childId : transformationIds) {
                     if (ids.contains(childId)) {
                         continue;
@@ -505,6 +510,10 @@ public class CacheNpcDefinition extends IncrementallyDecodedItem {
                 return transformations;
             }
             return Collections.emptyList();
+        }
+
+        public int[] getTransformationIds() {
+            return transformationIds;
         }
 
         @Override
@@ -530,6 +539,16 @@ public class CacheNpcDefinition extends IncrementallyDecodedItem {
         @Override
         public int getAreaEdgeLength() {
             return areaEdgeLength;
+        }
+
+        @Override
+        public Varp getStateVarp() {
+            return varpIndex != -1 ? Varps.getAt(varpIndex) : null;
+        }
+
+        @Override
+        public Varbit getStateVarbit() {
+            return varbitIndex != -1 ? Varbits.load(varbitIndex) : null;
         }
     }
 }
