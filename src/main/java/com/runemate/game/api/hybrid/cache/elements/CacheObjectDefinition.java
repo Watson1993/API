@@ -425,9 +425,7 @@ public class CacheObjectDefinition extends IncrementallyDecodedItem {
                 } else {
                     transformationId = transformationIds[transformationIds.length - 1];
                 }
-                return transformationId != -1 ?
-                    get(transformationId)
-                    : null;
+                return transformationId != -1 ? get(transformationId) : null;
             }
             return null;
         }

@@ -76,13 +76,13 @@ public abstract class ObjectVertex implements Vertex {
     public GameObject getObject() {
         var results = builder.results();
         final var original = new ArrayList<>(results);
-        results = GameObjects.newQuery().provider(() -> original).on(position).results();
+        if (results.size() > 1) {
+            log.warn("Ambiguous search results for {}, confining results to {}", this, position);
+            results = GameObjects.newQuery().provider(() -> original).on(position).results();
+        }
         if (results.isEmpty()) {
             log.warn("Failed to find target entity on {}, expanding search", position);
-            results = GameObjects.newQuery()
-                .provider(() -> original)
-                .within(new Area.Circular(position, 3))
-                .results();
+            results = GameObjects.newQuery().provider(() -> original).within(new Area.Circular(position, 3)).results();
         }
         return results.nearest();
     }

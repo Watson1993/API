@@ -8,6 +8,7 @@ import com.runemate.game.api.hybrid.cache.materials.*;
 import com.runemate.game.api.hybrid.entities.attributes.*;
 import com.runemate.game.api.hybrid.entities.details.*;
 import com.runemate.game.api.hybrid.entities.status.*;
+import com.runemate.game.api.hybrid.local.*;
 import com.runemate.game.internal.exception.*;
 import java.awt.*;
 import java.io.*;
@@ -161,4 +162,17 @@ public abstract class NpcDefinition implements Onymous, Identifiable {
     //public abstract boolean isHalfStepping();
 
     public abstract int getAreaEdgeLength();
+
+    /**
+     * The {@link Varp} responsible for controlling the state (NpcDefinition) of the Npc, if present.
+     */
+    @Nullable
+    public abstract Varp getStateVarp();
+
+
+    /**
+     * The {@link Varbit} responsible for controlling the state (NpcDefinition) of the Npc, if present.
+     */
+    @Nullable
+    public abstract Varbit getStateVarbit();
 }
