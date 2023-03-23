@@ -16,11 +16,11 @@ import lombok.extern.log4j.*;
 @ToString
 public class SpiritTreeVertex extends ObjectVertex {
 
-    private final String destination;
+    private final Pattern destination;
 
     public SpiritTreeVertex(final @NonNull Coordinate position, final @NonNull String destination) {
         super(position, Pattern.compile("(Travel|Teleport)"), GameObjects.newQuery().names(Pattern.compile("Spirit [Tt]ree")));
-        this.destination = destination;
+        this.destination = Pattern.compile(destination, Pattern.CASE_INSENSITIVE);
     }
 
     @Override
@@ -57,7 +57,7 @@ public class SpiritTreeVertex extends ObjectVertex {
             .types(InterfaceComponent.Type.LABEL)
             .heights(16)
             .widths(386)
-            .textContains(destination)
+            .texts(destination)
             .visible()
             .results()
             .first();

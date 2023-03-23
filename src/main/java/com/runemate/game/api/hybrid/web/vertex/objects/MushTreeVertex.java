@@ -16,11 +16,11 @@ import lombok.extern.log4j.*;
 @ToString
 public class MushTreeVertex extends ObjectVertex {
 
-    private final String destination;
+    private final Pattern destination;
 
     public MushTreeVertex(final @NonNull Coordinate position, final @NonNull String destination) {
         super(position, Pattern.compile("Use"), GameObjects.newQuery().names("Magic Mushtree").actions("Use"));
-        this.destination = destination;
+        this.destination = Pattern.compile(destination, Pattern.CASE_INSENSITIVE);
     }
 
     @Override
@@ -55,7 +55,7 @@ public class MushTreeVertex extends ObjectVertex {
         return Interfaces.newQuery()
             .containers(608)
             .types(InterfaceComponent.Type.LABEL)
-            .textContains(destination)
+            .texts(destination)
             .visible()
             .results()
             .first();
