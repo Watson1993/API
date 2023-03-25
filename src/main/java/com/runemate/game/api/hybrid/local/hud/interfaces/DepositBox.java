@@ -56,7 +56,7 @@ public final class DepositBox {
      * @return Returns true if open
      */
     public static boolean isOpen() {
-        return Inventories.opened(Inventories.Documented.BACKPACK) && !Interfaces.newQuery()
+        return Inventories.opened(Inventories.Documented.INVENTORY) && !Interfaces.newQuery()
             .containers(OSRS_CONTAINER).types(InterfaceComponent.Type.CONTAINER)
             .grandchildren(false).grandchildren(28).visible().results().isEmpty();
     }
