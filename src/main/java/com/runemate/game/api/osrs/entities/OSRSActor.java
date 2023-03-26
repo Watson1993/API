@@ -182,6 +182,11 @@ abstract class OSRSActor extends OSRSEntity implements Actor {
         return Collections.emptyList();
     }
 
+    @Override
+    public Coordinate getServerPosition() {
+        final var path = getPath();
+        return path.isEmpty() ? getPosition() : path.get(0);
+    }
 
     @Nonnull
     @Override

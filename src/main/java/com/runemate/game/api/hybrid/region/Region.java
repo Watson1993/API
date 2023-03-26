@@ -129,7 +129,6 @@ public final class Region {
     }
 
     @RS3Only
-
     public static boolean isShardedInstance() {
         return false;
     }

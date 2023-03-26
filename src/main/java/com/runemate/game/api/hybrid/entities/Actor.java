@@ -68,6 +68,13 @@ public interface Actor extends LocatableEntity, Rotatable, Modeled, Animable, On
     List<OverheadIcon> getOverheadIcons();
 
     /**
+     * Gets the position of the actor according to the server.
+     * <p>
+     * This value is typically ahead of where the client renders.
+     */
+    Coordinate getServerPosition();
+
+    /**
      * Gets a list of the spot animation ids of the entity.
      * A spot animation is a model that is animated simultaneously with the actor's model.
      */

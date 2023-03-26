@@ -12,7 +12,7 @@ import com.runemate.game.api.script.annotations.*;
 import com.runemate.game.api.script.exceptions.*;
 import java.util.*;
 
-public final class OSRSProjectile extends OSRSEntity implements Projectile {
+public final class OSRSProjectile extends OSRSCacheModelEntity implements Projectile {
 
     private OpenProjectile projectile;
 
