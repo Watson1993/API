@@ -31,16 +31,17 @@ public abstract class OSRSEntity extends OSRSCacheModelEntity {
     @Nullable
     @Override
     public InteractablePoint getInteractionPoint(Point origin) {
-        final var real = getRealModel();
+        var real = getRealModel();
         if (real != null) {
+            final var area = new ViewportArea(real).getVisibleArea();
             log.trace("Determining interaction point of {} using 'real' model", this);
-            final var bounds = real.getBounds2D();
+            final var bounds = area.getBounds2D();
             for (int i = 0; i < 50; i++) { //maximum of 50 attempts before falling back to legacy point selection
                 var point = new InteractablePoint(
                     (int) Random.nextGaussian(bounds.getMinX(), bounds.getMaxX(), bounds.getMinX() + (bounds.getWidth() / 2)),
                     (int) Random.nextGaussian(bounds.getMinY(), bounds.getMaxY(), bounds.getMinY() + (bounds.getHeight() / 2))
                 );
-                if (real.contains(point)) {
+                if (area.contains(point)) {
                     log.trace("Selecting point {}", point);
                     return point;
                 }

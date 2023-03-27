@@ -1,5 +1,6 @@
 package com.runemate.game.api.hybrid.util.shapes;
 
+import com.runemate.game.api.hybrid.projection.*;
 import java.awt.*;
 import java.awt.geom.*;
 
@@ -7,6 +8,21 @@ public class ViewportArea extends Area {
 
     public ViewportArea(final Shape s) {
         super(s);
+    }
+
+    public Area getVisibleArea() {
+        return getVisibleArea(Projection.getViewport());
+    }
+
+    public Area getVisibleArea(Shape viewport) {
+        final var visible = new ViewportArea(this);
+        final var other = new ViewportArea(viewport);
+        visible.intersect(other);
+        return visible;
+    }
+
+    public double getVisibility() {
+        return getVisibility(Projection.getViewport());
     }
 
     public double getVisibility(Shape viewport) {
