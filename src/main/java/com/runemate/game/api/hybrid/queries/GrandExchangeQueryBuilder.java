@@ -7,8 +7,7 @@ import java.util.*;
 import java.util.concurrent.*;
 import java.util.function.*;
 
-public class GrandExchangeQueryBuilder
-    extends QueryBuilder<GrandExchange.Slot, GrandExchangeQueryBuilder, GrandExchangeQueryResults> {
+public class GrandExchangeQueryBuilder extends QueryBuilder<GrandExchange.Slot, GrandExchangeQueryBuilder, GrandExchangeQueryResults> {
 
     private Boolean inUse, buyOffers, sellOffers;
     private Predicate<ItemDefinition> itemDefinitionPredicate;

@@ -1,16 +1,18 @@
 package com.runemate.bot.test;
 
+import com.runemate.game.api.hybrid.local.*;
 import com.runemate.game.api.hybrid.location.*;
 import com.runemate.game.api.hybrid.region.*;
 import com.runemate.game.api.hybrid.util.*;
-import com.runemate.game.api.hybrid.web.*;
 import com.runemate.game.api.script.framework.*;
 import com.runemate.game.api.script.framework.listeners.*;
 import com.runemate.game.api.script.framework.listeners.events.*;
+import com.runemate.ui.setting.annotation.open.Range;
 import com.runemate.ui.setting.annotation.open.*;
 import com.runemate.ui.setting.open.*;
 import lombok.*;
 import lombok.extern.log4j.*;
+import org.apache.commons.lang3.*;
 
 /**
  * This bot can be used to test new features that you're working on.Recommend that you use this to make it obvious to the reviewer
@@ -34,16 +36,17 @@ public class FeatureTestBot extends LoopingBot implements GameObjectListener {
 
     @Override
     public void onLoop() {
-        final var dest = new Coordinate(2803, 3184, 0);
-        final var path = WebPath.buildTo(dest);
-        if (path != null) {
-            path.step();
+        for (var inventory : Inventories.Documented.values()) {
+            final var lookup = Inventories.lookup(inventory);
+            log.info("{} {} {}", StringUtils.rightPad(inventory.name(), 35, " "), lookup.size(), lookup);
         }
+
+        log.info("--------------------");
     }
 
     @Override
     public void onGameObjectSpawned(final GameObjectSpawnEvent event) {
-        log.info(event);
+
     }
 
     private void setStatus(@NonNull String status) {
