@@ -40,7 +40,6 @@ public abstract class ObjectVertex implements Vertex {
             return new ScanResult(null, ScanAction.CONTINUE);
         }
 
-        log.info(object);
         final var previous = (Vertex) cache.get(WebPath.PREVIOUS);
         final var reachable = (Set<Coordinate>) cache.get(WebPath.REACHABLE);
 
