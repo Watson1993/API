@@ -23,21 +23,37 @@ public final class Projectiles {
     }
 
     public static LocatableEntityQueryResults<Projectile> getLoaded(final int... ids) {
-        return getLoaded(projectile -> {
-            final int projectileId = projectile.getSpotAnimationId();
-            for (final int id : ids) {
-                if (projectileId == id) {
-                    return true;
-                }
-            }
-            return false;
-        });
+        return getLoaded(getIdPredicate(ids));
     }
 
     public static LocatableEntityQueryResults<Projectile> getLoaded(
         final Predicate<? super Projectile> filter
     ) {
         return OSRSProjectiles.getLoaded(filter);
+    }
+
+    public static Predicate<Projectile> getIdPredicate(final int... acceptedIds) {
+        return projectile -> {
+                final int id = projectile.getSpotAnimationId();
+                for (int accepted : acceptedIds) {
+                    if (id == accepted) {
+                        return true;
+                    }
+                }
+            return false;
+        };
+    }
+
+    public static Predicate<Projectile> getAnimationIdPredicate(final int... acceptedAnimationIds) {
+        return projectile -> {
+            final int animationId = projectile.getAnimationId();
+            for (int accepted : acceptedAnimationIds) {
+                if (animationId == accepted) {
+                    return true;
+                }
+            }
+            return false;
+        };
     }
 
     public static Predicate<Projectile> getModelPredicate(final int... acceptedHashes) {
