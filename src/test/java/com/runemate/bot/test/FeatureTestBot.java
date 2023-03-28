@@ -2,6 +2,7 @@ package com.runemate.bot.test;
 
 import com.runemate.game.api.hybrid.local.*;
 import com.runemate.game.api.hybrid.location.*;
+import com.runemate.game.api.hybrid.region.*;
 import com.runemate.game.api.hybrid.util.*;
 import com.runemate.game.api.script.framework.*;
 import com.runemate.game.api.script.framework.listeners.*;
