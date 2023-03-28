@@ -110,10 +110,10 @@ public class FeatureTestBot extends LoopingBot implements GameObjectListener {
                     player.getServerPosition().render(graphics);
                 }
 
-                final var object = GameObjects.newQuery().actions("Climb").results().nearest();
+                final var object = Npcs.newQuery().results().nearest();
                 if (object != null) {
                     graphics.setPaint(Color.BLUE);
-                    var clickbox = OpenGameObject.getClickbox(((Entity) object).uid);
+                    var clickbox = OpenHull.lookup(((Entity) object).uid);
                     if (clickbox != null) {
                         graphics.draw(clickbox);
                     }
