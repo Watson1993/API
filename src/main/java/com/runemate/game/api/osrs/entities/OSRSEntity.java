@@ -1,17 +1,20 @@
 package com.runemate.game.api.osrs.entities;
 
+import com.runemate.client.game.open.*;
 import com.runemate.game.api.hybrid.entities.*;
-import com.runemate.game.api.hybrid.entities.details.*;
-import com.runemate.game.api.hybrid.input.*;
-import com.runemate.game.api.hybrid.local.hud.Menu;
 import com.runemate.game.api.hybrid.local.hud.*;
 import com.runemate.game.api.hybrid.location.*;
+import com.runemate.game.api.hybrid.projection.*;
 import com.runemate.game.api.hybrid.region.*;
+import com.runemate.game.api.hybrid.util.calculations.*;
+import com.runemate.game.api.hybrid.util.shapes.*;
 import java.awt.*;
-import java.util.regex.*;
 import javax.annotation.*;
+import lombok.extern.log4j.*;
 
-public abstract class OSRSEntity extends Entity {
+@Log4j2
+public abstract class OSRSEntity extends OSRSCacheModelEntity {
+
     protected Model cacheModel;
 
     OSRSEntity(long uid) {
@@ -27,36 +30,42 @@ public abstract class OSRSEntity extends Entity {
 
     @Nullable
     @Override
-    public final InteractablePoint getInteractionPoint(Point origin) {
-        Interactable interactable = getModel();
-        return interactable != null ? interactable.getInteractionPoint(origin) :
-            (interactable = getArea()) != null ? interactable.getInteractionPoint(origin) : null;
+    public InteractablePoint getInteractionPoint(Point origin) {
+        var real = getRealModel();
+        if (real != null) {
+            final var area = new ViewportArea(real).getVisibleArea();
+            log.trace("Determining interaction point of {} using 'real' model", this);
+            final var bounds = area.getBounds2D();
+            for (int i = 0; i < 50; i++) { //maximum of 50 attempts before falling back to legacy point selection
+                var point = new InteractablePoint(
+                    (int) Random.nextGaussian(bounds.getMinX(), bounds.getMaxX(), bounds.getMinX() + (bounds.getWidth() / 2)),
+                    (int) Random.nextGaussian(bounds.getMinY(), bounds.getMaxY(), bounds.getMinY() + (bounds.getHeight() / 2))
+                );
+                if (area.contains(point)) {
+                    log.trace("Selecting point {}", point);
+                    return point;
+                }
+            }
+        }
+        log.trace("Falling back to legacy point selection");
+        return super.getInteractionPoint(origin);
     }
 
     @Override
     public boolean isHovered() {
-        if (this instanceof Player || this instanceof Npc || this instanceof GameObject ||
-            this instanceof GroundItem) {
+        if (this instanceof Player || this instanceof Npc || this instanceof GameObject || this instanceof GroundItem) {
             return Region.getHoveredEntities().contains(this);
         }
         return super.isHovered();
     }
 
     @Override
-    public final boolean contains(Point point) {
-        Interactable model = getModel();
-        return model != null ? model.contains(point) :
-            (model = getArea()) != null && model.contains(point);
-    }
-
-    @Override
-    public final boolean click() {
-        return Mouse.click(this, Mouse.Button.LEFT);
-    }
-
-    @Override
-    public final boolean interact(final Pattern action, final Pattern target) {
-        return Menu.click(this, action, target);
+    public boolean contains(Point point) {
+        final var real = getRealModel();
+        if (real != null) {
+            return real.contains(point);
+        }
+        return super.contains(point);
     }
 
     @Override
@@ -64,8 +73,14 @@ public abstract class OSRSEntity extends Entity {
         if (!isValid()) {
             return false;
         }
-        Interactable model = getModel();
-        return model != null ? model.isVisible() : (model = getArea()) != null && model.isVisible();
+
+        final var real = getRealModel();
+        if (real != null) {
+            final var area = new ViewportArea(real);
+            return area.getVisibility(Projection.getViewport()) > 0.0;
+        }
+
+        return super.isVisible();
     }
 
     @Override
@@ -73,9 +88,17 @@ public abstract class OSRSEntity extends Entity {
         if (!isValid()) {
             return 0;
         }
-        Interactable model = getModel();
-        return model != null ? model.getVisibility() :
-            (model = getArea()) != null ? model.getVisibility() : 0;
+
+        final var real = getRealModel();
+        if (real != null) {
+            final var area = new ViewportArea(real);
+            return area.getVisibility(Projection.getViewport());
+        }
+        return super.getVisibility();
+    }
+
+    private Shape getRealModel() {
+        return OpenHull.lookup(uid);
     }
 
     @Override

@@ -10,6 +10,7 @@ import com.runemate.game.api.hybrid.location.*;
 import com.runemate.game.api.hybrid.region.*;
 import com.runemate.game.api.osrs.local.hud.interfaces.*;
 import java.awt.*;
+import java.awt.geom.Area;
 import java.util.*;
 import java.util.concurrent.*;
 import lombok.*;
@@ -27,6 +28,10 @@ public final class OSRSProjection {
             COS_TABLE[i] = (int) (65536.0D * StrictMath.cos(i * 0.0030679615D));
         }
     }
+
+    private static final int MINIMAP_CONTAINER = 160;
+    private static final int HUD_CONTAINER = 161;
+    private static final int CHAT_CONTAINER = 162;
 
     private OSRSProjection() {
     }
@@ -87,12 +92,15 @@ public final class OSRSProjection {
 
     //
     public static Shape getViewport() {
-        //TODO find a query for this that works in the three states of hud
-        InterfaceComponent viewport = Interfaces.getAt(
-            InterfaceContainers.getRootIndex(),
-            RemoteConstants.getAsInt("ViewportIndexOSRS")
-        );
-        return viewport != null ? viewport.getBounds() : null;
+        if (OptionsTab.getCanvasMode() == OptionsTab.CanvasMode.FIXED) {
+            //TODO find a query for this that works in the three states of hud
+            InterfaceComponent viewport = Interfaces.getAt(
+                InterfaceContainers.getRootIndex(),
+                RemoteConstants.getAsInt("ViewportIndexOSRS")
+            );
+            return viewport != null ? viewport.getBounds() : null;
+        }
+        return dynamicViewport();
     }
 
     public static Point[] multiAbsoluteToScreen(
@@ -342,5 +350,34 @@ public final class OSRSProjection {
             }
         }
         return true;
+    }
+
+    private static Shape dynamicViewport() {
+        final var results = new ArrayList<Shape>();
+        if (OptionsTab.isUsingSidePanels()) {
+            exclude(results, Interfaces.getAt(164, 90)); //minimap
+            exclude(results, Interfaces.getAt(164, 91)); //chat
+            exclude(results, Interfaces.getAt(164, 92)); //rightMenuButtons
+            exclude(results, Interfaces.getAt(164, 93)); //leftMenuButtons
+            exclude(results, Interfaces.getAt(164, 94)); //menu
+        } else {
+            exclude(results, Interfaces.getAt(161, 93)); //minimap
+            exclude(results, Interfaces.getAt(161, 94)); //chat
+            exclude(results, Interfaces.getAt(161, 95)); //menu
+        }
+
+        final var area = new Area(Screen.getBounds());
+        for (var exclusion : results) {
+            area.subtract(new Area(exclusion));
+        }
+        return area;
+    }
+
+    private static void exclude(Collection<Shape> shapes, InterfaceComponent component) {
+        Rectangle bounds;
+        if (component == null || (bounds = component.getBounds()) == null) {
+            return;
+        }
+        shapes.add(bounds);
     }
 }

@@ -7,7 +7,7 @@ import com.runemate.game.api.hybrid.entities.definitions.*;
 import com.runemate.game.api.hybrid.entities.status.*;
 import com.runemate.game.api.hybrid.local.hud.*;
 import com.runemate.game.api.hybrid.location.*;
-import com.runemate.game.api.hybrid.region.*;
+import com.runemate.game.api.osrs.region.*;
 import java.util.*;
 import javax.annotation.*;
 
@@ -103,28 +103,46 @@ public final class OSRSNpc extends OSRSActor implements Npc {
         return backupModel;
     }
 
-    @Nullable
     @Override
     public Area.Rectangular getArea(Coordinate regionBase) {
         Coordinate position = getPosition(regionBase);
         if (position == null) {
             return null;
         }
-        int size = 1;
-        NpcDefinition definition = getDefinition();
-        if (definition != null) {
-            NpcDefinition localState = definition.getLocalState();
-            if (localState != null) {
-                definition = localState;
-            }
-            size = definition.getAreaEdgeLength();
-        }
+        int size = getSize();
         if (size == 1) {
             return new Area.Rectangular(position);
         }
         return Area.rectangular(position, position.derive(size - 1, size - 1));
     }
 
+
+    @Override
+    public Coordinate.HighPrecision getHighPrecisionPosition(Coordinate regionBase) {
+        if (regionBase == null) {
+            regionBase = OSRSRegion.getBase();
+        }
+        var base = regionBase.getHighPrecisionPosition();
+        var size = getSize();
+        var x = actor().getRegionX() - 128 * (size - 1) / 2;
+        var y = actor().getRegionY() - 128 * (size - 1) / 2;
+        return new Coordinate.HighPrecision(base.getX() + x, base.getY() + y, regionBase.getPlane());
+    }
+
+    private int getSize() {
+        int size = 1;
+        var def = getDefinition();
+        if (def != null) {
+            var ls = def.getLocalState();
+            if (ls != null) {
+                def = ls;
+            }
+        }
+        if (def != null) {
+            size = def.getAreaEdgeLength();
+        }
+        return size;
+    }
 
     @Override
     public boolean isValid() {

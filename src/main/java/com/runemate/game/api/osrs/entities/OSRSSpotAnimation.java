@@ -9,7 +9,7 @@ import com.runemate.game.api.hybrid.location.*;
 import com.runemate.game.api.hybrid.region.*;
 import java.util.*;
 
-public class OSRSSpotAnimation extends OSRSEntity implements SpotAnimation {
+public class OSRSSpotAnimation extends OSRSCacheModelEntity implements SpotAnimation {
 
     private OpenSpotAnimation spotAnimation;
 

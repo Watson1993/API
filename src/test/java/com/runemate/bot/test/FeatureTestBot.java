@@ -1,15 +1,23 @@
 package com.runemate.bot.test;
 
+import com.runemate.client.game.open.*;
+import com.runemate.game.api.hybrid.entities.*;
+import com.runemate.game.api.hybrid.entities.details.*;
+import com.runemate.game.api.hybrid.input.*;
 import com.runemate.game.api.hybrid.local.*;
-import com.runemate.game.api.hybrid.location.*;
+import com.runemate.game.api.hybrid.projection.*;
 import com.runemate.game.api.hybrid.region.*;
-import com.runemate.game.api.hybrid.util.*;
+import com.runemate.game.api.hybrid.util.shapes.*;
 import com.runemate.game.api.script.framework.*;
 import com.runemate.game.api.script.framework.listeners.*;
 import com.runemate.game.api.script.framework.listeners.events.*;
 import com.runemate.ui.setting.annotation.open.Range;
 import com.runemate.ui.setting.annotation.open.*;
-import com.runemate.ui.setting.open.*;
+import java.awt.*;
+import java.util.List;
+import java.util.concurrent.*;
+import javax.swing.Timer;
+import javax.swing.*;
 import lombok.*;
 import lombok.extern.log4j.*;
 import org.apache.commons.lang3.*;
@@ -29,19 +37,30 @@ public class FeatureTestBot extends LoopingBot implements GameObjectListener {
     @SettingsProvider(updatable = true)
     private ExampleSettings settings;
 
+    JFrame frame;
+    Overlay overlay;
+
     @Override
     public void onStart(final String... arguments) {
-        getEventDispatcher().addListener(this);
+
+        frame = new JFrame("Model viewer");
+        frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+        frame.setLocation(Screen.getLocation());
+        frame.setBounds(Screen.getBounds());
+        frame.setAlwaysOnTop(true);
+
+        overlay = new Overlay();
+        frame.add(overlay);
+        frame.setUndecorated(true);
+        frame.setBackground(new Color(0, 0, 0, 0));
+
+        frame.pack();
+        frame.setVisible(true);
     }
 
     @Override
     public void onLoop() {
-        for (var inventory : Inventories.Documented.values()) {
-            final var lookup = Inventories.lookup(inventory);
-            log.info("{} {} {}", StringUtils.rightPad(inventory.name(), 35, " "), lookup.size(), lookup);
-        }
 
-        log.info("--------------------");
     }
 
     @Override
@@ -49,55 +68,68 @@ public class FeatureTestBot extends LoopingBot implements GameObjectListener {
 
     }
 
-    private void setStatus(@NonNull String status) {
-        getConfiguration().put("bot.status", status);
+    @Override
+    public void onStop(final String reason) {
+        overlay.timer.stop();
+        frame.setVisible(false);
+        frame.dispose();
     }
 
-    @SettingsGroup(group = "group1")
-    public interface ExampleSettings extends Settings {
+    public class Overlay extends JComponent {
 
-        @SettingsSection(title = "Section title", description = "Section description", order = 0)
-        String customSection = "customSection";
+        private final javax.swing.Timer timer;
 
-        @Setting(key = "testCheckbox", title = "Test Checkbox")
-        default boolean testCheckbox() {
-            return true;
+        public Overlay() {
+            timer = new Timer(100, e -> {
+                // Code to update the overlay every 50 ms goes here
+                try {
+                    getPlatform().invokeAndWait(() -> {
+                        frame.setLocation(Screen.getLocation());
+                        frame.setSize(Screen.getBounds().getSize());
+                    });
+                } catch (ExecutionException | InterruptedException ignored) {
+
+                }
+                repaint();
+            });
+            timer.start(); // Start the timer
         }
 
-        @Suffix(Suffix.PERCENT)
-        @Range(min = 1, max = 10)
-        @Setting(key = "testIntSpinner", title = "Test Integer")
-        default int testIntSpinner() {
-            return 1;
+        @SneakyThrows
+        @Override
+        protected void paintComponent(Graphics g) {
+            super.paintComponent(g);
+            // Code to render the overlay goes here
+            var graphics = (Graphics2D) g;
+            graphics.setPaint(Color.RED);
+            graphics.drawRect(0, 0, getWidth() - 1, getHeight() - 1);
+            getPlatform().invokeAndWait(() -> {
+
+                final var player = Players.getLocal();
+                if (player != null) {
+                    player.getServerPosition().render(graphics);
+                }
+
+                final var object = GameObjects.newQuery().actions("Climb").results().nearest();
+                if (object != null) {
+                    graphics.setPaint(Color.BLUE);
+                    var clickbox = OpenGameObject.getClickbox(((Entity) object).uid);
+                    if (clickbox != null) {
+                        graphics.draw(clickbox);
+                    }
+
+                    var model = object.getModel();
+                    if (model != null) {
+                        graphics.setPaint(Color.GREEN);
+                        model.render(graphics);
+                    }
+                }
+
+                final var mouse = Mouse.getPosition();
+                graphics.drawRect((int) mouse.getX(), (int) mouse.getY(), 2, 2);
+            });
         }
 
-        @Setting(key = "testIntSpinner", title = "Test Integer")
-        void setIntSpinner(int value);
-
-        @Setting(key = "testDoubleSpinner", title = "Test Double")
-        default double testDoubleSpinner() {
-            return 1.15;
-        }
-
-        @Setting(key = "testText", title = "Test TextField")
-        default String testText() {
-            return "Default Text";
-        }
-
-        @Setting(key = "testPassword", title = "Test Password", secret = true)
-        default String testPassword() {
-            return "Default Text";
-        }
-
-        @Setting(key = "playerPosition", title = "Player Position", converter = CoordinateSettingConverter.class, section = customSection)
-        default Coordinate testCoordinate() {
-            return null;
-        }
-
-        @Setting(key = "testState", title = "Test Enum", section = customSection, hidden = true)
-        default AbstractBot.State testEnum() {
-            return State.RESTARTING;
-        }
 
     }
 }
