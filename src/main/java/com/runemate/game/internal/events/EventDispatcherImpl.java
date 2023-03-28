@@ -73,24 +73,24 @@ public class EventDispatcherImpl extends EventDispatcher {
                             break;
                         }
                         case NPC: {
-                            if (((EntityEvent) event).getEntityType() == EntityEvent.EntityType.NPC) {
-                                if (event instanceof DeathEvent) {
-                                    forEach(NpcListener.class, l -> l.onNpcDeath((DeathEvent) event));
-                                } else if (event instanceof AnimationEvent) {
-                                    forEach(NpcListener.class, l -> l.onNpcAnimationChanged((AnimationEvent) event));
-                                } else if (event instanceof TargetEvent) {
-                                    forEach(NpcListener.class, l -> l.onNpcTargetChanged((TargetEvent) event));
-                                } else if (event instanceof NpcSpawnedEvent) {
-                                    forEach(NpcListener.class, l -> l.onNpcSpawned((NpcSpawnedEvent) event));
-                                } else if (event instanceof HitsplatEvent) {
-                                    forEach(NpcListener.class, l -> l.onNpcHitsplat((HitsplatEvent) event));
-                                }
+                            if (event instanceof DeathEvent) {
+                                forEach(NpcListener.class, l -> l.onNpcDeath((DeathEvent) event));
+                            } else if (event instanceof AnimationEvent) {
+                                forEach(NpcListener.class, l -> l.onNpcAnimationChanged((AnimationEvent) event));
+                            } else if (event instanceof TargetEvent) {
+                                forEach(NpcListener.class, l -> l.onNpcTargetChanged((TargetEvent) event));
+                            } else if (event instanceof NpcSpawnedEvent) {
+                                forEach(NpcListener.class, l -> l.onNpcSpawned((NpcSpawnedEvent) event));
+                            } else if (event instanceof HitsplatEvent) {
+                                forEach(NpcListener.class, l -> l.onNpcHitsplat((HitsplatEvent) event));
                             }
+                            break;
                         }
-                        break;
                         case PROJECTILE: {
                             if (event instanceof ProjectileLaunchEvent) {
-                                forEach(ProjectileLaunchListener.class, l -> l.onProjectileLaunched((ProjectileLaunchEvent) event));
+                                forEach(ProjectileListener.class, l -> l.onProjectileLaunched((ProjectileLaunchEvent) event));
+                            } else if (event instanceof ProjectileMovedEvent) {
+                                forEach(ProjectileListener.class, l -> l.onProjectileMoved((ProjectileMovedEvent) event));
                             }
                             break;
                         }
@@ -194,37 +194,20 @@ public class EventDispatcherImpl extends EventDispatcher {
                     forEach(SettingsListener.class, l -> l.onSettingChanged((SettingChangedEvent) event));
                 } else if (event instanceof SettingsConfirmedEvent) {
                     forEach(SettingsListener.class, SettingsListener::onSettingsConfirmed);
-                } else if (event instanceof HitsplatEvent) { //TODO Handled by EntityEvent branch - remove this at a later date
-                    for (final EventListener listener : listeners) {
-                        //Leaving this here so we don't break existing bots that rely on this listener
-                        if (listener instanceof HitsplatListener) {
-                            ((HitsplatListener) listener).onHitsplatAdded((HitsplatEvent) event);
-                        }
-                    }
-                } else if (event instanceof TargetEvent) { //TODO Handled by EntityEvent branch - remove this at a later date
-                    for (final EventListener listener : listeners) {
-                        if (listener instanceof TargetListener) {
-                            ((TargetListener) listener).onTargetChanged((TargetEvent) event);
-                        }
-                    }
-                } else if (event instanceof PlayerMovementEvent) { //TODO Handled by EntityEvent branch - remove this at a later date
-                    for (final EventListener listener : listeners) {
-                        if (listener instanceof PlayerMovementListener) {
-                            ((PlayerMovementListener) listener).onPlayerMoved((PlayerMovementEvent) event);
-                        }
-                    }
-                } else if (event instanceof DeathEvent) { //TODO Handled by EntityEvent branch - remove this at a later date
-                    for (final EventListener listener : listeners) {
-                        if (listener instanceof DeathListener) {
-                            ((DeathListener) listener).onDeath((DeathEvent) event);
-                        }
-                    }
-                } else if (event instanceof AnimationEvent) { //TODO Handled by EntityEvent branch - remove this at a later date
-                    for (final EventListener listener : listeners) {
-                        if (listener instanceof AnimationListener) {
-                            ((AnimationListener) listener).onAnimationChanged((AnimationEvent) event);
-                        }
-                    }
+
+                    //TODO Handled by EntityEvent branch - remove this at a later date
+                } else if (event instanceof ProjectileLaunchEvent) {
+                    forEach(ProjectileLaunchListener.class, l -> l.onProjectileLaunched((ProjectileLaunchEvent) event));
+                } else if (event instanceof HitsplatEvent) {
+                    forEach(HitsplatListener.class, l -> l.onHitsplatAdded((HitsplatEvent) event));
+                } else if (event instanceof TargetEvent) {
+                    forEach(TargetListener.class, l -> l.onTargetChanged((TargetEvent) event));
+                } else if (event instanceof PlayerMovementEvent) {
+                    forEach(PlayerMovementListener.class, l -> l.onPlayerMoved((PlayerMovementEvent) event));
+                } else if (event instanceof DeathEvent) {
+                    forEach(DeathListener.class, l -> l.onDeath((DeathEvent) event));
+                } else if (event instanceof AnimationEvent) {
+                    forEach(AnimationListener.class, l -> l.onAnimationChanged((AnimationEvent) event));
                 }
             });
         } catch (final Throwable t) {
@@ -416,5 +399,11 @@ public class EventDispatcherImpl extends EventDispatcher {
         final var base = Region.getBase();
         final var pos = new Coordinate(base.getX() + x, base.getY() + y, plane);
         dispatchLater(new GameObjectSpawnEvent(new OSRSGameObject(uid, type, id, pos), pos));
+    }
+
+    @Override
+    public void createProjectileMovedEvent(final long uid, final int x, final int y) {
+        final var base = Region.getBase();
+        dispatchLater(new ProjectileMovedEvent(new OSRSProjectile(uid), base.derive(x, y)));
     }
 }
