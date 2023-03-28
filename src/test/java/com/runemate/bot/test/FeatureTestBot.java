@@ -11,6 +11,7 @@ import com.runemate.game.api.hybrid.util.shapes.*;
 import com.runemate.game.api.script.framework.*;
 import com.runemate.game.api.script.framework.listeners.*;
 import com.runemate.game.api.script.framework.listeners.events.*;
+import com.runemate.ui.setting.annotation.open.Range;
 import com.runemate.ui.setting.annotation.open.*;
 import java.awt.*;
 import java.util.List;
@@ -19,6 +20,7 @@ import javax.swing.Timer;
 import javax.swing.*;
 import lombok.*;
 import lombok.extern.log4j.*;
+import org.apache.commons.lang3.*;
 
 /**
  * This bot can be used to test new features that you're working on.Recommend that you use this to make it obvious to the reviewer
@@ -63,7 +65,7 @@ public class FeatureTestBot extends LoopingBot implements GameObjectListener {
 
     @Override
     public void onGameObjectSpawned(final GameObjectSpawnEvent event) {
-        log.info(event);
+
     }
 
     @Override

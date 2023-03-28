@@ -355,7 +355,7 @@ public final class LootInventory {
     }
 
     public static SpriteItemQueryBuilder newQuery() {
-        return new SpriteItemQueryBuilder(Inventories.Documented.LOOT_INVENTORY);
+        return new SpriteItemQueryBuilder(null);
     }
 
     public static boolean take(String... names) {

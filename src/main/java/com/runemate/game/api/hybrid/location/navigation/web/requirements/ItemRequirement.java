@@ -185,9 +185,6 @@ public class ItemRequirement extends WebRequirement implements SerializableRequi
             case BANK:
                 builder = Bank.newQuery();
                 break;
-            case BEAST_OF_BURDEN:
-                builder = BeastOfBurden.newQuery();
-                break;
             default:
                 builder = null;
         }

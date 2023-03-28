@@ -129,9 +129,6 @@ public class DialogItemTeleportVertex extends ItemTeleportVertex
             case BANK:
                 builder = Bank.newQuery();
                 break;
-            case BEAST_OF_BURDEN:
-                builder = BeastOfBurden.newQuery();
-                break;
             default:
                 throw new UnsupportedOperationException(
                     "Items in " + origin + " are not supported by DialogItemTeleportVertex");
@@ -168,9 +165,6 @@ public class DialogItemTeleportVertex extends ItemTeleportVertex
                 break;
             case BANK:
                 builder = Bank.newQuery();
-                break;
-            case BEAST_OF_BURDEN:
-                builder = BeastOfBurden.newQuery();
                 break;
             default:
                 throw new UnsupportedOperationException(

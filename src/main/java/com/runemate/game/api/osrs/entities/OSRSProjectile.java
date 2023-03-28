@@ -161,13 +161,10 @@ public final class OSRSProjectile extends OSRSCacheModelEntity implements Projec
 
     @Override
     public String toString() {
-        String wip = "Projectile(";
-        final Coordinate p = getPosition();
-        if (p != null) {
-            wip += "position: " + p.getX() + ", " + p.getY() + ", " + p.getPlane();
-        }
-        wip += ')';
-        return wip;
+        return new StringJoiner(", ", "Projectile(", ")")
+            .add("id=" + getSpotAnimationId())
+            .add("position=" + getPosition())
+            .toString();
     }
 
     @Override
