@@ -221,14 +221,20 @@ public final class Menu {
             entity = ((Model) entity).owner;
         }
         fixOSRSItemSelectionGlitch();
-        MenuItem item = null;
-        if (!entity.isHovered() || (item = getInteractionMenuItem(entity, action, target)) == null) {
+        MenuItem item = getInteractionMenuItem(entity, action, target);
+        if (item == null) {
             if (Menu.isOpen()) {
                 Menu.close();
             }
-            entity.hover();
-        }
-        if (item == null) {
+            if (!entity.isHovered()) {
+                entity.hover();
+
+                //Brief delay allows for RuneLite Menu Entry Swapper to re-order the menu before we attempt to re-read them
+                //If we read them too soon, they will have the wrong index if swapped, and the interaction will fail
+                if (!Execution.delayUntil(entity::isHovered, 50)) {
+                    return false;
+                }
+            }
             item = getInteractionMenuItem(entity, action, target);
         }
         return item != null && item.click(entity);
