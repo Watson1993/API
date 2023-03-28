@@ -581,7 +581,7 @@ public final class Trade {
         }
 
         public static SpriteItemQueryBuilder newQuery() {
-            return new SpriteItemQueryBuilder(Inventories.Documented.INCOMING_TRADE_OFFER);
+            return new SpriteItemQueryBuilder(Inventories.Documented.TRADEOTHER);
         }
     }
 
@@ -955,7 +955,7 @@ public final class Trade {
         }
 
         public static SpriteItemQueryBuilder newQuery() {
-            return new SpriteItemQueryBuilder(Inventories.Documented.OUTGOING_PRICE_CHECK);
+            return new SpriteItemQueryBuilder(Inventories.Documented.TRADE);
         }
     }
 }

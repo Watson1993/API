@@ -388,11 +388,11 @@ public final class Inventory {
      * @return a list of all the items in your inventory
      */
     public static SpriteItemQueryResults getItems() {
-        return Inventories.lookup(Inventories.Documented.BACKPACK);
+        return Inventories.lookup(Inventories.Documented.INVENTORY);
     }
 
     public static SpriteItemQueryResults getItems(final Predicate<SpriteItem> filter) {
-        return Inventories.lookup(Inventories.Documented.BACKPACK, filter);
+        return Inventories.lookup(Inventories.Documented.INVENTORY, filter);
     }
 
     public static SpriteItemQueryResults getItems(final int... ids) {
@@ -461,6 +461,6 @@ public final class Inventory {
     }
 
     public static SpriteItemQueryBuilder newQuery() {
-        return new SpriteItemQueryBuilder(Inventories.Documented.BACKPACK);
+        return new SpriteItemQueryBuilder(Inventories.Documented.INVENTORY);
     }
 }

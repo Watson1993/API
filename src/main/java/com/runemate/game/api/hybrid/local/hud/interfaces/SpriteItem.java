@@ -11,7 +11,6 @@ import com.runemate.game.api.hybrid.local.hud.Menu;
 import com.runemate.game.api.hybrid.local.hud.*;
 import com.runemate.game.api.hybrid.util.*;
 import com.runemate.game.api.osrs.local.hud.interfaces.*;
-import com.runemate.game.api.rs3.local.hud.interfaces.*;
 import java.awt.*;
 import java.awt.image.*;
 import java.time.*;
@@ -57,23 +56,18 @@ public class SpriteItem implements Item, Interactable, Validatable, Renderable {
         switch (origin) {
             case BANK:
                 return Bank.getBoundsOf(index);
-            case BEAST_OF_BURDEN:
-                return BeastOfBurden.getBoundsOf(index);
             case EQUIPMENT:
                 return Equipment.getBoundsOf(Equipment.Slot.resolve(index));
             case INVENTORY:
                 return Inventory.getBoundsOf(index);
-            case LOOT_INVENTORY:
-                return LootInventory.getBoundsOf(index);
             case SHOP:
                 return Shop.getBoundsOf(index);
-            case SHOP_FREE:
-                return Shop.Free.getBoundsOf(index);
             case OUTGOING_TRADE_OFFER:
                 return Trade.Outgoing.getBoundsOf(index);
             case INCOMING_TRADE_OFFER:
                 return Trade.Incoming.getBoundsOf(index);
             default:
+                log.warn("getBounds() not possible - unsupported origin {}", origin);
                 return null;
         }
     }
@@ -137,25 +131,18 @@ public class SpriteItem implements Item, Interactable, Validatable, Renderable {
         switch (origin) {
             case BANK:
                 return equals(Bank.getItemIn(index));
-            case BEAST_OF_BURDEN:
-                return equals(BeastOfBurden.getItemIn(index));
             case EQUIPMENT:
                 return equals(Equipment.getItemIn(Equipment.Slot.resolve(index)));
             case INVENTORY:
                 return equals(Inventory.getItemIn(index));
-            case LOOT_INVENTORY:
-                return equals(LootInventory.getItemIn(index));
             case SHOP:
                 return equals(Shop.getItemIn(index));
-            case SHOP_FREE:
-                return equals(Shop.Free.getItemIn(index));
             case OUTGOING_TRADE_OFFER:
                 return equals(Trade.Outgoing.getItemIn(index));
             case INCOMING_TRADE_OFFER:
                 return equals(Trade.Incoming.getItemIn(index));
-            case MONEY_POUCH:
-                return quantity == MoneyPouch.getContents();
             default:
+                log.warn("isValid() not possible - unsupported origin {}", origin);
                 return false;
         }
     }
@@ -179,7 +166,6 @@ public class SpriteItem implements Item, Interactable, Validatable, Renderable {
                     return InterfaceWindows.getInventory().isOpen()
                         && ((viewport = Inventory.getViewport()) == null || viewport.contains(bounds));
                 case SHOP:
-                case SHOP_FREE:
                     if (Shop.isOpen()) {
                         InteractableRectangle itemBounds = Shop.getBoundsOf(index);
                         if (itemBounds != null) {
@@ -199,6 +185,7 @@ public class SpriteItem implements Item, Interactable, Validatable, Renderable {
                     break;
             }
         }
+        log.warn("isVisible() not possible - unsupported origin {}", origin);
         return false;
     }
 
@@ -274,11 +261,9 @@ public class SpriteItem implements Item, Interactable, Validatable, Renderable {
             case SHOP:
                 viewport = Shop.getViewport();
                 break;
-            case LOOT_INVENTORY:
-                viewport = LootInventory.getViewport();
-                break;
             default:
                 viewport = null;
+                log.warn("display() not possible - unsupported origin {}", origin);
         }
         return (viewport == null || Interfaces.scrollTo(this, viewport)) && isVisible();
     }
@@ -363,18 +348,20 @@ public class SpriteItem implements Item, Interactable, Validatable, Renderable {
     public enum Origin {
         UNKNOWN,
         BANK,
-        BEAST_OF_BURDEN,
+        GROUP_BANK,
+        SEED_VAULT,
+        @Deprecated BEAST_OF_BURDEN,
         EQUIPMENT,
         INVENTORY,
         GRAND_EXCHANGE,
-        LOOT_INVENTORY,
+        REWARDS_CHEST,
         LOOTING_BAG,
         SHOP,
-        SHOP_FREE,
+        @Deprecated SHOP_FREE,
         OUTGOING_TRADE_OFFER,
         INCOMING_TRADE_OFFER,
         COLLECTION_BOX,
         PLAYER_APPEARANCE,
-        MONEY_POUCH
+        @Deprecated MONEY_POUCH
     }
 }

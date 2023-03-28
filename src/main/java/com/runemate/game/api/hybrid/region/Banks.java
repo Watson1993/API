@@ -9,17 +9,9 @@ import java.util.function.*;
 
 public final class Banks {
     private static final Predicate<Npc> BANKER_FILTER = Npcs.getActionPredicate("Bank");
-    private static final Predicate<GameObject> BANK_CHEST_FILTER =
-        GameObjects.getNamePredicate("Bank chest", "Shantay chest")
-            .and(GameObjects.getActionPredicate());
-    private static final Predicate<GameObject> BANK_BOOTH_FILTER =
-        GameObjects.getActionPredicate("Bank");
-    private static final Coordinate[] RS3_BANK_BLACKLIST = {
-        new Coordinate(3180, 3433, 0),
-        new Coordinate(3191, 3445, 0),
-        new Coordinate(3148, 3448, 0),
-        new Coordinate(3148, 3449, 0)
-    };
+    private static final Predicate<GameObject> BANK_CHEST_FILTER = GameObjects.getNamePredicate("Bank chest", "Shantay chest").and(GameObjects.getActionPredicate());
+    private static final Predicate<GameObject> BANK_BOOTH_FILTER = GameObjects.getActionPredicate("Bank");
+
     private static final Coordinate[] OSRS_BANK_BLACKLIST = {
         new Coordinate(2726, 3496, 0),
         new Coordinate(2729, 3496, 0),
@@ -30,7 +22,11 @@ public final class Banks {
         new Coordinate(3180, 3433, 0),
         new Coordinate(3187, 3446, 0),
         new Coordinate(3191, 3445, 0),
-        new Coordinate(3096, 3492, 0)
+        new Coordinate(3096, 3492, 0),
+        new Coordinate(2097, 3920, 0),
+        new Coordinate(2098, 3920, 0),
+        new Coordinate(2097, 3921, 0),
+        new Coordinate(2098, 3921, 0),
     };
 
     private Banks() {
@@ -47,9 +43,7 @@ public final class Banks {
         return getLoaded(null);
     }
 
-    public static LocatableEntityQueryResults<LocatableEntity> getLoaded(
-        final Predicate<? super LocatableEntity> filter
-    ) {
+    public static LocatableEntityQueryResults<LocatableEntity> getLoaded(final Predicate<? super LocatableEntity> filter) {
         final List<LocatableEntity> banks = new ArrayList<>(getLoadedBankBooths());
         banks.addAll(getLoadedBankChests());
         banks.addAll(getLoadedBankers());

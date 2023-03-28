@@ -8,7 +8,9 @@ import java.util.concurrent.*;
 
 public class ProjectileQueryBuilder
     extends LocatableEntityQueryBuilder<Projectile, ProjectileQueryBuilder> {
+
     private int[] ids, animationIds, modelIds;
+    private Boolean launched;
     private Callable<Actor> targetCallable;
 
     @Override
@@ -55,16 +57,17 @@ public class ProjectileQueryBuilder
         return get();
     }
 
+    public ProjectileQueryBuilder launched(final boolean launched) {
+        this.launched = launched;
+        return get();
+    }
+
     @Override
     public boolean accepts(Projectile argument) {
         boolean condition;
-        SpotAnimationDefinition definition = null;
         if (ids != null) {
-            if (definition == null) {
-                definition = argument.getDefinition();
-            }
             condition = false;
-            int id = definition.getId();
+            int id = argument.getSpotAnimationId();
             for (final int value : this.ids) {
                 if (value == id) {
                     condition = true;
@@ -76,11 +79,8 @@ public class ProjectileQueryBuilder
             }
         }
         if (animationIds != null) {
-            if (definition == null) {
-                definition = argument.getDefinition();
-            }
             condition = false;
-            int animationId = definition.getAnimationId();
+            int animationId = argument.getAnimationId();
             for (final int value : this.animationIds) {
                 if (value == animationId) {
                     condition = true;
@@ -92,15 +92,15 @@ public class ProjectileQueryBuilder
             }
         }
         if (modelIds != null) {
-            if (definition == null) {
-                definition = argument.getDefinition();
-            }
+            SpotAnimationDefinition definition = argument.getDefinition();
             condition = false;
-            int modelId = definition.getModelId();
-            for (final int value : this.modelIds) {
-                if (value == modelId) {
-                    condition = true;
-                    break;
+            if (definition != null) {
+                int modelId = definition.getModelId();
+                for (final int value : this.modelIds) {
+                    if (value == modelId) {
+                        condition = true;
+                        break;
+                    }
                 }
             }
             if (!condition) {
@@ -121,6 +121,9 @@ public class ProjectileQueryBuilder
                     return false;
                 }
             }
+        }
+        if (launched != null && argument.hasLaunched() != launched) {
+            return false;
         }
         return super.accepts(argument);
     }

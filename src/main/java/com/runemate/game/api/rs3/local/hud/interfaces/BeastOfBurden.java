@@ -1,21 +1,12 @@
 package com.runemate.game.api.rs3.local.hud.interfaces;
 
-import com.runemate.game.api.hybrid.*;
-import com.runemate.game.api.hybrid.entities.*;
-import com.runemate.game.api.hybrid.local.*;
 import com.runemate.game.api.hybrid.local.hud.*;
 import com.runemate.game.api.hybrid.local.hud.interfaces.*;
 import com.runemate.game.api.hybrid.queries.*;
 import com.runemate.game.api.hybrid.queries.results.*;
-import com.runemate.game.api.hybrid.region.*;
-import com.runemate.game.api.hybrid.util.*;
-import com.runemate.game.api.rs3.entities.*;
-import com.runemate.game.api.script.*;
-import com.runemate.game.api.script.framework.logger.*;
 import java.util.*;
 import java.util.function.*;
 import java.util.regex.*;
-import java.util.stream.*;
 
 @Deprecated
 public final class BeastOfBurden {
@@ -64,7 +55,7 @@ public final class BeastOfBurden {
     }
 
     public static SpriteItemQueryBuilder newQuery() {
-        return new SpriteItemQueryBuilder(Inventories.Documented.BEAST_OF_BURDEN);
+        return new SpriteItemQueryBuilder(null);
     }
 
     /**

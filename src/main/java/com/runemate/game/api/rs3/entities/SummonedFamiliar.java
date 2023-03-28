@@ -79,6 +79,11 @@ public final class SummonedFamiliar implements Npc {
         return null;
     }
 
+    @Override
+    public Coordinate getServerPosition() {
+        return null;
+    }
+
     @NotNull
     @Override
     public List<Integer> getSpotAnimationIds() {

@@ -14,7 +14,7 @@ import java.util.*;
 import java.util.regex.*;
 import org.jetbrains.annotations.*;
 
-public final class OSRSGroundItem extends OSRSEntity implements GroundItem {
+public final class OSRSGroundItem extends OSRSCacheModelEntity implements GroundItem {
 
     private final Coordinate position;
     private Integer cachedId, cachedQuantity;
@@ -33,7 +33,6 @@ public final class OSRSGroundItem extends OSRSEntity implements GroundItem {
         }
         return itemNode;
     }
-
 
     @Override
     public int getId() {

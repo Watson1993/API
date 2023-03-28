@@ -126,14 +126,8 @@ abstract class OSRSActor extends OSRSEntity implements Actor {
     @Override
     @Nullable
     public final Coordinate getPosition(Coordinate regionBase) {
-        Coordinate.HighPrecision highPrecision = getHighPrecisionPosition(regionBase);
-        if (highPrecision != null) {
-            highPrecision = highPrecision.reducePrecision(7);
-            return new Coordinate(highPrecision.getX(), highPrecision.getY(),
-                highPrecision.getPlane()
-            );
-        }
-        return null;
+        final var hp = getHighPrecisionPosition(regionBase);
+        return hp != null ? hp.reducePrecision(7).asCoordinate() : null;
     }
 
 
@@ -182,6 +176,11 @@ abstract class OSRSActor extends OSRSEntity implements Actor {
         return Collections.emptyList();
     }
 
+    @Override
+    public Coordinate getServerPosition() {
+        final var path = getPath();
+        return path.isEmpty() ? getPosition() : path.get(0);
+    }
 
     @Nonnull
     @Override
