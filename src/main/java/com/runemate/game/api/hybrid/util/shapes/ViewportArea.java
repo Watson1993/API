@@ -35,7 +35,7 @@ public class ViewportArea extends Area {
         final var visible = new ViewportArea(this);
         final var other = new ViewportArea(viewport);
         visible.intersect(other);
-        return visible.getArea() / getArea();
+        return (visible.getArea() / getArea()) * 100;
     }
 
     private double getArea() {

@@ -74,7 +74,7 @@ public class InventoryTracker implements InventoryListener, EquipmentListener, E
             //Inverse of inventory operations, so we don't have -1 when we equip an item
             final var item = getItem(event.getItem().getId());
             if (item != null && accept(event)) {
-                log.info("Negating ITEM_REMOVED {} {}", item.name, event.getQuantityChange());
+                log.debug("Negating ITEM_REMOVED {} {}", item.name, event.getQuantityChange());
                 Platform.runLater(() -> {
                     update(item.quantity, event.getQuantityChange());
                     update(profit, item.value * event.getQuantityChange());
@@ -90,7 +90,7 @@ public class InventoryTracker implements InventoryListener, EquipmentListener, E
             //Inverse of inventory operations, so we don't have +1 when we un-equip an item
             final var item = getItem(event.getItem().getId());
             if (item != null && accept(event)) {
-                log.info("Negating ITEM_ADDED {} {}", item.name, -event.getQuantityChange());
+                log.debug("Negating ITEM_ADDED {} {}", item.name, -event.getQuantityChange());
                 Platform.runLater(() -> {
                     update(item.quantity, -event.getQuantityChange());
                     update(profit, item.value * -event.getQuantityChange());
@@ -105,7 +105,7 @@ public class InventoryTracker implements InventoryListener, EquipmentListener, E
             log.info(items);
             final var item = getItem(event.getItem().getId());
             if (item != null && accept(event)) {
-                log.info("ITEM_ADDED {}", event);
+                log.debug("ITEM_ADDED {}", event);
                 Platform.runLater(() -> {
                     update(item.quantity, event.getQuantityChange());
                     update(profit, item.value * event.getQuantityChange());
@@ -120,7 +120,7 @@ public class InventoryTracker implements InventoryListener, EquipmentListener, E
             log.info(items);
             final var item = getItem(event.getItem().getId());
             if (item != null && accept(event)) {
-                log.info("ITEM_REMOVED {}", event);
+                log.debug("ITEM_REMOVED {}", event);
                 update(item.quantity, -event.getQuantityChange());
                 update(profit, item.value * -event.getQuantityChange());
             }
