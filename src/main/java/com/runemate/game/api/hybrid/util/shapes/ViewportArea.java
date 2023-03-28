@@ -15,6 +15,9 @@ public class ViewportArea extends Area {
     }
 
     public Area getVisibleArea(Shape viewport) {
+        if (viewport == null) {
+            return null;
+        }
         final var visible = new ViewportArea(this);
         final var other = new ViewportArea(viewport);
         visible.intersect(other);
@@ -26,6 +29,9 @@ public class ViewportArea extends Area {
     }
 
     public double getVisibility(Shape viewport) {
+        if (viewport == null) {
+            return 0;
+        }
         final var visible = new ViewportArea(this);
         final var other = new ViewportArea(viewport);
         visible.intersect(other);
