@@ -58,6 +58,8 @@ public class SettingsGridPane extends GridPane {
                 control = SettingControlFactory.createPlayerPositionButton(parent.bot().getPlatform(), manager, settings, item);
             } else if (((Class<?>) item.type()).isEnum()) {
                 control = SettingControlFactory.createEnumComboBox(manager, settings, item);
+            } else if (item.type() == EquipmentLoadout.class) {
+                control = SettingControlFactory.createEquipmentButton(parent.bot().getPlatform(), manager, settings, item);
             } else {
                 control = null;
             }
