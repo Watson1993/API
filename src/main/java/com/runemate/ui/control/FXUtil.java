@@ -5,6 +5,7 @@ import com.runemate.ui.*;
 import java.io.*;
 import javafx.fxml.*;
 import javafx.scene.*;
+import javafx.scene.image.*;
 import lombok.*;
 import lombok.experimental.*;
 
@@ -24,6 +25,16 @@ public class FXUtil {
         final var url = DefaultUI.class.getResource(path);
         if (url != null) {
             control.getStylesheets().add(url.toExternalForm());
+        }
+    }
+
+    Image loadImage(@NonNull String path) {
+        final var url = DefaultUI.class.getResource(path);
+        try (var input = url.openStream()) {
+            return new Image(input);
+        } catch (IOException e) {
+            e.printStackTrace();
+            return null;
         }
     }
 }

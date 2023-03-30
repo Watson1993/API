@@ -1,5 +1,6 @@
 package com.runemate.bot.test;
 
+import com.runemate.game.api.hybrid.*;
 import com.runemate.game.api.hybrid.location.*;
 import com.runemate.game.api.hybrid.util.*;
 import com.runemate.game.api.script.framework.*;
@@ -50,6 +51,11 @@ public interface ExampleSettings extends Settings {
     @Setting(key = "testState", title = "Test Enum", section = customSection, hidden = true)
     default AbstractBot.State testEnum() {
         return AbstractBot.State.RESTARTING;
+    }
+
+    @Setting(key = "testEquipment", title = "Test Equipment", section = customSection)
+    default EquipmentLoadout loadout() {
+        return new EquipmentLoadout();
     }
 
 }

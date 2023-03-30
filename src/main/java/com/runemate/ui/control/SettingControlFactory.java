@@ -134,6 +134,12 @@ public class SettingControlFactory {
         return button;
     }
 
+    public EquipmentButton createEquipmentButton(BotPlatform bp, SettingsManager manager, SettingsDescriptor group, SettingDescriptor setting) {
+        final var button = new EquipmentButton(bp, manager, group, setting);
+        applyNodeDefaults(button, manager, setting);
+        return button;
+    }
+
     private void applyNodeDefaults(Node node, SettingsManager manager, SettingDescriptor setting) {
         node.managedProperty().bind(node.visibleProperty());
         node.setDisable(setting.setting().disabled());

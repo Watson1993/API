@@ -43,19 +43,19 @@ public class FeatureTestBot extends LoopingBot implements GameObjectListener {
     @Override
     public void onStart(final String... arguments) {
 
-        frame = new JFrame("Model viewer");
-        frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
-        frame.setLocation(Screen.getLocation());
-        frame.setBounds(Screen.getBounds());
-        frame.setAlwaysOnTop(true);
-
-        overlay = new Overlay();
-        frame.add(overlay);
-        frame.setUndecorated(true);
-        frame.setBackground(new Color(0, 0, 0, 0));
-
-        frame.pack();
-        frame.setVisible(true);
+//        frame = new JFrame("Model viewer");
+//        frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+//        frame.setLocation(Screen.getLocation());
+//        frame.setBounds(Screen.getBounds());
+//        frame.setAlwaysOnTop(true);
+//
+//        overlay = new Overlay();
+//        frame.add(overlay);
+//        frame.setUndecorated(true);
+//        frame.setBackground(new Color(0, 0, 0, 0));
+//
+//        frame.pack();
+//        frame.setVisible(true);
     }
 
     @Override
@@ -70,9 +70,9 @@ public class FeatureTestBot extends LoopingBot implements GameObjectListener {
 
     @Override
     public void onStop(final String reason) {
-        overlay.timer.stop();
-        frame.setVisible(false);
-        frame.dispose();
+//        overlay.timer.stop();
+//        frame.setVisible(false);
+//        frame.dispose();
     }
 
     public class Overlay extends JComponent {
