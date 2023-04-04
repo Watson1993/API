@@ -5,6 +5,7 @@ import com.runemate.game.api.hybrid.entities.*;
 import com.runemate.game.api.hybrid.entities.details.*;
 import com.runemate.game.api.hybrid.input.*;
 import com.runemate.game.api.hybrid.local.*;
+import com.runemate.game.api.hybrid.local.hud.Menu;
 import com.runemate.game.api.hybrid.projection.*;
 import com.runemate.game.api.hybrid.region.*;
 import com.runemate.game.api.hybrid.util.shapes.*;
@@ -43,24 +44,27 @@ public class FeatureTestBot extends LoopingBot implements GameObjectListener {
     @Override
     public void onStart(final String... arguments) {
 
-//        frame = new JFrame("Model viewer");
-//        frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
-//        frame.setLocation(Screen.getLocation());
-//        frame.setBounds(Screen.getBounds());
-//        frame.setAlwaysOnTop(true);
-//
-//        overlay = new Overlay();
-//        frame.add(overlay);
-//        frame.setUndecorated(true);
-//        frame.setBackground(new Color(0, 0, 0, 0));
-//
-//        frame.pack();
-//        frame.setVisible(true);
+        frame = new JFrame("Model viewer");
+        frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+        frame.setLocation(Screen.getLocation());
+        frame.setBounds(Screen.getBounds());
+        frame.setAlwaysOnTop(true);
+
+        overlay = new Overlay();
+        frame.add(overlay);
+        frame.setUndecorated(true);
+        frame.setBackground(new Color(0, 0, 0, 0));
+
+        frame.pack();
+        frame.setVisible(true);
     }
 
     @Override
     public void onLoop() {
-
+        final var items = Menu.getItems();
+        for (var item : items) {
+            log.info("Item {} targets {}", item, item.getTargetEntity());
+        }
     }
 
     @Override
@@ -110,7 +114,7 @@ public class FeatureTestBot extends LoopingBot implements GameObjectListener {
                     player.getServerPosition().render(graphics);
                 }
 
-                final var object = Npcs.newQuery().results().nearest();
+                final var object = GameObjects.newQuery().types(GameObject.Type.PRIMARY).results().nearest();
                 if (object != null) {
                     graphics.setPaint(Color.BLUE);
                     var clickbox = OpenHull.lookup(((Entity) object).uid);
@@ -120,7 +124,8 @@ public class FeatureTestBot extends LoopingBot implements GameObjectListener {
 
                     var model = object.getModel();
                     if (model != null) {
-                        graphics.setPaint(Color.GREEN);
+                        log.info("Model type {}", model.getClass().getSimpleName());
+                        graphics.setPaint(Color.RED);
                         model.render(graphics);
                     }
                 }

@@ -41,9 +41,7 @@ public abstract class Model implements LocatableEntity, Rotatable, Animable {
 
     @Nullable
     @Deprecated
-    private static InteractableRectangle getBoundingRectangle(
-        final Collection<Triangle> triangles
-    ) {
+    protected static InteractableRectangle getBoundingRectangle(final Collection<Triangle> triangles) {
         if (!triangles.isEmpty()) {
             int minX = Integer.MAX_VALUE;
             int minY = Integer.MAX_VALUE;
