@@ -121,6 +121,14 @@ public final class OSRSLoginHandler extends GameEventHandler {
         return new InteractableRectangle(((screen.width - 765) / 2) + 389, 271, 144, 40);
     }
 
+    private static InteractableRectangle getLauncherLoginButton() {
+        Rectangle screen = Screen.getBounds();
+        if (screen == null) {
+            screen = new Rectangle(765, 503);
+        }
+        return new InteractableRectangle(((screen.width - 765) / 2) + 276, 252, 210, 60);
+    }
+
     private static InteractableRectangle getDisconnectedFromTheServerButtonBounds() {
         Rectangle screen = Screen.getBounds();
         if (screen == null) {
@@ -347,6 +355,12 @@ public final class OSRSLoginHandler extends GameEventHandler {
                     log.debug("You were disconnected from the server. Clicking ok and logging back in.");
                     getDisconnectedFromTheServerButtonBounds().click();
                     notify("You were disconnected from the server. Clicking ok and logging back in.");
+                } else if (loginState == 10) {
+                    log.debug("Clicking Login Button On Launcher.");
+                    if (getLauncherLoginButton().click()) {
+                        Execution.delayUntil(() -> OSRSRunescape.getLoginState() == 2, 1000);
+                    }
+
                 }
             }
         }
