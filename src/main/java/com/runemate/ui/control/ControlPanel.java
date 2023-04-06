@@ -18,6 +18,7 @@ public class ControlPanel extends VBox implements Initializable {
     @Getter
     private final LootPane lootPane;
 
+    @Getter
     @FXML
     private VBox contentContainer;
 

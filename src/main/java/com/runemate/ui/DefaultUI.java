@@ -67,24 +67,37 @@ public class DefaultUI implements EmbeddableUI {
     }
 
     public static void addPanel(@NonNull String title, @NonNull Node content) {
+        addPanel(-1, title, content);
+    }
+
+    public static void addPanel(int index, @NonNull String title, @NonNull Node content) {
         final var bot = Environment.getBot();
         if (bot != null) {
-            addPanel(bot, title, content);
+            addPanel(index, bot, title, content);
         }
     }
 
     public static void addPanel(@NonNull AbstractBot bot, @NonNull String title, @NonNull Node content) {
-        addPanel(bot, title, content, false);
+        addPanel(-1, bot, title, content, false);
+    }
+
+    public static void addPanel(int index, @NonNull AbstractBot bot, @NonNull String title, @NonNull Node content) {
+        addPanel(index, bot, title, content, false);
     }
 
     public static void addPanel(@NonNull AbstractBot bot, @NonNull String title, @NonNull Node content, boolean expanded) {
+        addPanel(-1, bot, title, content, expanded);
+    }
+
+    public static void addPanel(int index, @NonNull AbstractBot bot, @NonNull String title, @NonNull Node content, boolean expanded) {
         final var ui = bot.getEmbeddableUI();
         if (ui instanceof DefaultUI) {
             final var cp = ((DefaultUI) ui).controlPanel.get();
             Platform.runLater(() -> {
                 final var pane = new TitledPane(title, content);
                 pane.setExpanded(expanded);
-                cp.getChildren().add(pane);
+                final var children = cp.getContentContainer().getChildren();
+                children.add(index < 0 ? children.size() : index, pane);
             });
         }
     }
