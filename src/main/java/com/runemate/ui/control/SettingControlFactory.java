@@ -122,7 +122,7 @@ public class SettingControlFactory {
             } catch (Exception e) {
                 return null;
             }
-        });
+        }, new CoordinateSettingConverter());
         applyNodeDefaults(button, manager, setting);
 
         final var initialText = manager.get(group, setting);

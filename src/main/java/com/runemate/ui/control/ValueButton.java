@@ -39,7 +39,12 @@ public class ValueButton<T> extends Button {
     }
 
     public ValueButton(@NonNull Supplier<T> provider) {
-        this(provider, null);
+        this(provider, (StringConverter<T>) null);
+    }
+
+    public ValueButton(@NonNull Supplier<T> provider, SettingConverter converter) {
+        this(provider);
+        setSettingConverter(converter);
     }
 
     public void setValue(@Nullable T value) {
