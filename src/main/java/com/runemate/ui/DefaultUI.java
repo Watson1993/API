@@ -6,6 +6,7 @@ import com.runemate.game.api.hybrid.util.*;
 import com.runemate.game.api.script.framework.*;
 import com.runemate.game.internal.*;
 import com.runemate.ui.control.*;
+import com.runemate.ui.tracker.*;
 import javafx.animation.*;
 import javafx.application.*;
 import javafx.beans.property.*;
@@ -97,6 +98,14 @@ public class DefaultUI implements EmbeddableUI {
 
     public static void setStatus(@NonNull AbstractBot bot, @NonNull String status) {
         bot.getConfiguration().put("bot.status", status);
+    }
+
+    public static void setItemEventFilter(@NonNull AbstractBot bot, @NonNull ItemEventFilter filter) {
+        final var ui = bot.getEmbeddableUI();
+        if (ui instanceof DefaultUI) {
+            final var cp = ((DefaultUI) ui).controlPanel.get();
+            cp.getLootPane().setItemEventFilter(filter);
+        }
     }
 
 }
