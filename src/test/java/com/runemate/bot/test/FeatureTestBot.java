@@ -6,6 +6,7 @@ import com.runemate.game.api.hybrid.entities.details.*;
 import com.runemate.game.api.hybrid.input.*;
 import com.runemate.game.api.hybrid.local.*;
 import com.runemate.game.api.hybrid.local.hud.Menu;
+import com.runemate.game.api.hybrid.local.hud.interfaces.*;
 import com.runemate.game.api.hybrid.projection.*;
 import com.runemate.game.api.hybrid.region.*;
 import com.runemate.game.api.hybrid.util.shapes.*;
@@ -17,6 +18,7 @@ import com.runemate.ui.setting.annotation.open.*;
 import java.awt.*;
 import java.util.List;
 import java.util.concurrent.*;
+import java.util.regex.*;
 import javax.swing.Timer;
 import javax.swing.*;
 import lombok.*;
@@ -44,6 +46,26 @@ public class FeatureTestBot extends LoopingBot implements GameObjectListener {
     @Override
     public void onStart(final String... arguments) {
 
+
+    }
+
+    @Override
+    public void onLoop() {
+        final var spade = Npcs.newQuery().names("Tool Leprechaun").results().nearest();
+        final var item = Menu.getItem(spade, Pattern.compile("^Use$"), Pattern.compile(String.format(".+ -> %s$", "Tool Leprechaun")));
+        log.info(item);
+//        final var items = Menu.getItems();
+//        for (var item : items) {
+//            log.info("Item {} targets {}", item, item.targets(spade));
+//        }
+    }
+
+    @Override
+    public void onGameObjectSpawned(final GameObjectSpawnEvent event) {
+
+    }
+
+    private void startOverlay() {
         frame = new JFrame("Model viewer");
         frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
         frame.setLocation(Screen.getLocation());
@@ -60,23 +82,10 @@ public class FeatureTestBot extends LoopingBot implements GameObjectListener {
     }
 
     @Override
-    public void onLoop() {
-        final var items = Menu.getItems();
-        for (var item : items) {
-            log.info("Item {} targets {}", item, item.getTargetEntity());
-        }
-    }
-
-    @Override
-    public void onGameObjectSpawned(final GameObjectSpawnEvent event) {
-
-    }
-
-    @Override
     public void onStop(final String reason) {
-//        overlay.timer.stop();
-//        frame.setVisible(false);
-//        frame.dispose();
+        if (frame != null) {
+            frame.setVisible(false);
+        }
     }
 
     public class Overlay extends JComponent {
