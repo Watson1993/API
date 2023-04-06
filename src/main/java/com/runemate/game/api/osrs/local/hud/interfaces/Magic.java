@@ -283,15 +283,15 @@ public enum Magic implements Spell {
         SMOKE_BLITZ(381, 39),
         SHADOW_BLITZ(389, 40),
         DAREEYAK_TELEPORT(395),
-        BLOOD_BLITZ(385),
-        ICE_BLITZ(377),
+        BLOOD_BLITZ(385, 41),
+        ICE_BLITZ(377, 42),
         CARRALLANGAR_TELEPORT(396),
         TELEPORT_TO_BOUNTY_TARGET(409),
-        SMOKE_BARRAGE(382),
-        SHADOW_BARRAGE(390),
+        SMOKE_BARRAGE(382, 43),
+        SHADOW_BARRAGE(390, 44),
         ANNAKARL_TELEPORT(397),
-        BLOOD_BARRAGE(386),
-        ICE_BARRAGE(378),
+        BLOOD_BARRAGE(386, 45),
+        ICE_BARRAGE(378, 46),
         GHORROCK_TELEPORT(398);
         private static final int CONTAINER = 218;
         private final int disabledSpriteId;
