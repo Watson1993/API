@@ -145,7 +145,7 @@ public final class OSRSLoginHandler extends GameEventHandler {
         return new InteractableRectangle(((screen.width - 765) / 2) + 315, 315, 138, 32);
     }
 
-    private void loginHandler(boolean launcher){
+    private void handleLoginResponse(){
         final var handler = GameEvents.LoginManager.getFailedLoginHandler();
         log.debug("Logging in");
         if (Execution.delayUntil(() -> "Connecting to server...".equals(OSRSRunescape.getServerResponseMessage()), 2500)) {
@@ -184,15 +184,9 @@ public final class OSRSLoginHandler extends GameEventHandler {
                 } else if (contains(response, "need a members account")) {
                     log.debug("Members account required, selecting non-members world");
                     setNewWorld(true, false, false);
-                    if (launcher) {
-                        getTryAgainButtonBounds().click();
-                    }
                 } else if (contains(response, "in non-member skills")) {
                     log.debug("Selecting a non-members world with a lower skill requirement.");
                     setNewWorld(true, false, false);
-                    if (launcher) {
-                        getTryAgainButtonBounds().click();
-                    }
                 } else if (contains(
                         response,
                         "standing in a members",
@@ -201,21 +195,13 @@ public final class OSRSLoginHandler extends GameEventHandler {
                 )) {
                     log.debug("In members area, selecting members world");
                     setNewWorld(false, true, false);
-                    if (launcher) {
-                        getTryAgainButtonBounds().click();
-                    }
                 } else if (contains(response, "must be a Fresh Start Player")) {
                     log.debug("Fresh Start account required, selecting non-fresh start world");
                     setNewWorld(false, true, false);
-                    if (launcher) {
-                        getTryAgainButtonBounds().click();
-                    }
                 } else if (contains(response, "can't play on this world as a Fresh Start Player")) {
                     log.debug("Fresh Start account, selecting fresh start world");
                     setNewWorld(false, true, true);
-                    if (launcher) {
-                        getTryAgainButtonBounds().click();
-                    }
+
                 } else if (contains(
                         response,
                         "is already logged in",
@@ -232,6 +218,31 @@ public final class OSRSLoginHandler extends GameEventHandler {
                 notify(response);
                 handler.handle(GameEvents.LoginManager.Fail.CONNECTION_ERROR, ++fails);
             }
+        }
+    }
+
+    private void handleServerResponse(){
+        final var handler = GameEvents.LoginManager.getFailedLoginHandler();
+        final String response = OSRSRunescape.getServerResponseMessage().replace("\n", " ");
+        if (contains(response, "PIN", "enter a")) {
+            notify(response);
+            log.warn("Unable to login: " + response);
+            handler.handle(GameEvents.LoginManager.Fail.AUTHENTICATOR, ++fails);
+        } else if (contains(response, "need a members account")) {
+            log.debug("Members account required, selecting non-member world");
+            setNewWorld(true, false, false);
+        } else if (contains(response, "in non-member skills")) {
+            log.debug("Selecting a non-members world with a lower skill requirement.");
+            setNewWorld(true, false, false);
+        } else if (contains(response, "standing in a members", "log into a members world and move", "need a skill total")) {
+            log.debug("Standing in members area, selecting members world");
+            setNewWorld(false, true, false);
+        } else if (contains(response, "must be a Fresh Start Player")) {
+            log.debug("Fresh Start account required, selecting non-fresh start world");
+            setNewWorld(false, true, false);
+        } else if (contains(response, "can't play on this world as a Fresh Start Player")) {
+            log.debug("Fresh Start account, selecting fresh start world");
+            setNewWorld(false, true, true);
         }
     }
 
@@ -343,31 +354,20 @@ public final class OSRSLoginHandler extends GameEventHandler {
                             OpenAccountDetails.typePassword();
                         }
                     } else if (Keyboard.typeKey(KeyEvent.VK_ENTER)) {
-                        loginHandler(false);
+                        handleLoginResponse();
                     }
                 } else if (loginState == 4) {
-                    final String response = OSRSRunescape.getServerResponseMessage().replace("\n", " ");
-                    if (contains(response, "PIN", "enter a")) {
-                        notify(response);
-                        log.warn("Unable to login: " + response);
-                        handler.handle(GameEvents.LoginManager.Fail.AUTHENTICATOR, ++fails);
-                    } else if (contains(response, "need a members account")) {
-                        log.debug("Members account required, selecting non-member world");
-                        setNewWorld(true, false, false);
-                    } else if (contains(response, "in non-member skills")) {
-                        log.debug("Selecting a non-members world with a lower skill requirement.");
-                        setNewWorld(true, false, false);
-                    } else if (contains(response, "standing in a members", "log into a members world and move", "need a skill total")) {
-                        log.debug("Standing in members area, selecting members world");
-                        setNewWorld(false, true, false);
-                    } else if (contains(response, "must be a Fresh Start Player")) {
-                        log.debug("Fresh Start account required, selecting non-fresh start world");
-                        setNewWorld(false, true, false);
-                    } else if (contains(response, "can't play on this world as a Fresh Start Player")) {
-                        log.debug("Fresh Start account, selecting fresh start world");
-                        setNewWorld(false, true, true);
+                    handleServerResponse();
+                } else if (loginState == 9) {
+                    log.debug("Clicking Try Again button.");
+                    handleServerResponse();
+                    getTryAgainButtonBounds().click();
+                }else if (loginState == 10) {
+                    log.debug("Clicking Login Button On Launcher.");
+                    if (getLauncherLoginButton().click()) {
+                        handleLoginResponse();
                     }
-                } else if (loginState == 14) {
+                }  else if (loginState == 14) {
                     final String response = OSRSRunescape.getServerResponseMessage().replace("\n", " ");
                     if (contains(response, "serious rule breaking")) {
                         handler.handle(GameEvents.LoginManager.Fail.BAN, ++fails);
@@ -383,11 +383,6 @@ public final class OSRSLoginHandler extends GameEventHandler {
                     log.debug("You were disconnected from the server. Clicking ok and logging back in.");
                     getDisconnectedFromTheServerButtonBounds().click();
                     notify("You were disconnected from the server. Clicking ok and logging back in.");
-                } else if (loginState == 10) {
-                    log.debug("Clicking Login Button On Launcher.");
-                    if (getLauncherLoginButton().click()) {
-                        loginHandler(true);
-                    }
                 }
             }
         }
