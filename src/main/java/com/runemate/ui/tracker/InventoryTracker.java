@@ -31,6 +31,14 @@ public class InventoryTracker implements InventoryListener, EquipmentListener, E
 
     volatile boolean blocking = false;
 
+    ItemEventFilter itemEventFilter = event -> {
+        final var item = event.getItem();
+        return item != null
+            && !blocking
+            && (item.getOrigin() == SpriteItem.Origin.INVENTORY
+            || item.getOrigin() == SpriteItem.Origin.EQUIPMENT);
+    };
+
     public InventoryTracker(final AbstractBot bot) {
         this.bot = bot;
         bot.getEventDispatcher().addListener(this);
@@ -137,12 +145,12 @@ public class InventoryTracker implements InventoryListener, EquipmentListener, E
         blocking = Bank.isOpen() || DepositBox.isOpen() || GrandExchange.isOpen();
     }
 
+    public void setItemEventFilter(final ItemEventFilter filter) {
+        this.itemEventFilter = filter;
+    }
+
     private boolean accept(@NonNull ItemEvent event) {
-        final var item = event.getItem();
-        return item != null
-            && !blocking
-            && (item.getOrigin() == SpriteItem.Origin.INVENTORY
-            || item.getOrigin() == SpriteItem.Origin.EQUIPMENT);
+        return itemEventFilter.test(event);
     }
 
     @Value

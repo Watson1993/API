@@ -3,7 +3,6 @@ package com.runemate.ui.control;
 import com.runemate.game.internal.*;
 import com.runemate.ui.*;
 import com.runemate.ui.binding.*;
-import com.runemate.ui.setting.open.*;
 import java.net.*;
 import java.util.*;
 import javafx.application.*;
@@ -16,7 +15,10 @@ import lombok.*;
 public class ControlPanel extends VBox implements Initializable {
 
     private final DefaultUI parent;
+    @Getter
+    private final LootPane lootPane;
 
+    @Getter
     @FXML
     private VBox contentContainer;
 
@@ -28,6 +30,7 @@ public class ControlPanel extends VBox implements Initializable {
 
     public ControlPanel(final DefaultUI ui) {
         this.parent = ui;
+        this.lootPane = new LootPane(ui);
         FXUtil.loadFxml(this, "/fxml/control_panel.fxml");
     }
 
@@ -47,7 +50,7 @@ public class ControlPanel extends VBox implements Initializable {
         }
 
         contentContainer.getChildren().add(new SkillsPane(parent));
-        contentContainer.getChildren().add(new LootPane(parent));
+        contentContainer.getChildren().add(lootPane);
     }
 
     public void setStatusText(@NonNull String status) {
