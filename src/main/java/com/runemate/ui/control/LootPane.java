@@ -19,10 +19,11 @@ public class LootPane extends TitledPane {
 
     DefaultUI ui;
     VBox container;
+    final InventoryTracker tracker;
 
     public LootPane(@NonNull final DefaultUI ui) {
         this.ui = ui;
-        final var tracker = new InventoryTracker(ui.bot());
+        tracker = new InventoryTracker(ui.bot());
         tracker.getItems().addListener((MapChangeListener<Integer, InventoryTracker.ItemTracker>) change -> {
             if (change.wasAdded()) {
                 addTracker(change.getValueAdded());
@@ -39,6 +40,10 @@ public class LootPane extends TitledPane {
         setExpanded(false);
 
         container.getChildren().add(new TotalLootControl(ui, tracker));
+    }
+
+    public void setItemEventFilter(final ItemEventFilter filter) {
+        tracker.setItemEventFilter(filter);
     }
 
     private void addTracker(@NonNull InventoryTracker.ItemTracker tracker) {
