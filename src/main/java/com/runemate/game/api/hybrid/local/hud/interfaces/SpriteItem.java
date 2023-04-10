@@ -62,6 +62,8 @@ public class SpriteItem implements Item, Interactable, Validatable, Renderable {
                 return Inventory.getBoundsOf(index);
             case SHOP:
                 return Shop.getBoundsOf(index);
+            case SEED_VAULT:
+                return SeedVault.getBoundsOf(index);
             case OUTGOING_TRADE_OFFER:
                 return Trade.Outgoing.getBoundsOf(index);
             case INCOMING_TRADE_OFFER:
@@ -137,6 +139,8 @@ public class SpriteItem implements Item, Interactable, Validatable, Renderable {
                 return equals(Inventory.getItemIn(index));
             case SHOP:
                 return equals(Shop.getItemIn(index));
+            case SEED_VAULT:
+                return equals(SeedVault.getItemIn(index));
             case OUTGOING_TRADE_OFFER:
                 return equals(Trade.Outgoing.getItemIn(index));
             case INCOMING_TRADE_OFFER:
@@ -180,6 +184,10 @@ public class SpriteItem implements Item, Interactable, Validatable, Renderable {
                 case LOOTING_BAG:
                     return LootingBag.isOpen();
                 case COLLECTION_BOX:
+                case SEED_VAULT:
+                    return SeedVault.isOpen()
+                        && (viewport = SeedVault.getViewport()) != null
+                        && viewport.contains(bounds);
                 case PLAYER_APPEARANCE://Should this just always return true...? It may be RS3 only since it's cosmetic...
                 case UNKNOWN:
                     break;
@@ -260,6 +268,9 @@ public class SpriteItem implements Item, Interactable, Validatable, Renderable {
                 break;
             case SHOP:
                 viewport = Shop.getViewport();
+                break;
+            case SEED_VAULT:
+                viewport = SeedVault.getViewport();
                 break;
             default:
                 viewport = null;

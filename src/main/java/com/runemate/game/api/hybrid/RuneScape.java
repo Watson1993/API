@@ -6,6 +6,7 @@ import com.runemate.game.api.script.annotations.*;
 import java.util.*;
 
 public final class RuneScape {
+
     private RuneScape() {
     }
 
@@ -115,6 +116,10 @@ public final class RuneScape {
      */
     public static boolean logout(final boolean lobby) {
         return OSRSRunescape.logout();
+    }
+
+    public static int getLoginState() {
+        return OSRSRunescape.getLoginState();
     }
 
     /**
