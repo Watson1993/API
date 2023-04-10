@@ -1,6 +1,7 @@
 package com.runemate.game.api.hybrid.web;
 
 import com.runemate.client.boot.*;
+import com.runemate.game.api.client.*;
 import com.runemate.game.api.hybrid.entities.details.*;
 import com.runemate.game.api.hybrid.location.navigation.*;
 import com.runemate.game.api.hybrid.region.*;
@@ -14,6 +15,8 @@ import org.jetbrains.annotations.*;
 @Log4j2
 @Accessors(chain = true)
 public class WebPathRequest {
+
+    private static boolean SHOWN_ALERT = false;
 
     private static WebPathBuilder builder;
 
@@ -60,18 +63,27 @@ public class WebPathRequest {
             return null;
         }
 
-        if (builder == null) {
-            builder = ServiceLoader.load(WebPathBuilder.class, Boot.getResourceClassLoader())
-                .findFirst()
-                .orElse(null);
+        try {
+            if (builder == null) {
+                builder = ServiceLoader.load(WebPathBuilder.class, Boot.getResourceClassLoader())
+                    .findFirst()
+                    .orElse(null);
+            }
+
+            if (builder == null) {
+                log.error("Failed to create WebPathBuilder");
+                return null;
+            }
+
+            return builder.build(this);
+        } catch (NoClassDefFoundError e) {
+            if (!SHOWN_ALERT) {
+                SHOWN_ALERT = true;
+                ClientUI.showAlert(ClientUI.AlertLevel.ERROR, "Failed to load the web navigation library which could result in bots failing to work correctly.");
+            }
         }
 
-        if (builder == null) {
-            log.error("Failed to create WebPathBuilder");
-            return null;
-        }
-
-        return builder.build(this);
+        return null;
     }
 
 }

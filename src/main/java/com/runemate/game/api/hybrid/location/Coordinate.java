@@ -488,41 +488,18 @@ public class Coordinate implements Serializable, Locatable, Interactable, Render
     @Nullable
     @Override
     public InteractablePoint getInteractionPoint(Point origin) {
-        //TODO more centralized return vvalue instead of a random point in the polygon.
-        //This would cause the clicks to be more centralized, naturally distributed, and accurate
-        //when compared to our current implementation
-        final Polygon bounds = getBounds();
-        if (bounds != null) {
-            int minX = Integer.MAX_VALUE;
-            int maxX = Integer.MIN_VALUE;
-            for (final int x : bounds.xpoints) {
-                if (x > maxX) {
-                    maxX = x;
-                }
-                if (x < minX) {
-                    minX = x;
+        var shape = getBounds();
+        if (shape != null) {
+            var bounds = shape.getBounds2D();
+            for (int i = 0; i < 50; i++) { //maximum of 50 attempts before falling back to legacy point selection
+                var point = new InteractablePoint(
+                    (int) Random.nextGaussian(bounds.getMinX(), bounds.getMaxX(), bounds.getMinX() + (bounds.getWidth() / 2)),
+                    (int) Random.nextGaussian(bounds.getMinY(), bounds.getMaxY(), bounds.getMinY() + (bounds.getHeight() / 2))
+                );
+                if (shape.contains(point)) {
+                    return point;
                 }
             }
-            int minY = Integer.MAX_VALUE;
-            int maxY = Integer.MIN_VALUE;
-            for (final int y : bounds.ypoints) {
-                if (y > maxY) {
-                    maxY = y;
-                }
-                if (y < minY) {
-                    minY = y;
-                }
-            }
-            int counter = 0;
-            InteractablePoint random;
-            while (!bounds.contains(
-                random = getDesiredInteractionPoint(origin, minX, minY, maxX, maxY))) {
-                if (counter > 50) {
-                    return null;
-                }
-                counter++;
-            }
-            return random;
         }
         return null;
     }

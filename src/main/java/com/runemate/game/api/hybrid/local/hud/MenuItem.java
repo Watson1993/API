@@ -156,6 +156,7 @@ public final class MenuItem implements Interactable, Renderable {
             Type type = Type.getByOpcode(opcode);
             if (type == null) {
                 OSRS_UNSUPPORTED_OPCODES.add(opcode);
+                log.warn("Unsupported menu opcode {} ({})", opcode, this);
                 ClientAlarms.onClientWarn(
                     "Unsupported Menu Opcode",
                     "Revision=" + OpenClient.getRevision() + ", opcode=" + opcode + ", action=" + action + ", target=" + target + ", arg0="
@@ -185,10 +186,14 @@ public final class MenuItem implements Interactable, Renderable {
         if (desiredTarget == null) {
             return false;
         }
+        if (getTargetType() == Type.CANCEL) { //Cancel can never have a target
+            return false;
+        }
+
         final Interactable actualTarget = getTargetEntity();
         if (actualTarget == FAILED_TO_RESOLVE_TARGET_ENTITY) {
             //Rather be safe than sorry...
-            log.debug("Failed to resolve target entity, but interacting anyway");
+            log.debug("Failed to resolve target entity of {}", this);
             return true;
         } else if (actualTarget instanceof InteractablePoint && desiredTarget instanceof Coordinate) {
             return desiredTarget.contains((InteractablePoint) actualTarget);
@@ -284,6 +289,9 @@ public final class MenuItem implements Interactable, Renderable {
     public boolean click(Interactable interactable) {
         final int index = getIndex();
         if (index == -1) {
+            return false;
+        }
+        if (interactable != null && !targets(interactable)) {
             return false;
         }
         if (!OpenMenu.isOpen() && index == 0 && !Mouse.isMenuInteractionForced()) {
