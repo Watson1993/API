@@ -15,12 +15,10 @@ import javafx.beans.value.*;
 import javafx.collections.*;
 import lombok.*;
 import lombok.experimental.*;
-import lombok.extern.log4j.*;
 import org.jetbrains.annotations.*;
 
 @Getter
 @FieldDefaults(level = AccessLevel.PRIVATE)
-@Log4j2
 public class InventoryTracker implements InventoryListener, EquipmentListener, EngineListener {
 
     final AbstractBot bot;
@@ -30,6 +28,14 @@ public class InventoryTracker implements InventoryListener, EquipmentListener, E
     final Object LOCK = new Object();
 
     volatile boolean blocking = false;
+
+    ItemEventFilter itemEventFilter = event -> {
+        final var item = event.getItem();
+        return item != null
+            && !blocking
+            && (item.getOrigin() == SpriteItem.Origin.INVENTORY
+            || item.getOrigin() == SpriteItem.Origin.EQUIPMENT);
+    };
 
     public InventoryTracker(final AbstractBot bot) {
         this.bot = bot;
@@ -70,11 +76,9 @@ public class InventoryTracker implements InventoryListener, EquipmentListener, E
     @Override
     public void onItemEquipped(final ItemEvent event) {
         synchronized (LOCK) {
-            log.info(items);
             //Inverse of inventory operations, so we don't have -1 when we equip an item
             final var item = getItem(event.getItem().getId());
             if (item != null && accept(event)) {
-                log.debug("Negating ITEM_REMOVED {} {}", item.name, event.getQuantityChange());
                 Platform.runLater(() -> {
                     update(item.quantity, event.getQuantityChange());
                     update(profit, item.value * event.getQuantityChange());
@@ -86,11 +90,9 @@ public class InventoryTracker implements InventoryListener, EquipmentListener, E
     @Override
     public void onItemUnequipped(final ItemEvent event) {
         synchronized (LOCK) {
-            log.info(items);
             //Inverse of inventory operations, so we don't have +1 when we un-equip an item
             final var item = getItem(event.getItem().getId());
             if (item != null && accept(event)) {
-                log.debug("Negating ITEM_ADDED {} {}", item.name, -event.getQuantityChange());
                 Platform.runLater(() -> {
                     update(item.quantity, -event.getQuantityChange());
                     update(profit, item.value * -event.getQuantityChange());
@@ -102,10 +104,8 @@ public class InventoryTracker implements InventoryListener, EquipmentListener, E
     @Override
     public void onItemAdded(final ItemEvent event) {
         synchronized (LOCK) {
-            log.info(items);
             final var item = getItem(event.getItem().getId());
             if (item != null && accept(event)) {
-                log.debug("ITEM_ADDED {}", event);
                 Platform.runLater(() -> {
                     update(item.quantity, event.getQuantityChange());
                     update(profit, item.value * event.getQuantityChange());
@@ -117,10 +117,8 @@ public class InventoryTracker implements InventoryListener, EquipmentListener, E
     @Override
     public void onItemRemoved(final ItemEvent event) {
         synchronized (LOCK) {
-            log.info(items);
             final var item = getItem(event.getItem().getId());
             if (item != null && accept(event)) {
-                log.debug("ITEM_REMOVED {}", event);
                 update(item.quantity, -event.getQuantityChange());
                 update(profit, item.value * -event.getQuantityChange());
             }
@@ -137,12 +135,12 @@ public class InventoryTracker implements InventoryListener, EquipmentListener, E
         blocking = Bank.isOpen() || DepositBox.isOpen() || GrandExchange.isOpen();
     }
 
+    public void setItemEventFilter(final ItemEventFilter filter) {
+        this.itemEventFilter = filter;
+    }
+
     private boolean accept(@NonNull ItemEvent event) {
-        final var item = event.getItem();
-        return item != null
-            && !blocking
-            && (item.getOrigin() == SpriteItem.Origin.INVENTORY
-            || item.getOrigin() == SpriteItem.Origin.EQUIPMENT);
+        return itemEventFilter.test(event);
     }
 
     @Value

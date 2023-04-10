@@ -4,11 +4,12 @@ import com.runemate.client.game.open.*;
 import com.runemate.game.api.hybrid.entities.*;
 import com.runemate.game.api.hybrid.local.hud.*;
 import com.runemate.game.api.hybrid.location.*;
+import com.runemate.game.api.hybrid.location.Area;
 import com.runemate.game.api.hybrid.projection.*;
 import com.runemate.game.api.hybrid.region.*;
-import com.runemate.game.api.hybrid.util.calculations.*;
 import com.runemate.game.api.hybrid.util.shapes.*;
 import java.awt.*;
+import javafx.scene.canvas.*;
 import javax.annotation.*;
 import lombok.extern.log4j.*;
 
@@ -31,21 +32,9 @@ public abstract class OSRSEntity extends OSRSCacheModelEntity {
     @Nullable
     @Override
     public InteractablePoint getInteractionPoint(Point origin) {
-        var real = getRealModel();
+        var real = getModel();
         if (real != null) {
-            final var area = new ViewportArea(real).getVisibleArea();
-            log.trace("Determining interaction point of {} using 'real' model", this);
-            final var bounds = area.getBounds2D();
-            for (int i = 0; i < 50; i++) { //maximum of 50 attempts before falling back to legacy point selection
-                var point = new InteractablePoint(
-                    (int) Random.nextGaussian(bounds.getMinX(), bounds.getMaxX(), bounds.getMinX() + (bounds.getWidth() / 2)),
-                    (int) Random.nextGaussian(bounds.getMinY(), bounds.getMaxY(), bounds.getMinY() + (bounds.getHeight() / 2))
-                );
-                if (area.contains(point)) {
-                    log.trace("Selecting point {}", point);
-                    return point;
-                }
-            }
+            return real.getInteractionPoint();
         }
         log.trace("Falling back to legacy point selection");
         return super.getInteractionPoint(origin);
@@ -61,7 +50,7 @@ public abstract class OSRSEntity extends OSRSCacheModelEntity {
 
     @Override
     public boolean contains(Point point) {
-        final var real = getRealModel();
+        final var real = getShape();
         if (real != null) {
             return real.contains(point);
         }
@@ -74,9 +63,9 @@ public abstract class OSRSEntity extends OSRSCacheModelEntity {
             return false;
         }
 
-        final var real = getRealModel();
-        if (real != null) {
-            final var area = new ViewportArea(real);
+        final var shape = getShape();
+        if (shape != null) {
+            final var area = new ViewportArea(shape);
             return area.getVisibility(Projection.getViewport()) > 0.0;
         }
 
@@ -89,7 +78,7 @@ public abstract class OSRSEntity extends OSRSCacheModelEntity {
             return 0;
         }
 
-        final var real = getRealModel();
+        final var real = getShape();
         if (real != null) {
             final var area = new ViewportArea(real);
             return area.getVisibility(Projection.getViewport());
@@ -97,8 +86,31 @@ public abstract class OSRSEntity extends OSRSCacheModelEntity {
         return super.getVisibility();
     }
 
-    private Shape getRealModel() {
+    @Nullable
+    @Override
+    public Model getModel() {
+        final var shape = getShape();
+        return shape != null ? new RemoteModel(this, shape) : null;
+    }
+
+    private Shape getShape() {
         return OpenHull.lookup(uid);
+    }
+
+    @Override
+    public void render(final Graphics2D g2d) {
+        var model = getModel();
+        if (model != null) {
+            model.render(g2d);
+        }
+    }
+
+    @Override
+    public void render(final GraphicsContext gc) {
+        var model = getModel();
+        if (model != null) {
+            model.render(gc);
+        }
     }
 
     @Override

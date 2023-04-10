@@ -7,8 +7,8 @@ import com.runemate.game.api.hybrid.entities.status.*;
 import com.runemate.game.api.hybrid.local.*;
 import com.runemate.game.api.hybrid.local.hud.interfaces.*;
 import com.runemate.game.api.hybrid.location.*;
-import com.runemate.game.api.hybrid.location.navigation.*;
 import com.runemate.game.api.hybrid.region.*;
+import com.runemate.game.api.hybrid.web.*;
 import com.runemate.game.api.osrs.entities.*;
 import com.runemate.game.api.osrs.region.*;
 import com.runemate.game.api.script.framework.*;
@@ -312,9 +312,8 @@ public class EventDispatcherImpl extends EventDispatcher {
 
         //Force the pathfinder to download the current subregion by building a path to our current position
         bot.getPlatform().invokeLater(() -> {
-            final var web = Traversal.getDefaultWeb();
-            if (web != null) {
-                web.getPathBuilder().buildTo(Players.getLocal());
+            if (!Region.isInstanced() && !House.isInside()) {
+                WebPath.buildTo(Players.getLocal());
             }
         });
     }

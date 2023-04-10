@@ -1,8 +1,5 @@
 package com.runemate.game.api.hybrid.queries;
 
-import com.runemate.game.api.hybrid.*;
-import com.runemate.game.api.hybrid.entities.*;
-import com.runemate.game.api.hybrid.local.hud.interfaces.*;
 import com.runemate.game.api.hybrid.queries.results.*;
 import com.runemate.game.api.hybrid.util.*;
 import java.util.*;
@@ -10,11 +7,10 @@ import java.util.concurrent.*;
 import java.util.function.*;
 import lombok.*;
 
-public abstract class QueryBuilder<T, QB extends QueryBuilder, QR extends QueryResults>
-    implements Cloneable {
+public abstract class QueryBuilder<T, QB extends QueryBuilder, QR extends QueryResults> implements Cloneable {
     final Object LOCK = new Object();
     private ConcurrentMap<String, Object> cache;
-    private Predicate<? super T> filter;
+    private Predicate<T> filter;
     private Callable<List<? extends T>> provider;
 
     @SneakyThrows(CloneNotSupportedException.class)
@@ -23,8 +19,12 @@ public abstract class QueryBuilder<T, QB extends QueryBuilder, QR extends QueryR
         return (QB) super.clone();
     }
 
-    public final QB filter(Predicate<? super T> filter) {
-        this.filter = filter;
+    public final QB filter(Predicate<T> filter) {
+        if (this.filter == null) {
+            this.filter = filter;
+        } else {
+            this.filter = this.filter.and(filter);
+        }
         return get();
     }
 

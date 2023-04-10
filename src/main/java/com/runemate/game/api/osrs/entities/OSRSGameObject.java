@@ -67,6 +67,10 @@ public final class OSRSGameObject extends OSRSEntity implements GameObject {
         if (cacheModel != null && cacheModel.isValid()) {
             return cacheModel;
         }
+        var real = super.getModel();
+        if (real instanceof RemoteModel) {
+            return real;
+        }
         if (!modelLoaded) {
             modelLoaded = true;
             CacheObjectDefinition.Extended definition = (CacheObjectDefinition.Extended) getDefinition();

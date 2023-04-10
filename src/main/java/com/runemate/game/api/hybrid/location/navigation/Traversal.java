@@ -28,8 +28,11 @@ public final class Traversal {
 
     /**
      * Gets the default web for the current game mode.
+     *
+     * @deprecated See {@link com.runemate.game.api.hybrid.web.WebPath#buildTo(Landmark)} and {@link com.runemate.game.api.hybrid.web.WebPathRequest}
      */
     @Nullable
+    @Deprecated
     public static Web getDefaultWeb() {
         if (defaultWeb != null) {
             return defaultWeb;

@@ -128,16 +128,44 @@ public enum Prayer {
     }
 
     public static boolean setQuickPrayers(final Collection<Prayer> prayers) {
-        log.info("Adding {} to quick-prayers", prayers);
+        if (getNeededQuickPrayers(prayers).isEmpty() && getUnneededQuickPrayers(prayers).isEmpty()) {
+            log.debug("Quick-prayers are already set correctly");
+            return true;
+        }
+        log.info("Setting quick-prayers to {}", prayers);
         if (openQuickPrayerSetup()) {
-            for (final Prayer prayer : values()) {
-                if (prayer.isSelectedAsQuickPrayer() != prayers.contains(prayer) && toggleQuickPrayerSelected(prayer)) {
-                    break;
+            final var needed = getNeededQuickPrayers(prayers);
+            if (!needed.stream().allMatch(Prayer::toggleQuickPrayerSelected)) {
+                return false;
+            }
+            if (!getUnneededQuickPrayers(prayers).isEmpty()) {
+                if (!needed.isEmpty()) {
+                    // Wait for unneeded quick prayers to be deselected from selecting others
+                    Execution.delayUntil(
+                        () -> getUnneededQuickPrayers(prayers).stream().noneMatch(Prayer::isSelectedAsQuickPrayer),
+                        800,
+                        1200
+                    );
+                }
+                if (!getUnneededQuickPrayers(prayers).stream().allMatch(Prayer::toggleQuickPrayerSelected)) {
+                    return false;
                 }
             }
         }
         return Arrays.stream(Prayer.values()).allMatch(p -> p.isSelectedAsQuickPrayer() == prayers.contains(p))
             && confirmQuickPrayerSelection();
+    }
+
+    private static List<Prayer> getNeededQuickPrayers(final Collection<Prayer> prayers) {
+        return Arrays.stream(values())
+            .filter(prayer -> prayers.contains(prayer) && !prayer.isSelectedAsQuickPrayer())
+            .collect(Collectors.toList());
+    }
+
+    private static List<Prayer> getUnneededQuickPrayers(final Collection<Prayer> prayers) {
+        return Arrays.stream(values())
+            .filter(prayer -> !prayers.contains(prayer) && prayer.isSelectedAsQuickPrayer())
+            .collect(Collectors.toList());
     }
 
     private static boolean toggleQuickPrayerSelected(final Prayer prayer) {

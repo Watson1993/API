@@ -1,10 +1,9 @@
 package com.runemate.game.api.osrs.local;
 
-import com.runemate.game.api.hybrid.local.Varps;
-import com.runemate.game.api.hybrid.local.hud.interfaces.InterfaceComponent;
-import com.runemate.game.api.hybrid.local.hud.interfaces.Interfaces;
-import com.runemate.game.api.hybrid.player_sense.PlayerSense;
-import com.runemate.game.api.osrs.local.hud.interfaces.ControlPanelTab;
+import com.runemate.game.api.hybrid.local.*;
+import com.runemate.game.api.hybrid.local.hud.interfaces.*;
+import com.runemate.game.api.hybrid.player_sense.*;
+import com.runemate.game.api.osrs.local.hud.interfaces.*;
 import lombok.extern.log4j.*;
 
 @Log4j2
@@ -24,7 +23,7 @@ public final class SpecialAttack {
     }
 
     public static boolean activate() {
-        return activate(PlayerSense.getAsBoolean(PlayerSense.Key.USE_MISC_HOTKEYS));
+        return activate(!PlayerSense.getAsBoolean(PlayerSense.Key.USE_MISC_HOTKEYS));
     }
 
     public static boolean deactivate(boolean useCombatOptions) {
@@ -32,7 +31,7 @@ public final class SpecialAttack {
     }
 
     public static boolean deactivate() {
-        return deactivate(PlayerSense.getAsBoolean(PlayerSense.Key.USE_MISC_HOTKEYS));
+        return deactivate(!PlayerSense.getAsBoolean(PlayerSense.Key.USE_MISC_HOTKEYS));
     }
 
     private static boolean toggleWithOrb() {
