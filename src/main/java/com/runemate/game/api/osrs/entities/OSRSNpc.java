@@ -73,12 +73,12 @@ public final class OSRSNpc extends OSRSActor implements Npc {
         if (forcedModel != null) {
             return forcedModel;
         }
-        if (cacheModel != null && cacheModel.isValid()) {
-            return cacheModel;
-        }
         var real = super.getModel();
         if (real instanceof RemoteModel) {
             return real;
+        }
+        if (cacheModel != null && cacheModel.isValid()) {
+            return cacheModel;
         }
         CacheNpcDefinition.Extended def = (CacheNpcDefinition.Extended) getDefinition();
         if (def != null) {
