@@ -168,12 +168,12 @@ public final class OSRSPlayer extends OSRSActor implements Player {
         if (forcedModel != null) {
             return forcedModel;
         }
-        if (cacheModel != null && cacheModel.isValid()) {
-            return cacheModel;
-        }
         var real = super.getModel();
         if (real instanceof RemoteModel) {
             return real;
+        }
+        if (cacheModel != null && cacheModel.isValid()) {
+            return cacheModel;
         }
         int npcId = getNpcTransformationId();
         if (npcId != -1) {
