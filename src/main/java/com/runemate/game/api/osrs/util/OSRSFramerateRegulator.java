@@ -1,6 +1,5 @@
 package com.runemate.game.api.osrs.util;
 
-import com.runemate.client.bind.*;
 import com.runemate.client.game.open.*;
 import com.runemate.game.api.script.*;
 import com.runemate.rmi.*;
@@ -38,8 +37,8 @@ public class OSRSFramerateRegulator implements Runnable {
         targetMaxFPS = maxFPS;
 
         try {
-            BoundClients.associated().rmi().allowEvent(Callback.RENDER);
-        } catch (RemoteException e) {
+            OpenClient.registerEvents(Callback.RENDER);
+        } catch (Exception e) {
             log.warn("Failed to initialize framerate regulator", e);
         }
     }
