@@ -1,9 +1,14 @@
 package com.runemate.game.api.osrs.util;
 
+import com.runemate.client.bind.*;
 import com.runemate.client.game.open.*;
 import com.runemate.game.api.script.*;
+import com.runemate.rmi.*;
+import java.rmi.*;
+import lombok.extern.log4j.*;
 
 //Based loosely on RuneLites FPS capping implementation.
+@Log4j2
 public class OSRSFramerateRegulator implements Runnable {
     private static final int SAMPLE_SIZE = 3;
     private int targetMaxFPS;
@@ -31,6 +36,12 @@ public class OSRSFramerateRegulator implements Runnable {
             lastDelays[i] = targetDelay;
         }
         targetMaxFPS = maxFPS;
+
+        try {
+            BoundClients.associated().rmi().allowEvent(Callback.RENDER);
+        } catch (RemoteException e) {
+            log.warn("Failed to initialize framerate regulator", e);
+        }
     }
 
     @Override
