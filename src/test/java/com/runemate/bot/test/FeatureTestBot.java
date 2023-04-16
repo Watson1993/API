@@ -2,28 +2,18 @@ package com.runemate.bot.test;
 
 import com.runemate.client.game.open.*;
 import com.runemate.game.api.hybrid.entities.*;
-import com.runemate.game.api.hybrid.entities.details.*;
 import com.runemate.game.api.hybrid.input.*;
 import com.runemate.game.api.hybrid.local.*;
-import com.runemate.game.api.hybrid.local.hud.Menu;
-import com.runemate.game.api.hybrid.local.hud.interfaces.*;
-import com.runemate.game.api.hybrid.projection.*;
 import com.runemate.game.api.hybrid.region.*;
-import com.runemate.game.api.hybrid.util.shapes.*;
 import com.runemate.game.api.script.framework.*;
 import com.runemate.game.api.script.framework.listeners.*;
 import com.runemate.game.api.script.framework.listeners.events.*;
-import com.runemate.ui.setting.annotation.open.Range;
 import com.runemate.ui.setting.annotation.open.*;
 import java.awt.*;
-import java.util.List;
 import java.util.concurrent.*;
-import java.util.regex.*;
-import javax.swing.Timer;
 import javax.swing.*;
 import lombok.*;
 import lombok.extern.log4j.*;
-import org.apache.commons.lang3.*;
 
 /**
  * This bot can be used to test new features that you're working on.Recommend that you use this to make it obvious to the reviewer
@@ -46,18 +36,11 @@ public class FeatureTestBot extends LoopingBot implements GameObjectListener {
     @Override
     public void onStart(final String... arguments) {
 
-
     }
 
     @Override
     public void onLoop() {
-        final var spade = Npcs.newQuery().names("Tool Leprechaun").results().nearest();
-        final var item = Menu.getItem(spade, Pattern.compile("^Use$"), Pattern.compile(String.format(".+ -> %s$", "Tool Leprechaun")));
-        log.info(item);
-//        final var items = Menu.getItems();
-//        for (var item : items) {
-//            log.info("Item {} targets {}", item, item.targets(spade));
-//        }
+
     }
 
     @Override

@@ -34,6 +34,7 @@ public interface ExampleSettings extends Settings {
     }
 
     @Setting(key = "testText", title = "Test TextField")
+    @DependsOn(group = "group1", key = "testCheckbox", value = "true")
     default String testText() {
         return "Default Text";
     }

@@ -4,6 +4,8 @@ import com.runemate.game.api.script.framework.listeners.events.*;
 import java.util.*;
 
 public interface ProjectileListener extends EventListener {
-    void onProjectileLaunched(ProjectileLaunchEvent event);
-    void onProjectileMoved(ProjectileMovedEvent event);
+    default void onProjectileLaunched(ProjectileLaunchEvent event) {
+    }
+    default void onProjectileMoved(ProjectileMovedEvent event) {
+    }
 }
