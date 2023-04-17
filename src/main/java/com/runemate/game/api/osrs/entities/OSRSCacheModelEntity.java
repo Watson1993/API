@@ -29,10 +29,19 @@ public abstract class OSRSCacheModelEntity extends Entity {
     @Nullable
     @Override
     public InteractablePoint getInteractionPoint(Point origin) {
-        Interactable interactable = getModel();
-        return interactable != null
-            ? interactable.getInteractionPoint(origin)
-            : (interactable = getArea()) != null ? interactable.getInteractionPoint(origin) : null;
+        InteractablePoint point = null;
+        final Model model = getModel();
+        if (model != null) {
+            point = model.getInteractionPoint(origin);
+        }
+        // Rare edge case where small models such as dart tips are 100% visible but don't have an interaction point, use area as fallback
+        if (point == null) {
+            final Area.Rectangular area = getArea();
+            if (area != null) {
+                point = area.getInteractionPoint(origin);
+            }
+        }
+        return point;
     }
 
     @Override
