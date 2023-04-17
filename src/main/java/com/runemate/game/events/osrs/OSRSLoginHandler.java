@@ -362,12 +362,12 @@ public final class OSRSLoginHandler extends GameEventHandler {
                     log.debug("Clicking Try Again button.");
                     handleServerResponse();
                     getTryAgainButtonBounds().click();
-                }else if (loginState == 10) {
+                } else if (loginState == 10) {
                     log.debug("Clicking Login Button On Launcher.");
                     if (getLauncherLoginButton().click()) {
                         handleLoginResponse();
                     }
-                }  else if (loginState == 14) {
+                } else if (loginState == 14) {
                     final String response = OSRSRunescape.getServerResponseMessage().replace("\n", " ");
                     if (contains(response, "serious rule breaking")) {
                         handler.handle(GameEvents.LoginManager.Fail.BAN, ++fails);
