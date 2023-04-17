@@ -112,7 +112,8 @@ public final class Mouse {
      */
     public static Point getPosition() {
         //TODO we need to make the mouse position be updated when a human intervenes
-        return Environment.getBot().getInputManager().getMousePosition();
+        final AbstractBot bot = Environment.getBot();
+        return bot != null ? bot.getInputManager().getMousePosition() : null;
     }
 
     public static double getSpeedMultiplier() {
