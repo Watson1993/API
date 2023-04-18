@@ -10,6 +10,7 @@ import com.runemate.game.api.hybrid.util.*;
 import com.runemate.game.api.osrs.entities.status.*;
 import com.runemate.game.api.osrs.region.*;
 import java.util.*;
+import java.util.stream.*;
 import javax.annotation.*;
 
 abstract class OSRSActor extends OSRSEntity implements Actor {
@@ -116,11 +117,7 @@ abstract class OSRSActor extends OSRSEntity implements Actor {
     @Override
     @Nonnull
     public List<Integer> getSpotAnimationIds() {
-        int id = actor().getSpotAnimationId();
-        if (id != -1) {
-            return Collections.singletonList(id);
-        }
-        return Collections.emptyList();
+        return actor().getSpotAnimations().stream().map(OpenSpotAnimationDefinition::getId).collect(Collectors.toList());
     }
 
     @Override
