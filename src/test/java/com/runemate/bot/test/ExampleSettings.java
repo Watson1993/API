@@ -54,7 +54,7 @@ public interface ExampleSettings extends Settings {
         return AbstractBot.State.RESTARTING;
     }
 
-    @Setting(key = "testEquipment", title = "Test Equipment", section = customSection)
+    @Setting(key = "testEquipment", title = "Test Equipment", section = customSection, converter = EquipmentLoadout.SettingConverter.class)
     default EquipmentLoadout loadout() {
         return new EquipmentLoadout();
     }

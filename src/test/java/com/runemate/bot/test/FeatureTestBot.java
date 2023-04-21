@@ -40,7 +40,11 @@ public class FeatureTestBot extends LoopingBot implements GameObjectListener {
 
     @Override
     public void onLoop() {
-
+        log.info("XXX");
+        final var loadout = settings.loadout();
+        for (var slot : loadout.entrySet()) {
+            log.info("{}: {}", slot.getKey(), slot.getValue());
+        }
     }
 
     @Override

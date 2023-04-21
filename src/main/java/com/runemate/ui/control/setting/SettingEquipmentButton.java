@@ -26,11 +26,13 @@ public class SettingEquipmentButton extends Button implements SettingControl {
     private final SettingsManager manager;
     private final SettingsDescriptor group;
     private final SettingDescriptor setting;
+    private final SettingConverter converter;
 
     public SettingEquipmentButton(BotPlatform bot, SettingsManager manager, SettingsDescriptor group, SettingDescriptor setting) {
         this.manager = manager;
         this.group = group;
         this.setting = setting;
+        this.converter = new EquipmentLoadout.SettingConverter();
 
         setText("Equipment");
 
@@ -41,32 +43,27 @@ public class SettingEquipmentButton extends Button implements SettingControl {
 
         valueProperty = new SimpleObjectProperty<>();
 
-        var map = new EquipmentLoadout();
-        for (var slot : Equipment.Slot.values()) {
-            var existing = manager.get(group.group().group(), key(setting, slot));
-            if (existing != null && !existing.isEmpty()) {
-                map.put(slot, Pattern.compile(existing));
+        final var initial = manager.get(group(), setting());
+        if (initial != null && !initial.isEmpty()) {
+            EquipmentLoadout loadout;
+            try {
+                loadout = (EquipmentLoadout) converter.fromString(initial, EquipmentLoadout.class);
+            } catch (Exception e) {
+                log.warn("Failed to unmarshal previous equipment loadout", e);
+                loadout = new EquipmentLoadout();
             }
+            valueProperty.set(loadout);
+            setText(loadout.isEmpty() ? "Not set" : loadout.size() + " items");
         }
-        valueProperty.set(map);
+
         valueProperty.addListener((obs, old, value) -> {
-            for (var slot : Equipment.Slot.values()) {
-                manager.remove(group.group().group(), key(setting, slot));
-            }
-
-            var i = 0;
-            for (var slot : value.entrySet()) {
-                if (slot.getValue() != null) {
-                    log.trace("Setting {}.{} to {}", group.group().group(), key(setting, slot.getKey()), slot.getValue().pattern());
-                    manager.set(group.group().group(), key(setting, slot.getKey()), slot.getValue().pattern());
-                    i++;
-                }
-            }
-
-            if (i > 0) {
-                setText(i + " items");
-            } else {
+            if (value.size() == 0) {
+                manager.remove(group(), setting());
                 setText("Not set");
+            } else {
+                final var text = converter.toString(value);
+                manager.set(group(), setting(), text);
+                setText(value.size() + " items");
             }
         });
 
@@ -76,10 +73,6 @@ public class SettingEquipmentButton extends Button implements SettingControl {
             final var value = dialog.showAndWait();
             value.ifPresentOrElse(valueProperty::set, () -> valueProperty.set(new EquipmentLoadout()));
         });
-    }
-
-    private static String key(SettingDescriptor setting, Equipment.Slot slot) {
-        return setting.setting().key() + "." + slot.name();
     }
 
     private static class SettingEquipmentDialog extends Dialog<EquipmentLoadout> {
