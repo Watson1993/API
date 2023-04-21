@@ -30,6 +30,9 @@ public class RemoteModel extends Model {
     @Override
     public InteractablePoint getInteractionPoint() {
         final var area = new ViewportArea(shape).getVisibleArea();
+        if (area == null) {
+            return null;
+        }
         log.trace("Determining interaction point of {} using remote model", owner);
         final var bounds = area.getBounds2D();
         for (int i = 0; i < 50; i++) { //maximum of 50 attempts before falling back to legacy point selection
