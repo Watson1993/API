@@ -36,17 +36,14 @@ public class FeatureTestBot extends LoopingBot implements GameObjectListener {
     @Override
     public void onStart(final String... arguments) {
 
-
     }
 
     @Override
     public void onLoop() {
-        var npcs = Npcs.getLoaded();
-        for (var npc : npcs) {
-            var animations = npc.getSpotAnimationIds();
-            if (!animations.isEmpty()) {
-                log.info("Npc {} has {} spot animations: {}", npc.getName(), animations.size(), animations);
-            }
+        log.info("XXX");
+        final var loadout = settings.loadout();
+        for (var slot : loadout.entrySet()) {
+            log.info("{}: {}", slot.getKey(), slot.getValue());
         }
     }
 

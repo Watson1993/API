@@ -34,6 +34,7 @@ public interface ExampleSettings extends Settings {
     }
 
     @Setting(key = "testText", title = "Test TextField")
+    @DependsOn(group = "group1", key = "testCheckbox", value = "true")
     default String testText() {
         return "Default Text";
     }
@@ -53,7 +54,7 @@ public interface ExampleSettings extends Settings {
         return AbstractBot.State.RESTARTING;
     }
 
-    @Setting(key = "testEquipment", title = "Test Equipment", section = customSection)
+    @Setting(key = "testEquipment", title = "Test Equipment", section = customSection, converter = EquipmentLoadout.SettingConverter.class)
     default EquipmentLoadout loadout() {
         return new EquipmentLoadout();
     }
