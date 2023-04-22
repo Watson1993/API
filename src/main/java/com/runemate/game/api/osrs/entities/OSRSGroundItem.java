@@ -10,6 +10,7 @@ import com.runemate.game.api.hybrid.local.hud.interfaces.*;
 import com.runemate.game.api.hybrid.location.*;
 import com.runemate.game.api.hybrid.util.*;
 import com.runemate.game.api.osrs.local.hud.interfaces.*;
+import com.runemate.rmi.*;
 import java.util.*;
 import java.util.regex.*;
 import org.jetbrains.annotations.*;
@@ -131,6 +132,18 @@ public final class OSRSGroundItem extends OSRSCacheModelEntity implements Ground
     @Override
     public boolean isValid() {
         return itemNode().getNext() != 0;
+    }
+
+    @Override
+    public boolean equals(final Object object) {
+        if (object instanceof OSRSGroundItem) {
+            final OSRSGroundItem casted = (OSRSGroundItem) object;
+            if (BridgeUtil.getFieldInstance(uid) == BridgeUtil.getFieldInstance(casted.uid)) {
+                return true;
+            }
+            return getId() == casted.getId() && getQuantity() == casted.getQuantity() && Objects.equals(getArea(), casted.getArea());
+        }
+        return false;
     }
 
     @Override

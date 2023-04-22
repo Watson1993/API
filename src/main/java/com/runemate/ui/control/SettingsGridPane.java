@@ -3,22 +3,26 @@ package com.runemate.ui.control;
 import com.google.common.base.*;
 import com.runemate.game.api.hybrid.*;
 import com.runemate.game.api.hybrid.location.*;
+import com.runemate.game.api.hybrid.util.collections.*;
+import com.runemate.game.api.script.framework.listeners.*;
+import com.runemate.game.api.script.framework.listeners.events.*;
 import com.runemate.ui.*;
+import com.runemate.ui.control.setting.*;
+import com.runemate.ui.setting.annotation.open.*;
 import com.runemate.ui.setting.descriptor.open.*;
 import com.runemate.ui.setting.open.*;
+import com.google.common.collect.*;
 import java.util.*;
+import java.util.Objects;
 import javafx.geometry.*;
 import javafx.scene.control.*;
 import javafx.scene.layout.*;
 import lombok.extern.log4j.*;
 
 @Log4j2
-public class SettingsGridPane extends GridPane {
+public class SettingsGridPane extends GridPane implements SettingsListener {
 
-    private final DefaultUI parent;
-
-    public SettingsGridPane(DefaultUI parent) {
-        this.parent = parent;
+    public SettingsGridPane() {
         setAlignment(Pos.TOP_LEFT);
         setGridLinesVisible(false);
         setPadding(new Insets(4, 4, 4, 24));
@@ -44,34 +48,31 @@ public class SettingsGridPane extends GridPane {
             }
             final var label = new Label(item.title());
 
-            //TODO Enum, List etc
             final Control control;
             if (item.type() == boolean.class) {
-                control = SettingControlFactory.createCheckbox(manager, settings, item);
+                control = new SettingCheckBox(manager, settings, item);
             } else if (item.type() == int.class) {
-                control = SettingControlFactory.createIntSpinner(manager, settings, item);
+                control = new SettingIntSpinner(manager, settings, item);
             } else if (item.type() == double.class) {
-                control = SettingControlFactory.createDoubleSpinner(manager, settings, item);
+                control = new SettingDoubleSpinner(manager, settings, item);
             } else if (item.type() == String.class) {
-                control = SettingControlFactory.createTextField(manager, settings, item);
+                if (item.setting().secret()) {
+                    control = new SettingPasswordField(manager, settings, item);
+                } else {
+                    control = new SettingTextField(manager, settings, item);
+                }
             } else if (item.type() == Coordinate.class) {
-                control = SettingControlFactory.createPlayerPositionButton(parent.bot().getPlatform(), manager, settings, item);
+                control = new SettingPositionButton(parent.bot().getPlatform(), manager, settings, item);
             } else if (((Class<?>) item.type()).isEnum()) {
-                control = SettingControlFactory.createEnumComboBox(manager, settings, item);
+                control = new SettingComboBox(manager, settings, item);
             } else if (item.type() == EquipmentLoadout.class) {
-                control = SettingControlFactory.createEquipmentButton(parent.bot().getPlatform(), manager, settings, item);
+                control = new SettingEquipmentButton(parent.bot().getPlatform(), manager, settings, item);
             } else {
                 control = null;
             }
 
             if (control == null) {
-                log
-                    .warn("[SettingsManager] Unknown setting type: "
-                        + item.type().getTypeName()
-                        + " @ "
-                        + settings.group().group()
-                        + "."
-                        + item.key());
+                log.warn("Unknown setting type: {} @ {}.{}", item.type().getTypeName(), settings.group().group(), item.key());
                 continue;
             }
 
@@ -79,8 +80,26 @@ public class SettingsGridPane extends GridPane {
                 label.setTooltip(new Tooltip(item.setting().description()));
                 control.setTooltip(new Tooltip(item.setting().description()));
             }
+
+            label.visibleProperty().bind(control.visibleProperty());
+            label.managedProperty().bind(control.managedProperty());
+
             add(label, 0, row);
             add(control, 1, row);
         }
+    }
+
+    @Override
+    public void onSettingChanged(final SettingChangedEvent event) {
+        for (var child : getChildrenUnmodifiable()) {
+            if (child instanceof SettingControl) {
+                ((SettingControl) child).onSettingChanged(event);
+            }
+        }
+    }
+
+    @Override
+    public void onSettingsConfirmed() {
+
     }
 }

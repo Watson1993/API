@@ -9,6 +9,7 @@ import com.runemate.ui.tracker.*;
 import java.net.*;
 import java.util.*;
 import javafx.application.*;
+import javafx.beans.binding.*;
 import javafx.embed.swing.*;
 import javafx.fxml.*;
 import javafx.geometry.*;
@@ -36,6 +37,8 @@ public class ItemControl extends HBox implements Initializable {
     private Text totalValueText;
 
     private final DefaultUI parent;
+
+    @Getter
     private final InventoryTracker.ItemTracker tracker;
 
     public ItemControl(@NonNull DefaultUI parent, @NonNull InventoryTracker.ItemTracker tracker) {
@@ -61,9 +64,13 @@ public class ItemControl extends HBox implements Initializable {
         itemNameText.setText(tracker.getName());
         eachValueText.setText(StringFormat.metricFormat(tracker.getValue()));
         itemQuantityText.textProperty().bind(new MetricBinding(tracker.getQuantity()));
-        totalValueText.textProperty().bind(new MetricBinding(tracker.getQuantity().multiply(tracker.getValue())));
+        totalValueText.textProperty().bind(new MetricBinding(totalValueProperty()));
 
         managedProperty().bind(visibleProperty());
         visibleProperty().bind(tracker.getShowing());
+    }
+
+    public NumberExpression totalValueProperty() {
+        return tracker.getQuantity().multiply(tracker.getValue());
     }
 }
