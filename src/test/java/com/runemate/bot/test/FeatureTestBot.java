@@ -1,9 +1,11 @@
 package com.runemate.bot.test;
 
 import com.runemate.client.game.open.*;
+import com.runemate.game.api.hybrid.*;
 import com.runemate.game.api.hybrid.entities.*;
 import com.runemate.game.api.hybrid.input.*;
 import com.runemate.game.api.hybrid.local.*;
+import com.runemate.game.api.hybrid.local.hud.interfaces.*;
 import com.runemate.game.api.hybrid.region.*;
 import com.runemate.game.api.script.framework.*;
 import com.runemate.game.api.script.framework.listeners.*;
@@ -25,7 +27,7 @@ import lombok.extern.log4j.*;
  * testJar launch --args="--dev"
  */
 @Log4j2
-public class FeatureTestBot extends LoopingBot implements GameObjectListener {
+public class FeatureTestBot extends LoopingBot implements SettingsListener, SpotAnimationListener {
 
     @SettingsProvider(updatable = true)
     private ExampleSettings settings;
@@ -35,20 +37,11 @@ public class FeatureTestBot extends LoopingBot implements GameObjectListener {
 
     @Override
     public void onStart(final String... arguments) {
-
+        getEventDispatcher().addListener(this);
     }
 
     @Override
     public void onLoop() {
-        log.info("XXX");
-        final var loadout = settings.loadout();
-        for (var slot : loadout.entrySet()) {
-            log.info("{}: {}", slot.getKey(), slot.getValue());
-        }
-    }
-
-    @Override
-    public void onGameObjectSpawned(final GameObjectSpawnEvent event) {
 
     }
 
@@ -70,9 +63,22 @@ public class FeatureTestBot extends LoopingBot implements GameObjectListener {
 
     @Override
     public void onStop(final String reason) {
-        if (frame != null) {
-            frame.setVisible(false);
-        }
+
+    }
+
+    @Override
+    public void onSettingChanged(final SettingChangedEvent event) {
+        log.info(event);
+    }
+
+    @Override
+    public void onSettingsConfirmed() {
+
+    }
+
+    @Override
+    public void onSpotAnimationSpawned(final SpotAnimationSpawnEvent event) {
+        log.info(event);
     }
 
     public class Overlay extends JComponent {

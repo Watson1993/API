@@ -16,6 +16,7 @@ import com.runemate.game.api.script.framework.core.*;
 import com.runemate.game.api.script.framework.listeners.*;
 import com.runemate.game.api.script.framework.listeners.dispatchers.*;
 import com.runemate.game.api.script.framework.listeners.events.*;
+import com.runemate.rmi.*;
 import java.util.*;
 import java.util.concurrent.*;
 import java.util.function.*;
@@ -104,6 +105,13 @@ public class EventDispatcherImpl extends EventDispatcher {
                             if (event instanceof GameObjectSpawnEvent) {
                                 forEach(GameObjectListener.class, l -> l.onGameObjectSpawned((GameObjectSpawnEvent) event));
                             }
+                            break;
+                        }
+                        case SPOTANIMATION: {
+                            if (event instanceof SpotAnimationSpawnEvent) {
+                                forEach(SpotAnimationListener.class, l -> l.onSpotAnimationSpawned((SpotAnimationSpawnEvent) event));
+                            }
+                            break;
                         }
                         default:
                             //Simply serves as a reminder in case we ever add other EntityType listeners
@@ -231,6 +239,56 @@ public class EventDispatcherImpl extends EventDispatcher {
             GrandExchangeDispatcher dispatcher = new GrandExchangeDispatcher();
             pool.scheduleWithFixedDelay(dispatcher, 100, dispatcher.getIterationRateInMilliseconds(), TimeUnit.MILLISECONDS);
             using.add(GrandExchangeListener.class);
+        }
+
+        if (listener instanceof GlobalListener) {
+            registerCallback(0xFFFFFFFF);
+        } else {
+            if (listener instanceof ChatboxListener) {
+                registerCallback(Callback.CHATBOX);
+            }
+            if (listener instanceof CS2ScriptEventListener) {
+                registerCallback(Callback.CS2);
+            }
+            if (listener instanceof EngineListener) {
+                registerCallback(Callback.ENGINE);
+            }
+            if (listener instanceof GroundItemListener) {
+                registerCallback(Callback.GROUND_ITEM);
+            }
+            if (listener instanceof GameObjectListener) {
+                registerCallback(Callback.OBJECT);
+            }
+            if (listener instanceof InventoryListener) {
+                registerCallback(Callback.INVENTORY);
+            }
+            if (listener instanceof MenuInteractionListener) {
+                registerCallback(Callback.MENU_ACTION);
+            }
+            if (listener instanceof NpcListener) {
+                registerCallback(Callback.NPC);
+            }
+            if (listener instanceof PlayerListener) {
+                registerCallback(Callback.PLAYER);
+            }
+            if (listener instanceof ProjectileListener) {
+                registerCallback(Callback.PROJECTILE);
+            }
+            if (listener instanceof RegionListener) {
+                registerCallback(Callback.REGION);
+            }
+            if (listener instanceof VarpListener) {
+                registerCallback(Callback.VARP);
+            }
+            if (listener instanceof VarbitListener) {
+                registerCallback(Callback.VARBIT);
+            }
+            if (listener instanceof VarcListener) {
+                registerCallback(Callback.VARC);
+            }
+            if (listener instanceof SpotAnimationListener) {
+                registerCallback(Callback.SPOT_ANIMATION);
+            }
         }
     }
 
@@ -404,5 +462,13 @@ public class EventDispatcherImpl extends EventDispatcher {
     public void createProjectileMovedEvent(final long uid, final int x, final int y) {
         final var base = Region.getBase();
         dispatchLater(new ProjectileMovedEvent(new OSRSProjectile(uid), base.derive(x, y)));
+    }
+
+    @Override
+    public void createSpotAnimationEvent(int x, int y, final int plane, final long uid) {
+        final var base = Region.getBase();
+        x >>= 7;
+        y >>= 7;
+        dispatchLater(new SpotAnimationSpawnEvent(new OSRSSpotAnimation(uid), base.derive(x, y)));
     }
 }
