@@ -468,9 +468,6 @@ public final class OSRSGrandExchange {
         if (title == null) {
             return null;
         }
-        if (title.equals("Grand Exchange")) {
-            return GrandExchange.Screen.OVERVIEW;
-        }
         final boolean buyOffer = Objects.equals("Buy offer", getOfferType());
         if (title.contains("Set up")) {
             return buyOffer ? GrandExchange.Screen.SETUP_BUY_OFFER : GrandExchange.Screen.SETUP_SELL_OFFER;
@@ -478,7 +475,7 @@ public final class OSRSGrandExchange {
         if (title.contains("Offer status")) {
             return buyOffer ? GrandExchange.Screen.ACTIVE_BUY_OFFER : GrandExchange.Screen.ACTIVE_SELL_OFFER;
         }
-        return null;
+        return GrandExchange.Screen.OVERVIEW;
     }
 
     private static InterfaceComponent getBuyButton(GrandExchange.Slot slot) {
