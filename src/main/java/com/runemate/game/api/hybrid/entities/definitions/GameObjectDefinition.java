@@ -143,6 +143,8 @@ public abstract class GameObjectDefinition implements Onymous, Identifiable {
     @NonNull
     public abstract List<String> getActions();
 
+    public abstract String[] getRawActions();
+
     /**
      * Gets a list of all possible animations that can be performed by this object
      */

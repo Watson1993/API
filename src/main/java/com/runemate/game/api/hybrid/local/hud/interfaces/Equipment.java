@@ -173,31 +173,31 @@ public final class Equipment {
     }
 
     public enum Slot {
-        HEAD(0, 24431, 156),
-        CAPE(1, 24432, 157),
-        NECK(2, 24433, 158),
-        WEAPON(3, 24434, 159),
-        BODY(4, 24436, 161),
-        SHIELD(5, 24437, 162),
-        LEGS(7, 24438, 163),
+        HEAD(0, 156),
+        CAPE(1, 157),
+        NECK(2, 158),
+        WEAPON(3, 159),
+        BODY(4, 161),
+        SHIELD(5, 162),
+        LEGS(7, 163),
+        HANDS(9, 164),
+        FEET(10, 165),
+        RING(12, 160),
+        AMMUNITION(13, 166),
         @Deprecated
-        HAND(9, 24439, 164),
-        HANDS(9, 24439, 164),
-        FEET(10, 24440, 165),
-        RING(12, 24435, 160),
-        AMMUNITION(13, 24441, 166),
-        AURA(14, 24442),
-        POCKET(17, 24443);
-        private final int index, rs3TextureId, osrsTextureId;
+        AURA(14),
+        @Deprecated
+        POCKET(17);
+        private final int index;
+        private final int textureId;
 
-        Slot(final int index, final int rs3TextureId) {
-            this(index, rs3TextureId, -1);
+        Slot(final int index) {
+            this(index, -1);
         }
 
-        Slot(final int index, final int rs3TextureId, final int osrsTextureId) {
+        Slot(final int index, final int textureId) {
             this.index = index;
-            this.rs3TextureId = rs3TextureId;
-            this.osrsTextureId = osrsTextureId;
+            this.textureId = textureId;
         }
 
         public static Slot resolve(final int index) {
@@ -206,10 +206,10 @@ public final class Equipment {
         }
 
         public final InterfaceComponent getComponent() {
-            if (osrsTextureId != -1) {
+            if (textureId != -1) {
                 final InterfaceComponent slot =
                     Interfaces.newQuery().containers(387).types(InterfaceComponent.Type.SPRITE)
-                        .sprites(osrsTextureId).results().first();
+                        .sprites(textureId).results().first();
                 if (slot != null) {
                     return slot.getParentComponent();
                 }

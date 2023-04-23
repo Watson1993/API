@@ -2,7 +2,9 @@ package com.runemate.game.api.hybrid;
 
 import com.runemate.game.api.hybrid.entities.definitions.*;
 import com.runemate.game.api.hybrid.local.hud.interfaces.*;
+import com.runemate.ui.setting.open.*;
 import com.google.common.cache.*;
+import java.lang.reflect.*;
 import java.util.*;
 import java.util.concurrent.*;
 import java.util.function.*;
@@ -15,6 +17,17 @@ public class EquipmentLoadout extends EnumMap<Equipment.Slot, Pattern> {
 
     public EquipmentLoadout() {
         super(Equipment.Slot.class);
+    }
+
+    @Override
+    public int size() {
+        var size = 0;
+        for (var entry : entrySet()) {
+            if (entry.getValue() != null) {
+                size++;
+            }
+        }
+        return size;
     }
 
     public @Nullable ItemDefinition getDefinition(Equipment.Slot key) {
@@ -55,5 +68,45 @@ public class EquipmentLoadout extends EnumMap<Equipment.Slot, Pattern> {
             final var item = definition.getName();
             return pattern.matcher(item).matches();
         };
+    }
+
+    public static class SettingConverter implements com.runemate.ui.setting.open.SettingConverter {
+
+        @Override
+        public Object fromString(final String s, final Type type) {
+            if (type == EquipmentLoadout.class) {
+                final var split = s.split(";;");
+                final var loadout = new EquipmentLoadout();
+                for (var entry : split) {
+                    var values = entry.split("##");
+                    if (values.length != 2) {
+                        throw new IllegalStateException("failed to parse entry from " + entry);
+                    }
+
+                    var slot = Equipment.Slot.valueOf(values[0]);
+                    var pattern = Pattern.compile(values[1]);
+                    loadout.put(slot, pattern);
+                }
+                return loadout;
+            }
+            return null;
+        }
+
+        @Override
+        public String toString(final Object object) {
+            if (object instanceof EquipmentLoadout) {
+                var loadout = (EquipmentLoadout) object;
+                var builder = new StringJoiner(";;");
+                for (var entry : loadout.entrySet()) {
+                    if (entry.getValue() == null) {
+                        continue;
+                    }
+                    var value = entry.getKey().name() + "##" + entry.getValue().pattern();
+                    builder.add(value);
+                }
+                return builder.toString();
+            }
+            return null;
+        }
     }
 }

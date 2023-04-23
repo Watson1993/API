@@ -139,7 +139,6 @@ public final class OSRSPlayer extends OSRSActor implements Player {
 
     @Nullable
     @Override
-
     public ItemDefinition getWornItem(Equipment.Slot slot) {
         final OpenPlayerComposite composite = composite();
         if (composite.getUid() != 0) {
@@ -156,12 +155,10 @@ public final class OSRSPlayer extends OSRSActor implements Player {
         return null;
     }
 
-
     @Override
     public int getTeamId() {
         return actor().getTeam();
     }
-
 
     @Override
     public Model getModel() {

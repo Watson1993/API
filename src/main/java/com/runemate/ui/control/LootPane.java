@@ -3,6 +3,8 @@ package com.runemate.ui.control;
 import com.runemate.game.internal.*;
 import com.runemate.ui.*;
 import com.runemate.ui.tracker.*;
+import java.util.*;
+import javafx.animation.*;
 import javafx.application.*;
 import javafx.collections.*;
 import javafx.geometry.*;
@@ -30,16 +32,23 @@ public class LootPane extends TitledPane {
             }
         });
 
-        container = new VBox();
+        var parentContainer = new VBox(12);
+        parentContainer.setFillWidth(true);
+        parentContainer.setPadding(new Insets(12));
+
+        container = new VBox(12);
         container.setFillWidth(true);
-        container.setSpacing(12);
-        container.setPadding(new Insets(12));
 
         setText("Loot");
-        setContent(container);
+        setContent(parentContainer);
         setExpanded(false);
 
-        container.getChildren().add(new TotalLootControl(ui, tracker));
+        ui.addRepeatTask(() -> Platform.runLater(() -> FXCollections.sort(
+            container.getChildren(),
+            Comparator.comparingInt(node -> ((ItemControl) node).totalValueProperty().intValue()).reversed()
+        )));
+        parentContainer.getChildren().add(new TotalLootControl(ui, tracker));
+        parentContainer.getChildren().add(container);
     }
 
     public void setItemEventFilter(final ItemEventFilter filter) {

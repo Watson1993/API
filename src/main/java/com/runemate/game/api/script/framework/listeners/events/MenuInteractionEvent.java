@@ -9,13 +9,13 @@ import lombok.*;
 public class MenuInteractionEvent implements Event {
 
     @ToString.Include(rank = 5)
-    int param1;
+    int param0;
     @ToString.Include(rank = 6)
-    int param2;
+    int param1;
     @ToString.Include(rank = 4)
     int opcode;
     @ToString.Include(rank = 3)
-    long param0;
+    int param2;
     @ToString.Include(rank = 2)
     String action;
     @ToString.Include(rank = 1)

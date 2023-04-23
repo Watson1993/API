@@ -5,12 +5,16 @@ import com.runemate.game.api.hybrid.entities.*;
 import com.runemate.game.api.hybrid.input.*;
 import com.runemate.game.api.hybrid.local.*;
 import com.runemate.game.api.hybrid.region.*;
+import com.runemate.game.api.osrs.local.hud.interfaces.*;
 import com.runemate.game.api.script.framework.*;
 import com.runemate.game.api.script.framework.listeners.*;
 import com.runemate.game.api.script.framework.listeners.events.*;
+import com.runemate.game.incubating.input.*;
 import com.runemate.ui.setting.annotation.open.*;
 import java.awt.*;
+import java.util.*;
 import java.util.concurrent.*;
+import javax.swing.Timer;
 import javax.swing.*;
 import lombok.*;
 import lombok.extern.log4j.*;
@@ -25,7 +29,7 @@ import lombok.extern.log4j.*;
  * testJar launch --args="--dev"
  */
 @Log4j2
-public class FeatureTestBot extends LoopingBot implements GameObjectListener {
+public class FeatureTestBot extends LoopingBot implements SettingsListener, EngineListener {
 
     @SettingsProvider(updatable = true)
     private ExampleSettings settings;
@@ -35,24 +39,44 @@ public class FeatureTestBot extends LoopingBot implements GameObjectListener {
 
     @Override
     public void onStart(final String... arguments) {
-
-
+        getEventDispatcher().addListener(this);
     }
 
     @Override
     public void onLoop() {
-        var npcs = Npcs.getLoaded();
-        for (var npc : npcs) {
-            var animations = npc.getSpotAnimationIds();
-            if (!animations.isEmpty()) {
-                log.info("Npc {} has {} spot animations: {}", npc.getName(), animations.size(), animations);
-            }
+        final var local = Players.getLocal();
+        if (local == null) {
+            return;
         }
+
+//        if (!Prayer.PROTECT_FROM_MELEE.isActivated()) {
+//            log.info("Activating");
+//            Prayer.PROTECT_FROM_MELEE.activate();
+//        } else {
+//            log.info("Deactivating");
+//            Prayer.PROTECT_FROM_MELEE.deactivate();
+//        }
+
+//        if (local.getTarget() == null) {
+//            var npc = Npcs.getLoaded("Goblin").nearest();
+//            if (npc != null && npc.interact("Attack")) {
+//                Execution.delayUntil(() -> local.getTarget() != null, 1200);
+//            }
+//        }
     }
 
     @Override
-    public void onGameObjectSpawned(final GameObjectSpawnEvent event) {
+    public void onTickStart() {
+        var prayers = EnumSet.of(Prayer.PROTECT_FROM_MELEE, Prayer.STEEL_SKIN, Prayer.INCREDIBLE_REFLEXES, Prayer.ULTIMATE_STRENGTH);
+        for (var prayer : prayers) {
+            if (prayer.isActivated()) {
+                MenuAction.forInterfaceComponent(prayer.getComponent(), 0).send();
+            }
+        }
 
+        for (var prayer : prayers) {
+            MenuAction.forInterfaceComponent(prayer.getComponent(), 0).send();
+        }
     }
 
     private void startOverlay() {
@@ -73,9 +97,17 @@ public class FeatureTestBot extends LoopingBot implements GameObjectListener {
 
     @Override
     public void onStop(final String reason) {
-        if (frame != null) {
-            frame.setVisible(false);
-        }
+
+    }
+
+    @Override
+    public void onSettingChanged(final SettingChangedEvent event) {
+        log.info(event);
+    }
+
+    @Override
+    public void onSettingsConfirmed() {
+
     }
 
     public class Overlay extends JComponent {

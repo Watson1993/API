@@ -381,6 +381,12 @@ public class CacheNpcDefinition extends IncrementallyDecodedItem {
             return actionList;
         }
 
+        @Nullable
+        @Override
+        public String[] getRawActions() {
+            return actions;
+        }
+
         @Nonnull
         @Override
         public List<Integer> getAppearance() {

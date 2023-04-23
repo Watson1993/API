@@ -18,7 +18,9 @@ public class SettingsSectionPane extends TitledPane {
     public SettingsSectionPane(DefaultUI parent, SettingsSectionDescriptor section, boolean collapsible) {
         this.parent = parent;
         this.section = section;
-        this.contents = new SettingsGridPane(parent);
+        this.contents = new SettingsGridPane();
+        parent.bot().getEventDispatcher().addListener(contents);
+
         setMaxHeight(Integer.MAX_VALUE);
 
         setCollapsible(collapsible);
