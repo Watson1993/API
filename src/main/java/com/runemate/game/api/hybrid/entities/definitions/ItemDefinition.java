@@ -159,12 +159,11 @@ public abstract class ItemDefinition implements Onymous, Identifiable {
 
     public abstract Map<Material, Material> getMaterialSubstitutions();
 
-    @Deprecated
-    public abstract String[] getGroundActionArray();
+    public abstract String[] getRawGroundActions();
 
     @Nonnull
     public final List<String> getGroundActions() {
-        String[] gaa = getGroundActionArray();
+        String[] gaa = getRawGroundActions();
         final List<String> actions = new ArrayList<>(gaa.length);
         for (final String action : gaa) {
             if (action != null && !action.isEmpty()) {
@@ -182,11 +181,10 @@ public abstract class ItemDefinition implements Onymous, Identifiable {
     /*@RS3Only
     public abstract int getCategory();*/
 
-    @Deprecated
-    public abstract String[] getInventoryActionArray();
+    public abstract String[] getRawInventoryActions();
 
     public final List<String> getInventoryActions() {
-        String[] iaa = getInventoryActionArray();
+        String[] iaa = getRawInventoryActions();
         final List<String> actions = new ArrayList<>(iaa.length);
         for (final String action : iaa) {
             if (action != null && !action.isEmpty()) {

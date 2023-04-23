@@ -466,6 +466,11 @@ public class CacheObjectDefinition extends IncrementallyDecodedItem {
             return actions;
         }
 
+        @Override
+        public String[] getRawActions() {
+            return CacheObjectDefinition.this.actions;
+        }
+
         @Nonnull
         @Override
         public List<Integer> getAnimationIds() {

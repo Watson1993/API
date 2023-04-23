@@ -8,6 +8,7 @@ import com.runemate.game.api.hybrid.entities.status.*;
 import com.runemate.game.api.hybrid.local.hud.*;
 import com.runemate.game.api.hybrid.location.*;
 import com.runemate.game.api.osrs.region.*;
+import com.runemate.game.incubating.input.*;
 import java.util.*;
 import javax.annotation.*;
 

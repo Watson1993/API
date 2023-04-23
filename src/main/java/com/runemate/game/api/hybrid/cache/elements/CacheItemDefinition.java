@@ -705,8 +705,12 @@ public class CacheItemDefinition extends IncrementallyDecodedItem {
         }
 
         @Deprecated
-        @Override
         public String[] getGroundActionArray() {
+            return getRawGroundActions();
+        }
+
+        @Override
+        public String[] getRawGroundActions() {
             if (membersOnly && !isCurrentWorldMembersOnlyPlatformSafe()) {
                 if (osrs) {
                     return new String[0];
@@ -722,10 +726,14 @@ public class CacheItemDefinition extends IncrementallyDecodedItem {
             return id;
         }
 
-        @Deprecated
         @Override
-        public String[] getInventoryActionArray() {
+        public String[] getRawInventoryActions() {
             return inventoryActions;
+        }
+
+        @Deprecated
+        public String[] getInventoryActionArray() {
+            return getRawInventoryActions();
         }
 
         @Override
@@ -758,8 +766,7 @@ public class CacheItemDefinition extends IncrementallyDecodedItem {
         @RS3Only
         @Override
         public Equipment.Slot getSecondaryEquipmentSlot() {
-            return secondaryEquipmentSlot != -1 ? Equipment.Slot.resolve(secondaryEquipmentSlot) :
-                null;
+            return secondaryEquipmentSlot != -1 ? Equipment.Slot.resolve(secondaryEquipmentSlot) : null;
         }
 
         @RS3Only

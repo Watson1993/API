@@ -346,9 +346,9 @@ public class EventDispatcherImpl extends EventDispatcher {
 
     @Override
     public void createMenuInteractionEvent(
-        int arg1, int arg2, int opcode, int arg0, @NotNull String action, @NotNull String target, int mx, int my
+        int arg0, int arg1, int opcode, int arg2, @NotNull String action, @NotNull String target, int mx, int my
     ) {
-        dispatchLater(new MenuInteractionEvent(arg1, arg2, opcode, arg0, JagTags.remove(action), JagTags.remove(target), mx, my));
+        dispatchLater(new MenuInteractionEvent(arg0, arg1, opcode, arg2, JagTags.remove(action), JagTags.remove(target), mx, my));
     }
 
     @Override
