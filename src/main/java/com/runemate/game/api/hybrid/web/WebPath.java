@@ -35,6 +35,8 @@ public class WebPath extends Path {
     private Vertex current;
     private int lastSuccessfulIndex;
 
+    private @Nullable @Getter @Setter WebPathRequest request;
+
     private final Map<String, Object> cache = new HashMap<>();
 
     @Override

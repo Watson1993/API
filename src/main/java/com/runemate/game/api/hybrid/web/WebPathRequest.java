@@ -75,7 +75,11 @@ public class WebPathRequest {
                 return null;
             }
 
-            return builder.build(this);
+            var path = builder.build(this);
+            if (path != null) {
+                path.setRequest(this);
+            }
+            return path;
         } catch (NoClassDefFoundError e) {
             if (!SHOWN_ALERT) {
                 SHOWN_ALERT = true;
