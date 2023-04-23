@@ -71,9 +71,6 @@ public final class OSRSBank {
     }
 
     public static boolean deposit(final SpriteItem item, final int amount) {
-        if (Bank.getCurrentTab() > 0 && !openMainTab()) {
-            return false;
-        }
         if (item == null || !item.hover()) {
             return false;
         }
