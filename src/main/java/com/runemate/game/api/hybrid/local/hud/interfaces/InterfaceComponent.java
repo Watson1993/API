@@ -62,9 +62,12 @@ public abstract class InterfaceComponent
         return component;
     }
 
-
     public List<String> getActions() {
         return component().getActions();
+    }
+
+    public String[] getRawActions() {
+        return component().getRawActions();
     }
 
     @Deprecated
@@ -72,6 +75,10 @@ public abstract class InterfaceComponent
         return getSpriteBorderInset();
     }
 
+    @Nullable
+    public final String getSpellActionName() {
+        return component().getSpellActionName();
+    }
 
     @Nullable
     public final InteractableRectangle getBounds() {

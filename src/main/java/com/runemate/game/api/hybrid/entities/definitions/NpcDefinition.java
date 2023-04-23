@@ -94,6 +94,9 @@ public abstract class NpcDefinition implements Onymous, Identifiable {
     @Nonnull
     public abstract List<String> getActions();
 
+    @Nullable
+    public abstract String[] getRawActions();
+
     /**
      * Gets a list of integers that are used to represent this entities appearance.
      * Internally these are used to generate an Npc's Model.
