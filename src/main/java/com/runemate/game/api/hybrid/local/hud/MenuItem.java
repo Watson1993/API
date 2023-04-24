@@ -75,8 +75,9 @@ public final class MenuItem implements Interactable, Renderable {
     private final String action;
     @Nullable
     private final String target;
-    private final int index, opcode, arg1, arg2;
-    private final long arg0;
+    private final int index, opcode, arg0, arg1, identifier;
+
+    private final @Deprecated int arg2;
 
     @Nullable
     @Getter(lazy = true)
@@ -87,14 +88,14 @@ public final class MenuItem implements Interactable, Renderable {
     private final Type targetType = Type.getByOpcode(opcode);
 
     @SuppressWarnings("NullableProblems")
-    public MenuItem(int index, String action, String target, int opcode, long arg0, int arg1, int arg2) {
+    public MenuItem(int index, String action, String target, int opcode, int identifier, int arg0, int arg1) {
         this.index = index;
         this.target = JagTags.remove(target);
         this.opcode = opcode;
+        this.identifier = identifier;
         this.arg0 = arg0;
         this.arg1 = arg1;
-        this.arg2 = arg2;
-
+        this.arg2 = identifier;
 
         //This can happen occasionally, since 'action' should never be null we will just give it an empty value
         action = JagTags.remove(action);
@@ -106,12 +107,13 @@ public final class MenuItem implements Interactable, Renderable {
         }
     }
 
-    public MenuItem(int index, String action, String target, int opcode, long arg0, int arg1, int arg2, boolean rs3) {
-        this(index, action, target, opcode, arg0, arg1, arg2);
+    @Deprecated
+    public MenuItem(int index, String action, String target, int opcode, int identifier, int arg0, int arg1, boolean rs3) {
+        this(index, action, target, opcode, identifier, arg0, arg1);
     }
 
     public MenuItem(final OpenMenuItem item) {
-        this(item.getIndex(), item.getAction(), item.getTarget(), item.getOpcode(), item.getArg0(), item.getArg1(), item.getArg2(), false);
+        this(item.getIndex(), item.getAction(), item.getTarget(), item.getOpcode(), item.getArg0(), item.getArg1(), item.getArg2());
     }
 
     public InteractableRectangle getBounds() {
@@ -164,7 +166,7 @@ public final class MenuItem implements Interactable, Renderable {
                 );
             } else {
                 try {
-                    Interactable resolved = type.resolve(opcode, arg0, arg1, arg2);
+                    Interactable resolved = type.resolve(opcode, identifier, arg0, arg1);
                     if (resolved != null) {
                         return resolved;
                     }
@@ -329,15 +331,14 @@ public final class MenuItem implements Interactable, Renderable {
     public enum Type {
         GAME_OBJECT(
             new int[] { 1, 2, 3, 4, 5, 6, 1001, 1002 },
-            //osrs arg0 is object id, arg1 is region x, arg2 is region y
-            //rs3 arg0 is something similar, just with different shifts and masks
-            (opcode, arg0, arg1, arg2) -> {
+            //osrs identifier is object id, arg0 is region x, arg1 is region y
+            (opcode, identifier, arg0, arg1) -> {
                 Coordinate base = Region.getBase();
                 if (base == null) {
                     return null;
                 }
-                return GameObjects.getLoadedOn(base.derive(arg1, arg2), obj -> {
-                    long id = arg0;
+                return GameObjects.getLoadedOn(base.derive(arg0, arg1), obj -> {
+                    long id = identifier;
                     GameObjectDefinition def = obj.getDefinition();
                     if (def == null) {
                         return false;
@@ -351,65 +352,58 @@ public final class MenuItem implements Interactable, Renderable {
         ),
         NPC(
             new int[] { 7, 8, 9, 10, 11, 12, 13, 1003, 2009, 2010, 2011, 2012, 2013, 3003 },
-            //arg0 is uid/index
-            (opcode, arg0, arg1, arg2) -> {
-                return Npcs.getAt(arg0.intValue());
-            }
+            //identifier is uid/index
+            (opcode, identifier, arg0, arg1) -> Npcs.getAt(identifier.intValue())
         ), //If it's > 2000, then it's attack
         PLAYER(
             new int[] {
                 14, 15, 44, 45, 46, 47, 48, 49, 50, 51, 2044, 2045, 2046, 2047, 2048, 2049, 2051
             },
-            //arg0 is uid/index
-            //arg1 is flagX
-            //arg2 is flagY
-            (opcode, arg0, arg1, arg2) -> {
-                //14 = use selected item on player
-                //15 = use selected spell on player
-                return Players.getAt(arg0.intValue() & 2047);
-            }
+            //identifier is uid/index
+            //arg0 is flagX
+            //arg1 is flagY
+            //14 = use selected item on player
+            //15 = use selected spell on player
+            (opcode, identifier, arg0, arg1) -> Players.getAt(identifier.intValue() & 2047)
         ),
         GROUND_ITEM(
             new int[] { 16, 17, 18, 19, 20, 21, 22, 1004 },
-            //arg0 is item id, arg1 is region x, arg2 is region y
-            (opcode, arg0, arg1, arg2) -> {
-                Coordinate base = Region.getBase();
-                if (base == null) {
-                    return null;
-                }
-                return GroundItems.getLoadedOn(base.derive(arg1, arg2), arg0.intValue()).first();
+            //identifier is item id, arg0 is region x, arg1 is region y
+            (opcode, identifier, arg0, arg1) -> {
+                var base = Region.getBase();
+                return GroundItems.getLoadedOn(base.derive(arg0, arg1), identifier.intValue()).first();
             }
         ),
         WALK_HERE(
             new int[] { 23 },
-            //osrs arg1 is mouse x, arg2 is mouse y
-            //rs3 arg1 is region x, arg2 is region y
-            (opcode, arg0, arg1, arg2) -> new InteractablePoint(arg1, arg2)
+            //osrs arg0 is mouse x, arg1 is mouse y
+            (opcode, identifier, arg0, arg1) -> new InteractablePoint(arg0, arg1)
         ), //Specialized opcodes for buttons
         INTERFACE_BUTTON(
             new int[] { 24, 25, 26, 28, 29, 30 },
             //26 uses none
-            //arg2=id for opcodes 24, 28, 29
-            //arg2=id, arg1=descendant || -1 for opcodes 25, 30
-            (Integer opcode, Long arg0, Integer arg1, Integer arg2) ->
-                opcode == 24 || opcode == 26 || opcode == 28 || opcode == 29 || arg1 == -1 ? OSRSInterfaces.getAt(arg2 >> 16, arg2 & 0xffff)
-                    : OSRSInterfaces.getAt(arg2 >> 16, arg2 & 0xffff, arg1)
+            //arg1=id for opcodes 24, 28, 29
+            //arg1=id, identifier=descendant || -1 for opcodes 25, 30
+            (opcode, identifier, arg0, arg1) ->
+                opcode == 24 || opcode == 26 || opcode == 28 || opcode == 29 || arg0 == -1 
+                    ? OSRSInterfaces.getAt(arg1 >> 16, arg1 & 0xffff)
+                    : OSRSInterfaces.getAt(arg1 >> 16, arg1 & 0xffff, arg0)
         ),
         SPRITE_GRID(
             new int[] { 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 1005 },
-            (Integer opcode, Long arg0, Integer arg1, Integer arg2) -> {
+            (opcode, identifier, arg0, arg1) -> {
                 if (opcode == 31) {
                     //use item on item
                     //selected item = source item
-                    //arg0 = target item id
-                    //arg1 = target item table index
-                    //arg2 = target item table interface id
+                    //identifier = target item id
+                    //arg0 = target item table index
+                    //arg1 = target item table interface id
                 } else if (opcode == 32) {
                     //use spell on item
                     //selected spell = source spell
-                    //arg0 = target item id
-                    //arg1 = target item table index
-                    //arg2 = target item table interface id
+                    //identifier = target item id
+                    //arg0 = target item table index
+                    //arg1 = target item table interface id
                 } else if (opcode == 38) {
                     //select item (+ deselects spell so perhaps it's the target of opcode 31 & 32)
                     //selected item id = arg0
@@ -423,43 +417,43 @@ public final class MenuItem implements Interactable, Renderable {
                     //item id = arg0
                 } else if (opcode >= 33 && opcode <= 37) {
                     //item inventory action
-                    //arg0 = target item id
-                    //arg1 = target item table index
-                    //arg2 = target item table interface id
+                    //identifier = target item id
+                    //arg0 = target item table index
+                    //arg1 = target item table interface id
                 } else if (opcode >= 39 && opcode <= 43) {
                     //item table action
-                    //arg0 = target item id
-                    //arg1 = target item table index
-                    //arg2 = target item table interface id
+                    //identifier = target item id
+                    //arg0 = target item table index
+                    //arg1 = target item table interface id
                 }
-                return Inventory.getItemIn(arg1);
+                return Inventory.getItemIn(arg0);
             }
         ),
         INTERFACE(
             new int[] { 57, 58, 1007 },
             //opcode = 57 or 1007, arg0 = option_index
             //action_enabled = (cfg >> 1 + option_index & 1) != 0)
-            //arg2 is interface uid, arg1 is child id if not -1
-            (opcode, arg0, arg1, arg2) -> arg1 == -1
-                ? OSRSInterfaces.getAt(arg2 >> 16, arg2 & 0xffff)
-                : OSRSInterfaces.getAt(arg2 >> 16, arg2 & 0xffff, arg1)
+            //arg1 is interface uid, arg0 is child id if not -1
+            (opcode, identifier, arg0, arg1) -> arg0 == -1
+                ? OSRSInterfaces.getAt(arg1 >> 16, arg1 & 0xffff)
+                : OSRSInterfaces.getAt(arg1 >> 16, arg1 & 0xffff, arg0)
         ),
-        COORDINATE(new int[] { 59 }, (opcode, arg0, arg1, arg2) -> null),
+        COORDINATE(new int[] { 59 }, (opcode, identifier, arg0, arg1) -> null),
         CANCEL(
             new int[] { 1006 },
             //No interactable for a type like this
-            (opcode, arg0, arg1, arg2) -> null
+            (opcode, identifier, arg0, arg1) -> null
         ),
         WORLD_MAP_ICON(
             new int[] { 1008 },
             //not supported but has known type
-            (opcode, arg0, arg1, arg2) -> null
+            (opcode, identifier, arg0, arg1) -> null
         );
 
         private final int[] opcodes;
-        private final QuadFunction<Integer, Long, Integer, Integer, Interactable> resolve;
+        private final QuadFunction<Integer, Integer, Integer, Integer, Interactable> resolve;
 
-        Type(int[] opcodes, QuadFunction<Integer, Long, Integer, Integer, Interactable> resolve) {
+        Type(int[] opcodes, QuadFunction<Integer, Integer, Integer, Integer, Interactable> resolve) {
             this.opcodes = opcodes;
             Arrays.sort(this.opcodes);
             this.resolve = resolve;
@@ -479,15 +473,15 @@ public final class MenuItem implements Interactable, Renderable {
 
         @Override
         public String toString() {
-            return StringFormat.format(name(), "_", " ", StringFormat.FormatStyle.MIXED_CASE);
+            return StringFormat.format(name(), "_", " ", StringFormat.FormatStyle.CAMEL_CASE);
         }
 
         @Nullable
-        public Interactable resolve(int opcode, long param0, int param1, int param2) {
+        public Interactable resolve(int opcode, int identifier, int param0, int param1) {
             if (opcode == -1) {
                 return null;
             }
-            return resolve.apply(opcode, param0, param1, param2);
+            return resolve.apply(opcode, identifier, param0, param1);
         }
     }
 }
