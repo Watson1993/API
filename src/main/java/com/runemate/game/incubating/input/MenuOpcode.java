@@ -289,6 +289,28 @@ public enum MenuOpcode {
         }
     }
 
+    public static int getItemActionIndex(InterfaceComponent item, Pattern pattern) {
+        return getItemActionIndex(item, action -> pattern.matcher(action).matches());
+    }
+
+    public static int getItemActionIndex(InterfaceComponent item, String action) {
+        return getItemActionIndex(item, action::equals);
+    }
+
+    public static int getItemActionIndex(InterfaceComponent object, Predicate<String> filter) {
+        return lookup(object::getRawActions, filter, action -> action);
+    }
+
+    public static int getItemOpcode(InterfaceComponent component, int action) {
+        if (action == 0) {
+            final var actions = component.getRawActions();
+            if (actions == null || actions[0] == null) {
+                return MenuOpcode.COMPONENT_TARGET.getId();
+            }
+        }
+        return action >= 4 ? MenuOpcode.CC_OP_LOW_PRIORITY.getId() : MenuOpcode.CC_OP.getId();
+    }
+
     private static int lookup(Supplier<String[]> supplier, Predicate<String> filter, Function<Integer, Integer> func) {
         final var actions = supplier.get();
         if (actions == null || actions.length == 0) {
