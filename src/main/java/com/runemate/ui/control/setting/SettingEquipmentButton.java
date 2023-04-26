@@ -69,7 +69,8 @@ public class SettingEquipmentButton extends Button implements SettingControl {
 
         setOnAction(event -> {
             setText("Loading...");
-            final var dialog = new SettingEquipmentDialog(bot, valueProperty.get());
+            final var previous = valueProperty.get();
+            final var dialog = previous == null ? new SettingEquipmentDialog(bot) : new SettingEquipmentDialog(bot, previous);
             final var value = dialog.showAndWait();
             value.ifPresentOrElse(valueProperty::set, () -> valueProperty.set(new EquipmentLoadout()));
         });
