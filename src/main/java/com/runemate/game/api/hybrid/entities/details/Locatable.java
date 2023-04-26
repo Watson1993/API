@@ -23,6 +23,15 @@ public interface Locatable {
     Coordinate.HighPrecision getHighPrecisionPosition();
 
     /**
+     * The position of this entity relative to the region base
+     */
+    @Nullable
+    default Coordinate.RegionOffset getLocalPosition() {
+        final var position = getPosition();
+        return position != null ? position.offset() : null;
+    }
+
+    /**
      * The coordinate area occupied on the world-graph
      *
      * @return The coordinate area, or null if unavailable

@@ -3,14 +3,18 @@ package com.runemate.game.incubating.input;
 import com.runemate.client.game.open.*;
 import com.runemate.game.api.hybrid.entities.*;
 import com.runemate.game.api.hybrid.entities.details.*;
+import com.runemate.game.api.hybrid.local.*;
 import com.runemate.game.api.hybrid.local.hud.interfaces.*;
+import com.runemate.game.api.hybrid.location.*;
 import com.runemate.game.internal.*;
 import java.util.regex.*;
 import lombok.*;
+import lombok.extern.log4j.*;
 
 @Builder
 @ToString
 @InternalAPI
+@Log4j2
 public class MenuAction {
 
     @Builder.Default
@@ -121,6 +125,17 @@ public class MenuAction {
             .build();
     }
 
+    public static MenuAction forInterfaceComponent(InterfaceComponent component, int action, MenuOpcode opcode) {
+        return MenuAction.builder()
+            .identifier(MenuOpcode.getComponentMenuIdentifier(component, action))
+            .opcode(opcode.getId())
+            .param0(component.getParentComponent() == null ? -1 : component.getIndex())
+            .param1(component.getId())
+            .itemId(-1)
+            .entity(component)
+            .build();
+    }
+
     public static MenuAction forInterfaceComponent(InterfaceComponent component, String action) {
         return MenuAction.builder()
             .identifier(MenuOpcode.getComponentMenuIdentifier(component, action))
@@ -151,6 +166,20 @@ public class MenuAction {
         return MenuAction.builder()
             .identifier(index)
             .opcode(MenuOpcode.getPlayerOpcode(action))
+            .param0(0)
+            .param1(0)
+            .entity(component)
+            .build();
+    }
+
+    public static MenuAction forPlayer(Player component, MenuOpcode opcode) {
+        final var index = OpenPlayer.indexOf(((Entity) component).uid);
+        if (index == -1) {
+            return null;
+        }
+        return MenuAction.builder()
+            .identifier(index)
+            .opcode(opcode.getId())
             .param0(0)
             .param1(0)
             .entity(component)
@@ -199,6 +228,20 @@ public class MenuAction {
             .build();
     }
 
+    public static MenuAction forNpc(Npc component, MenuOpcode opcode) {
+        final var index = OpenNpc.indexOf(((Entity) component).uid);
+        if (index == -1) {
+            return null;
+        }
+        return MenuAction.builder()
+            .identifier(index)
+            .opcode(opcode.getId())
+            .param0(0)
+            .param1(0)
+            .entity(component)
+            .build();
+    }
+
     public static MenuAction forNpc(Npc component, String action) {
         final var index = OpenNpc.indexOf(((Entity) component).uid);
         if (index == -1) {
@@ -227,7 +270,7 @@ public class MenuAction {
             .build();
     }
 
-    public static MenuAction forGameObject(GameObject component, int action) {
+    public static MenuAction forGameObject(GameObject component, MenuOpcode opcode) {
         final var area = component.getArea();
         if (area == null) {
             return null;
@@ -236,39 +279,34 @@ public class MenuAction {
         final var offset = position.offset();
         return MenuAction.builder()
             .identifier(component.getId())
-            .opcode(MenuOpcode.getGameObjectOpcode(action))
+            .opcode(opcode.getId())
             .param0(offset.getX())
             .param1(offset.getY())
             .entity(component)
             .build();
+    }
+
+    public static MenuAction forGameObject(GameObject component, int action) {
+        return forGameObject(component, MenuOpcode.of(MenuOpcode.getGameObjectOpcode(action)));
     }
 
     public static MenuAction forGameObject(GameObject component, String action) {
-        final var area = component.getArea();
-        if (area == null) {
-            return null;
-        }
-        final var position = area.getBottomLeft();
-        final var offset = position.offset();
-        return MenuAction.builder()
-            .identifier(component.getId())
-            .opcode(MenuOpcode.getGameObjectOpcode(component, action))
-            .param0(offset.getX())
-            .param1(offset.getY())
-            .entity(component)
-            .build();
+        return forGameObject(component, MenuOpcode.getGameObjectOpcode(component, action));
     }
 
     public static MenuAction forGameObject(GameObject component, Pattern action) {
-        final var area = component.getArea();
-        if (area == null) {
+        return forGameObject(component, MenuOpcode.getGameObjectOpcode(component, action));
+    }
+
+    public static MenuAction forGroundItem(GroundItem component, MenuOpcode opcode) {
+        final var position = component.getPosition();
+        if (position == null) {
             return null;
         }
-        final var position = area.getBottomLeft();
         final var offset = position.offset();
         return MenuAction.builder()
             .identifier(component.getId())
-            .opcode(MenuOpcode.getGameObjectOpcode(component, action))
+            .opcode(opcode.getId())
             .param0(offset.getX())
             .param1(offset.getY())
             .entity(component)
@@ -276,47 +314,170 @@ public class MenuAction {
     }
 
     public static MenuAction forGroundItem(GroundItem component, int action) {
-        final var position = component.getPosition();
-        if (position == null) {
-            return null;
-        }
-        final var offset = position.offset();
-        return MenuAction.builder()
-            .identifier(component.getId())
-            .opcode(MenuOpcode.getGroundItemOpcode(action))
-            .param0(offset.getX())
-            .param1(offset.getY())
-            .entity(component)
-            .build();
+        return forGroundItem(component, MenuOpcode.of(MenuOpcode.getGroundItemOpcode(action)));
     }
 
     public static MenuAction forGroundItem(GroundItem component, String action) {
-        final var position = component.getPosition();
-        if (position == null) {
-            return null;
-        }
-        final var offset = position.offset();
-        return MenuAction.builder()
-            .identifier(component.getId())
-            .opcode(MenuOpcode.getGroundItemOpcode(component, action))
-            .param0(offset.getX())
-            .param1(offset.getY())
-            .entity(component)
-            .build();
+        return forGroundItem(component, MenuOpcode.getGroundItemOpcode(component, action));
     }
 
     public static MenuAction forGroundItem(GroundItem component, Pattern action) {
-        final var position = component.getPosition();
-        if (position == null) {
+        return forGroundItem(component, MenuOpcode.getGroundItemOpcode(component, action));
+    }
+
+    public static MenuAction forSpriteItem(SpriteItem item, int action) {
+        final InterfaceComponent component = componentOfItem(item);
+        if (component == null) {
             return null;
         }
-        final var offset = position.offset();
         return MenuAction.builder()
-            .identifier(component.getId())
-            .opcode(MenuOpcode.getGroundItemOpcode(component, action))
-            .param0(offset.getX())
-            .param1(offset.getY())
-            .entity(component)
+            .identifier(action == 0 ? 0 : action + 1)
+            .opcode(MenuOpcode.getItemOpcode(component, action))
+            .param0(item.getIndex())
+            .param1(component.getId())
+            .itemId(item.getId())
+            .entity(item)
             .build();
+    }
+
+    public static MenuAction forSpriteItem(SpriteItem item, String action) {
+        final InterfaceComponent component = componentOfItem(item);
+        if (component == null) {
+            return null;
+        }
+        final var index = MenuOpcode.getItemActionIndex(component, action);
+        return MenuAction.builder()
+            .identifier(index == 0 ? 0 : index + 1)
+            .opcode(MenuOpcode.getItemOpcode(component, index))
+            .param0(item.getIndex())
+            .param1(component.getId())
+            .itemId(item.getId())
+            .entity(item)
+            .build();
+    }
+
+    public static MenuAction forSpriteItem(SpriteItem item, Pattern action) {
+        final InterfaceComponent component = componentOfItem(item);
+        if (component == null) {
+            return null;
+        }
+        final var index = MenuOpcode.getItemActionIndex(component, action);
+        return MenuAction.builder()
+            .identifier(index == 0 ? 0 : index + 1)
+            .opcode(MenuOpcode.getItemOpcode(component, index))
+            .param0(item.getIndex())
+            .param1(component.getId())
+            .itemId(item.getId())
+            .entity(item)
+            .build();
+    }
+
+    private static InterfaceComponent componentOfItem(SpriteItem item) {
+        //TODO other origin implementations
+        switch (item.getOrigin()) {
+            case INVENTORY:
+                return Interfaces.getAt(149, 0, item.getIndex());
+            default:
+                return null;
+        }
+    }
+
+    public static boolean setSelectedItem(SpriteItem item) {
+        final var component = componentOfItem(item);
+        if (component == null) {
+            return false;
+        }
+        OpenClient.setSelectedItem(component.getId(), item.getIndex(), item.getId());
+        return true;
+    }
+
+    public static boolean setSelectedSpell(Spell spell) {
+        final var component = spell.getComponent();
+        if (component == null) {
+            return false;
+        }
+        OpenClient.setSelectedSpell(component.getId());
+        return true;
+    }
+
+    public static void sendItemUseOn(SpriteItem item, Interactable target) {
+        if (item.getOrigin() != SpriteItem.Origin.INVENTORY) {
+            throw new UnsupportedOperationException("can only 'Use' items in inventory");
+        }
+
+        final var slot = componentOfItem(item);
+        if (slot == null) {
+            return;
+        }
+
+        MenuAction action;
+        if (target instanceof InterfaceComponent) {
+            action = forInterfaceComponent((InterfaceComponent) target, 0, MenuOpcode.COMPONENT_TARGET_ON_COMPONENT);
+        } else if (target instanceof GameObject) {
+            action = forGameObject((GameObject) target, MenuOpcode.COMPONENT_TARGET_ON_GAME_OBJECT);
+        } else if (target instanceof GroundItem) {
+            action = forGroundItem((GroundItem) target, MenuOpcode.COMPONENT_TARGET_ON_GROUND_ITEM);
+        } else if (target instanceof Player) {
+            action = forPlayer((Player) target, MenuOpcode.COMPONENT_TARGET_ON_PLAYER);
+        } else if (target instanceof Npc) {
+            action = forNpc((Npc) target, MenuOpcode.COMPONENT_TARGET_ON_NPC);
+        } else {
+            throw new IllegalArgumentException("Invalid target type " + target.getClass().getSimpleName());
+        }
+
+        if (action == null) {
+            return;
+        }
+
+        OpenClient.setSelectedItem(slot.getId(), item.getIndex(), item.getId());
+        action.send();
+    }
+
+    public static void sendSpellCastOn(Spell spell, Interactable target) {
+
+        MenuAction action;
+        if (target instanceof InterfaceComponent) {
+            action = forInterfaceComponent((InterfaceComponent) target, 0, MenuOpcode.COMPONENT_TARGET_ON_COMPONENT);
+        } else if (target instanceof GameObject) {
+            action = forGameObject((GameObject) target, MenuOpcode.COMPONENT_TARGET_ON_GAME_OBJECT);
+        } else if (target instanceof GroundItem) {
+            action = forGroundItem((GroundItem) target, MenuOpcode.COMPONENT_TARGET_ON_GROUND_ITEM);
+        } else if (target instanceof Player) {
+            action = forPlayer((Player) target, MenuOpcode.COMPONENT_TARGET_ON_PLAYER);
+        } else if (target instanceof Npc) {
+            action = forNpc((Npc) target, MenuOpcode.COMPONENT_TARGET_ON_NPC);
+        } else {
+            throw new IllegalArgumentException("Invalid target type " + target.getClass().getSimpleName());
+        }
+
+        if (action == null) {
+            return;
+        }
+
+        if (!setSelectedSpell(spell)) {
+            return;
+        }
+
+        action.send();
+    }
+
+    public static void sendMovement(Locatable locatable) {
+        if (locatable == null) {
+            return;
+        }
+
+        sendMovement(locatable.getLocalPosition());
+    }
+
+    public static void sendMovement(Coordinate.RegionOffset offset) {
+        if (offset == null) {
+            return;
+        }
+
+        sendMovement(offset.getX(), offset.getY());
+    }
+
+    public static void sendMovement(int localX, int localY) {
+        OpenClient.setDestination(localX, localY);
     }
 }
