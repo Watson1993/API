@@ -4,13 +4,11 @@ import com.runemate.client.game.open.*;
 import com.runemate.game.api.hybrid.entities.*;
 import com.runemate.game.api.hybrid.input.*;
 import com.runemate.game.api.hybrid.local.*;
-import com.runemate.game.api.hybrid.local.hud.interfaces.*;
 import com.runemate.game.api.hybrid.region.*;
 import com.runemate.game.api.script.framework.*;
 import com.runemate.game.api.script.framework.listeners.*;
 import com.runemate.game.api.script.framework.listeners.events.*;
-import com.runemate.game.incubating.input.*;
-import com.runemate.rmi.*;
+import com.runemate.game.incubating.*;
 import com.runemate.ui.setting.annotation.open.*;
 import java.awt.*;
 import java.util.List;
@@ -31,7 +29,7 @@ import lombok.extern.log4j.*;
  * testJar launch --args="--dev"
  */
 @Log4j2
-public class FeatureTestBot extends LoopingBot implements NpcListener {
+public class FeatureTestBot extends LoopingBot implements PlayerListener {
 
     @SettingsProvider(updatable = true)
     private ExampleSettings settings;
@@ -49,7 +47,15 @@ public class FeatureTestBot extends LoopingBot implements NpcListener {
 
     @Override
     public void onLoop() {
+        final var event = WorldMapEvent.current();
+        if (event != null) {
+            log.info(event);
+        }
+    }
 
+    @Override
+    public void onPlayerDeath(final DeathEvent event) {
+        log.info(event.getPosition());
     }
 
     private void startOverlay() {
@@ -71,16 +77,6 @@ public class FeatureTestBot extends LoopingBot implements NpcListener {
     @Override
     public void onStop(final String reason) {
 
-    }
-
-    @Override
-    public void onNpcSpawned(final NpcSpawnedEvent event) {
-        spawns.add(event.getNpc());
-        log.info(event);
-    }
-
-    private boolean equals(Npc one, Npc two) {
-        return BridgeUtil.getFieldInstance(((Entity) one).uid) == BridgeUtil.getFieldInstance(((Entity) two).uid);
     }
 
     public class Overlay extends JComponent {

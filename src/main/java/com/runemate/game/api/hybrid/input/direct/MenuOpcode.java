@@ -1,15 +1,13 @@
-package com.runemate.game.incubating.input;
+package com.runemate.game.api.hybrid.input.direct;
 
 import com.runemate.client.game.open.*;
 import com.runemate.game.api.hybrid.entities.*;
 import com.runemate.game.api.hybrid.local.hud.interfaces.*;
-import com.runemate.game.internal.*;
 import java.util.*;
 import java.util.function.*;
 import java.util.regex.*;
 import lombok.*;
 
-@InternalAPI
 @RequiredArgsConstructor
 public enum MenuOpcode {
     COMPONENT_TARGET_ON_GAME_OBJECT(2),
