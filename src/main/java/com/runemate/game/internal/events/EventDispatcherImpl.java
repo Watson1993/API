@@ -33,7 +33,6 @@ public class EventDispatcherImpl extends EventDispatcher {
     private final HashSet<Class<? extends EventListener>> using = new HashSet<>();
     private final AbstractBot bot;
 
-    @Setter
     private Executor executor = new DelegatingExecutorService();
 
     public EventDispatcherImpl(AbstractBot bot) {
@@ -474,6 +473,12 @@ public class EventDispatcherImpl extends EventDispatcher {
         x >>= 7;
         y >>= 7;
         dispatchLater(new SpotAnimationSpawnEvent(new OSRSSpotAnimation(uid), base.derive(x, y)));
+    }
+
+    @Override
+    @SneakyThrows({ExecutionException.class, InterruptedException.class})
+    public void enableSequentialDispatching() {
+        executor = bot.getPlatform().invokeAndWait(() -> Executors.newSingleThreadExecutor());
     }
 
     private class DelegatingExecutorService extends AbstractExecutorService {
