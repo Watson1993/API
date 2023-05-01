@@ -479,13 +479,17 @@ public class EventDispatcherImpl extends EventDispatcher {
     @Override
     @SneakyThrows({ExecutionException.class, InterruptedException.class})
     public synchronized void forceSequentialDispatching(boolean enable) {
+        var previous = executor;
         if (enable) {
             if (executor instanceof DelegatingExecutorService) {
                 executor = bot.getPlatform().invokeAndWait(() -> Executors.newSingleThreadExecutor());
             }
         } else if (!(executor instanceof DelegatingExecutorService)) {
-            executor.shutdown();
-            executor = new DelegatingExecutorService();
+            try {
+                executor = new DelegatingExecutorService();
+            } finally {
+                previous.shutdown();
+            }
         }
     }
 
