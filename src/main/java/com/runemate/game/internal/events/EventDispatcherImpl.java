@@ -33,6 +33,7 @@ public class EventDispatcherImpl extends EventDispatcher {
     private final HashSet<Class<? extends EventListener>> using = new HashSet<>();
     private final AbstractBot bot;
 
+    private final ScheduledExecutorService poller = Executors.newSingleThreadScheduledExecutor();
     private ExecutorService executor = new DelegatingExecutorService();
 
     public EventDispatcherImpl(AbstractBot bot) {
@@ -240,7 +241,7 @@ public class EventDispatcherImpl extends EventDispatcher {
         //The GrandExchangeListener is the only listeners that still rely on polling.
         if (listener instanceof GrandExchangeListener && !using.contains(GrandExchangeListener.class)) {
             GrandExchangeDispatcher dispatcher = new GrandExchangeDispatcher();
-            pool.scheduleWithFixedDelay(dispatcher, 100, dispatcher.getIterationRateInMilliseconds(), TimeUnit.MILLISECONDS);
+            poller.scheduleWithFixedDelay(dispatcher, 100, dispatcher.getIterationRateInMilliseconds(), TimeUnit.MILLISECONDS);
             using.add(GrandExchangeListener.class);
         }
 
@@ -489,7 +490,7 @@ public class EventDispatcherImpl extends EventDispatcher {
 
     @Override
     public void shutdown() {
-        super.shutdown();
+        poller.shutdown();
         if (!(executor instanceof DelegatingExecutorService)) {
             executor.shutdown();
         }
