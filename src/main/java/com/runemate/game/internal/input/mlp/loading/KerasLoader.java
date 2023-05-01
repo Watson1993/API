@@ -37,7 +37,6 @@ public class KerasLoader {
      * I hope to extend this library one day to be a little more robust
      *
      * @return
-     * @throws IOException
      */
     public MultilayerPerceptron buildModel() {
         try {
