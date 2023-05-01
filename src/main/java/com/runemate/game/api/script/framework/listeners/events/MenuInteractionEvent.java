@@ -25,7 +25,6 @@ public class MenuInteractionEvent implements Event {
     @ToString.Include(rank = 3)
     int mouseY;
     @Deprecated
-    @ToString.Exclude
     @Getter(lazy = true)
     int param2 = identifier;
 
