@@ -474,9 +474,6 @@ public class EventDispatcherImpl extends EventDispatcher {
     @SneakyThrows({ExecutionException.class, InterruptedException.class})
     public void createGroundItemEvent(int x, int y, int plane, long uid) {
         final var c = new Coordinate(x, y, plane);
-        bot.getPlatform().invokeAndWait(() -> {
-            log.info("Position {}, Player {}, Base {}", c, Players.getLocal(), Region.getBase());
-        });
         final var item = new OSRSGroundItem(uid, c);
         dispatchLater(new GroundItemSpawnedEvent(item, c));
     }
