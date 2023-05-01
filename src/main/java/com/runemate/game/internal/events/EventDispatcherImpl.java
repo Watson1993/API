@@ -484,6 +484,7 @@ public class EventDispatcherImpl extends EventDispatcher {
                 executor = bot.getPlatform().invokeAndWait(() -> Executors.newSingleThreadExecutor());
             }
         } else if (!(executor instanceof DelegatingExecutorService)) {
+            executor.shutdown();
             executor = new DelegatingExecutorService();
         }
     }
