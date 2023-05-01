@@ -4,6 +4,7 @@ import com.runemate.client.framework.open.*;
 import com.runemate.client.game.account.open.*;
 import com.runemate.client.game.open.*;
 import com.runemate.game.api.hybrid.*;
+import com.runemate.game.api.hybrid.cache.configs.*;
 import com.runemate.game.api.hybrid.entities.*;
 import com.runemate.game.api.hybrid.entities.definitions.*;
 import com.runemate.game.api.hybrid.input.*;
@@ -284,6 +285,10 @@ public final class Inventories {
 
         public SpriteItem.Origin getOrigin() {
             return origin;
+        }
+
+        public InventoryDefinition getDefinition() {
+            return InventoryDefinitions.load((int) getId());
         }
 
         public long getId() {

@@ -1,4 +1,4 @@
-package com.runemate.game.incubating.input;
+package com.runemate.game.api.hybrid.input.direct;
 
 import com.runemate.client.game.open.*;
 import com.runemate.game.api.hybrid.entities.*;
@@ -6,14 +6,12 @@ import com.runemate.game.api.hybrid.entities.details.*;
 import com.runemate.game.api.hybrid.local.*;
 import com.runemate.game.api.hybrid.local.hud.interfaces.*;
 import com.runemate.game.api.hybrid.location.*;
-import com.runemate.game.internal.*;
 import java.util.regex.*;
 import lombok.*;
 import lombok.extern.log4j.*;
 
 @Builder
 @ToString
-@InternalAPI
 @Log4j2
 public class MenuAction {
 

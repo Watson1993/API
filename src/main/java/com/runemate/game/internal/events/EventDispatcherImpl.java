@@ -20,6 +20,7 @@ import com.runemate.rmi.*;
 import java.util.*;
 import java.util.concurrent.*;
 import java.util.function.*;
+import lombok.*;
 import lombok.extern.log4j.*;
 import org.jetbrains.annotations.*;
 
@@ -31,6 +32,9 @@ public class EventDispatcherImpl extends EventDispatcher {
 
     private final HashSet<Class<? extends EventListener>> using = new HashSet<>();
     private final AbstractBot bot;
+
+    private final ScheduledExecutorService poller = Executors.newSingleThreadScheduledExecutor();
+    private ExecutorService executor = new DelegatingExecutorService();
 
     public EventDispatcherImpl(AbstractBot bot) {
         super(bot);
@@ -50,7 +54,7 @@ public class EventDispatcherImpl extends EventDispatcher {
      */
     public void dispatchLater(@NotNull Event event) {
         try {
-            bot.getPlatform().invokeLater(() -> {
+            executor.execute(() -> {
                 for (final EventListener listener : listeners) {
                     if (listener instanceof GlobalListener) {
                         ((GlobalListener) listener).onEvent(event);
@@ -237,7 +241,7 @@ public class EventDispatcherImpl extends EventDispatcher {
         //The GrandExchangeListener is the only listeners that still rely on polling.
         if (listener instanceof GrandExchangeListener && !using.contains(GrandExchangeListener.class)) {
             GrandExchangeDispatcher dispatcher = new GrandExchangeDispatcher();
-            pool.scheduleWithFixedDelay(dispatcher, 100, dispatcher.getIterationRateInMilliseconds(), TimeUnit.MILLISECONDS);
+            poller.scheduleWithFixedDelay(dispatcher, 100, dispatcher.getIterationRateInMilliseconds(), TimeUnit.MILLISECONDS);
             using.add(GrandExchangeListener.class);
         }
 
@@ -470,5 +474,64 @@ public class EventDispatcherImpl extends EventDispatcher {
         x >>= 7;
         y >>= 7;
         dispatchLater(new SpotAnimationSpawnEvent(new OSRSSpotAnimation(uid), base.derive(x, y)));
+    }
+
+    @Override
+    @SneakyThrows({ExecutionException.class, InterruptedException.class})
+    public synchronized void forceSequentialDispatching(boolean enable) {
+        var previous = executor;
+        if (enable) {
+            if (executor instanceof DelegatingExecutorService) {
+                executor = bot.getPlatform().invokeAndWait(() -> Executors.newSingleThreadExecutor());
+            }
+        } else if (!(executor instanceof DelegatingExecutorService)) {
+            try {
+                executor = new DelegatingExecutorService();
+            } finally {
+                previous.shutdown();
+            }
+        }
+    }
+
+    @Override
+    public void shutdown() {
+        poller.shutdown();
+        if (!(executor instanceof DelegatingExecutorService)) {
+            executor.shutdown();
+        }
+    }
+
+    private class DelegatingExecutorService extends AbstractExecutorService {
+
+        @Override
+        public void execute(@NotNull final Runnable command) {
+            bot.getPlatform().invokeLater(command);
+        }
+
+        @Override
+        public void shutdown() {
+            bot.getPlatform().shutdown();
+        }
+
+        @NotNull
+        @Override
+        public List<Runnable> shutdownNow() {
+            return Collections.emptyList();
+        }
+
+        @Override
+        public boolean isShutdown() {
+            return false;
+        }
+
+        @Override
+        public boolean isTerminated() {
+            return false;
+        }
+
+        @Override
+        public boolean awaitTermination(final long timeout, @NotNull final TimeUnit unit) throws InterruptedException {
+            return false;
+        }
     }
 }
