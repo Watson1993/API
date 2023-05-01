@@ -33,7 +33,7 @@ public class EventDispatcherImpl extends EventDispatcher {
     private final HashSet<Class<? extends EventListener>> using = new HashSet<>();
     private final AbstractBot bot;
 
-    private Executor executor = new DelegatingExecutorService();
+    private ExecutorService executor = new DelegatingExecutorService();
 
     public EventDispatcherImpl(AbstractBot bot) {
         super(bot);
@@ -477,8 +477,22 @@ public class EventDispatcherImpl extends EventDispatcher {
 
     @Override
     @SneakyThrows({ExecutionException.class, InterruptedException.class})
-    public void enableSequentialDispatching() {
-        executor = bot.getPlatform().invokeAndWait(() -> Executors.newSingleThreadExecutor());
+    public synchronized void forceSequentialDispatching(boolean enable) {
+        if (enable) {
+            if (executor instanceof DelegatingExecutorService) {
+                executor = bot.getPlatform().invokeAndWait(() -> Executors.newSingleThreadExecutor());
+            }
+        } else if (!(executor instanceof DelegatingExecutorService)) {
+            executor = new DelegatingExecutorService();
+        }
+    }
+
+    @Override
+    public void shutdown() {
+        super.shutdown();
+        if (!(executor instanceof DelegatingExecutorService)) {
+            executor.shutdown();
+        }
     }
 
     private class DelegatingExecutorService extends AbstractExecutorService {
