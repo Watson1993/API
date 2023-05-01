@@ -471,7 +471,7 @@ public class EventDispatcherImpl extends EventDispatcher {
     }
 
     @Override
-    @SneakyThrows({ExecutionException.class, InterruptedException.class})
+//    @SneakyThrows({ExecutionException.class, InterruptedException.class})
     public void createGroundItemEvent(int x, int y, int plane, long uid) {
         final var c = new Coordinate(x, y, plane);
         final var item = new OSRSGroundItem(uid, c);
