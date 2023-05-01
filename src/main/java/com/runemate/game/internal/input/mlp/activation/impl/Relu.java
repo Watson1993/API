@@ -12,7 +12,7 @@ public class Relu implements ActivationFunction {
 
 
     /**
-     * @inheritdoc
+     * {@inheritDoc}
      */
     @Override
     public double activate(double x) {
@@ -21,7 +21,7 @@ public class Relu implements ActivationFunction {
 
 
     /**
-     * @inheritdoc
+     * {@inheritDoc}
      */
     @Override
     public String getIdentifier() {

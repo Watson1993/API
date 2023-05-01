@@ -8,7 +8,7 @@ import com.runemate.game.internal.input.mlp.activation.ActivationFunction;
  */
 public class Linear implements ActivationFunction {
     /**
-     * @inheritdoc
+     * {@inheritDoc}
      */
     @Override
     public double activate(double x) {
@@ -17,7 +17,7 @@ public class Linear implements ActivationFunction {
 
 
     /**
-     * @inheritdoc
+     * {@inheritDoc}
      */
     @Override
     public String getIdentifier() {
