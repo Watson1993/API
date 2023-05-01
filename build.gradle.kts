@@ -66,6 +66,16 @@ java {
     sourceCompatibility = JavaVersion.VERSION_11
     targetCompatibility = JavaVersion.VERSION_11
     withSourcesJar()
+    withJavadocJar()
+}
+
+tasks.withType<Javadoc> {
+    exclude("**/README.md")
+    title = "RuneMate Game API $version"
+
+    options {
+        showFromPublic()
+    }
 }
 
 task("launch", JavaExec::class) {

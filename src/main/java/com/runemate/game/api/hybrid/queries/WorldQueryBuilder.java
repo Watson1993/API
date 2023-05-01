@@ -59,7 +59,7 @@ public class WorldQueryBuilder extends QueryBuilder<WorldOverview, WorldQueryBui
     /**
      * Only include P2P worlds
      * <p>
-     * default: F2P & P2P
+     * default: F2P &#x26; P2P
      */
     public WorldQueryBuilder member() {
         this.membersOnly = true;
@@ -69,7 +69,7 @@ public class WorldQueryBuilder extends QueryBuilder<WorldOverview, WorldQueryBui
     /**
      * Only include F2P worlds
      * <p>
-     * default: F2P & P2P
+     * default: F2P &#x26; P2P
      */
     public WorldQueryBuilder free() {
         this.membersOnly = false;
