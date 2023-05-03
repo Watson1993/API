@@ -772,16 +772,19 @@ public class CacheItemDefinition extends IncrementallyDecodedItem {
         }
 
         @Override
+        @Nullable
         public Equipment.Slot getPrimaryEquipmentSlot() {
             return Equipment.Slot.resolveFromDefinition(primaryEquipmentSlot);
         }
 
         @Override
+        @Nullable
         public Equipment.Slot getSecondaryEquipmentSlot() {
             return Equipment.Slot.resolveFromDefinition(secondaryEquipmentSlot);
         }
 
         @Override
+        @Nullable
         public Equipment.Slot getTertiaryEquipmentSlot() {
             return Equipment.Slot.resolveFromDefinition(tertiaryEquipmentSlot);
         }

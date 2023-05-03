@@ -208,14 +208,18 @@ public abstract class ItemDefinition implements Onymous, Identifiable {
      * Gets the first valid equipment slot occupied by this item
      * This is not guaranteed to be accurate (e.g Black mask will return null)
      */
+    @Nullable
     public abstract Equipment.Slot getEquipmentSlot();
 
     /**
      * Primary equipment slot used by this item, according to the cache.
      * Items in the {@link Equipment.Slot#HEAD} contain this information in the secondary equipment slot
      */
+    @Nullable
     public abstract Equipment.Slot getPrimaryEquipmentSlot();
+    @Nullable
     public abstract Equipment.Slot getSecondaryEquipmentSlot();
+    @Nullable
     public abstract Equipment.Slot getTertiaryEquipmentSlot();
 
     /**
