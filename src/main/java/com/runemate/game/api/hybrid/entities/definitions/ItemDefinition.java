@@ -204,13 +204,18 @@ public abstract class ItemDefinition implements Onymous, Identifiable {
      */
     public abstract int getNotedId();
 
-    @RS3Only
+    /**
+     * Gets the first valid equipment slot occupied by this item
+     * This is not guaranteed to be accurate (e.g Black mask will return null)
+     */
     public abstract Equipment.Slot getEquipmentSlot();
 
-    @RS3Only
+    /**
+     * Primary equipment slot used by this item, according to the cache.
+     * Items in the {@link Equipment.Slot#HEAD} contain this information in the secondary equipment slot
+     */
+    public abstract Equipment.Slot getPrimaryEquipmentSlot();
     public abstract Equipment.Slot getSecondaryEquipmentSlot();
-
-    @RS3Only
     public abstract Equipment.Slot getTertiaryEquipmentSlot();
 
     /**
@@ -237,6 +242,12 @@ public abstract class ItemDefinition implements Onymous, Identifiable {
 
     @RS3Only
     public abstract boolean isEquipable();
+
+    /**
+     * Gets the weight of the item in kg.
+     * Weight-reducing items will have negative weight.
+     */
+    public abstract double getWeight();
 
     public abstract List<Integer> getMaleModelIds();
 
@@ -279,7 +290,6 @@ public abstract class ItemDefinition implements Onymous, Identifiable {
      */
     public abstract boolean isTradeableOnMarket();
 
-    @RS3Only
     public abstract boolean isTwoHanded();
 
     public abstract int getTeamId();
