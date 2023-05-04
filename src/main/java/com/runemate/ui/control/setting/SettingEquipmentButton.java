@@ -1,13 +1,13 @@
 package com.runemate.ui.control.setting;
 
 import com.runemate.game.api.hybrid.*;
+import com.runemate.game.api.hybrid.entities.definitions.*;
 import com.runemate.game.api.hybrid.local.hud.interfaces.*;
 import com.runemate.game.api.script.framework.core.*;
 import com.runemate.ui.control.*;
 import com.runemate.ui.setting.descriptor.open.*;
 import com.runemate.ui.setting.open.*;
 import java.util.*;
-import java.util.regex.*;
 import javafx.beans.property.*;
 import javafx.geometry.*;
 import javafx.scene.control.*;
@@ -85,17 +85,19 @@ public class SettingEquipmentButton extends Button implements SettingControl {
         public SettingEquipmentDialog(final BotPlatform bot, @NonNull EquipmentLoadout existing) {
             setTitle("Equipment selector");
 
-            Map<Equipment.Slot, SlotControl> slots = new EnumMap<>(Equipment.Slot.class);
+            final Map<Equipment.Slot, SlotControl> slots = new EnumMap<>(Equipment.Slot.class);
+            List<ItemDefinition> candidates = null;
+            try {
+                candidates = bot.invokeAndWait(() -> ItemDefinition.loadAll(existing.loadout()));
+            } catch (Exception e) {
+                log.warn("Failed to look up existing ItemDefinitions", e);
+            }
             for (var slot : Equipment.Slot.values()) {
-                try {
-                    var initial = bot.invokeAndWait(() -> existing.getDefinition(slot));
-                    if (initial != null) {
-                        slots.put(slot, new SlotControl(bot, slot, initial));
-                    } else {
-                        slots.put(slot, new SlotControl(bot, slot));
-                    }
-                } catch (Exception e) {
-                    log.warn("Failed to look up existing ItemDefinition", e);
+                var initial = candidates != null ? existing.getDefinition(slot, candidates) : null;
+                if (initial != null) {
+                    slots.put(slot, new SlotControl(bot, slot, initial));
+                } else {
+                    slots.put(slot, new SlotControl(bot, slot));
                 }
             }
 
