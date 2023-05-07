@@ -7,6 +7,7 @@ import com.runemate.game.api.hybrid.entities.definitions.*;
 import com.runemate.game.api.hybrid.entities.status.*;
 import com.runemate.game.api.hybrid.local.hud.*;
 import com.runemate.game.api.hybrid.location.*;
+import com.runemate.game.api.hybrid.region.*;
 import com.runemate.game.api.osrs.region.*;
 import java.util.*;
 import javax.annotation.*;
@@ -124,7 +125,7 @@ public final class OSRSNpc extends OSRSActor implements Npc {
     @Override
     public Coordinate.HighPrecision getHighPrecisionPosition(Coordinate regionBase) {
         if (regionBase == null) {
-            regionBase = OSRSRegion.getBase();
+            regionBase = Region.getBase();
         }
         var base = regionBase.getHighPrecisionPosition();
         var size = getSize();

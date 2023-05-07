@@ -94,138 +94,138 @@ public enum MenuOpcode {
         return byOpcode.getOrDefault(id, UNKNOWN);
     }
 
-    public static int getPlayerOpcode(Predicate<String> filter) {
+    public static MenuOpcode getPlayerOpcode(Predicate<String> filter) {
         return lookup(OpenClient::getPlayerActions, filter, MenuOpcode::getPlayerOpcode);
     }
 
-    public static int getPlayerOpcode(Pattern pattern) {
+    public static MenuOpcode getPlayerOpcode(Pattern pattern) {
         return getPlayerOpcode(action -> pattern.matcher(action).matches());
     }
 
-    public static int getPlayerOpcode(String action) {
+    public static MenuOpcode getPlayerOpcode(String action) {
         return getPlayerOpcode(action::equals);
     }
 
-    public static int getPlayerOpcode(int action) {
+    public static MenuOpcode getPlayerOpcode(int action) {
         switch (action) {
             case 0:
-                return MenuOpcode.PLAYER_FIRST_OPTION.getId();
+                return MenuOpcode.PLAYER_FIRST_OPTION;
             case 1:
-                return MenuOpcode.PLAYER_SECOND_OPTION.getId();
+                return MenuOpcode.PLAYER_SECOND_OPTION;
             case 2:
-                return MenuOpcode.PLAYER_THIRD_OPTION.getId();
+                return MenuOpcode.PLAYER_THIRD_OPTION;
             case 3:
-                return MenuOpcode.PLAYER_FOURTH_OPTION.getId();
+                return MenuOpcode.PLAYER_FOURTH_OPTION;
             case 4:
-                return MenuOpcode.PLAYER_FIFTH_OPTION.getId();
+                return MenuOpcode.PLAYER_FIFTH_OPTION;
             case 5:
-                return MenuOpcode.PLAYER_SIXTH_OPTION.getId();
+                return MenuOpcode.PLAYER_SIXTH_OPTION;
             case 6:
-                return MenuOpcode.PLAYER_SEVENTH_OPTION.getId();
+                return MenuOpcode.PLAYER_SEVENTH_OPTION;
             case 7:
-                return MenuOpcode.PLAYER_EIGHTH_OPTION.getId();
+                return MenuOpcode.PLAYER_EIGHTH_OPTION;
             default:
                 throw new IllegalArgumentException("action = " + action);
         }
     }
 
-    public static int getNpcOpcode(Npc npc, Predicate<String> filter) {
+    public static MenuOpcode getNpcOpcode(Npc npc, Predicate<String> filter) {
         final var definition = npc.getActiveDefinition();
         if (definition == null) {
-            return -1;
+            return null;
         }
 
         return lookup(definition::getRawActions, filter, MenuOpcode::getNpcOpcode);
     }
 
-    public static int getNpcOpcode(Npc npc, Pattern pattern) {
+    public static MenuOpcode getNpcOpcode(Npc npc, Pattern pattern) {
         return getNpcOpcode(npc, action -> pattern.matcher(action).matches());
     }
 
-    public static int getNpcOpcode(Npc npc, String action) {
+    public static MenuOpcode getNpcOpcode(Npc npc, String action) {
         return getNpcOpcode(npc, action::equals);
     }
 
-    public static int getNpcOpcode(int action) {
+    public static MenuOpcode getNpcOpcode(int action) {
         switch (action) {
             case 0:
-                return MenuOpcode.NPC_FIRST_OPTION.getId();
+                return MenuOpcode.NPC_FIRST_OPTION;
             case 1:
-                return MenuOpcode.NPC_SECOND_OPTION.getId();
+                return MenuOpcode.NPC_SECOND_OPTION;
             case 2:
-                return MenuOpcode.NPC_THIRD_OPTION.getId();
+                return MenuOpcode.NPC_THIRD_OPTION;
             case 3:
-                return MenuOpcode.NPC_FOURTH_OPTION.getId();
+                return MenuOpcode.NPC_FOURTH_OPTION;
             case 4:
-                return MenuOpcode.NPC_FIFTH_OPTION.getId();
+                return MenuOpcode.NPC_FIFTH_OPTION;
             default:
                 throw new IllegalArgumentException("action = " + action);
         }
     }
 
-    public static int getGroundItemOpcode(GroundItem item, Predicate<String> filter) {
+    public static MenuOpcode getGroundItemOpcode(GroundItem item, Predicate<String> filter) {
         final var definition = item.getDefinition();
         if (definition == null) {
-            return -1;
+            return null;
         }
 
         return lookup(definition::getRawGroundActions, filter, MenuOpcode::getGroundItemOpcode);
     }
 
-    public static int getGroundItemOpcode(GroundItem item, Pattern pattern) {
+    public static MenuOpcode getGroundItemOpcode(GroundItem item, Pattern pattern) {
         return getGroundItemOpcode(item, action -> pattern.matcher(action).matches());
     }
 
-    public static int getGroundItemOpcode(GroundItem item, String action) {
+    public static MenuOpcode getGroundItemOpcode(GroundItem item, String action) {
         return getGroundItemOpcode(item, action::equals);
     }
 
-    public static int getGroundItemOpcode(int action) {
+    public static MenuOpcode getGroundItemOpcode(int action) {
         switch (action) {
             case 0:
-                return MenuOpcode.GROUND_ITEM_FIRST_OPTION.getId();
+                return MenuOpcode.GROUND_ITEM_FIRST_OPTION;
             case 1:
-                return MenuOpcode.GROUND_ITEM_SECOND_OPTION.getId();
+                return MenuOpcode.GROUND_ITEM_SECOND_OPTION;
             case 2:
-                return MenuOpcode.GROUND_ITEM_THIRD_OPTION.getId();
+                return MenuOpcode.GROUND_ITEM_THIRD_OPTION;
             case 3:
-                return MenuOpcode.GROUND_ITEM_FOURTH_OPTION.getId();
+                return MenuOpcode.GROUND_ITEM_FOURTH_OPTION;
             case 4:
-                return MenuOpcode.GROUND_ITEM_FIFTH_OPTION.getId();
+                return MenuOpcode.GROUND_ITEM_FIFTH_OPTION;
             default:
                 throw new IllegalArgumentException("action = " + action);
         }
     }
 
-    public static int getGameObjectOpcode(GameObject item, Pattern pattern) {
+    public static MenuOpcode getGameObjectOpcode(GameObject item, Pattern pattern) {
         return getGameObjectOpcode(item, action -> pattern.matcher(action).matches());
     }
 
-    public static int getGameObjectOpcode(GameObject item, String action) {
+    public static MenuOpcode getGameObjectOpcode(GameObject item, String action) {
         return getGameObjectOpcode(item, action::equals);
     }
 
-    public static int getGameObjectOpcode(GameObject object, Predicate<String> filter) {
+    public static MenuOpcode getGameObjectOpcode(GameObject object, Predicate<String> filter) {
         final var definition = object.getDefinition();
         if (definition == null) {
-            return -1;
+            return null;
         }
 
         return lookup(definition::getRawActions, filter, MenuOpcode::getGameObjectOpcode);
     }
 
-    public static int getGameObjectOpcode(int action) {
+    public static MenuOpcode getGameObjectOpcode(int action) {
         switch (action) {
             case 0:
-                return MenuOpcode.GAME_OBJECT_FIRST_OPTION.getId();
+                return MenuOpcode.GAME_OBJECT_FIRST_OPTION;
             case 1:
-                return MenuOpcode.GAME_OBJECT_SECOND_OPTION.getId();
+                return MenuOpcode.GAME_OBJECT_SECOND_OPTION;
             case 2:
-                return MenuOpcode.GAME_OBJECT_THIRD_OPTION.getId();
+                return MenuOpcode.GAME_OBJECT_THIRD_OPTION;
             case 3:
-                return MenuOpcode.GAME_OBJECT_FOURTH_OPTION.getId();
+                return MenuOpcode.GAME_OBJECT_FOURTH_OPTION;
             case 4:
-                return MenuOpcode.GAME_OBJECT_FIFTH_OPTION.getId();
+                return MenuOpcode.GAME_OBJECT_FIFTH_OPTION;
             default:
                 throw new IllegalArgumentException("action = " + action);
         }
@@ -273,17 +273,17 @@ public enum MenuOpcode {
         }
     }
 
-    public static int getComponentOpcode(InterfaceComponent component) {
+    public static MenuOpcode getComponentOpcode(InterfaceComponent component) {
         switch (component.getType()) {
             case SPRITE: {
                 final var verb = component.getSpellActionName();
-                return verb == null || verb.isEmpty() ? CC_OP.getId() : COMPONENT_TARGET.getId();
+                return verb == null || verb.isEmpty() ? CC_OP : COMPONENT_TARGET;
             }
             case LABEL: {
-                return COMPONENT_CONTINUE.getId();
+                return COMPONENT_CONTINUE;
             }
             default:
-                return CC_OP.getId();
+                return CC_OP;
         }
     }
 
@@ -296,7 +296,20 @@ public enum MenuOpcode {
     }
 
     public static int getItemActionIndex(InterfaceComponent object, Predicate<String> filter) {
-        return lookup(object::getRawActions, filter, action -> action);
+        final var actions = object.getRawActions();
+        if (actions == null || actions.length == 0) {
+            return -1;
+        }
+        for (int i = 0; i < actions.length; i++) {
+            var action = actions[i];
+            if (action == null || action.isEmpty()) {
+                continue;
+            }
+            if (filter.test(JagTags.remove(action))) {
+                return i;
+            }
+        }
+        return -1;
     }
 
     public static int getItemOpcode(InterfaceComponent component, int action) {
@@ -309,10 +322,10 @@ public enum MenuOpcode {
         return action >= 4 ? MenuOpcode.CC_OP_LOW_PRIORITY.getId() : MenuOpcode.CC_OP.getId();
     }
 
-    private static int lookup(Supplier<String[]> supplier, Predicate<String> filter, Function<Integer, Integer> func) {
+    private static MenuOpcode lookup(Supplier<String[]> supplier, Predicate<String> filter, Function<Integer, MenuOpcode> func) {
         final var actions = supplier.get();
         if (actions == null || actions.length == 0) {
-            return -1;
+            return null;
         }
         for (int i = 0; i < actions.length; i++) {
             var action = actions[i];
@@ -323,6 +336,6 @@ public enum MenuOpcode {
                 return func.apply(i);
             }
         }
-        return -1;
+        return null;
     }
 }

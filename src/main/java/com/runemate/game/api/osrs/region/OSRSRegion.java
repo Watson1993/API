@@ -12,6 +12,9 @@ public final class OSRSRegion {
     private OSRSRegion() {
     }
 
+    /**
+     * Retrieves the cached region base if available, otherwise defers to {@link #getCurrentBase()}
+     */
     public static Coordinate getBase() {
         final AbstractBot bot = Environment.getBot();
         int xBase;
@@ -34,13 +37,20 @@ public final class OSRSRegion {
             }
             return new Coordinate(xBase, yBase, plane);
         }
+
+        return getCurrentBase();
+    }
+
+    /**
+     * Retrieves the current region base from the game client, rather than the (potentially) cached base from {@link #getBase()}
+     */
+    public static Coordinate getCurrentBase() {
         return new Coordinate(
             OpenRegion.getBaseX(),
             OpenRegion.getBaseY(),
             OpenRegion.getPlane()
         );
     }
-
 
     public static int getCurrentPlane() {
         final AbstractBot bot = Environment.getBot();
