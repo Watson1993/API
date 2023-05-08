@@ -133,9 +133,13 @@ public final class Region {
         return false;
     }
 
+    public static int[][][] getInstanceTemplateChunks() {
+        return OpenRegion.getInstanceTemplateChunks();
+    }
+
     public static List<Template> getTemplates() {
         List<Template> templates = new ArrayList<>();
-        int[][][] chunks3d = OpenRegion.getInstanceTemplateChunks();
+        int[][][] chunks3d = getInstanceTemplateChunks();
         for (int[][] chunks2d : chunks3d) {
             for (int[] chunks : chunks2d) {
                 for (int templateId : chunks) {
@@ -156,9 +160,8 @@ public final class Region {
         if (!offset.isValid()) {
             return null;
         }
-        int[][][] templateIds = OpenRegion.getInstanceTemplateChunks();
-        Template template =
-            new Template(templateIds[loaded.getPlane()][offset.getX() / 8][offset.getY() / 8]);
+        int[][][] templateIds = getInstanceTemplateChunks();
+        Template template = new Template(templateIds[loaded.getPlane()][offset.getX() / 8][offset.getY() / 8]);
         /*int chunkX = offset.getX() & (8 - 1);
         int chunkY = offset.getY() & (8 - 1);
         int rotation = (4 - template.getOrientation()) % 4;
