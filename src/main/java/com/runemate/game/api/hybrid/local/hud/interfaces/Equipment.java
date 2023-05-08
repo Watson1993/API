@@ -173,7 +173,7 @@ public final class Equipment {
     }
 
     public enum Slot {
-        HEAD(0, 156),
+        HEAD(0, 8, 156),
         CAPE(1, 157),
         NECK(2, 158),
         WEAPON(3, 159),
@@ -189,6 +189,7 @@ public final class Equipment {
         @Deprecated
         POCKET(17);
         private final int index;
+        private final int cacheIndex;
         private final int textureId;
 
         Slot(final int index) {
@@ -196,12 +197,26 @@ public final class Equipment {
         }
 
         Slot(final int index, final int textureId) {
+            this(index, index, textureId);
+        }
+
+        Slot(final int index, final int cacheIndex, final int textureId) {
             this.index = index;
+            this.cacheIndex = cacheIndex;
             this.textureId = textureId;
         }
 
+        public static Slot resolveFromDefinition(final int cacheIndex) {
+            return Arrays.stream(values())
+                .filter(slot -> slot.cacheIndex == cacheIndex)
+                .findAny()
+                .orElse(null);
+        }
+
         public static Slot resolve(final int index) {
-            return Arrays.stream(values()).filter(slot -> slot.index == index).findAny()
+            return Arrays.stream(values())
+                .filter(slot -> slot.index == index)
+                .findAny()
                 .orElse(null);
         }
 

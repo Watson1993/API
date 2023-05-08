@@ -114,7 +114,7 @@ public enum VarpID {
      * The 11 least significant bits of this var correspond to the player
      * you're currently fighting. Value is -1 when not fighting any player.
      * <p>
-     * Client.getVar(ATTACKING_PLAYER) & 2047 == Client.getLocalInteractingIndex();
+     * Client.getVar(ATTACKING_PLAYER) &#x26; 2047 == Client.getLocalInteractingIndex();
      */
     ATTACKING_PLAYER(1075),
 
