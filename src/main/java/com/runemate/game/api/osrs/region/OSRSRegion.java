@@ -6,8 +6,10 @@ import com.runemate.game.api.hybrid.entities.*;
 import com.runemate.game.api.hybrid.location.*;
 import com.runemate.game.api.hybrid.region.*;
 import com.runemate.game.api.script.framework.*;
+import com.runemate.game.internal.*;
 import java.util.*;
 
+@InternalAPI
 public final class OSRSRegion {
     private OSRSRegion() {
     }
