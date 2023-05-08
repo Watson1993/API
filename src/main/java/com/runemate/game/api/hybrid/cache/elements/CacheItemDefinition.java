@@ -46,9 +46,9 @@ public class CacheItemDefinition extends IncrementallyDecodedItem {
     private int shardCount = 0;
     private int dummyItem = 0;
     //seems to for canBe/isDummyItem(where a value of 0 means true and one need false)
-    private int primaryEquipmentSlot = -1;
-    private int secondaryEquipmentSlot = -1;
-    private int tertiaryEquipmentSlot = -1;
+    private int primaryEquipmentSlot = 0;
+    private int secondaryEquipmentSlot = 0;
+    private int tertiaryEquipmentSlot = 0;
     private String[] inventoryActions = { null, null, null, null, "Drop" };
     private short[] originalColors, replacementColors;
     private short[] originalMaterialIds, replacementMaterialIds;
@@ -58,6 +58,7 @@ public class CacheItemDefinition extends IncrementallyDecodedItem {
     private int[] stackIds;
     private int[] stackQuantities;
     private Stackability stackable = Stackability.SOMETIMES;
+    private int weight = 0;
     private int teamId = 0;
     private int shiftClickInventoryActionIndex = -2;
     private int[] groundActionCursorIds;
@@ -214,7 +215,7 @@ public class CacheItemDefinition extends IncrementallyDecodedItem {
             } else if (opcode == 65) {
                 this.stockMarket = true;
             } else if (opcode == 75) {
-                stream.readShort();
+                this.weight = stream.readShort();
             } else if (opcode == 78) {
                 if (osrs) {
                     this.thirdEquippedMaleModelId = stream.readUnsignedShort();
@@ -757,23 +758,35 @@ public class CacheItemDefinition extends IncrementallyDecodedItem {
             return -1;
         }
 
-        @RS3Only
+
         @Override
         public Equipment.Slot getEquipmentSlot() {
-            return primaryEquipmentSlot != -1 ? Equipment.Slot.resolve(primaryEquipmentSlot) : null;
+            Equipment.Slot slot = getPrimaryEquipmentSlot();
+            if (slot == null) {
+                slot = getSecondaryEquipmentSlot();
+            }
+            if (slot == null) {
+                slot = getTertiaryEquipmentSlot();
+            }
+            return slot;
         }
 
-        @RS3Only
         @Override
+        @Nullable
+        public Equipment.Slot getPrimaryEquipmentSlot() {
+            return Equipment.Slot.resolveFromDefinition(primaryEquipmentSlot);
+        }
+
+        @Override
+        @Nullable
         public Equipment.Slot getSecondaryEquipmentSlot() {
-            return secondaryEquipmentSlot != -1 ? Equipment.Slot.resolve(secondaryEquipmentSlot) : null;
+            return Equipment.Slot.resolveFromDefinition(secondaryEquipmentSlot);
         }
 
-        @RS3Only
         @Override
+        @Nullable
         public Equipment.Slot getTertiaryEquipmentSlot() {
-            return tertiaryEquipmentSlot != -1 ? Equipment.Slot.resolve(tertiaryEquipmentSlot) :
-                null;
+            return Equipment.Slot.resolveFromDefinition(tertiaryEquipmentSlot);
         }
 
         @Override
@@ -797,12 +810,14 @@ public class CacheItemDefinition extends IncrementallyDecodedItem {
             return modelId;
         }
 
-        @RS3Only
         @Override
         public boolean isEquipable() {
-            return primaryEquipmentSlot != -1
-                || secondaryEquipmentSlot != -1
-                || tertiaryEquipmentSlot != -1;
+            return getEquipmentSlot() != null;
+        }
+
+        @Override
+        public double getWeight() {
+            return weight / 1000D;
         }
 
         @Override
@@ -911,13 +926,14 @@ public class CacheItemDefinition extends IncrementallyDecodedItem {
             return (!membersOnly || isCurrentWorldMembersOnlyPlatformSafe()) && stockMarket;
         }
 
-        @RS3Only
         @Override
         public boolean isTwoHanded() {
-            boolean primary = primaryEquipmentSlot != -1;
-            boolean secondary = secondaryEquipmentSlot != -1;
-            boolean tertiary = tertiaryEquipmentSlot != -1;
-            return primary && secondary || primary && tertiary || secondary && tertiary;
+            List<Equipment.Slot> slots = Arrays.asList(
+                getPrimaryEquipmentSlot(),
+                getSecondaryEquipmentSlot(),
+                getTertiaryEquipmentSlot()
+            );
+            return slots.containsAll(Arrays.asList(Equipment.Slot.WEAPON, Equipment.Slot.SHIELD));
         }
 
         @Override

@@ -2,7 +2,6 @@ package com.runemate.game.api.hybrid;
 
 import com.runemate.game.api.hybrid.entities.definitions.*;
 import com.runemate.game.api.hybrid.local.hud.interfaces.*;
-import com.runemate.ui.setting.open.*;
 import com.google.common.cache.*;
 import java.lang.reflect.*;
 import java.util.*;
@@ -30,20 +29,26 @@ public class EquipmentLoadout extends EnumMap<Equipment.Slot, Pattern> {
         return size;
     }
 
-    public @Nullable ItemDefinition getDefinition(Equipment.Slot key) {
+    public @Nullable ItemDefinition getDefinition(Equipment.Slot key, List<ItemDefinition> candidates) {
         final var pattern = get(key);
         if (pattern == null) {
             return null;
         }
         var definition = CACHE.getIfPresent(pattern.pattern());
         if (definition == null) {
-            final var candidates = ItemDefinition.loadAll(named(pattern));
-            definition = candidates.isEmpty() ? null : candidates.get(0);
+            definition = candidates.isEmpty() ? null : candidates.stream()
+                .filter(candidate -> pattern.matcher(candidate.getName()).matches())
+                .findFirst()
+                .orElse(null);
             if (definition != null) {
                 CACHE.put(pattern.pattern(), definition);
             }
         }
         return definition;
+    }
+
+    public @Nullable ItemDefinition getDefinition(Equipment.Slot key) {
+        return getDefinition(key, ItemDefinition.loadAll(loadout()));
     }
 
     /**
@@ -67,6 +72,16 @@ public class EquipmentLoadout extends EnumMap<Equipment.Slot, Pattern> {
             }
             final var item = definition.getName();
             return pattern.matcher(item).matches();
+        };
+    }
+
+    public Predicate<ItemDefinition> loadout() {
+        return definition -> {
+            if (definition == null) {
+                return false;
+            }
+            final var item = definition.getName();
+            return values().stream().filter(Objects::nonNull).anyMatch(pattern -> pattern.matcher(item).matches());
         };
     }
 
