@@ -52,7 +52,7 @@ public final class Traversal {
     public static Coordinate getDestination() {
         final int destX = OpenClient.getDestinationX(), destY = OpenClient.getDestinationY();
         if (destX > 0 && destY > 0) {
-            final Coordinate base = OSRSRegion.getBase();
+            final Coordinate base = Region.getBase();
             if (base != null) {
                 return base.derive(destX, destY);
             }

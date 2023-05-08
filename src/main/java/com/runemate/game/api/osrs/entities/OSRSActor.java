@@ -6,6 +6,7 @@ import com.runemate.game.api.hybrid.entities.details.*;
 import com.runemate.game.api.hybrid.entities.status.*;
 import com.runemate.game.api.hybrid.local.hud.*;
 import com.runemate.game.api.hybrid.location.*;
+import com.runemate.game.api.hybrid.region.*;
 import com.runemate.game.api.hybrid.util.*;
 import com.runemate.game.api.osrs.entities.status.*;
 import com.runemate.game.api.osrs.region.*;
@@ -131,7 +132,7 @@ abstract class OSRSActor extends OSRSEntity implements Actor {
     @Override
     public Coordinate.HighPrecision getHighPrecisionPosition(Coordinate regionBase) {
         if (regionBase == null) {
-            regionBase = OSRSRegion.getBase();
+            regionBase = Region.getBase();
         }
         return new Coordinate.HighPrecision(
             (regionBase.getX() << 7) + actor().getRegionX(),

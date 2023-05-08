@@ -357,27 +357,32 @@ public class EventDispatcherImpl extends EventDispatcher {
 
     @Override
     public void createRegionLoadedEvent(int x, int y) {
-        final Coordinate previous = (Coordinate) bot.getCache().get("RegionBase");
-        final Coordinate base = new Coordinate(x, y, 0);
-        bot.getCache().put("RegionBase", base);
-        dispatchLater(new RegionLoadedEvent(previous, base));
-
-        //Force the pathfinder to download the current subregion by building a path to our current position
-        bot.getPlatform().invokeLater(() -> {
-            if (!Region.isInstanced() && !House.isInside()) {
-                WebPath.buildTo(Players.getLocal());
-            }
-        });
+        //Changed to update once per tick in #createServerTickEvent()
+        //This callback proved to be unreliable in certain circumstances (eg. player death)
     }
 
     @Override
     public void createScriptStartEvent(int scriptId, @Nullable Object[] scriptArgs) {
         dispatchLater(new CS2ScriptEvent(scriptId, CS2ScriptEvent.Type.STARTED, scriptArgs));
-
     }
 
     @Override
+    @SneakyThrows({ExecutionException.class, InterruptedException.class})
     public void createServerTickEvent() {
+        final Coordinate previous = (Coordinate) bot.getCache().get("RegionBase");
+        final Coordinate base = bot.getPlatform().invokeAndWait(OSRSRegion::getCurrentBase);
+        if (!Objects.equals(previous, base)) {
+            bot.getCache().put("RegionBase", base);
+            dispatchLater(new RegionLoadedEvent(previous, base));
+
+            //Force the pathfinder to download the current subregion by building a path to our current position
+            bot.getPlatform().invokeLater(() -> {
+                if (!Region.isInstanced() && !House.isInside()) {
+                    WebPath.buildTo(Players.getLocal());
+                }
+            });
+        }
+
         dispatchLater(new EngineEvent(EngineEvent.Type.SERVER_TICK));
     }
 
@@ -451,7 +456,6 @@ public class EventDispatcherImpl extends EventDispatcher {
     }
 
     @Override
-//    @SneakyThrows({ExecutionException.class, InterruptedException.class})
     public void createEventObjectSpawnEvent(int x, int y, int plane, long uid, String type, int id) {
         final var pos = new Coordinate(x, y, plane);
         dispatchLater(new GameObjectSpawnEvent(new OSRSGameObject(uid, type, id, pos), pos));
@@ -465,13 +469,11 @@ public class EventDispatcherImpl extends EventDispatcher {
     }
 
     @Override
-//    @SneakyThrows({ExecutionException.class, InterruptedException.class})
     public void createSpotAnimationEvent(int x, int y, final int plane, final long uid) {
         dispatchLater(new SpotAnimationSpawnEvent(new OSRSSpotAnimation(uid), new Coordinate(x, y, plane)));
     }
 
     @Override
-//    @SneakyThrows({ExecutionException.class, InterruptedException.class})
     public void createGroundItemEvent(int x, int y, int plane, long uid) {
         final var c = new Coordinate(x, y, plane);
         final var item = new OSRSGroundItem(uid, c);

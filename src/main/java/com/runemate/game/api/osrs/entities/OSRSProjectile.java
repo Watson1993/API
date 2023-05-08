@@ -28,6 +28,11 @@ public final class OSRSProjectile extends OSRSCacheModelEntity implements Projec
     }
 
     @Override
+    public int getId() {
+        return getSpotAnimationId();
+    }
+
+    @Override
     public int getHighPrecisionOrientation() {
         int orientation = rmi().getOrientation();
         if (orientation == -1) {
@@ -92,7 +97,7 @@ public final class OSRSProjectile extends OSRSCacheModelEntity implements Projec
     @OSRSOnly
     @Override
     public Coordinate getLaunchPosition() {
-        Coordinate regionBase = OSRSRegion.getBase();
+        Coordinate regionBase = Region.getBase();
         return new Coordinate(regionBase.getX() + (rmi().getStartRegionX() >> 7),
             regionBase.getY() + (rmi().getStartRegionY() >> 7), regionBase.getPlane()
         );
@@ -124,7 +129,7 @@ public final class OSRSProjectile extends OSRSCacheModelEntity implements Projec
     @Override
     public Coordinate getPosition(Coordinate regionBase) {
         if (regionBase == null) {
-            regionBase = OSRSRegion.getBase();
+            regionBase = Region.getBase();
         }
         return new Coordinate(
             regionBase.getX() + (getRegionX() >> 7),
@@ -136,7 +141,7 @@ public final class OSRSProjectile extends OSRSCacheModelEntity implements Projec
     @Override
     public Coordinate.HighPrecision getHighPrecisionPosition(Coordinate regionBase) {
         if (regionBase == null) {
-            regionBase = OSRSRegion.getBase();
+            regionBase = Region.getBase();
         }
         return new Coordinate.HighPrecision(
             (regionBase.getX() << 7) + getRegionX(),
