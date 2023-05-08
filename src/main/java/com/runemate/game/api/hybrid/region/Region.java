@@ -133,9 +133,19 @@ public final class Region {
         return false;
     }
 
+    /**
+     * Contains the raw data (as it is represented in the game client) that defines the currently loaded instance template chunks.
+     *
+     * @see Template
+     * @see #getTemplates()
+     */
+    public static int[][][] getInstanceTemplateChunks() {
+        return OpenRegion.getInstanceTemplateChunks();
+    }
+
     public static List<Template> getTemplates() {
         List<Template> templates = new ArrayList<>();
-        int[][][] chunks3d = OpenRegion.getInstanceTemplateChunks();
+        int[][][] chunks3d = getInstanceTemplateChunks();
         for (int[][] chunks2d : chunks3d) {
             for (int[] chunks : chunks2d) {
                 for (int templateId : chunks) {
@@ -148,6 +158,14 @@ public final class Region {
         return templates;
     }
 
+    public static Template getTemplate(int localX, int localY, int plane) {
+        if (!Region.isInstanced()) {
+            return null;
+        }
+        var templates = getInstanceTemplateChunks();
+        return new Template(templates[plane][localX / 8][localY / 8]);
+    }
+
     public static Template getTemplate(Coordinate loaded) {
         if (!isInstanced()) {
             return null;
@@ -156,14 +174,7 @@ public final class Region {
         if (!offset.isValid()) {
             return null;
         }
-        int[][][] templateIds = OpenRegion.getInstanceTemplateChunks();
-        Template template =
-            new Template(templateIds[loaded.getPlane()][offset.getX() / 8][offset.getY() / 8]);
-        /*int chunkX = offset.getX() & (8 - 1);
-        int chunkY = offset.getY() & (8 - 1);
-        int rotation = (4 - template.getOrientation()) % 4;
-        return new Coordinate(template.x * 8 + rotateTemplateX(chunkX, chunkY, rotation), template.y * 8 + rotateTemplateY(chunkX, chunkY, rotation), template.plane);*/
-        return template;
+        return getTemplate(offset.getX(), offset.getY(), loaded.getPlane());
     }
 
     private static int rotateTemplateX(int chunkX, int chunkY, int rotation) {
