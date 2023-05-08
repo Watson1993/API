@@ -133,6 +133,12 @@ public final class Region {
         return false;
     }
 
+    /**
+     * Contains the raw data (as it is represented in the game client) that defines the currently loaded instance template chunks.
+     *
+     * @see Template
+     * @see #getTemplates()
+     */
     public static int[][][] getInstanceTemplateChunks() {
         return OpenRegion.getInstanceTemplateChunks();
     }
