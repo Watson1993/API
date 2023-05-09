@@ -194,6 +194,16 @@ public final class House {
         }
 
         /**
+         * Gets whether or not the default building mode option is turned on.
+         *
+         * @return true if default building mode is turned on, otherwise false.
+         */
+        public static boolean isDefaultBuildingModeOn() {
+            final Varbit varbit = Varbits.load(14670);
+            return varbit != null && varbit.getValue() == 1;
+        }
+
+        /**
          * Gets whether or not the render doors open option is turned on.
          *
          * @return true if render doors open is turned on, otherwise false.
@@ -340,7 +350,7 @@ public final class House {
                 Interfaces.newQuery().containers(CONTAINER).grandchildren(false)
                     .types(InterfaceComponent.Type.SPRITE).actions("On", "Off").results();
             InterfaceComponent button = null;
-            if (results.size() == 4) {
+            if (results.size() >= 4) {
                 if (on) {
                     button = results.get(2);
                 } else {
@@ -349,6 +359,35 @@ public final class House {
             }
             return button != null && button.interact(on ? "On" : "Off") &&
                 Execution.delayUntil(() -> isTeleportInsideOn() == on, 1200, 1800);
+        }
+
+        /**
+         * Sets the default building mode option to the value of on
+         *
+         * @param on whether to turn the option on or off
+         * @return true if the default building mode is turned to the value of on or if it was already at the value of on.
+         */
+        @OSRSOnly
+        public static boolean setDefaultBuildingMode(boolean on) {
+            if (isDefaultBuildingModeOn() == on) {
+                return true;
+            }
+            if (!isTabOpened()) {
+                openTab();
+            }
+            final InterfaceComponentQueryResults results =
+                Interfaces.newQuery().containers(CONTAINER).grandchildren(false)
+                    .types(InterfaceComponent.Type.SPRITE).actions("On", "Off").results();
+            InterfaceComponent button = null;
+            if (results.size() >= 6) {
+                if (on) {
+                    button = results.get(4);
+                } else {
+                    button = results.get(5);
+                }
+            }
+            return button != null && button.interact(on ? "On" : "Off") &&
+                Execution.delayUntil(() -> isDefaultBuildingModeOn() == on, 1200, 1800);
         }
 
         /**
