@@ -311,7 +311,7 @@ public final class House {
                 Interfaces.newQuery().containers(CONTAINER).grandchildren(false)
                     .types(InterfaceComponent.Type.SPRITE).actions("On", "Off").results();
             InterfaceComponent button = null;
-            if (results.size() == 4) {
+            if (results.size() >= 2) {
                 if (on) {
                     button = results.get(0);
                 } else {
