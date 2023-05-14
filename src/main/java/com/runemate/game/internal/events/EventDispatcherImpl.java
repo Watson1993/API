@@ -376,7 +376,6 @@ public class EventDispatcherImpl extends EventDispatcher {
     }
 
     @Override
-    @SneakyThrows({ExecutionException.class, InterruptedException.class})
     public void createServerTickEvent() {
         dispatchLater(new EngineEvent(EngineEvent.Type.SERVER_TICK));
     }
