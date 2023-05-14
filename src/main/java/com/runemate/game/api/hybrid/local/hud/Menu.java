@@ -226,15 +226,11 @@ public final class Menu {
             if (Menu.isOpen()) {
                 Menu.close();
             }
-            if (!entity.isHovered()) {
-                entity.hover();
+            entity.hover();
 
-                //Brief delay allows for RuneLite Menu Entry Swapper to re-order the menu before we attempt to re-read them
-                //If we read them too soon, they will have the wrong index if swapped, and the interaction will fail
-                if (!Execution.delayUntil(entity::isHovered, 50)) {
-                    return false;
-                }
-            }
+            //Brief delay allows for RuneLite Menu Entry Swapper to re-order the menu before we attempt to re-read them
+            //If we read them too soon, they will have the wrong index if swapped, and the interaction will fail
+            Execution.delay(50);
             item = getInteractionMenuItem(entity, action, target);
         }
         return item != null && item.click(entity);
