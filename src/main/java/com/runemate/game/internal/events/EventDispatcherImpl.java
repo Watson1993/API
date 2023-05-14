@@ -357,8 +357,17 @@ public class EventDispatcherImpl extends EventDispatcher {
 
     @Override
     public void createRegionLoadedEvent(int x, int y) {
-        //Changed to update once per tick in #createServerTickEvent()
-        //This callback proved to be unreliable in certain circumstances (eg. player death)
+        final Coordinate previous = (Coordinate) bot.getCache().get("RegionBase");
+        final Coordinate base = new Coordinate(x, y, 0);
+        bot.getCache().put("RegionBase", base);
+        dispatchLater(new RegionLoadedEvent(previous, base));
+
+        //Force the pathfinder to download the current subregion by building a path to our current position
+        bot.getPlatform().invokeLater(() -> {
+            if (!Region.isInstanced() && !House.isInside()) {
+                WebPath.buildTo(Players.getLocal());
+            }
+        });
     }
 
     @Override
@@ -367,22 +376,7 @@ public class EventDispatcherImpl extends EventDispatcher {
     }
 
     @Override
-    @SneakyThrows({ExecutionException.class, InterruptedException.class})
     public void createServerTickEvent() {
-        final Coordinate previous = (Coordinate) bot.getCache().get("RegionBase");
-        final Coordinate base = bot.getPlatform().invokeAndWait(OSRSRegion::getCurrentBase);
-        if (!Objects.equals(previous, base)) {
-            bot.getCache().put("RegionBase", base);
-            dispatchLater(new RegionLoadedEvent(previous, base));
-
-            //Force the pathfinder to download the current subregion by building a path to our current position
-            bot.getPlatform().invokeLater(() -> {
-                if (!Region.isInstanced() && !House.isInside()) {
-                    WebPath.buildTo(Players.getLocal());
-                }
-            });
-        }
-
         dispatchLater(new EngineEvent(EngineEvent.Type.SERVER_TICK));
     }
 
