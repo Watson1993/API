@@ -40,7 +40,9 @@ public class SeedVault {
     }
 
     public boolean isAccessible() {
-        return Skill.FARMING.getCurrentLevel() >= 45 && KourendHouseFavour.HOSIDIUS.getPercent() >= 60;
+        return Skill.FARMING.getCurrentLevel() >= 45
+            && KourendHouseFavour.HOSIDIUS.getPercent() >= 60
+            && AccountInfo.getType() != AccountInfo.AccountType.ULTIMATE_IRONMAN;
     }
 
     public boolean open() {
