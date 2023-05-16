@@ -12,6 +12,8 @@ import lombok.experimental.*;
 public class DirectInput {
 
     public void send(MenuAction action) {
+        if (action == null) return;
+        
         var clickX = -1;
         var clickY = -1;
         if (action.getEntity() != null) {
