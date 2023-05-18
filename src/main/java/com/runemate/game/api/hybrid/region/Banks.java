@@ -27,6 +27,7 @@ public final class Banks {
         new Coordinate(2098, 3920, 0),
         new Coordinate(2097, 3921, 0),
         new Coordinate(2098, 3921, 0),
+        new Coordinate(3090, 3245, 0), // Draynor banker
     };
 
     private Banks() {
