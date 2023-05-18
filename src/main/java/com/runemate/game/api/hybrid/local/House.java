@@ -210,9 +210,9 @@ public final class House {
         }
 
         /**
-         * Gets whether or not the default building mode option is turned on.
+         * Gets whether or not the default building mode option is enabled.
          *
-         * @return true if default building mode is turned on, otherwise false.
+         * @return true if default building mode is enabled, otherwise false.
          */
         public static boolean isDefaultBuildingModeEnabled() {
             final Varbit varbit = Varbits.load(14670);
@@ -255,7 +255,7 @@ public final class House {
         }
 
         /**
-         * Gets whether or not the building mode option is on.
+         * Gets whether or not the building mode option is turned on.
          *
          * @return true if building mode is turned on, otherwise false.
          */
@@ -323,7 +323,7 @@ public final class House {
         }
 
         /**
-         * Sets the building mode option to the value of enabled
+         * Sets the building mode option to the value of on
          *
          * @param on whether to turn the option on or off
          * @return true if the building mode option is turned to the value of on or if it was already at the value of on.
@@ -378,7 +378,7 @@ public final class House {
         }
 
         /**
-         * Sets the default building mode option to the value of on
+         * Sets the default building mode option to the value of enabled
          *
          * @param enabled whether to turn the option on or off
          * @return true if the default building mode is turned to the value of on or if it was already at the value of on.
