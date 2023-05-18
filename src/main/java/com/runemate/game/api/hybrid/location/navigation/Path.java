@@ -97,7 +97,7 @@ public abstract class Path implements Renderable {
         if (local_player != null) {
             if (!local_player.isMoving()) {
                 return true;
-            } else if (Distance.between(local_player.getPosition(), destination) <=
+            } else if (Distance.between(local_player.getServerPosition(), destination) <=
                 PlayerSense.getAsDouble(PlayerSense.Key.STEP_THRESHOLD)) {
                 List<? extends Locatable> vertices = getVertices();
                 if (vertices.isEmpty()) {

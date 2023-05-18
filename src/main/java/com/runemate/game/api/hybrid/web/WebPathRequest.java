@@ -2,6 +2,7 @@ package com.runemate.game.api.hybrid.web;
 
 import com.runemate.client.boot.*;
 import com.runemate.game.api.client.*;
+import com.runemate.game.api.hybrid.entities.*;
 import com.runemate.game.api.hybrid.entities.details.*;
 import com.runemate.game.api.hybrid.location.navigation.*;
 import com.runemate.game.api.hybrid.region.*;
@@ -47,7 +48,7 @@ public class WebPathRequest {
         }
 
         if (start == null) {
-            start = Players.getLocal();
+            start = Optional.ofNullable(Players.getLocal()).map(Actor::getServerPosition).orElse(null);
         }
         if (start == null) {
             log.warn("Failed to determine a valid start position");
