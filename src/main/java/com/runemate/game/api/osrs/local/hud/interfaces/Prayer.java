@@ -1,6 +1,5 @@
 package com.runemate.game.api.osrs.local.hud.interfaces;
 
-import com.runemate.game.api.hybrid.cache.configs.*;
 import com.runemate.game.api.hybrid.local.*;
 import com.runemate.game.api.hybrid.local.hud.interfaces.*;
 import com.runemate.game.api.script.*;
@@ -12,47 +11,47 @@ import lombok.extern.log4j.*;
 
 @Log4j2
 public enum Prayer {
-    THICK_SKIN(115, 0),
-    BURST_OF_STRENGTH(116, 1),
-    CLARITY_OF_THOUGHT(117, 2),
-    ROCK_SKIN(118, 3),
-    SUPERHUMAN_STRENGTH(119, 4),
-    IMPROVED_REFLEXES(120, 5),
-    RAPID_RESTORE(121, 6),
-    RAPID_HEAL(122, 7),
-    PROTECT_ITEM(123, 8),
-    STEEL_SKIN(124, 9),
-    ULTIMATE_STRENGTH(125, 10),
-    INCREDIBLE_REFLEXES(126, 11),
-    PROTECT_FROM_MAGIC(127, 12),
-    PROTECT_FROM_MISSILES(128, 13),
-    PROTECT_FROM_MELEE(129, 14),
-    RETRIBUTION(131, 15),
-    REDEMPTION(130, 16),
-    SMITE(132, 17),
-    SHARP_EYE(133, 18),
-    MYSTIC_WILL(134, 19),
-    HAWK_EYE(502, 20),
-    MYSTIC_LORE(503, 21),
-    EAGLE_EYE(504, 22),
-    MYSTIC_MIGHT(505, 23),
-    CHIVALRY(945, 25),
-    PIETY(946, 26),
-    RIGOUR(1420, 24),
-    AUGURY(1421, 27),
-    PRESERVE(947, 28);
+    THICK_SKIN(115, 0, 1),
+    BURST_OF_STRENGTH(116, 1, 4),
+    CLARITY_OF_THOUGHT(117, 2, 7),
+    ROCK_SKIN(118, 3, 10),
+    SUPERHUMAN_STRENGTH(119, 4, 13),
+    IMPROVED_REFLEXES(120, 5, 16),
+    RAPID_RESTORE(121, 6, 19),
+    RAPID_HEAL(122, 7, 22),
+    PROTECT_ITEM(123, 8, 25),
+    STEEL_SKIN(124, 9, 28),
+    ULTIMATE_STRENGTH(125, 10, 31),
+    INCREDIBLE_REFLEXES(126, 11, 34),
+    PROTECT_FROM_MAGIC(127, 12, 37),
+    PROTECT_FROM_MISSILES(128, 13, 40),
+    PROTECT_FROM_MELEE(129, 14, 43),
+    RETRIBUTION(131, 15, 46),
+    REDEMPTION(130, 16, 49),
+    SMITE(132, 17, 52),
+    SHARP_EYE(133, 18, 8),
+    MYSTIC_WILL(134, 19, 9),
+    HAWK_EYE(502, 20, 26),
+    MYSTIC_LORE(503, 21, 27),
+    EAGLE_EYE(504, 22, 44),
+    MYSTIC_MIGHT(505, 23, 45),
+    CHIVALRY(945, 25, 60),
+    PIETY(946, 26, 70),
+    RIGOUR(1420, 24, 74),
+    AUGURY(1421, 27, 77),
+    PRESERVE(947, 28, 55);
     private static final int ACTIVATED_PRAYERS = 83;
     private static final int PRAYER_INTERFACE = 541;
     private static final int QUICK_PRAYERS_ACTIVATED = 375;
     private static final int QUICK_PRAYER_BUTTON_CONTAINER = 160;
     private static final int SELECTED_QUICK_PRAYERS = 84;
-    private static final int LEVEL_REQUIREMENT_ENUM_DEFINITION = 861;
     private static final Pattern TOGGLE_ACTION = Pattern.compile("^(Dea|A)ctivate$");
     private final String name;
     private final int spriteId;
     private final int varpIndex;
+    private final int requiredLevel;
 
-    Prayer(int spriteId, int varpIndex) {
+    Prayer(int spriteId, int varpIndex, int requiredLevel) {
         String[] words = name().split("_");
         StringBuilder name = new StringBuilder();
         for (int i = 0; i < words.length; i++) {
@@ -66,6 +65,7 @@ public enum Prayer {
         this.name = name.toString();
         this.spriteId = spriteId;
         this.varpIndex = varpIndex;
+        this.requiredLevel = requiredLevel;
     }
 
     public static List<Prayer> getActivePrayers() {
@@ -222,7 +222,7 @@ public enum Prayer {
             return false;
         }
         int unidentifiedVarbitValue = unidentifiedVarbit.getValue();
-        if (Skill.PRAYER.getBaseLevel() < getRequiredLevel() && unidentifiedVarbitValue == 0) {
+        if (Skill.PRAYER.getBaseLevel() < requiredLevel && unidentifiedVarbitValue == 0) {
             return false;
         }
         WorldOverview worldOverview = Worlds.getCurrentOverview();
@@ -311,8 +311,7 @@ public enum Prayer {
     }
 
     public int getRequiredLevel() {
-        EnumDefinition enumDefinition = EnumDefinitions.load(LEVEL_REQUIREMENT_ENUM_DEFINITION);
-        return enumDefinition != null ? enumDefinition.getInt(varpIndex) : -1;
+        return requiredLevel;
     }
 
     public boolean isActivated() {
