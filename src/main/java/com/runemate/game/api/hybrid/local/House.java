@@ -214,7 +214,7 @@ public final class House {
          *
          * @return true if default building mode is turned on, otherwise false.
          */
-        public static boolean isDefaultBuildingModeOn() {
+        public static boolean isDefaultBuildingModeEnabled() {
             final Varbit varbit = Varbits.load(14670);
             return varbit != null && varbit.getValue() == 1;
         }
@@ -255,11 +255,11 @@ public final class House {
         }
 
         /**
-         * Gets whether or not the building mode option is enabled.
+         * Gets whether or not the building mode option is on.
          *
-         * @return true if building mode is enabled, otherwise false.
+         * @return true if building mode is turned on, otherwise false.
          */
-        public static boolean isBuildingModeEnabled() {
+        public static boolean isBuildingModeOn() {
             final Varbit varbit = Varbits.load(2176);
             return varbit != null && varbit.getValue() == 1;
         }
@@ -325,12 +325,12 @@ public final class House {
         /**
          * Sets the building mode option to the value of enabled
          *
-         * @param enabled whether to turn the option on or off
+         * @param on whether to turn the option on or off
          * @return true if the building mode option is turned to the value of on or if it was already at the value of on.
          */
         @OSRSOnly
-        public static boolean setBuildingMode(boolean enabled) {
-            if (isBuildingModeEnabled() == enabled) {
+        public static boolean setBuildingMode(boolean on) {
+            if (isBuildingModeOn() == on) {
                 return true;
             }
             if (!isTabOpened() && !openTab()) {
@@ -340,12 +340,12 @@ public final class House {
                 .containers(CONTAINER)
                 .grandchildren(false)
                 .types(InterfaceComponent.Type.SPRITE)
-                .actions(enabled ? "On" : "Off")
+                .actions(on ? "On" : "Off")
                 .results()
                 .first();
             return button != null &&
-                button.interact(enabled ? "On" : "Off") &&
-                Execution.delayUntil(() -> isBuildingModeEnabled() == enabled, 1200, 1800);
+                button.interact(on ? "On" : "Off") &&
+                Execution.delayUntil(() -> isBuildingModeOn() == on, 1200, 1800);
         }
 
         /**
@@ -380,12 +380,12 @@ public final class House {
         /**
          * Sets the default building mode option to the value of on
          *
-         * @param on whether to turn the option on or off
+         * @param enabled whether to turn the option on or off
          * @return true if the default building mode is turned to the value of on or if it was already at the value of on.
          */
         @OSRSOnly
-        public static boolean setDefaultBuildingMode(boolean on) {
-            if (isDefaultBuildingModeOn() == on) {
+        public static boolean setDefaultBuildingMode(boolean enabled) {
+            if (isDefaultBuildingModeEnabled() == enabled) {
                 return true;
             }
             if (!isTabOpened() && !openTab()) {
@@ -395,15 +395,15 @@ public final class House {
                 .containers(CONTAINER)
                 .grandchildren(false)
                 .types(InterfaceComponent.Type.SPRITE)
-                .actions(on ? "On" : "Off")
+                .actions(enabled ? "On" : "Off")
                 .results();
             InterfaceComponent button = null;
             if (results.size() >= 3) {
                 button = results.get(2);
             }
             return button != null &&
-                button.interact(on ? "On" : "Off") &&
-                Execution.delayUntil(() -> isDefaultBuildingModeOn() == on, 1200, 1800);
+                button.interact(enabled ? "On" : "Off") &&
+                Execution.delayUntil(() -> isDefaultBuildingModeEnabled() == enabled, 1200, 1800);
         }
 
         /**
