@@ -34,7 +34,6 @@ public final class GrandExchange {
         .version(HttpClient.Version.HTTP_2)
         .build();
 
-    private static final Item NOT_FOUND = new Item(-1, -1, false, null, null, null);
     private static final String OFFICIAL_LOOKUP = "https://secure.runescape.com/m=itemdb_oldschool/api/catalogue/detail.json?item=";
     private static final String WIKI_LOOKUP = "https://prices.runescape.wiki/api/v1/osrs/latest?id=";
 
@@ -149,7 +148,7 @@ public final class GrandExchange {
             for (int id : missing) {
                 log.trace("Looking up item {} using {}", id, lookup.name());
                 var item = lookup.lookup(id);
-                if (item != null && item != NOT_FOUND) {
+                if (item != null) {
                     log.trace("Found item {}", id);
                     found.add(item);
                     CACHE.put(id, item);
@@ -157,10 +156,6 @@ public final class GrandExchange {
             }
 
             missing.removeIf(id -> found.stream().anyMatch(item -> item.getId() == id));
-        }
-
-        for (int id : missing) {
-            CACHE.put(id, NOT_FOUND);
         }
 
         return new ArrayList<>(found);
@@ -536,10 +531,12 @@ public final class GrandExchange {
                 try {
                     final var request = HttpRequest.newBuilder().GET().uri(URI.create(OFFICIAL_LOOKUP + id)).build();
                     final var response = httpClient.send(request, HttpResponse.BodyHandlers.ofString());
-                    if (response.statusCode() != 200) {
+                    if (response.statusCode() == 404) {
+                        return null;
+                    } else if (response.statusCode() != 200) {
+                        log.warn("Received status code {} when looking up item {} on official database", response.statusCode(), id);
                         return null;
                     }
-                    log.trace(response);
                     var jsonElement = JsonParser.parseString(response.body());
                     if (jsonElement.isJsonObject()) {
                         final var jsonObject = jsonElement.getAsJsonObject();
@@ -560,8 +557,11 @@ public final class GrandExchange {
                 try {
                     final var request = HttpRequest.newBuilder().GET().uri(URI.create(WIKI_LOOKUP + id)).build();
                     final var response = httpClient.send(request, HttpResponse.BodyHandlers.ofString());
-                    log.trace(response);
-                    if (response.statusCode() != 200) {
+                    if (response.statusCode() == 404) {
+                        log.warn("Could not find item {} on wiki database", id);
+                        return null;
+                    } else if (response.statusCode() != 200) {
+                        log.warn("Received status code {} when looking up item {} on wiki database", response.statusCode(), id);
                         return null;
                     }
                     var jsonElement = JsonParser.parseString(response.body());
