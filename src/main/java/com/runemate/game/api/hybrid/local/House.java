@@ -45,9 +45,7 @@ public final class House {
     public static Npc getServant() {
         return Npcs.newQuery()
             .actions("Talk-to")
-            .names("Royal Guard", "Rick", "Maid", "Cook", "Butler", "Demon butler",
-                "Mind-controlled monkey butler"
-            )
+            .names("Royal Guard", "Rick", "Maid", "Cook", "Butler", "Demon butler", "Mind-controlled monkey butler")
             .results()
             .nearest();
     }
@@ -78,10 +76,7 @@ public final class House {
      */
     public static LocatableEntityQueryResults<GameObject> getMountedGlories() {
         //TODO Specify type to vastly improve the speed of this query.
-        return GameObjects.newQuery()
-            .actions("Remove", "Edgeville", "Karamja", "Draynor", "Al Kharid")
-            .names("Amulet of Glory")
-            .results();
+        return GameObjects.newQuery().actions("Remove", "Edgeville", "Karamja", "Draynor", "Al Kharid").names("Amulet of Glory").results();
     }
 
     /**
@@ -172,9 +167,7 @@ public final class House {
                 .actions("View House Options")
                 .results()
                 .first();
-            return button != null &&
-                button.interact("View House Options") &&
-                Execution.delayUntil(Options::isTabOpened, 1200, 1800);
+            return button != null && button.interact("View House Options") && Execution.delayUntil(Options::isTabOpened, 1200, 1800);
         }
 
         @OSRSOnly
@@ -194,9 +187,7 @@ public final class House {
                     button = result;
                 }
             }
-            return button != null &&
-                button.interact("Close") &&
-                Execution.delayUntil(() -> !isTabOpened(), 1200, 1800);
+            return button != null && button.interact("Close") && Execution.delayUntil(() -> !isTabOpened(), 1200, 1800);
         }
 
         /**
@@ -317,9 +308,7 @@ public final class House {
                     button = results.get(5);
                 }
             }
-            return button != null &&
-                button.interact("Select") &&
-                Execution.delayUntil(() -> getRenderDoorsState() == state, 1200, 1800);
+            return button != null && button.interact("Select") && Execution.delayUntil(() -> getRenderDoorsState() == state, 1200, 1800);
         }
 
         /**
@@ -343,9 +332,7 @@ public final class House {
                 .actions(on ? "On" : "Off")
                 .results()
                 .first();
-            return button != null &&
-                button.interact(on ? "On" : "Off") &&
-                Execution.delayUntil(() -> isBuildingModeOn() == on, 1200, 1800);
+            return button != null && button.interact(on ? "On" : "Off") && Execution.delayUntil(() -> isBuildingModeOn() == on, 1200, 1800);
         }
 
         /**
@@ -372,9 +359,9 @@ public final class House {
             if (results.size() >= 2) {
                 button = results.get(1);
             }
-            return button != null &&
-                button.interact(on ? "On" : "Off") &&
-                Execution.delayUntil(() -> isTeleportInsideOn() == on, 1200, 1800);
+            return button != null
+                && button.interact(on ? "On" : "Off")
+                && Execution.delayUntil(() -> isTeleportInsideOn() == on, 1200, 1800);
         }
 
         /**
@@ -401,9 +388,9 @@ public final class House {
             if (results.size() >= 3) {
                 button = results.get(2);
             }
-            return button != null &&
-                button.interact(enabled ? "On" : "Off") &&
-                Execution.delayUntil(() -> isDefaultBuildingModeEnabled() == enabled, 1200, 1800);
+            return button != null
+                && button.interact(enabled ? "On" : "Off")
+                && Execution.delayUntil(() -> isDefaultBuildingModeEnabled() == enabled, 1200, 1800);
         }
 
         /**
