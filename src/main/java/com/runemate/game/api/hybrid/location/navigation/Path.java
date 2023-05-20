@@ -137,7 +137,15 @@ public abstract class Path implements Renderable {
         Locatable previous = null;
         for (Locatable vertex : getVertices()) {
             if (previous != null) {
-                length += Distance.between(previous, vertex);
+                var pp = previous.getPosition();
+                var cp = vertex.getPosition();
+
+                //If planes are not equal, distance will be Double.POSITIVE_INFINITY
+                if (pp != null && cp != null && pp.getPlane() == cp.getPlane()) {
+                    length += Distance.between(previous, vertex);
+                } else {
+                    length++;
+                }
             }
             previous = vertex;
         }

@@ -8,12 +8,14 @@ import com.runemate.game.api.hybrid.queries.results.*;
 import com.runemate.game.api.hybrid.region.*;
 import com.runemate.game.api.osrs.local.hud.interfaces.*;
 import com.runemate.game.api.script.*;
+import com.google.common.cache.*;
 import com.google.common.primitives.*;
 import com.google.gson.*;
 import java.io.*;
 import java.net.*;
 import java.net.http.*;
 import java.util.*;
+import java.util.concurrent.*;
 import java.util.function.*;
 import javax.annotation.*;
 import lombok.extern.log4j.*;
@@ -25,11 +27,14 @@ import org.apache.commons.lang3.builder.*;
 @Log4j2
 public final class GrandExchange {
 
+    private static final Cache<Integer, Item> CACHE = CacheBuilder.newBuilder().expireAfterAccess(15, TimeUnit.MINUTES).build();
+
     private static final HttpClient httpClient = HttpClient.newBuilder()
         .followRedirects(HttpClient.Redirect.NORMAL)
         .version(HttpClient.Version.HTTP_2)
         .build();
 
+    private static final Item NOT_FOUND = new Item(-1, -1, false, null, null, null);
     private static final String OFFICIAL_LOOKUP = "https://secure.runescape.com/m=itemdb_oldschool/api/catalogue/detail.json?item=";
     private static final String WIKI_LOOKUP = "https://prices.runescape.wiki/api/v1/osrs/latest?id=";
 
@@ -137,98 +142,28 @@ public final class GrandExchange {
      * This can take a few seconds so please use a separate thread
      */
     public static List<Item> lookup(final int... ids) {
-        List<Integer> missingItems = Ints.asList(ids);
-        List<Item> found = new ArrayList<>(ids.length);
-        found.addAll(lookupOnOfficial(ids));
-        if (found.size() != ids.length) {
-            //Remove all found items from the missingItems list
-            missingItems.removeIf(id -> found.stream().anyMatch(item -> item.getId() == id));
-            //Attempt to get the price from the wiki instead for any items that we weren't able to find.
-            found.addAll(lookupOnWiki(Ints.toArray(missingItems)));
-            if (found.size() != ids.length) {
-                missingItems.removeIf(id -> found.stream().anyMatch(item -> item.getId() == id));
-                //TODO Consider resolving with additional services
-            }
-        }
-        return found;
-    }
+        var missing = new ArrayList<>(Ints.asList(ids));
+        var found = new HashSet<Item>(ids.length);
 
-    /**
-     * Looks up the the price information from the official grand exchange api.
-     */
-    private static List<Item> lookupOnOfficial(final int... ids) {
-        final List<Item> items = new ArrayList<>(ids.length);
-        for (int itemId : ids) {
-            try {
-                final HttpRequest request = HttpRequest.newBuilder().GET().uri(URI.create(OFFICIAL_LOOKUP + itemId)).build();
-                HttpResponse<String> response = httpClient.send(request, HttpResponse.BodyHandlers.ofString());
-                JsonElement jsonElement;
-                JsonObject jsonObject;
-                boolean unexpectedFormat = false;
-                jsonElement = JsonParser.parseString(response.body());
-                if (!jsonElement.isJsonObject()) {
-                    unexpectedFormat = true;
-                } else {
-                    jsonObject = jsonElement.getAsJsonObject();
-                    if (!jsonObject.has("item")) {
-                        unexpectedFormat = true;
-                    } else {
-                        jsonElement = jsonObject.get("item");
-                        if (!jsonElement.isJsonObject()) {
-                            unexpectedFormat = true;
-                        } else {
-                            items.add(new Item(Item.Source.OFFICIAL, jsonElement.getAsJsonObject()));
-                        }
-                    }
+        for (var lookup : Lookup.values()) {
+            for (int id : missing) {
+                log.trace("Looking up item {} using {}", id, lookup.name());
+                var item = lookup.lookup(id);
+                if (item != null && item != NOT_FOUND) {
+                    log.trace("Found item {}", id);
+                    found.add(item);
+                    CACHE.put(id, item);
                 }
-                if (unexpectedFormat) {
-                    log.warn("Failed to get the price of {} in the official item database - unexpected result.", itemId);
-                }
-            } catch (final IOException | JsonSyntaxException | InterruptedException e) {
-                log.warn("Failed to lookup the price of {} in the official item database.", itemId, e);
             }
-        }
-        return items;
-    }
 
-    /**
-     * Looks up item prices on the grand exchange wiki which as of 7/6/21 relies on data
-     * supplied by RuneLite.
-     */
-    private static List<Item> lookupOnWiki(final int... ids) {
-        final List<Item> items = new ArrayList<>(ids.length);
-        for (int itemId : ids) {
-            try {
-                final HttpRequest request = HttpRequest.newBuilder().GET().uri(URI.create(WIKI_LOOKUP + itemId)).build();
-
-                HttpResponse<String> response = httpClient.send(request, HttpResponse.BodyHandlers.ofString());
-                JsonElement jsonElement;
-                JsonObject jsonObject;
-                boolean unexpectedFormat = false;
-                jsonElement = JsonParser.parseString(response.body());
-                if (!jsonElement.isJsonObject()) {
-                    unexpectedFormat = true;
-                } else {
-                    jsonObject = jsonElement.getAsJsonObject();
-                    if (jsonObject.keySet().size() != 1 || !jsonObject.has("data")) {
-                        unexpectedFormat = true;
-                    } else {
-                        jsonElement = jsonObject.get("data");
-                        if (jsonElement == null || !jsonElement.isJsonObject()) {
-                            unexpectedFormat = true;
-                        } else {
-                            items.add(new Item(Item.Source.WIKI, jsonElement.getAsJsonObject()));
-                        }
-                    }
-                }
-                if (unexpectedFormat) {
-                    log.warn("Failed to lookup the price of {} in the wiki item database - unexpected result.", itemId);
-                }
-            } catch (final IOException | JsonSyntaxException | InterruptedException e) {
-                log.warn("Failed to lookup the price of {} in the wiki item database.", itemId, e);
-            }
+            missing.removeIf(id -> found.stream().anyMatch(item -> item.getId() == id));
         }
-        return items;
+
+        for (int id : missing) {
+            CACHE.put(id, NOT_FOUND);
+        }
+
+        return new ArrayList<>(found);
     }
 
     public static boolean open() {
@@ -582,8 +517,74 @@ public final class GrandExchange {
         }
 
         public enum Source {
-            OFFICIAL, WIKI
+            OFFICIAL,
+            WIKI
         }
+    }
+
+    private enum Lookup {
+        CACHE {
+            @Nullable
+            @Override
+            public Item lookup(final int id) {
+                return GrandExchange.CACHE.getIfPresent(id);
+            }
+        },
+        OFFICIAL {
+            @Override
+            public Item lookup(final int id) {
+                try {
+                    final var request = HttpRequest.newBuilder().GET().uri(URI.create(OFFICIAL_LOOKUP + id)).build();
+                    final var response = httpClient.send(request, HttpResponse.BodyHandlers.ofString());
+                    if (response.statusCode() != 200) {
+                        return null;
+                    }
+                    log.trace(response);
+                    var jsonElement = JsonParser.parseString(response.body());
+                    if (jsonElement.isJsonObject()) {
+                        final var jsonObject = jsonElement.getAsJsonObject();
+                        if (jsonObject.has("item") && (jsonElement = jsonObject.get("item")).isJsonObject()) {
+                            return new Item(Item.Source.OFFICIAL, jsonElement.getAsJsonObject());
+                        }
+                    }
+                    log.warn("Failed to get the price of {} in the official item database - unexpected result.", id);
+                } catch (final IOException | JsonSyntaxException | InterruptedException e) {
+                    log.warn("Failed to lookup the price of {} in the official item database.", id, e);
+                }
+                return null;
+            }
+        },
+        WIKI {
+            @Override
+            public Item lookup(final int id) {
+                try {
+                    final var request = HttpRequest.newBuilder().GET().uri(URI.create(WIKI_LOOKUP + id)).build();
+                    final var response = httpClient.send(request, HttpResponse.BodyHandlers.ofString());
+                    log.trace(response);
+                    if (response.statusCode() != 200) {
+                        return null;
+                    }
+                    var jsonElement = JsonParser.parseString(response.body());
+                    if (jsonElement.isJsonObject()) {
+                        final var jsonObject = jsonElement.getAsJsonObject();
+                        if (jsonObject.keySet().size() == 1 && jsonObject.has("data")) {
+                            jsonElement = jsonObject.get("data");
+                            if (jsonElement != null
+                                && jsonElement.isJsonObject()
+                                && jsonElement.getAsJsonObject().has(String.valueOf(id))) {
+                                return new Item(Item.Source.WIKI, jsonElement.getAsJsonObject());
+                            }
+                        }
+                    }
+                    log.warn("Failed to lookup the price of {} in the wiki item database - unexpected result.", id);
+                } catch (final IOException | JsonSyntaxException | InterruptedException e) {
+                    log.warn("Failed to lookup the price of {} in the wiki item database.", id, e);
+                }
+                return null;
+            }
+        };
+
+        public abstract @Nullable Item lookup(int id);
     }
 
     public static class Slot {

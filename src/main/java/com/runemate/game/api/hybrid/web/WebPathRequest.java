@@ -18,6 +18,11 @@ import org.jetbrains.annotations.*;
 public class WebPathRequest {
 
     private static boolean SHOWN_ALERT = false;
+    private static EnumSet<Landmark> SUPPORTED_LANDMARKS = EnumSet.of(
+        Landmark.BANK,
+        Landmark.PRAYER_ALTAR,
+        Landmark.GRAND_EXCHANGE_CLERK
+    );
 
     private static WebPathBuilder builder;
 
@@ -41,7 +46,7 @@ public class WebPathRequest {
         }
 
         if (landmark != null) {
-            if (landmark != Landmark.BANK && landmark != Landmark.PRAYER_ALTAR) {
+            if (!SUPPORTED_LANDMARKS.contains(landmark)) {
                 log.warn("Default web currently only supports Landmark.BANK and Landmark.PRAYER_ALTAR");
                 return false;
             }
