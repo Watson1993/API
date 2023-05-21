@@ -493,7 +493,7 @@ public abstract class Area implements Locatable, Interactable, Renderable, Seria
                     for (double y = center.getY() - radius; y <= center.getY() + radius; ++y) {
                         final Coordinate coordinate =
                             new Coordinate((int) x, (int) y, center.getPlane());
-                        if (contains(coordinate, true)) {
+                        if (contains(coordinate, false)) {
                             coordinates.add(coordinate);
                         }
                     }
