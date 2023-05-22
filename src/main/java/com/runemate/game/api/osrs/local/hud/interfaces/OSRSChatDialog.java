@@ -1,5 +1,6 @@
 package com.runemate.game.api.osrs.local.hud.interfaces;
 
+import com.runemate.game.api.hybrid.entities.definitions.*;
 import com.runemate.game.api.hybrid.local.hud.interfaces.*;
 import com.runemate.game.api.hybrid.queries.results.*;
 import java.awt.*;
@@ -41,6 +42,47 @@ public final class OSRSChatDialog {
             }
         }
         return options;
+    }
+
+    private static InterfaceComponent getContainedItemComponent() {
+        return Interfaces.newQuery().containers(193)
+            .types(InterfaceComponent.Type.MODEL)
+            .grandchildren(false)
+            .visible()
+            .results().first();
+    }
+
+    public static ItemDefinition getContainedItem() {
+        InterfaceComponent component = getContainedItemComponent();
+        return component != null ? component.getContainedItem() : null;
+    }
+
+    public static int getContainedItemId() {
+        InterfaceComponent component = getContainedItemComponent();
+        return component != null ? component.getContainedItemId() : -1;
+    }
+
+    public static int getContainedItemQuantity() {
+        InterfaceComponent component = getContainedItemComponent();
+        return component != null ? component.getContainedItemQuantity() : -1;
+    }
+
+    private static InterfaceComponent getProjectedNpcComponent() {
+        return Interfaces.newQuery().containers(231)
+            .types(InterfaceComponent.Type.MODEL)
+            .grandchildren(false)
+            .visible()
+            .results().first();
+    }
+
+    public static NpcDefinition getProjectedNpc() {
+        InterfaceComponent component = getProjectedNpcComponent();
+        return component != null ? component.getProjectedNpc() : null;
+    }
+
+    public static int getProjectedNpcAnimationId() {
+        InterfaceComponent component = getProjectedNpcComponent();
+        return component != null ? component.getProjectedEntityAnimationId() : -1;
     }
 
     public static String getText() {

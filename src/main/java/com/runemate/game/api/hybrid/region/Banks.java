@@ -13,20 +13,21 @@ public final class Banks {
     private static final Predicate<GameObject> BANK_BOOTH_FILTER = GameObjects.getActionPredicate("Bank");
 
     private static final Coordinate[] OSRS_BANK_BLACKLIST = {
+        new Coordinate(2097, 3920, 0),
+        new Coordinate(2097, 3921, 0),
+        new Coordinate(2098, 3920, 0),
+        new Coordinate(2098, 3921, 0),
         new Coordinate(2726, 3496, 0),
         new Coordinate(2729, 3496, 0),
         new Coordinate(3088, 3242, 0),
+        new Coordinate(3090, 3245, 0), // Draynor banker
+        new Coordinate(3096, 3492, 0),
         new Coordinate(3147, 3448, 0),
         new Coordinate(3148, 3448, 0),
         new Coordinate(3148, 3449, 0),
         new Coordinate(3180, 3433, 0),
         new Coordinate(3187, 3446, 0),
         new Coordinate(3191, 3445, 0),
-        new Coordinate(3096, 3492, 0),
-        new Coordinate(2097, 3920, 0),
-        new Coordinate(2098, 3920, 0),
-        new Coordinate(2097, 3921, 0),
-        new Coordinate(2098, 3921, 0),
     };
 
     private Banks() {
@@ -60,7 +61,7 @@ public final class Banks {
     }
 
     public static LocatableEntityQueryResults<GameObject> getLoadedBankBooths() {
-        return GameObjects.newQuery().types(GameObject.Type.PRIMARY).actions("Bank")
+        return GameObjects.newQuery().types(GameObject.Type.PRIMARY, GameObject.Type.BOUNDARY).actions("Bank")
             .off(OSRS_BANK_BLACKLIST)
             .results();
     }

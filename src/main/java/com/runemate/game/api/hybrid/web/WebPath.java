@@ -1,5 +1,6 @@
 package com.runemate.game.api.hybrid.web;
 
+import com.runemate.game.api.hybrid.entities.*;
 import com.runemate.game.api.hybrid.entities.details.*;
 import com.runemate.game.api.hybrid.local.hud.interfaces.*;
 import com.runemate.game.api.hybrid.location.*;
@@ -59,7 +60,7 @@ public class WebPath extends Path {
         final var region = Region.getArea();
         final var player = Players.getLocal();
         final Coordinate playerPos;
-        if (player == null || (playerPos = player.getPosition()) == null) {
+        if (player == null || (playerPos = player.getServerPosition()) == null) {
             return null;
         }
 
@@ -114,7 +115,7 @@ public class WebPath extends Path {
         }
 
         current = suggested;
-        log.debug("Next step is {}, #{} in the path at distance {}", suggested, index, Distance.between(player, current));
+        log.debug("Next step is {}, #{} in the path at distance {}", suggested, index, Distance.between(playerPos, current));
         return suggested;
     }
 
@@ -173,15 +174,14 @@ public class WebPath extends Path {
     }
 
     public static WebPath buildTo(Landmark destination) {
-        final var start = Players.getLocal();
         return WebPathRequest.builder()
-            .setStart(start)
+            .setStart(Optional.ofNullable(Players.getLocal()).map(Actor::getServerPosition).orElse(null))
             .setLandmark(destination)
             .build();
     }
 
     public static WebPath buildTo(Locatable destination) {
-        return buildBetween(Players.getLocal(), destination);
+        return buildBetween(Optional.ofNullable(Players.getLocal()).map(Actor::getServerPosition).orElse(null), destination);
     }
 
     public static WebPath buildBetween(Locatable start, Locatable destination) {

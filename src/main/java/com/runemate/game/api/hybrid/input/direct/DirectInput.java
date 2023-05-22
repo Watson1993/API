@@ -12,6 +12,8 @@ import lombok.experimental.*;
 public class DirectInput {
 
     public void send(MenuAction action) {
+        if (action == null) return;
+        
         var clickX = -1;
         var clickY = -1;
         if (action.getEntity() != null) {
@@ -166,6 +168,8 @@ public class DirectInput {
             action = MenuAction.forPlayer((Player) target, MenuOpcode.COMPONENT_TARGET_ON_PLAYER);
         } else if (target instanceof Npc) {
             action = MenuAction.forNpc((Npc) target, MenuOpcode.COMPONENT_TARGET_ON_NPC);
+        } else if (target instanceof SpriteItem) {
+            action = MenuAction.forSpriteItem((SpriteItem) target, 0, MenuOpcode.COMPONENT_TARGET_ON_COMPONENT);
         } else {
             throw new IllegalArgumentException("Invalid target type " + target.getClass().getSimpleName());
         }

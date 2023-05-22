@@ -51,6 +51,9 @@ public class EventDispatcherImpl extends EventDispatcher {
                 }
             }
 
+        } catch (RejectedExecutionException e) {
+            //Happens occasionally if an event is dispatched when bot is shutting down
+            log.warn("Failed to dispatch event as executor is shutting down");
         } catch (final Throwable t) {
             ClientAlarms.handle(bot, t);
             log.warn("Failed to dispatch event", t);

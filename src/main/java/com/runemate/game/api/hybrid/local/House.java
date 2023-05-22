@@ -43,11 +43,11 @@ public final class House {
      * @return an Npc or null if not available
      */
     public static Npc getServant() {
-        return Npcs.newQuery().actions("Talk-to")
-            .names("Royal Guard", "Rick", "Maid", "Cook", "Butler", "Demon butler",
-                "Mind-controlled monkey butler"
-            )
-            .results().nearest();
+        return Npcs.newQuery()
+            .actions("Talk-to")
+            .names("Royal Guard", "Rick", "Maid", "Cook", "Butler", "Demon butler", "Mind-controlled monkey butler")
+            .results()
+            .nearest();
     }
 
     /**
@@ -56,8 +56,7 @@ public final class House {
      * @return a portal object
      */
     public static LocatableEntityQueryResults<GameObject> getPortals() {
-        return GameObjects.newQuery().types(GameObject.Type.PRIMARY).names("Portal").actions("Lock")
-            .results();
+        return GameObjects.newQuery().types(GameObject.Type.PRIMARY).names("Portal").actions("Lock").results();
     }
 
     /**
@@ -77,9 +76,7 @@ public final class House {
      */
     public static LocatableEntityQueryResults<GameObject> getMountedGlories() {
         //TODO Specify type to vastly improve the speed of this query.
-        return GameObjects.newQuery()
-            .actions("Remove", "Edgeville", "Karamja", "Draynor", "Al Kharid")
-            .names("Amulet of Glory").results();
+        return GameObjects.newQuery().actions("Remove", "Edgeville", "Karamja", "Draynor", "Al Kharid").names("Amulet of Glory").results();
     }
 
     /**
@@ -140,8 +137,13 @@ public final class House {
          */
         @OSRSOnly
         public static boolean isTabOpened() {
-            return !Interfaces.newQuery().containers(CONTAINER).grandchildren(false)
-                .types(InterfaceComponent.Type.LABEL).texts("House Options").visible().results()
+            return !Interfaces.newQuery()
+                .containers(CONTAINER)
+                .grandchildren(false)
+                .types(InterfaceComponent.Type.LABEL)
+                .texts("House Options")
+                .visible()
+                .results()
                 .isEmpty();
         }
 
@@ -158,11 +160,14 @@ public final class House {
             if (!OptionsTab.Menu.CONTROLS.isOpen()) {
                 OptionsTab.Menu.CONTROLS.open();
             }
-            InterfaceComponent button = Interfaces.newQuery().containers(116).grandchildren(false)
-                .types(InterfaceComponent.Type.CONTAINER).actions("View House Options").results()
+            InterfaceComponent button = Interfaces.newQuery()
+                .containers(116)
+                .grandchildren(false)
+                .types(InterfaceComponent.Type.CONTAINER)
+                .actions("View House Options")
+                .results()
                 .first();
-            return button != null && button.interact("View House Options") &&
-                Execution.delayUntil(Options::isTabOpened, 1200, 1800);
+            return button != null && button.interact("View House Options") && Execution.delayUntil(Options::isTabOpened, 1200, 1800);
         }
 
         @OSRSOnly
@@ -170,17 +175,19 @@ public final class House {
             if (!isTabOpened()) {
                 return true;
             }
-            InterfaceComponentQueryResults results =
-                Interfaces.newQuery().containers(CONTAINER).grandchildren(false)
-                    .types(InterfaceComponent.Type.SPRITE).actions("Close").results();
+            final var results = Interfaces.newQuery()
+                .containers(CONTAINER)
+                .grandchildren(false)
+                .types(InterfaceComponent.Type.SPRITE)
+                .actions("Close")
+                .results();
             InterfaceComponent button = null;
             for (final InterfaceComponent result : results) {
                 if (button == null || button.getIndex() < result.getIndex()) {
                     button = result;
                 }
             }
-            return button != null && button.interact("Close") &&
-                Execution.delayUntil(() -> !isTabOpened(), 1200, 1800);
+            return button != null && button.interact("Close") && Execution.delayUntil(() -> !isTabOpened(), 1200, 1800);
         }
 
         /**
@@ -191,6 +198,16 @@ public final class House {
         public static boolean isTeleportInsideOn() {
             final Varbit varbit = Varbits.load(4744);
             return varbit != null && varbit.getValue() == 0;
+        }
+
+        /**
+         * Gets whether or not the default building mode option is enabled.
+         *
+         * @return true if default building mode is enabled, otherwise false.
+         */
+        public static boolean isDefaultBuildingModeEnabled() {
+            final Varbit varbit = Varbits.load(14670);
+            return varbit != null && varbit.getValue() == 1;
         }
 
         /**
@@ -270,12 +287,14 @@ public final class House {
             if (getRenderDoorsState() == state) {
                 return true;
             }
-            if (!isTabOpened()) {
-                openTab();
+            if (!isTabOpened() && !openTab()) {
+                return false;
             }
-            final InterfaceComponentQueryResults results =
-                Interfaces.newQuery().containers(CONTAINER).types(InterfaceComponent.Type.SPRITE)
-                    .actions("Select").results();
+            final var results = Interfaces.newQuery()
+                .containers(CONTAINER)
+                .types(InterfaceComponent.Type.SPRITE)
+                .actions("Select")
+                .results();
             InterfaceComponent button = null;
             if (results.size() == 6) {
                 //there should be 6 results - three are the doors, three are the buttons.  you can interact with either, but the buttons are at 1, 3, and 5
@@ -289,8 +308,7 @@ public final class House {
                     button = results.get(5);
                 }
             }
-            return button != null && button.interact("Select") &&
-                Execution.delayUntil(() -> getRenderDoorsState() == state, 1200, 1800);
+            return button != null && button.interact("Select") && Execution.delayUntil(() -> getRenderDoorsState() == state, 1200, 1800);
         }
 
         /**
@@ -304,22 +322,17 @@ public final class House {
             if (isBuildingModeOn() == on) {
                 return true;
             }
-            if (!isTabOpened()) {
-                openTab();
+            if (!isTabOpened() && !openTab()) {
+                return false;
             }
-            final InterfaceComponentQueryResults results =
-                Interfaces.newQuery().containers(CONTAINER).grandchildren(false)
-                    .types(InterfaceComponent.Type.SPRITE).actions("On", "Off").results();
-            InterfaceComponent button = null;
-            if (results.size() == 4) {
-                if (on) {
-                    button = results.get(0);
-                } else {
-                    button = results.get(1);
-                }
-            }
-            return button != null && button.interact(on ? "On" : "Off") &&
-                Execution.delayUntil(() -> isBuildingModeOn() == on, 1200, 1800);
+            final var button = Interfaces.newQuery()
+                .containers(CONTAINER)
+                .grandchildren(false)
+                .types(InterfaceComponent.Type.SPRITE)
+                .actions(on ? "On" : "Off")
+                .results()
+                .first();
+            return button != null && button.interact(on ? "On" : "Off") && Execution.delayUntil(() -> isBuildingModeOn() == on, 1200, 1800);
         }
 
         /**
@@ -333,22 +346,51 @@ public final class House {
             if (isTeleportInsideOn() == on) {
                 return true;
             }
-            if (!isTabOpened()) {
-                openTab();
+            if (!isTabOpened() && !openTab()) {
+                return false;
             }
-            final InterfaceComponentQueryResults results =
-                Interfaces.newQuery().containers(CONTAINER).grandchildren(false)
-                    .types(InterfaceComponent.Type.SPRITE).actions("On", "Off").results();
+            final var results = Interfaces.newQuery()
+                .containers(CONTAINER)
+                .grandchildren(false)
+                .types(InterfaceComponent.Type.SPRITE)
+                .actions(on ? "On" : "Off")
+                .results();
             InterfaceComponent button = null;
-            if (results.size() == 4) {
-                if (on) {
-                    button = results.get(2);
-                } else {
-                    button = results.get(3);
-                }
+            if (results.size() >= 2) {
+                button = results.get(1);
             }
-            return button != null && button.interact(on ? "On" : "Off") &&
-                Execution.delayUntil(() -> isTeleportInsideOn() == on, 1200, 1800);
+            return button != null
+                && button.interact(on ? "On" : "Off")
+                && Execution.delayUntil(() -> isTeleportInsideOn() == on, 1200, 1800);
+        }
+
+        /**
+         * Sets the default building mode option to the value of enabled
+         *
+         * @param enabled whether to turn the option on or off
+         * @return true if the default building mode is turned to the value of on or if it was already at the value of on.
+         */
+        @OSRSOnly
+        public static boolean setDefaultBuildingMode(boolean enabled) {
+            if (isDefaultBuildingModeEnabled() == enabled) {
+                return true;
+            }
+            if (!isTabOpened() && !openTab()) {
+                return false;
+            }
+            final var results = Interfaces.newQuery()
+                .containers(CONTAINER)
+                .grandchildren(false)
+                .types(InterfaceComponent.Type.SPRITE)
+                .actions(enabled ? "On" : "Off")
+                .results();
+            InterfaceComponent button = null;
+            if (results.size() >= 3) {
+                button = results.get(2);
+            }
+            return button != null
+                && button.interact(enabled ? "On" : "Off")
+                && Execution.delayUntil(() -> isDefaultBuildingModeEnabled() == enabled, 1200, 1800);
         }
 
         /**
@@ -357,12 +399,14 @@ public final class House {
          * @return true if the button to expel guests was successfully clicked, otherwise false.
          */
         public static boolean expelGuests() {
-            if (!isTabOpened()) {
-                openTab();
+            if (!isTabOpened() && !openTab()) {
+                return false;
             }
-            InterfaceComponentQueryResults results =
-                Interfaces.newQuery().containers(CONTAINER).types(InterfaceComponent.Type.CONTAINER)
-                    .actions("Expel Guests").results();
+            final var results = Interfaces.newQuery()
+                .containers(CONTAINER)
+                .types(InterfaceComponent.Type.CONTAINER)
+                .actions("Expel Guests")
+                .results();
             InterfaceComponent button = null;
             for (final InterfaceComponent result : results) {
                 if (button == null || button.getIndex() < result.getIndex()) {
@@ -378,12 +422,14 @@ public final class House {
          * @return true if the button to leave the house was successfully clicked, otherwise false.
          */
         public static boolean leaveHouse() {
-            if (!isTabOpened()) {
-                openTab();
+            if (!isTabOpened() && !openTab()) {
+                return false;
             }
-            InterfaceComponentQueryResults results =
-                Interfaces.newQuery().containers(CONTAINER).types(InterfaceComponent.Type.CONTAINER)
-                    .actions("Leave House").results();
+            final var results = Interfaces.newQuery()
+                .containers(CONTAINER)
+                .types(InterfaceComponent.Type.CONTAINER)
+                .actions("Leave House")
+                .results();
             InterfaceComponent button = null;
             for (final InterfaceComponent result : results) {
                 if (button == null || button.getIndex() < result.getIndex()) {
@@ -399,12 +445,14 @@ public final class House {
          * @return true if the button to call your servant was successfully clicked, otherwise false.
          */
         public static boolean callServant() {
-            if (!isTabOpened()) {
-                openTab();
+            if (!isTabOpened() && !openTab()) {
+                return false;
             }
-            InterfaceComponentQueryResults results =
-                Interfaces.newQuery().containers(CONTAINER).types(InterfaceComponent.Type.CONTAINER)
-                    .actions("Call Servant").results();
+            final var results = Interfaces.newQuery()
+                .containers(CONTAINER)
+                .types(InterfaceComponent.Type.CONTAINER)
+                .actions("Call Servant")
+                .results();
             InterfaceComponent button = null;
             for (final InterfaceComponent result : results) {
                 if (button == null || button.getIndex() < result.getIndex()) {
