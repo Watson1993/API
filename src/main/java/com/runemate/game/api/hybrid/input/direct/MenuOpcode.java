@@ -312,14 +312,14 @@ public enum MenuOpcode {
         return -1;
     }
 
-    public static int getItemOpcode(InterfaceComponent component, int action) {
+    public static MenuOpcode getItemOpcode(InterfaceComponent component, int action) {
         if (action == 0) {
             final var actions = component.getRawActions();
             if (actions == null || actions[0] == null) {
-                return MenuOpcode.COMPONENT_TARGET.getId();
+                return MenuOpcode.COMPONENT_TARGET;
             }
         }
-        return action >= 4 ? MenuOpcode.CC_OP_LOW_PRIORITY.getId() : MenuOpcode.CC_OP.getId();
+        return action >= 4 ? MenuOpcode.CC_OP_LOW_PRIORITY : MenuOpcode.CC_OP;
     }
 
     private static MenuOpcode lookup(Supplier<String[]> supplier, Predicate<String> filter, Function<Integer, MenuOpcode> func) {

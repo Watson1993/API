@@ -193,51 +193,40 @@ public class MenuAction {
         return forGroundItem(component, MenuOpcode.getGroundItemOpcode(component, action));
     }
 
-    public static MenuAction forSpriteItem(SpriteItem item, int action) {
-        final InterfaceComponent component = getSpriteItemComponent(item);
-        if (component == null) {
+    public static MenuAction forSpriteItem(InterfaceComponent component, SpriteItem item, int action, MenuOpcode opcode) {
+        if (opcode == null || component == null) {
             return null;
         }
         return MenuAction.builder()
             .identifier(action == 0 ? 0 : action + 1)
-            .opcode(MenuOpcode.getItemOpcode(component, action))
+            .opcode(opcode.getId())
             .param0(item.getIndex())
             .param1(component.getId())
             .itemId(item.getId())
             .entity(item)
             .build();
+    }
+
+    public static MenuAction forSpriteItem(SpriteItem item, int action, MenuOpcode opcode) {
+        final var component = getSpriteItemComponent(item);
+        return forSpriteItem(component, item, action, opcode);
+    }
+
+    public static MenuAction forSpriteItem(SpriteItem item, int action) {
+        final var component = getSpriteItemComponent(item);
+        return forSpriteItem(component, item, action, MenuOpcode.getItemOpcode(component, action));
     }
 
     public static MenuAction forSpriteItem(SpriteItem item, String action) {
-        final InterfaceComponent component = getSpriteItemComponent(item);
-        if (component == null) {
-            return null;
-        }
+        final var component = getSpriteItemComponent(item);
         final var index = MenuOpcode.getItemActionIndex(component, action);
-        return MenuAction.builder()
-            .identifier(index == 0 ? 0 : index + 1)
-            .opcode(MenuOpcode.getItemOpcode(component, index))
-            .param0(item.getIndex())
-            .param1(component.getId())
-            .itemId(item.getId())
-            .entity(item)
-            .build();
+        return forSpriteItem(component, item, index, MenuOpcode.getItemOpcode(component, index));
     }
 
     public static MenuAction forSpriteItem(SpriteItem item, Pattern action) {
-        final InterfaceComponent component = getSpriteItemComponent(item);
-        if (component == null) {
-            return null;
-        }
+        final var component = getSpriteItemComponent(item);
         final var index = MenuOpcode.getItemActionIndex(component, action);
-        return MenuAction.builder()
-            .identifier(index == 0 ? 0 : index + 1)
-            .opcode(MenuOpcode.getItemOpcode(component, index))
-            .param0(item.getIndex())
-            .param1(component.getId())
-            .itemId(item.getId())
-            .entity(item)
-            .build();
+        return forSpriteItem(component, item, index, MenuOpcode.getItemOpcode(component, index));
     }
 
     public static InterfaceComponent getSpriteItemComponent(SpriteItem item) {

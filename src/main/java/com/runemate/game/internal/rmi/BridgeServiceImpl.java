@@ -75,17 +75,13 @@ public class BridgeServiceImpl implements BridgeService {
     }
 
     @Override
-    public void processItemEventsFromChange(
-        long invId, int itemIndex, int itemid, int itemQuantity
-    ) {
+    public synchronized void processItemEventsFromChange(long invId, int itemIndex, int itemid, int itemQuantity) {
         for (ItemEvent event : getItemEventsFromChange((int) invId, itemIndex, itemid, itemQuantity)) {
             bot.getEventDispatcher().dispatchLater(event);
         }
     }
 
-    public List<ItemEvent> getItemEventsFromChange(
-        int inventoryId, int itemIndex, int itemId, int itemQuantity
-    ) {
+    public synchronized List<ItemEvent> getItemEventsFromChange(int inventoryId, int itemIndex, int itemId, int itemQuantity) {
         List<ItemEvent> events = new ArrayList<>(2);
         List<SpriteItem> inventory = itemState.get(inventoryId);
         if (inventory == null) {
@@ -94,7 +90,7 @@ public class BridgeServiceImpl implements BridgeService {
         }
         List<SpriteItem> itemsInSlot = inventory.stream().filter(item -> item.getIndex() == itemIndex).collect(Collectors.toList());
         if (itemsInSlot.size() > 1) {
-            log.warn("The inventory with id {} cannot have more than one item in index {}", inventory, itemIndex);
+            log.warn("The inventory with id {} cannot have more than one item in index {}", inventoryId, itemIndex);
         }
         SpriteItem itemInSlot = !itemsInSlot.isEmpty() ? itemsInSlot.get(0) : null;
         if (itemInSlot == null && itemId >= 0 && itemQuantity > 0) {
