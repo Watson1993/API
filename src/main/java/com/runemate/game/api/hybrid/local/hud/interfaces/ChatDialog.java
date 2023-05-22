@@ -1,5 +1,6 @@
 package com.runemate.game.api.hybrid.local.hud.interfaces;
 
+import com.runemate.game.api.hybrid.entities.definitions.*;
 import com.runemate.game.api.hybrid.input.*;
 import com.runemate.game.api.hybrid.player_sense.*;
 import com.runemate.game.api.hybrid.util.*;
@@ -7,6 +8,7 @@ import com.runemate.game.api.osrs.local.hud.interfaces.*;
 import com.runemate.game.api.script.*;
 import java.awt.event.*;
 import java.util.*;
+import java.util.function.*;
 import java.util.regex.*;
 import javax.annotation.*;
 import lombok.extern.log4j.*;
@@ -72,6 +74,46 @@ public final class ChatDialog {
     public static boolean hasText(Pattern regex) {
         String text = getText();
         return text != null && regex.matcher(text).matches();
+    }
+
+    public static NpcDefinition getProjectedNpc() {
+        return OSRSChatDialog.getProjectedNpc();
+    }
+
+    public static int getProjectedNpcAnimationId() {
+        return OSRSChatDialog.getProjectedNpcAnimationId();
+    }
+
+    public static boolean hasProjectedNpc(Predicate<NpcDefinition> predicate) {
+        return predicate.test(getProjectedNpc());
+    }
+
+    public static boolean hasProjectedNpcAnimationId(int id) {
+        return getProjectedNpcAnimationId() == id;
+    }
+
+    public static ItemDefinition getContainedItem() {
+        return OSRSChatDialog.getContainedItem();
+    }
+
+    public static int getContainedItemId() {
+        return OSRSChatDialog.getContainedItemId();
+    }
+
+    public static int getContainedItemQuantity() {
+        return OSRSChatDialog.getContainedItemQuantity();
+    }
+
+    public static boolean hasContainedItem(Predicate<ItemDefinition> predicate) {
+        return predicate.test(getContainedItem());
+    }
+
+    public static boolean hasContainedItemId(int id) {
+        return getContainedItemId() == id;
+    }
+
+    public static boolean hasContainedItemQuantity(int quantity) {
+        return getContainedItemQuantity() == quantity;
     }
 
     @Nullable
