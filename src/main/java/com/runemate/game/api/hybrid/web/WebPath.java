@@ -94,6 +94,10 @@ public class WebPath extends Path {
             final var current = vertices.get(index);
             final var previous = index > 0 ? vertices.get(index - 1) : null;
             cache.put(PREVIOUS, previous);
+            final var position = current.getPosition();
+            if (position == null || !(current instanceof TeleportVertex) && !position.isLoaded(region.getBottomLeft())) {
+                continue;
+            }
 
             final var result = current.scan(cache);
             var candidate = result.getVertex();
