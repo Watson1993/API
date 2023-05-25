@@ -6,7 +6,10 @@ import com.runemate.game.api.hybrid.local.hud.interfaces.*;
 import com.runemate.game.api.rs3.entities.*;
 import com.runemate.game.api.script.annotations.*;
 import java.util.*;
-import javax.annotation.*;
+import lombok.*;
+import org.jetbrains.annotations.*;
+import javax.annotation.Nullable;
+import org.jetbrains.annotations.*;
 
 /**
  * A real-player's avatar
@@ -95,10 +98,10 @@ public interface Player extends Actor {
     boolean isFemale();
 
     @Deprecated
-    @Nonnull
+    @NonNull
     List<ItemDefinition> getEquipment();
 
-    @Nonnull
+    @NonNull
     List<ItemDefinition> getWornItems();
 
     @Nullable

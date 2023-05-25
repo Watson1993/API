@@ -13,7 +13,9 @@ import java.awt.*;
 import java.io.*;
 import java.util.List;
 import java.util.*;
-import javax.annotation.*;
+import lombok.*;
+import org.jetbrains.annotations.*;
+import org.jetbrains.annotations.*;
 
 public class CacheObjectDefinition extends IncrementallyDecodedItem {
     private final int id;
@@ -430,7 +432,7 @@ public class CacheObjectDefinition extends IncrementallyDecodedItem {
             return null;
         }
 
-        @Nonnull
+        @NonNull
         @Override
         public Collection<GameObjectDefinition> getTransformations() {
             if (transformationIds != null) {
@@ -454,7 +456,7 @@ public class CacheObjectDefinition extends IncrementallyDecodedItem {
             return Collections.emptyList();
         }
 
-        @Nonnull
+        @NonNull
         @Override
         public List<String> getActions() {
             final List<String> actions = new ArrayList<>(5);
@@ -471,7 +473,7 @@ public class CacheObjectDefinition extends IncrementallyDecodedItem {
             return CacheObjectDefinition.this.actions;
         }
 
-        @Nonnull
+        @NonNull
         @Override
         public List<Integer> getAnimationIds() {
             if (animationIds == null) {
@@ -480,7 +482,7 @@ public class CacheObjectDefinition extends IncrementallyDecodedItem {
             return Arrays.asList(animationIds);
         }
 
-        @Nonnull
+        @NonNull
         @Override
         public List<Integer> getAppearance() {
             if (objectModelIds == null) {
@@ -578,7 +580,7 @@ public class CacheObjectDefinition extends IncrementallyDecodedItem {
             return mapSceneImageIndex;
         }
 
-        @Nonnull
+        @NonNull
         @Override
         public String getName() {
             return "null".equals(name) ? name : JagTags.remove(name);

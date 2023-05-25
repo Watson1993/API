@@ -10,7 +10,10 @@ import java.io.*;
 import java.util.*;
 import java.util.concurrent.*;
 import java.util.function.*;
-import javax.annotation.*;
+import lombok.*;
+import org.jetbrains.annotations.*;
+import javax.annotation.Nullable;
+import org.jetbrains.annotations.*;
 
 public class SpotAnimationDefinitions {
 
@@ -23,7 +26,7 @@ public class SpotAnimationDefinitions {
     /**
      * Gets a list of definitions within the range of [first, last].
      */
-    @Nonnull
+    @NonNull
     public static List<SpotAnimationDefinition> load(final int first, final int last) {
         return load(first, last, null);
     }
@@ -31,7 +34,7 @@ public class SpotAnimationDefinitions {
     /**
      * Gets a list of definitions within the range of [first, last] that are accepted by the filter.
      */
-    @Nonnull
+    @NonNull
     public static List<SpotAnimationDefinition> load(final int first, final int last, final Predicate<SpotAnimationDefinition> filter) {
         ArrayList<SpotAnimationDefinition> definitions = new ArrayList<>(last - first + 1);
         for (int id = first; id <= last; ++id) {

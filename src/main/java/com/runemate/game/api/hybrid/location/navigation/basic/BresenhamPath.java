@@ -5,7 +5,7 @@ import com.runemate.game.api.hybrid.entities.details.*;
 import com.runemate.game.api.hybrid.location.*;
 import com.runemate.game.api.hybrid.region.*;
 import java.util.*;
-import javax.annotation.*;
+import org.jetbrains.annotations.*;
 
 /**
  * A path generated based on Bresenham's line algorithm.

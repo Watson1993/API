@@ -1,6 +1,9 @@
 package com.runemate.game.api.hybrid.entities.attributes;
 
-import javax.annotation.*;
+import lombok.*;
+import org.jetbrains.annotations.*;
+import javax.annotation.Nullable;
+import org.jetbrains.annotations.*;
 
 /**
  * An attribute representing a characteristic.
@@ -24,7 +27,7 @@ public final class Attribute {
     /**
      * Gets the value of this characteristic
      */
-    @Nonnull
+    @NonNull
     public Object getAsObject() {
         return value;
     }

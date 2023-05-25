@@ -16,8 +16,10 @@ import java.awt.event.*;
 import java.util.*;
 import java.util.concurrent.*;
 import java.util.stream.*;
-import javax.annotation.*;
+import lombok.*;
+import org.jetbrains.annotations.*;
 import lombok.extern.log4j.*;
+import org.jetbrains.annotations.*;
 
 @Log4j2
 public abstract class InterfaceCloser extends GameEventHandler {
@@ -89,7 +91,7 @@ public abstract class InterfaceCloser extends GameEventHandler {
         return super.getActivationText() + " - " + unwanted.comment;
     }
 
-    @Nonnull
+    @NonNull
     @Override
     public List<GameEvents.GameEvent> getChildren(AbstractBot bot) {
         return Arrays.asList(getUnwantedInterfaces());
@@ -234,7 +236,7 @@ public abstract class InterfaceCloser extends GameEventHandler {
             return name;
         }
 
-        @Nonnull
+        @NonNull
         @Override
         public List<GameEvents.GameEvent> getChildren(AbstractBot bot) {
             return Collections.emptyList();

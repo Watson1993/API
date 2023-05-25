@@ -1,12 +1,8 @@
 package com.runemate.game.api.rs3.local.hud.interfaces;
 
 import com.runemate.game.api.hybrid.entities.details.*;
-import com.runemate.game.api.hybrid.local.*;
-import com.runemate.game.api.hybrid.local.hud.interfaces.*;
-import com.runemate.game.api.script.*;
 import java.util.*;
-import java.util.stream.*;
-import javax.annotation.*;
+import org.jetbrains.annotations.*;
 
 /**
  * @see BeastOfBurden

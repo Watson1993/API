@@ -1,9 +1,8 @@
 package com.runemate.game.api.rs3.net;
 
-import com.google.gson.*;
 import com.runemate.game.api.hybrid.util.collections.*;
 import java.util.*;
-import javax.annotation.*;
+import org.jetbrains.annotations.*;
 
 @Deprecated
 public final class Bestiary {

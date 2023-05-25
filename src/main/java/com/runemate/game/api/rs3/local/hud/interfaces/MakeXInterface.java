@@ -1,18 +1,11 @@
 package com.runemate.game.api.rs3.local.hud.interfaces;
 
 import com.runemate.game.api.hybrid.entities.definitions.*;
-import com.runemate.game.api.hybrid.input.*;
 import com.runemate.game.api.hybrid.local.hud.interfaces.*;
-import com.runemate.game.api.hybrid.player_sense.*;
-import com.runemate.game.api.script.*;
 import com.runemate.game.api.script.annotations.*;
-import java.awt.*;
-import java.awt.event.*;
-import java.util.List;
 import java.util.*;
 import java.util.function.*;
-import java.util.stream.*;
-import javax.annotation.*;
+import org.jetbrains.annotations.*;
 
 @RS3Only
 @Deprecated

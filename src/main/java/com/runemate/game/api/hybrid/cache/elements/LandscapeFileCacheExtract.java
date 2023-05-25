@@ -9,7 +9,9 @@ import java.io.*;
 import java.util.*;
 import java.util.concurrent.*;
 import java.util.stream.*;
-import javax.annotation.*;
+import lombok.*;
+import org.jetbrains.annotations.*;
+import org.jetbrains.annotations.*;
 
 
 public class LandscapeFileCacheExtract implements DecodedItem {
@@ -23,7 +25,7 @@ public class LandscapeFileCacheExtract implements DecodedItem {
     }
 
     @Override
-    public void decode(@Nonnull Js5InputStream stream) throws IOException {
+    public void decode(@NonNull Js5InputStream stream) throws IOException {
         if (stream.size() == 0) {
             return;
         }

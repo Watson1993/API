@@ -6,7 +6,7 @@ import com.runemate.game.internal.exception.*;
 import java.io.*;
 import java.util.*;
 import java.util.function.*;
-import javax.annotation.*;
+import org.jetbrains.annotations.*;
 
 public class EnumDefinitions {
     private static final EnumDefinitionLoader LOADER = new EnumDefinitionLoader(CacheIndex.CONFIGS.getId());

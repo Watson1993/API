@@ -7,7 +7,9 @@ import com.runemate.game.api.hybrid.util.calculations.*;
 import java.awt.*;
 import java.util.regex.*;
 import javafx.scene.canvas.*;
-import javax.annotation.*;
+import lombok.*;
+import org.jetbrains.annotations.*;
+import org.jetbrains.annotations.*;
 
 /**
  * A java.awt.Rectangle wrapped to provide Interactable functionality, use of this class is discouraged.
@@ -106,7 +108,7 @@ public final class InteractableRectangle extends Rectangle implements Interactab
         return interact(actionPattern, target);
     }
 
-    @Nonnull
+    @NonNull
     @Override
     public String toString() {
         return "InteractableRectangle(" + (int) getX() + ", " + (int) getY() + ", " +
@@ -114,12 +116,12 @@ public final class InteractableRectangle extends Rectangle implements Interactab
     }
 
     @Override
-    public void render(@Nonnull Graphics2D g2d) {
+    public void render(@NonNull Graphics2D g2d) {
         g2d.drawRect(x, y, width, height);
     }
 
     @Override
-    public void render(@Nonnull GraphicsContext gc) {
+    public void render(@NonNull GraphicsContext gc) {
         gc.strokeRect(x, y, width, height);
     }
 }

@@ -17,7 +17,7 @@ import java.awt.*;
 import java.awt.event.*;
 import java.util.List;
 import java.util.*;
-import javax.annotation.*;
+import org.jetbrains.annotations.*;
 import lombok.*;
 import lombok.extern.log4j.*;
 
@@ -275,7 +275,7 @@ public final class OSRSLoginHandler extends GameEventHandler {
         }
     }
 
-    @Nonnull
+    @NonNull
     @Override
     public List<GameEvents.GameEvent> getChildren(AbstractBot bot) {
         return Collections.emptyList();

@@ -10,7 +10,9 @@ import com.runemate.game.api.script.framework.*;
 import com.runemate.game.events.*;
 import java.util.*;
 import java.util.stream.*;
-import javax.annotation.*;
+import lombok.*;
+import org.jetbrains.annotations.*;
+import org.jetbrains.annotations.*;
 
 public class OSRSBankPin extends GameEventHandler {
     private static final int CONTAINER = 213;
@@ -75,7 +77,7 @@ public class OSRSBankPin extends GameEventHandler {
         }
     }
 
-    @Nonnull
+    @NonNull
     @Override
     public List<GameEvents.GameEvent> getChildren(AbstractBot bot) {
         return Collections.emptyList();

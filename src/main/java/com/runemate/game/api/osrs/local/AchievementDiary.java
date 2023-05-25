@@ -2,7 +2,8 @@ package com.runemate.game.api.osrs.local;
 
 import com.runemate.game.api.hybrid.local.*;
 import java.util.*;
-import javax.annotation.*;
+import lombok.*;
+import org.jetbrains.annotations.*;
 
 //TODO Can this be deprecated with the Quest API update?
 public enum AchievementDiary {
@@ -13,7 +14,7 @@ public enum AchievementDiary {
     KANDARIN(4475, 4476, 4477, 4478),
     KARAMJA(3578, 3599, 3611, 4566) {
         @Override
-        public boolean isComplete(@Nonnull Difficulty difficulty) {
+        public boolean isComplete(@NonNull Difficulty difficulty) {
             int varbit;
             switch (difficulty) {
                 case EASY:
@@ -91,7 +92,7 @@ public enum AchievementDiary {
      * @param difficulty difficulty of the achievement diary.
      * @return true if complete, false otherwise
      */
-    public boolean isComplete(@Nonnull Difficulty difficulty) {
+    public boolean isComplete(@NonNull Difficulty difficulty) {
         int varbit;
         switch (difficulty) {
             case EASY:

@@ -4,7 +4,10 @@ import com.runemate.game.api.hybrid.entities.details.*;
 import com.runemate.game.api.hybrid.entities.status.*;
 import com.runemate.game.api.hybrid.location.*;
 import java.util.*;
-import javax.annotation.*;
+import lombok.*;
+import org.jetbrains.annotations.*;
+import javax.annotation.Nullable;
+import org.jetbrains.annotations.*;
 
 /**
  * An in-game character (i.e. Npc, Player).
@@ -64,7 +67,7 @@ public interface Actor extends LocatableEntity, Rotatable, Modeled, Animable, On
     /**
      * Gets a list of the overhead icons currently above the npc.
      */
-    @Nonnull
+    @NonNull
     List<OverheadIcon> getOverheadIcons();
 
     /**
@@ -78,12 +81,12 @@ public interface Actor extends LocatableEntity, Rotatable, Modeled, Animable, On
      * Gets a list of the spot animation ids of the entity.
      * A spot animation is a model that is animated simultaneously with the actor's model.
      */
-    @Nonnull
+    @NonNull
     List<Integer> getSpotAnimationIds();
 
-    @Nonnull
+    @NonNull
     List<Hitsplat> getHitsplats();
 
-    @Nonnull
+    @NonNull
     List<Coordinate> getPath();
 }

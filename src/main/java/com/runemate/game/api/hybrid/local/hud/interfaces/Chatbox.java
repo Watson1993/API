@@ -16,9 +16,12 @@ import java.util.List;
 import java.util.*;
 import java.util.regex.*;
 import java.util.stream.*;
-import javax.annotation.*;
+import lombok.*;
+import org.jetbrains.annotations.*;
+import javax.annotation.Nullable;
 import lombok.extern.log4j.*;
 import org.apache.logging.log4j.*;
+import org.jetbrains.annotations.*;
 import org.json.*;
 
 @Log4j2
@@ -362,7 +365,7 @@ public final class Chatbox {
         }
 
         @Override
-        public int compareTo(@Nonnull Message m) {
+        public int compareTo(@NonNull Message m) {
             return Long.compare(cycle, m.cycle);
         }
 
@@ -619,7 +622,7 @@ public final class Chatbox {
                 this.opcodes = opcodes;
             }
 
-            public static Type resolve(@Nonnull final Message message) {
+            public static Type resolve(@NonNull final Message message) {
                 return resolve(message.opcode, message.message, message.sender);
             }
 
@@ -649,7 +652,7 @@ public final class Chatbox {
                 return UNKNOWN;
             }
 
-            @Nonnull
+            @NonNull
             @Override
             public String toString() {
                 String name = name();

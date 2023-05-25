@@ -4,7 +4,8 @@ import com.runemate.game.api.hybrid.*;
 import com.runemate.game.api.script.framework.*;
 import com.runemate.game.events.*;
 import java.util.*;
-import javax.annotation.*;
+import lombok.*;
+import org.jetbrains.annotations.*;
 
 public class OSRSUnexpectedItemHandler extends GameEventHandler {
 
@@ -23,7 +24,7 @@ public class OSRSUnexpectedItemHandler extends GameEventHandler {
         // no-op
     }
 
-    @Nonnull
+    @NonNull
     @Override
     public List<GameEvents.GameEvent> getChildren(AbstractBot bot) {
         return Collections.emptyList();

@@ -23,8 +23,11 @@ import java.util.Queue;
 import java.util.*;
 import java.util.regex.*;
 import javafx.scene.canvas.*;
-import javax.annotation.*;
+import lombok.*;
+import org.jetbrains.annotations.*;
+import javax.annotation.Nullable;
 import lombok.extern.log4j.*;
+import org.jetbrains.annotations.*;
 
 /**
  * A position on the world-graph, also known as a Tile
@@ -267,14 +270,14 @@ public class Coordinate implements Serializable, Locatable, Interactable, Render
         return this;
     }
 
-    @Nonnull
+    @NonNull
     @Override
     public HighPrecision getHighPrecisionPosition() {
         int plane = getPlane();
         return new HighPrecision(getX() << 7, getY() << 7, plane);
     }
 
-    @Nonnull
+    @NonNull
     @Override
     public Area.Rectangular getArea() {
         return new Area.Rectangular(this);
@@ -508,7 +511,7 @@ public class Coordinate implements Serializable, Locatable, Interactable, Render
     /**
      * Gets the minimap accessor for this Coordinate
      */
-    @Nonnull
+    @NonNull
     public MinimapCoordinate minimap() {
         return new MinimapCoordinate();
     }

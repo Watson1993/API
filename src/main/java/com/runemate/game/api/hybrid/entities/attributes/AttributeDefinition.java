@@ -4,7 +4,7 @@ import com.runemate.game.api.hybrid.cache.elements.*;
 import com.runemate.game.api.hybrid.cache.loaders.*;
 import com.runemate.game.cache.*;
 import java.io.*;
-import javax.annotation.*;
+import org.jetbrains.annotations.*;
 import lombok.extern.log4j.*;
 
 @Log4j2

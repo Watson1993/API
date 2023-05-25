@@ -1,11 +1,9 @@
 package com.runemate.ui.control;
 
 import com.runemate.ui.*;
-import com.runemate.ui.setting.descriptor.open.*;
 import com.runemate.ui.setting.open.*;
 import java.util.*;
 
-import javafx.beans.binding.Bindings;
 import javafx.geometry.*;
 import javafx.scene.Node;
 import javafx.scene.control.*;

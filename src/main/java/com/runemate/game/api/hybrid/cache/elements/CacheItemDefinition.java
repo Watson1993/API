@@ -15,7 +15,10 @@ import java.awt.*;
 import java.io.*;
 import java.util.List;
 import java.util.*;
-import javax.annotation.*;
+import lombok.*;
+import org.jetbrains.annotations.*;
+import javax.annotation.Nullable;
+import org.jetbrains.annotations.*;
 
 public class CacheItemDefinition extends IncrementallyDecodedItem {
 
@@ -961,7 +964,7 @@ public class CacheItemDefinition extends IncrementallyDecodedItem {
             return null;
         }
 
-        @Nonnull
+        @NonNull
         @Override
         public String getName() {
             return !osrs || !isMembersOnly() || isCurrentWorldMembersOnlyPlatformSafe() ? name : "Members object";

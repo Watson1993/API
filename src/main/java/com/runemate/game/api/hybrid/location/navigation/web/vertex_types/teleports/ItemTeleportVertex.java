@@ -8,7 +8,8 @@ import com.runemate.game.api.hybrid.location.navigation.web.vertex_types.*;
 import com.runemate.game.api.hybrid.util.collections.*;
 import java.io.*;
 import java.util.*;
-import javax.annotation.*;
+import lombok.*;
+import org.jetbrains.annotations.*;
 
 public abstract class ItemTeleportVertex extends TeleportVertex
     implements FilterableVertex<SpriteItem> {
@@ -37,7 +38,7 @@ public abstract class ItemTeleportVertex extends TeleportVertex
         this.provider = provider;
     }
 
-    @Nonnull
+    @NonNull
     @Override
     public Pair<WebVertex, WebPath.VertexSearchAction> getStep(Map<String, Object> args) {
         if (getPosition().isVisible()) {

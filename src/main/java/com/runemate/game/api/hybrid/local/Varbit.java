@@ -4,8 +4,10 @@ import static com.runemate.game.api.hybrid.local.Varbit.Domain.*;
 
 import com.runemate.game.api.hybrid.util.calculations.*;
 import com.runemate.game.api.hybrid.util.collections.*;
-import javax.annotation.*;
+import lombok.*;
+import org.jetbrains.annotations.*;
 import lombok.extern.log4j.*;
+import org.jetbrains.annotations.*;
 
 @Log4j2
 public class Varbit {
@@ -24,7 +26,7 @@ public class Varbit {
         this.least_significant_bit = least_significant_bit;
     }
 
-    @Nonnull
+    @NonNull
     private static Domain getDomain(int varDomain) {
         switch (varDomain) {
             case 0:
@@ -63,7 +65,7 @@ public class Varbit {
         return varId;
     }
 
-    @Nonnull
+    @NonNull
     public Domain getVarDomain() {
         return varDomain;
     }

@@ -71,7 +71,7 @@ public final class MenuItem implements Interactable, Renderable {
     private static final Set<Integer> OSRS_UNSUPPORTED_OPCODES = ConcurrentHashMap.newKeySet();
     private static final int HEADER_HEIGHT = 19;
 
-    @NotNull
+    @NonNull
     private final String action;
     @Nullable
     private final String target;

@@ -2,11 +2,13 @@ package com.runemate.game.api.hybrid.entities.details;
 
 import java.awt.*;
 import javafx.scene.canvas.*;
-import javax.annotation.*;
+import lombok.*;
+import org.jetbrains.annotations.*;
+import org.jetbrains.annotations.*;
 
 @FunctionalInterface
 public interface Renderable {
-    static double[] convert(@Nonnull int[] ints) {
+    static double[] convert(@NonNull int[] ints) {
         double[] doubles = new double[ints.length];
         for (int i = 0; i < ints.length; i++) {
             doubles[i] = ints[i];

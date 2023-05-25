@@ -15,7 +15,7 @@ import com.runemate.game.api.script.*;
 import com.runemate.game.api.script.annotations.*;
 import java.util.*;
 import java.util.regex.*;
-import javax.annotation.*;
+import org.jetbrains.annotations.*;
 
 public final class Traversal {
 

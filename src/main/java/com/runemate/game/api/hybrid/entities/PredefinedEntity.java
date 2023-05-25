@@ -11,8 +11,11 @@ import java.awt.*;
 import java.util.function.*;
 import java.util.regex.*;
 import javafx.scene.canvas.*;
-import javax.annotation.*;
+import lombok.*;
+import org.jetbrains.annotations.*;
+import javax.annotation.Nullable;
 import lombok.extern.log4j.*;
+import org.jetbrains.annotations.*;
 
 @Log4j2
 public class PredefinedEntity implements LocatableEntity {
@@ -201,7 +204,7 @@ public class PredefinedEntity implements LocatableEntity {
      *
      * @return the PredefinedEntity.Type of this entity.
      */
-    @Nonnull
+    @NonNull
     public Type getType() {
         return type;
     }
@@ -231,7 +234,7 @@ public class PredefinedEntity implements LocatableEntity {
         return true;
     }
 
-    @Nonnull
+    @NonNull
     @Override
     public Coordinate getPosition(Coordinate regionBase) {
         LocatableEntity actual = resolve();
@@ -244,7 +247,7 @@ public class PredefinedEntity implements LocatableEntity {
         return location.getPosition();
     }
 
-    @Nonnull
+    @NonNull
     @Override
     public Coordinate.HighPrecision getHighPrecisionPosition(Coordinate regionBase) {
         LocatableEntity actual = resolve();
@@ -257,7 +260,7 @@ public class PredefinedEntity implements LocatableEntity {
         return location.getHighPrecisionPosition();
     }
 
-    @Nonnull
+    @NonNull
     @Override
     public Area.Rectangular getArea(Coordinate regionBase) {
         LocatableEntity actual = resolve();

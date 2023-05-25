@@ -8,7 +8,7 @@ import com.runemate.game.api.osrs.location.navigation.web.vertex_types.teleports
 import com.runemate.game.api.rs3.location.navigation.web.vertex_types.teleports.*;
 import java.io.*;
 import java.util.*;
-import javax.annotation.*;
+import org.jetbrains.annotations.*;
 
 /**
  * A chaining builder object used for building WebPaths.

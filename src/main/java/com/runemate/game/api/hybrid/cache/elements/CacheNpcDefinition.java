@@ -15,7 +15,10 @@ import java.awt.*;
 import java.io.*;
 import java.util.List;
 import java.util.*;
-import javax.annotation.*;
+import lombok.*;
+import org.jetbrains.annotations.*;
+import javax.annotation.Nullable;
+import org.jetbrains.annotations.*;
 
 public class CacheNpcDefinition extends IncrementallyDecodedItem {
 
@@ -349,7 +352,7 @@ public class CacheNpcDefinition extends IncrementallyDecodedItem {
             return scaleY;
         }
 
-        @Nonnull
+        @NonNull
         @Override
         public String getName() {
             return JagTags.remove(name);
@@ -366,7 +369,7 @@ public class CacheNpcDefinition extends IncrementallyDecodedItem {
             return showOnMinimap;
         }
 
-        @Nonnull
+        @NonNull
         @Override
         public List<String> getActions() {
             if (actions.length == 0) {
@@ -387,13 +390,13 @@ public class CacheNpcDefinition extends IncrementallyDecodedItem {
             return actions;
         }
 
-        @Nonnull
+        @NonNull
         @Override
         public List<Integer> getAppearance() {
             return modelIds;
         }
 
-        @Nonnull
+        @NonNull
         @Override
         public List<Integer> getChatHeadAppearance() {
             return chatHeadModelIds != null ? Ints.asList(chatHeadModelIds) :
@@ -409,7 +412,7 @@ public class CacheNpcDefinition extends IncrementallyDecodedItem {
             return attributes.get(id);
         }
 
-        @Nonnull
+        @NonNull
         @Override
         public List<Attribute> getAttributes() {
             if (attributes == null) {
@@ -418,7 +421,7 @@ public class CacheNpcDefinition extends IncrementallyDecodedItem {
             return new ArrayList<>(attributes.values());
         }
 
-        @Nonnull
+        @NonNull
         @Override
         public Map<Color, Color> getColorSubstitutions() {
             if (originalColorsInHSV == null) {
@@ -468,7 +471,7 @@ public class CacheNpcDefinition extends IncrementallyDecodedItem {
             return null;
         }
 
-        @Nonnull
+        @NonNull
         @Override
         public Map<Material, Material> getMaterialSubstitutions() {
             if (originaTextureIds == null) {
@@ -489,13 +492,13 @@ public class CacheNpcDefinition extends IncrementallyDecodedItem {
             return movementCapabilitiesFlag;
         }
 
-        @Nonnull
+        @NonNull
         @Override
         public List<OverheadIcon> getOverheadIcons() {
             return overheadIcons;
         }
 
-        @Nonnull
+        @NonNull
         @Override
         public Collection<NpcDefinition> getTransformations() {
             if (transformationIds != null && transformationIds.length > 0) {

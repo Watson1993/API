@@ -1,7 +1,5 @@
 package com.runemate.game.api.osrs.local.hud;
 
-import com.google.common.hash.*;
-import com.runemate.client.game.open.*;
 import com.runemate.game.api.hybrid.entities.*;
 import com.runemate.game.api.hybrid.local.hud.*;
 import com.runemate.game.api.hybrid.location.*;
@@ -10,12 +8,15 @@ import com.runemate.game.api.hybrid.region.*;
 import com.runemate.game.api.hybrid.structures.*;
 import com.runemate.game.api.hybrid.util.shapes.*;
 import com.runemate.game.api.osrs.projection.*;
+import com.google.common.hash.*;
 import java.awt.*;
 import java.util.List;
 import java.util.*;
-import javax.annotation.*;
+import lombok.*;
+import org.jetbrains.annotations.*;
 
 public final class OSRSModel extends RSModel {
+
     private final int[] xVertices, yVertices, zVertices, aIndices, bIndices, cIndices;
     private BoundingModel cached_bounding_model;
 
@@ -39,13 +40,13 @@ public final class OSRSModel extends RSModel {
         return true;
     }
 
-    @Nonnull
+    @NonNull
     @Override
     public List<Triangle> projectTriangles() {
         return projectTrianglesWithin(Projection.getViewport());
     }
 
-    @Nonnull
+    @NonNull
     @Override
     public List<Triangle> projectTrianglesWithin(Shape viewport) {
         final int[] xVertices = this.xVertices.clone();

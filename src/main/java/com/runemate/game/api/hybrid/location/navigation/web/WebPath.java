@@ -1,8 +1,5 @@
 package com.runemate.game.api.hybrid.location.navigation.web;
 
-import com.beust.jcommander.*;
-import com.google.common.math.*;
-import com.runemate.game.api.hybrid.*;
 import com.runemate.game.api.hybrid.entities.*;
 import com.runemate.game.api.hybrid.entities.details.*;
 import com.runemate.game.api.hybrid.local.hud.interfaces.*;
@@ -17,22 +14,25 @@ import com.runemate.game.api.hybrid.location.navigation.web.vertex_types.telepor
 import com.runemate.game.api.hybrid.player_sense.*;
 import com.runemate.game.api.hybrid.queries.results.*;
 import com.runemate.game.api.hybrid.region.*;
-import com.runemate.game.api.hybrid.util.*;
 import com.runemate.game.api.hybrid.util.Timer;
+import com.runemate.game.api.hybrid.util.*;
 import com.runemate.game.api.hybrid.util.calculations.*;
 import com.runemate.game.api.hybrid.util.collections.*;
+import com.beust.jcommander.*;
 import java.util.*;
 import java.util.function.*;
 import java.util.stream.*;
-import javax.annotation.*;
+import javax.annotation.Nullable;
 import lombok.*;
 import lombok.extern.log4j.*;
+import org.jetbrains.annotations.*;
 
 /**
  * A path that is generated from a Web instance.
  */
 @Log4j2
 public class WebPath extends Path {
+
     private final List<WebVertex> steps;
     private final double traversalCost;
     private Set<WebRequirement> requirements, blockingConditions;
@@ -75,7 +75,7 @@ public class WebPath extends Path {
         return !steps.isEmpty() ? steps.get(steps.size() - 1) : null;
     }
 
-    @Nonnull
+    @NonNull
     public Set<WebRequirement> getRequirements() {
         if (requirements == null) {
             requirements = new HashSet<>(steps.size() >> 1);
@@ -87,7 +87,7 @@ public class WebPath extends Path {
     }
 
     @Deprecated
-    @Nonnull
+    @NonNull
     public Set<WebRequirement> getBlockingConditions() {
         if (blockingConditions == null) {
             blockingConditions = new HashSet<>(steps.size() >> 1);
@@ -108,7 +108,7 @@ public class WebPath extends Path {
     }
 
     @Override
-    public boolean step(@Nonnull TraversalOption... options) {
+    public boolean step(@NonNull TraversalOption... options) {
         boolean toggleRunBeforeStepping =
             PlayerSense.getAsBoolean(PlayerSense.Key.TOGGLE_RUN_BEFORE_TRAVERSING);
         if (toggleRunBeforeStepping && !triggerRun(options)) {
@@ -295,6 +295,7 @@ public class WebPath extends Path {
 
     @ToString
     public static class PseudoCoordinateVertex extends CoordinateVertex {
+
         public PseudoCoordinateVertex(Coordinate position, Collection<WebRequirement> requirements) {
             super(position, requirements);
         }

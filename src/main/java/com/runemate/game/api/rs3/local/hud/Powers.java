@@ -7,7 +7,7 @@ import com.runemate.game.api.rs3.local.*;
 import com.runemate.game.api.rs3.local.hud.eoc.*;
 import com.runemate.game.api.rs3.local.hud.interfaces.*;
 import com.runemate.game.api.script.*;
-import javax.annotation.*;
+import org.jetbrains.annotations.*;
 
 @Deprecated
 public final class Powers {

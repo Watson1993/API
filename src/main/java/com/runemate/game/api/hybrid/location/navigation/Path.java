@@ -12,7 +12,9 @@ import java.awt.*;
 import java.util.List;
 import java.util.*;
 import javafx.scene.canvas.*;
-import javax.annotation.*;
+import javax.annotation.Nullable;
+import lombok.*;
+import org.jetbrains.annotations.*;
 
 /**
  * A path through the game's landscape that is to be traversed no more than once without regeneration.
@@ -42,7 +44,7 @@ public abstract class Path implements Renderable {
         return step(manage ? DEFAULT_TRAVERSAL_OPTIONS : EMPTY_TRAVERSAL_OPTIONS);
     }
 
-    public abstract boolean step(@Nonnull TraversalOption... options);
+    public abstract boolean step(@NonNull TraversalOption... options);
 
     /**
      * Gets a list of the vertices in this path
@@ -85,7 +87,7 @@ public abstract class Path implements Renderable {
         }
     }
 
-    protected boolean isEligibleToStep(@Nonnull TraversalOption... options) {
+    protected boolean isEligibleToStep(@NonNull TraversalOption... options) {
         if (!Arrays.asList(options).contains(TraversalOption.MANAGE_DISTANCE_BETWEEN_STEPS)) {
             return true;
         }
@@ -109,7 +111,7 @@ public abstract class Path implements Renderable {
         return false;
     }
 
-    protected boolean triggerRun(@Nonnull TraversalOption... options) {
+    protected boolean triggerRun(@NonNull TraversalOption... options) {
         if (Arrays.asList(options).contains(TraversalOption.MANAGE_RUN)
             && !Traversal.isRunEnabled()
             &&
@@ -119,7 +121,7 @@ public abstract class Path implements Renderable {
         return true;
     }
 
-    protected boolean triggerStaminaEnhancement(@Nonnull TraversalOption... options) {
+    protected boolean triggerStaminaEnhancement(@NonNull TraversalOption... options) {
         if (Arrays.asList(options).contains(TraversalOption.MANAGE_STAMINA_ENHANCERS)
             && Environment.isOSRS()
             && !Traversal.isStaminaEnhanced()

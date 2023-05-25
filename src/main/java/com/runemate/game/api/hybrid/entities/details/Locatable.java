@@ -2,7 +2,7 @@ package com.runemate.game.api.hybrid.entities.details;
 
 import com.runemate.game.api.hybrid.location.*;
 import com.runemate.game.api.hybrid.util.calculations.*;
-import javax.annotation.*;
+import org.jetbrains.annotations.*;
 
 /**
  * An entity that can be located on the world-graph

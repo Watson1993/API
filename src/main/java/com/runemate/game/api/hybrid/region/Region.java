@@ -6,7 +6,7 @@ import com.runemate.game.api.hybrid.location.*;
 import com.runemate.game.api.osrs.region.*;
 import com.runemate.game.api.script.annotations.*;
 import java.util.*;
-import javax.annotation.*;
+import org.jetbrains.annotations.*;
 
 public final class Region {
     private Region() {

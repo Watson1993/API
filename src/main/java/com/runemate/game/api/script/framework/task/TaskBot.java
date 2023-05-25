@@ -50,7 +50,7 @@ public abstract class TaskBot extends LoopingBot {
      * Removes all of the tasks from the list.
      */
     public final void removeAll() {
-        masterTask = new MasterTask();
+        masterTask.getChildren().clear();
     }
 
     /**

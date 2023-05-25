@@ -7,7 +7,8 @@ import com.runemate.game.api.hybrid.util.calculations.*;
 import com.runemate.game.api.hybrid.util.collections.*;
 import java.io.*;
 import java.util.*;
-import javax.annotation.*;
+import lombok.*;
+import org.jetbrains.annotations.*;
 
 public class CoordinateVertex extends WebVertex implements SerializableVertex {
     public CoordinateVertex(int x, int y, int plane, Collection<WebRequirement> requirements) {
@@ -37,7 +38,7 @@ public class CoordinateVertex extends WebVertex implements SerializableVertex {
             getPosition().minimap().click();
     }
 
-    @Nonnull
+    @NonNull
     @Override
     public Pair<WebVertex, WebPath.VertexSearchAction> getStep(Map<String, Object> args) {
         final Coordinate pos = getPosition();
