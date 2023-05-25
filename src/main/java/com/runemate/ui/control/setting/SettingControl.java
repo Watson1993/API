@@ -33,4 +33,13 @@ public interface SettingControl extends SettingsListener {
             Platform.runLater(() -> ((Node) this).setVisible(Objects.equals(dependency.value(), event.getValue())));
         }
     }
+
+    default boolean isDependencyMet() {
+        final var dependency = setting().dependency();
+        if (dependency == null) {
+            return true;
+        }
+
+        return Objects.equals(dependency.value(), manager().get(dependency.group(), dependency.key()));
+    }
 }

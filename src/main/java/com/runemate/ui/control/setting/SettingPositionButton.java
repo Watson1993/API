@@ -8,6 +8,7 @@ import com.runemate.ui.control.*;
 import com.runemate.ui.setting.descriptor.open.*;
 import com.runemate.ui.setting.open.*;
 import com.google.common.base.*;
+import java.util.Objects;
 import lombok.*;
 import lombok.experimental.*;
 
@@ -38,6 +39,10 @@ public class SettingPositionButton extends ValueButton<Coordinate> implements Se
                 manager.set(group, setting, text);
             }
         });
+
+        if (!isDependencyMet()) {
+            setVisible(false);
+        }
     }
 
     @SneakyThrows

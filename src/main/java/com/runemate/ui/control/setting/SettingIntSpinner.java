@@ -4,6 +4,7 @@ import com.runemate.ui.converter.*;
 import com.runemate.ui.setting.descriptor.open.*;
 import com.runemate.ui.setting.open.*;
 import com.google.common.base.*;
+import java.util.Objects;
 import java.util.stream.*;
 import javafx.scene.control.*;
 import lombok.*;
@@ -51,6 +52,10 @@ public class SettingIntSpinner extends Spinner<Integer> implements SettingContro
         }
 
         setValueFactory(factory);
+
+        if (!isDependencyMet()) {
+            setVisible(false);
+        }
     }
 
 
