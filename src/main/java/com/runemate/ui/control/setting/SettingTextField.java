@@ -3,6 +3,7 @@ package com.runemate.ui.control.setting;
 import com.runemate.ui.setting.descriptor.open.*;
 import com.runemate.ui.setting.open.*;
 import com.google.common.base.*;
+import java.util.Objects;
 import java.util.stream.*;
 import javafx.scene.control.*;
 import lombok.*;
@@ -48,6 +49,10 @@ public class SettingTextField extends TextField implements SettingControl {
                 }
             }
         });
+
+        if (!isDependencyMet()) {
+            setVisible(false);
+        }
     }
 
 

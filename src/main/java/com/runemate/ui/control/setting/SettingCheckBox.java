@@ -2,6 +2,7 @@ package com.runemate.ui.control.setting;
 
 import com.runemate.ui.setting.descriptor.open.*;
 import com.runemate.ui.setting.open.*;
+import java.util.*;
 import javafx.scene.control.*;
 import lombok.*;
 import lombok.experimental.*;
@@ -27,6 +28,10 @@ public class SettingCheckBox extends CheckBox implements SettingControl {
         selectedProperty().addListener((obs, old, value) -> manager.set(group, setting, String.valueOf(value)));
 
         setSelected(Boolean.parseBoolean(manager.get(group, setting)));
+
+        if (!isDependencyMet()) {
+            setVisible(false);
+        }
     }
 
 

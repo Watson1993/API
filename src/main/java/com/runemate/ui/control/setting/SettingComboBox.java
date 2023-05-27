@@ -2,6 +2,7 @@ package com.runemate.ui.control.setting;
 
 import com.runemate.ui.setting.descriptor.open.*;
 import com.runemate.ui.setting.open.*;
+import java.util.*;
 import javafx.collections.*;
 import javafx.scene.control.*;
 import javafx.util.*;
@@ -45,6 +46,10 @@ public class SettingComboBox extends ComboBox<Enum<?>> implements SettingControl
             }
         } catch (NullPointerException e) {
             log.warn("No enum constant named '" + initialText + "' found");
+        }
+
+        if (!isDependencyMet()) {
+            setVisible(false);
         }
     }
 

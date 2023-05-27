@@ -3,6 +3,7 @@ package com.runemate.ui.control.setting;
 import com.runemate.ui.setting.descriptor.open.*;
 import com.runemate.ui.setting.open.*;
 import com.google.common.base.*;
+import java.util.Objects;
 import javafx.scene.control.*;
 import lombok.*;
 import lombok.experimental.*;
@@ -31,6 +32,10 @@ public class SettingDoubleSpinner extends Spinner<Double> implements SettingCont
         final var initialStr = manager.get(group, setting);
         final var initial = Strings.isNullOrEmpty(initialStr) ? 0 : Double.parseDouble(initialStr);
         setValueFactory(new SpinnerValueFactory.DoubleSpinnerValueFactory(0, Double.MAX_VALUE, initial, 0.1));
+
+        if (!isDependencyMet()) {
+            setVisible(false);
+        }
     }
 
 }
