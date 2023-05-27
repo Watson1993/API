@@ -47,6 +47,13 @@ public abstract class TaskBot extends LoopingBot {
     }
 
     /**
+     * Removes all of the tasks from the list.
+     */
+    public final void removeAll() {
+        masterTask.getChildren().clear();
+    }
+
+    /**
      * Gets a java.util.List of all of the top-level tasks
      *
      * @return a java.util.Task of top-level tasks

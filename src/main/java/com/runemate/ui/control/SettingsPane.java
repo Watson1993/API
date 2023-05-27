@@ -32,16 +32,12 @@ public class SettingsPane extends TitledPane {
         parent.getChildren().add(container);
 
         final var startButton = new Button("Start");
+        startButton.managedProperty().bind(visibleProperty());
+        startButton.visibleProperty().bind(manager.lockedProperty().not());
         startButton.setPrefHeight(24);
         startButton.setOnAction(e -> {
-            //Start button is used exactly once, after that it can be safely hidden
-            //Settings updated during bot execution should be handled by authors
-            startButton.setDisable(true);
-            startButton.setVisible(false);
-            startButton.setManaged(false);
-//            setExpanded(false);
-
             manager.lock();
+            startButton.setText("Update");
         });
         parent.getChildren().add(startButton);
 
