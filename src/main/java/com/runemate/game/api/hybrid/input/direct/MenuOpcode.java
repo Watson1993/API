@@ -206,7 +206,7 @@ public enum MenuOpcode {
     }
 
     public static MenuOpcode getGameObjectOpcode(GameObject object, Predicate<String> filter) {
-        final var definition = object.getDefinition();
+        final var definition = object.getActiveDefinition();
         if (definition == null) {
             return null;
         }
