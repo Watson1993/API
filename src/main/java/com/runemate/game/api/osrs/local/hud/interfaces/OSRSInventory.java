@@ -75,7 +75,7 @@ public final class OSRSInventory {
 
     public static SpriteItem getSelectedItem() {
         if (Inventory.isItemSelected()) {
-            final SpriteItem item = Inventory.getItemIn(OpenClient.getLastSelectedInventoryItemIndex());
+            final SpriteItem item = Inventory.getItemIn(OpenClient.getLastSelectedComponentId());
             if (item != null && item.getId() == OpenClient.getLastSelectedInventoryItemId()) {
                 return item;
             }
