@@ -774,7 +774,56 @@ public enum VarbitID {
      * 0 = on
      * 1 = off
      */
-    BOSS_HEALTH_OVERLAY(12389);;
+    BOSS_HEALTH_OVERLAY(12389),
+
+    /**
+     * Whether or not the bank chest was built on Fossil Island
+     * 0 = No
+     * 1 = Yes
+     */
+    FOSSIL_ISLAND_BANK(5800),
+    /**
+     * Whether or not the fossil cleaning station was built on Fossil Island
+     * 0 = No
+     * 1 = Yes
+     */
+    FOSSIL_ISLAND_CLEANING_STATION(5801),
+    /**
+     * Whether or not the well was built on Fossil Island
+     * 0 = No
+     * 1 = Yes
+     */
+    FOSSIL_ISLAND_WELL(5802),
+    /**
+     * Whether or not the cooking pot was built on Fossil Island
+     * 0 = No
+     * 1 = Yes
+     */
+    FOSSIL_ISLAND_COOKING_POT(5803),
+    /**
+     * Whether or not the spinning wheel was built on Fossil Island
+     * 0 = No
+     * 1 = Yes
+     */
+    FOSSIL_ISLAND_SPINNING_WHEEL(5804),
+    /**
+     * Whether or not the loom was built on Fossil Island
+     * 0 = No
+     * 1 = Yes
+     */
+    FOSSIL_ISLAND_LOOM(5805),
+    /**
+     * Bit-based booleans for each camp improvement. <br>
+     * LSB to MSB follows the varbit id order, so bank chest is 1, cleaning station is 2, loom is 32 etc.
+     * 0 = Nothing built
+     * 1-62 = Some things built
+     * 63 = Everything built
+     */
+    FOSSIL_ISLAND_MUSEUM_CAMP(5806),
+
+
+    ;
+
 
     private final int id;
 
