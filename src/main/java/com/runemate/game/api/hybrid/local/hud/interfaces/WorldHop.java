@@ -108,6 +108,7 @@ public final class WorldHop {
             && !types.contains(WorldType.TOURNAMENT_WORLD)
             && !types.contains(WorldType.SEASONAL)
             && !types.contains(WorldType.LAST_MAN_STANDING)
+            && !types.contains(WorldType.BETA)
             && !WorldType.isPvp(destination.getWorldTypes())
             && (!destination.isSkillTotal2200() || totalLevel >= 2200)
             && (!destination.isSkillTotal2000() || totalLevel >= 2000)

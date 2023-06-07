@@ -14,6 +14,7 @@ public enum WorldType {
     QUEST_SPEEDRUNNING(1 << 8),
     HIGH_RISK(1 << 10),
     LAST_MAN_STANDING(1 << 14),
+    BETA(1 << 16),
     NOSAVE_MODE(1 << 25),
     TOURNAMENT_WORLD(1 << 26),
     FRESH_START_WORLD(1 << 27),
