@@ -3,9 +3,11 @@ package com.runemate.ui.control;
 import com.runemate.ui.*;
 import com.runemate.ui.setting.descriptor.open.*;
 import com.runemate.ui.setting.open.*;
+import com.google.common.collect.*;
 import java.util.*;
 
 import javafx.beans.binding.Bindings;
+import javafx.collections.*;
 import javafx.geometry.*;
 import javafx.scene.Node;
 import javafx.scene.control.*;
@@ -67,5 +69,9 @@ public class SettingsPane extends TitledPane {
             pane.init(manager, group);
             container.getChildren().add(0, pane);
         }
+
+        var buffer = FXCollections.observableArrayList(container.getChildren());
+        buffer.sort(Comparator.comparingInt(c -> ((SettingsSectionPane) c).order()));
+        container.getChildren().setAll(buffer);
     }
 }

@@ -204,6 +204,10 @@ public abstract class ItemDefinition implements Onymous, Identifiable {
      */
     public abstract int getNotedId();
 
+    public abstract ItemDefinition getPlaceholderDefinition();
+
+    public abstract ItemDefinition getPlaceholderBaseDefinition();
+
     /**
      * Gets the first valid equipment slot occupied by this item
      * This is not guaranteed to be accurate (e.g Black mask will return null)
@@ -276,6 +280,10 @@ public abstract class ItemDefinition implements Onymous, Identifiable {
     @RS3Only
     public abstract boolean isShard();*/
 
+    public abstract int getCosmeticTemplateId();
+
+    public abstract boolean isCosmetic();
+
     @OSRSOnly
     public abstract boolean isPlaceholder();
 
@@ -297,6 +305,12 @@ public abstract class ItemDefinition implements Onymous, Identifiable {
     public abstract boolean isTwoHanded();
 
     public abstract int getTeamId();
+
+    public abstract ItemDefinition getCosmeticDefinition();
+
+    public abstract ItemDefinition getCosmeticBaseDefinition();
+
+    public abstract int getPlaceholderId();
 
     /**
      * On osrs, it returns the action that is triggered when a shift click style drop is used on this item.

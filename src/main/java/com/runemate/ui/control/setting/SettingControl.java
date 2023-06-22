@@ -24,22 +24,24 @@ public interface SettingControl extends SettingsListener {
 
     @Override
     default void onSettingChanged(final SettingChangedEvent event) {
-        var dependency = setting().dependency();
-        if (dependency == null) {
+        var dependencies = setting().dependencies();
+        if (dependencies == null || dependencies.isEmpty()) {
             return;
         }
 
-        if (Objects.equals(dependency.group(), event.getGroup()) && Objects.equals(dependency.key(), event.getKey())) {
-            Platform.runLater(() -> ((Node) this).setVisible(Objects.equals(dependency.value(), event.getValue())));
+        for (var dependency : dependencies) {
+            if (Objects.equals(dependency.group(), event.getGroup()) && Objects.equals(dependency.key(), event.getKey())) {
+                Platform.runLater(() -> ((Node) this).setVisible(Objects.equals(dependency.value(), event.getValue())));
+            }
         }
     }
 
     default boolean isDependencyMet() {
-        final var dependency = setting().dependency();
-        if (dependency == null) {
+        final var dependencies = setting().dependencies();
+        if (dependencies == null || dependencies.isEmpty()) {
             return true;
         }
 
-        return Objects.equals(dependency.value(), manager().get(dependency.group(), dependency.key()));
+        return dependencies.stream().allMatch(dependency -> Objects.equals(dependency.value(), manager().get(dependency.group(), dependency.key())));
     }
 }
