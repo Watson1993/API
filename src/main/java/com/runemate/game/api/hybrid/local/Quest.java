@@ -5,7 +5,7 @@ import com.runemate.game.api.hybrid.entities.attributes.*;
 import com.runemate.game.api.script.annotations.*;
 import com.runemate.game.api.script.exceptions.*;
 import java.util.*;
-import javax.annotation.*;
+import lombok.*;
 
 public interface Quest {
 
@@ -26,7 +26,7 @@ public interface Quest {
      * @return the status of the quest, {@link Quest.Status#UNKNOWN} if reading the status failed
      * @see Quest.Status
      */
-    @Nonnull
+    @NonNull
     Status getStatus();
 
     /**
@@ -399,7 +399,7 @@ public interface Quest {
             }
             return(0);
          */
-        @Nonnull
+        @NonNull
         @Override
         public Status getStatus() {
             //TODO Cache by AbstactBot/alias

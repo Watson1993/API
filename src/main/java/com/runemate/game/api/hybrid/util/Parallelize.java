@@ -6,6 +6,7 @@ import java.util.*;
 import java.util.concurrent.*;
 import java.util.function.*;
 import java.util.stream.*;
+import lombok.*;
 import lombok.extern.log4j.*;
 import org.jetbrains.annotations.*;
 
@@ -15,7 +16,7 @@ public class Parallelize {
     public static final int MAX_PARALLELISM = 16;
     public static final ConcurrentMap<AbstractBot, ForkJoinPool> BOT_FORK_JOIN_POOLS = new ConcurrentHashMap<>();
 
-    @NotNull
+    @NonNull
     public static <T> List<T> collectToList(Collection<T> collection, Predicate<T> predicate) {
         if (predicate == null) {
             return collection instanceof List ? (List<T>) collection : new ArrayList<>(collection);
@@ -24,13 +25,13 @@ public class Parallelize {
         return result != null ? result : Collections.emptyList();
     }
 
-    @NotNull
+    @NonNull
     public static <T, R> List<R> mapAndCollectToList(Collection<T> collection, Function<? super T, ? extends R> mapper) {
         final List<R> result = execute(collection, stream -> stream.map(mapper).collect(Collectors.toList()));
         return result != null ? result : Collections.emptyList();
     }
 
-    @NotNull
+    @NonNull
     public static <T> Set<T> collect(Collection<T> collection, Predicate<T> predicate) {
         if (predicate == null) {
             return collection instanceof Set ? (Set<T>) collection : new HashSet<>(collection);
@@ -47,7 +48,7 @@ public class Parallelize {
         return execute(collection, stream -> stream.filter(predicate).findFirst().orElse(null));
     }
 
-    @NotNull
+    @NonNull
     public static <T, R> Set<R> map(Collection<T> collection, Function<? super T, ? extends R> mapper) {
         final Set<R> result = execute(collection, stream -> stream.map(mapper).collect(Collectors.toSet()));
         return result != null ? result : Collections.emptySet();

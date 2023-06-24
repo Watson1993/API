@@ -35,13 +35,13 @@ public final class BotInputServiceImpl implements BotInputService {
     }
 
 
-    @NotNull
+    @NonNull
     public Point getMousePosition() {
         return mouse_position;
     }
 
     @Override
-    public void setMousePosition(@NotNull Point point) {
+    public void setMousePosition(@NonNull Point point) {
         mouse_position.setLocation(point);
     }
 
@@ -72,7 +72,7 @@ public final class BotInputServiceImpl implements BotInputService {
         previous_mouse_target = (Interactable) o;
     }
 
-    @NotNull
+    @NonNull
     public List<Integer> getPressedMouseButtons() {
         return pressed_mouse_buttons;
     }
@@ -86,7 +86,7 @@ public final class BotInputServiceImpl implements BotInputService {
 
     @Override
     //Used by login-handler
-    public boolean type(@NotNull String s) {
+    public boolean type(@NonNull String s) {
         return Keyboard.type(s, false);
     }
 

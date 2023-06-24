@@ -4,7 +4,7 @@ import com.runemate.game.api.hybrid.entities.definitions.*;
 import com.runemate.game.api.hybrid.entities.details.*;
 import com.runemate.game.api.script.annotations.*;
 import java.util.*;
-import javax.annotation.*;
+import org.jetbrains.annotations.*;
 
 public interface GameObject extends LocatableEntity, Identifiable, Modeled, Animable, Rotatable {
     /**

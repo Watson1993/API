@@ -4,7 +4,7 @@ import com.runemate.client.game.open.*;
 import com.runemate.game.api.osrs.local.hud.interfaces.*;
 import java.util.*;
 import java.util.function.*;
-import javax.annotation.*;
+import org.jetbrains.annotations.*;
 
 public final class InterfaceContainers {
     private InterfaceContainers() {

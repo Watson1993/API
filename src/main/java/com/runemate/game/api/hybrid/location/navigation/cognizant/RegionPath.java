@@ -12,7 +12,7 @@ import com.runemate.game.api.hybrid.util.calculations.*;
 import com.runemate.game.incubating.util.*;
 import java.util.*;
 import java.util.stream.*;
-import javax.annotation.*;
+import org.jetbrains.annotations.*;
 
 /**
  * A path generated using clipping data regarding the local player's current region.

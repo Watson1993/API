@@ -124,7 +124,7 @@ public class WebPath extends Path {
     }
 
     @Override
-    public boolean step(@NotNull TraversalOption... options) {
+    public boolean step(@NonNull TraversalOption... options) {
         boolean toggleRunBeforeStepping = PlayerSense.getAsBoolean(PlayerSense.Key.TOGGLE_RUN_BEFORE_TRAVERSING);
         if (toggleRunBeforeStepping && !triggerRun(options)) {
             log.debug("Failed to enable running");

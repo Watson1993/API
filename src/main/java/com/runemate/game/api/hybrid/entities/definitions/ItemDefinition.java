@@ -17,7 +17,10 @@ import java.util.*;
 import java.util.concurrent.*;
 import java.util.function.*;
 import java.util.stream.*;
-import javax.annotation.*;
+import lombok.*;
+import org.jetbrains.annotations.*;
+import javax.annotation.Nullable;
+import org.jetbrains.annotations.*;
 
 /**
  * The definition of an item
@@ -140,7 +143,7 @@ public abstract class ItemDefinition implements Onymous, Identifiable {
         };
     }
 
-    @Nonnull
+    @NonNull
     @Override
     public abstract String getName();
 
@@ -161,7 +164,7 @@ public abstract class ItemDefinition implements Onymous, Identifiable {
 
     public abstract String[] getRawGroundActions();
 
-    @Nonnull
+    @NonNull
     public final List<String> getGroundActions() {
         String[] gaa = getRawGroundActions();
         final List<String> actions = new ArrayList<>(gaa.length);

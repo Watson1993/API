@@ -1,7 +1,7 @@
 package com.runemate.game.api.script.framework.listeners.events;
 
 import com.runemate.game.api.hybrid.location.*;
-import javax.annotation.*;
+import org.jetbrains.annotations.*;
 import lombok.*;
 
 @Value

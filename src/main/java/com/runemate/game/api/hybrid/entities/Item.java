@@ -2,7 +2,7 @@ package com.runemate.game.api.hybrid.entities;
 
 import com.runemate.game.api.hybrid.entities.definitions.*;
 import com.runemate.game.api.hybrid.entities.details.*;
-import javax.annotation.*;
+import org.jetbrains.annotations.*;
 
 public interface Item extends Identifiable {
 

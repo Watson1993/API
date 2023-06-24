@@ -14,7 +14,7 @@ import com.runemate.game.api.script.*;
 import java.io.*;
 import java.util.*;
 import java.util.regex.*;
-import javax.annotation.*;
+import org.jetbrains.annotations.*;
 import lombok.*;
 import org.apache.commons.lang3.builder.*;
 
@@ -90,7 +90,7 @@ public class MusicianVertex extends UtilityVertex implements SerializableVertex 
         return false;
     }
 
-    @Nonnull
+    @NonNull
     @Override
     public Pair<WebVertex, WebPath.VertexSearchAction> getStep(Map<String, Object> args) {
         final Npc musician = getMusician();

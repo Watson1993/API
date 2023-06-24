@@ -10,8 +10,8 @@ import com.runemate.game.api.hybrid.region.*;
 import com.runemate.game.api.hybrid.util.shapes.*;
 import java.awt.*;
 import javafx.scene.canvas.*;
-import javax.annotation.*;
 import lombok.extern.log4j.*;
+import org.jetbrains.annotations.*;
 
 @Log4j2
 public abstract class OSRSEntity extends OSRSCacheModelEntity {

@@ -11,7 +11,7 @@ import com.runemate.game.api.script.*;
 import java.awt.event.*;
 import java.util.*;
 import java.util.regex.*;
-import javax.annotation.*;
+import org.jetbrains.annotations.*;
 import lombok.extern.log4j.*;
 
 @Log4j2

@@ -9,7 +9,8 @@ import com.runemate.game.api.hybrid.location.*;
 import com.runemate.game.api.hybrid.region.*;
 import com.runemate.game.api.osrs.region.*;
 import java.util.*;
-import javax.annotation.*;
+import lombok.*;
+import org.jetbrains.annotations.*;
 import lombok.extern.log4j.*;
 
 @Log4j2
@@ -21,7 +22,7 @@ public final class OSRSGameObject extends OSRSEntity implements GameObject {
     private boolean modelLoaded;
     private Type type;
 
-    public OSRSGameObject(long uid, @Nonnull String type, int id, @Nonnull Coordinate position) {
+    public OSRSGameObject(long uid, @NonNull String type, int id, @NonNull Coordinate position) {
         super(uid);
         this.id = id;
         this.position = position;
@@ -192,7 +193,7 @@ public final class OSRSGameObject extends OSRSEntity implements GameObject {
     }
 
     @Override
-    @Nonnull
+    @NonNull
     public Coordinate getPosition(Coordinate regionBase) {
         return position;
     }

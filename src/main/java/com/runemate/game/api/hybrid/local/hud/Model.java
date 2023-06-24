@@ -17,7 +17,8 @@ import java.util.*;
 import java.util.regex.*;
 import java.util.stream.*;
 import javafx.scene.canvas.*;
-import javax.annotation.*;
+import lombok.*;
+import javax.annotation.Nullable;
 import lombok.extern.log4j.*;
 
 /**
@@ -102,7 +103,7 @@ public abstract class Model implements LocatableEntity, Rotatable, Animable {
     }
 
     @Nullable
-    private InteractablePoint getInteractionPoint(@Nonnull List<Triangle> triangles) {
+    private InteractablePoint getInteractionPoint(@NonNull List<Triangle> triangles) {
         if (triangles.isEmpty()) {
             log.debug("No triangles were provided for point selection on {}", owner);
             return null;

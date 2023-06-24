@@ -10,7 +10,8 @@ import com.runemate.game.api.script.framework.*;
 import com.runemate.game.internal.events.*;
 import java.util.*;
 import java.util.concurrent.*;
-import javax.annotation.*;
+import lombok.*;
+import org.jetbrains.annotations.*;
 
 public final class GameEvents {
     private GameEvents() {
@@ -48,7 +49,7 @@ public final class GameEvents {
             this.name = name;
         }
 
-        @Nonnull
+        @NonNull
         @Override
         public List<GameEvent> getChildren(AbstractBot bot) {
             final GameEvent parent =
@@ -90,7 +91,7 @@ public final class GameEvents {
             this.name = name;
         }
 
-        @Nonnull
+        @NonNull
         @Override
         public List<GameEvent> getChildren(AbstractBot bot) {
             final GameEvent parent =
@@ -124,7 +125,7 @@ public final class GameEvents {
             this.name = name;
         }
 
-        @Nonnull
+        @NonNull
         @Override
         public List<GameEvent> getChildren(AbstractBot bot) {
             final GameEvent parent =
@@ -145,12 +146,12 @@ public final class GameEvents {
     public interface GameEvent {
         String getName();
 
-        @Nonnull
+        @NonNull
         default List<GameEvent> getChildren() {
             return getChildren(Environment.getBot());
         }
 
-        @Nonnull
+        @NonNull
         default List<GameEvent> getChildren(AbstractBot bot) {
             return Collections.emptyList();
         }

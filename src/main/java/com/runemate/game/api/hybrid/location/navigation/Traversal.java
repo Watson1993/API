@@ -10,12 +10,11 @@ import com.runemate.game.api.hybrid.location.*;
 import com.runemate.game.api.hybrid.location.navigation.web.*;
 import com.runemate.game.api.hybrid.region.*;
 import com.runemate.game.api.osrs.location.navigation.*;
-import com.runemate.game.api.osrs.region.*;
 import com.runemate.game.api.script.*;
 import com.runemate.game.api.script.annotations.*;
 import java.util.*;
 import java.util.regex.*;
-import javax.annotation.*;
+import org.jetbrains.annotations.*;
 
 public final class Traversal {
 

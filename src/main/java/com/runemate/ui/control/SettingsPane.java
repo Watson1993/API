@@ -1,7 +1,6 @@
 package com.runemate.ui.control;
 
 import com.runemate.ui.*;
-import com.runemate.ui.setting.descriptor.open.*;
 import com.runemate.ui.setting.open.*;
 import com.google.common.collect.*;
 import java.util.*;

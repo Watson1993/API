@@ -4,13 +4,13 @@ import com.runemate.game.api.hybrid.entities.details.*;
 import com.runemate.game.api.hybrid.input.*;
 import java.awt.*;
 import java.util.regex.*;
-import javax.annotation.*;
+import lombok.*;
 
 /**
  * A java.awt.Point wrapped to provide Interactable functionality, use of this class is HIGHLY discouraged.
  */
 public final class InteractablePoint extends Point implements Interactable {
-    public InteractablePoint(@Nonnull final Point point) {
+    public InteractablePoint(@NonNull final Point point) {
         this(point.x, point.y);
     }
 
@@ -38,7 +38,7 @@ public final class InteractablePoint extends Point implements Interactable {
         return this;
     }
 
-    @Nonnull
+    @NonNull
     @Override
     public InteractablePoint getInteractionPoint(Point origin) {
         return this;

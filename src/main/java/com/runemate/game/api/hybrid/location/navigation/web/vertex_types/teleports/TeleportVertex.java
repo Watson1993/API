@@ -6,7 +6,8 @@ import com.runemate.game.api.hybrid.location.navigation.web.requirements.*;
 import com.runemate.game.api.hybrid.util.collections.*;
 import java.io.*;
 import java.util.*;
-import javax.annotation.*;
+import lombok.*;
+import org.jetbrains.annotations.*;
 
 public abstract class TeleportVertex extends WebVertex {
     public TeleportVertex(
@@ -24,7 +25,7 @@ public abstract class TeleportVertex extends WebVertex {
         super(position, requirements, forbiddingRequirements, protocol, stream);
     }
 
-    @Nonnull
+    @NonNull
     @Override
     public Pair<WebVertex, WebPath.VertexSearchAction> getStep(Map<String, Object> args) {
         return new Pair<>(this, WebPath.VertexSearchAction.CONTINUE);

@@ -10,7 +10,9 @@ import com.runemate.game.api.hybrid.region.*;
 import java.awt.*;
 import java.util.List;
 import java.util.*;
-import javax.annotation.*;
+import javax.annotation.Nullable;
+import lombok.*;
+import org.jetbrains.annotations.*;
 
 /**
  * Wraps around a CoordinatePath such as a {@link RegionPath} or a {@link BresenhamPath} and attempts to walk it via the viewport
@@ -40,7 +42,7 @@ public final class ViewportPath extends Path {
     }
 
     @Override
-    public boolean step(@Nonnull TraversalOption... options) {
+    public boolean step(@NonNull TraversalOption... options) {
         boolean toggleRunBeforeStepping =
             PlayerSense.getAsBoolean(PlayerSense.Key.TOGGLE_RUN_BEFORE_TRAVERSING);
         if (toggleRunBeforeStepping && !triggerRun(options)) {
