@@ -22,8 +22,8 @@ public class DirectInput {
      * <p>
      * The resulting red-click visible in-game for entity interactions is purely visual, and does not represent an actual mouse event
      * in-game, and will be drawn in the top-left of the screen if the entity is not visible within the viewport.
-     * <br />
-     * <br />
+     * <br>
+     * <br>
      * <p>
      * Examples:
      * <p>
