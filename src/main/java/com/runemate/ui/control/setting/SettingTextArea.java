@@ -33,7 +33,7 @@ public class SettingTextArea extends TextArea implements SettingControl {
         setText(manager.get(group, setting));
         setPromptText(setting.setting().description());
 
-        //TODO - is this going to be too I/O heavy when backed by online ManagedProperties?
+        //TODO - review I/O implications when backed by online ManagedProperties
         setOnInputMethodTextChanged(e -> {
             if (Strings.isNullOrEmpty(getText())) {
                 manager.remove(group, setting);

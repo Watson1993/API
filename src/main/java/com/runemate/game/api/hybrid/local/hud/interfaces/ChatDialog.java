@@ -232,7 +232,7 @@ public final class ChatDialog {
             return number;
         }
 
-        public boolean hasStrikeThrough() {
+        public boolean hasStrikethrough() {
             final var component = getComponent();
             String text;
             return component != null
