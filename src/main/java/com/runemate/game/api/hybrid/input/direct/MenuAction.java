@@ -7,6 +7,7 @@ import com.runemate.game.api.hybrid.local.hud.interfaces.*;
 import java.util.regex.*;
 import lombok.*;
 import lombok.extern.log4j.*;
+import org.jetbrains.annotations.*;
 
 @Builder
 @ToString
@@ -27,12 +28,13 @@ public class MenuAction {
     @Builder.Default
     private Interactable entity = null;
 
-    public static MenuAction forInterfaceComponent(InterfaceComponent component, int action, MenuOpcode opcode) {
+    @Nullable
+    private static MenuAction forInterfaceComponentByIdent(@NonNull InterfaceComponent component, int ident, MenuOpcode opcode) {
         if (opcode == null) {
             return null;
         }
         return MenuAction.builder()
-            .identifier(MenuOpcode.getComponentMenuIdentifier(component, action))
+            .identifier(ident)
             .opcode(opcode.getId())
             .param0(component.getParentComponent() == null ? -1 : component.getIndex())
             .param1(component.getId())
@@ -40,45 +42,41 @@ public class MenuAction {
             .entity(component)
             .build();
     }
-    public static MenuAction forInterfaceComponent(InterfaceComponent component, int action) {
+
+    @Nullable
+    public static MenuAction forInterfaceComponent(@NonNull InterfaceComponent component, int action, MenuOpcode opcode) {
+        return forInterfaceComponentByIdent(component, MenuOpcode.getComponentMenuIdentifier(component, action), opcode);
+    }
+
+    @Nullable
+    public static MenuAction forInterfaceComponent(@NonNull InterfaceComponent component, int action) {
         return forInterfaceComponent(component, action, MenuOpcode.getComponentOpcode(component));
     }
 
-    public static MenuAction forInterfaceComponent(InterfaceComponent component, String action) {
-        var opcode = MenuOpcode.getComponentOpcode(component);
-        if (opcode == null) {
-            return null;
-        }
-        return MenuAction.builder()
-            .identifier(MenuOpcode.getComponentMenuIdentifier(component, action))
-            .opcode(opcode.getId())
-            .param0(component.getParentComponent() == null ? -1 : component.getIndex())
-            .param1(component.getId())
-            .itemId(-1)
-            .entity(component)
-            .build();
+    @Nullable
+    public static MenuAction forInterfaceComponent(@NonNull InterfaceComponent component, @NonNull String action) {
+        return forInterfaceComponentByIdent(
+            component,
+            MenuOpcode.getComponentMenuIdentifier(component, action),
+            MenuOpcode.getComponentOpcode(component)
+        );
     }
 
-    public static MenuAction forInterfaceComponent(InterfaceComponent component, Pattern action) {
-        var opcode = MenuOpcode.getComponentOpcode(component);
-        if (opcode == null) {
-            return null;
-        }
-        return MenuAction.builder()
-            .identifier(MenuOpcode.getComponentMenuIdentifier(component, action))
-            .opcode(opcode.getId())
-            .param0(component.getParentComponent() == null ? -1 : component.getIndex())
-            .param1(component.getId())
-            .itemId(-1)
-            .entity(component)
-            .build();
+    @Nullable
+    public static MenuAction forInterfaceComponent(@NonNull InterfaceComponent component, @NonNull Pattern action) {
+        return forInterfaceComponentByIdent(
+            component,
+            MenuOpcode.getComponentMenuIdentifier(component, action),
+            MenuOpcode.getComponentOpcode(component)
+        );
     }
 
-    public static MenuAction forPlayer(Player component, MenuOpcode opcode) {
+    @Nullable
+    public static MenuAction forPlayer(@NonNull Player player, MenuOpcode opcode) {
         if (opcode == null) {
             return null;
         }
-        final var index = OpenPlayer.indexOf(((Entity) component).uid);
+        final var index = OpenPlayer.indexOf(((Entity) player).uid);
         if (index == -1) {
             return null;
         }
@@ -87,27 +85,31 @@ public class MenuAction {
             .opcode(opcode.getId())
             .param0(0)
             .param1(0)
-            .entity(component)
+            .entity(player)
             .build();
     }
 
-    public static MenuAction forPlayer(Player component, int action) {
-        return forPlayer(component, MenuOpcode.getPlayerOpcode(action));
+    @Nullable
+    public static MenuAction forPlayer(@NonNull Player player, int action) {
+        return forPlayer(player, MenuOpcode.getPlayerOpcode(action));
     }
 
-    public static MenuAction forPlayer(Player component, String action) {
-        return forPlayer(component, MenuOpcode.getPlayerOpcode(action));
+    @Nullable
+    public static MenuAction forPlayer(@NonNull Player player, @NonNull String action) {
+        return forPlayer(player, MenuOpcode.getPlayerOpcode(action));
     }
 
-    public static MenuAction forPlayer(Player component, Pattern action) {
-        return forPlayer(component, MenuOpcode.getPlayerOpcode(action));
+    @Nullable
+    public static MenuAction forPlayer(@NonNull Player player, @NonNull Pattern action) {
+        return forPlayer(player, MenuOpcode.getPlayerOpcode(action));
     }
 
-    public static MenuAction forNpc(Npc component, MenuOpcode opcode) {
+    @Nullable
+    public static MenuAction forNpc(@NonNull Npc npc, MenuOpcode opcode) {
         if (opcode == null) {
             return null;
         }
-        final var index = OpenNpc.indexOf(((Entity) component).uid);
+        final var index = OpenNpc.indexOf(((Entity) npc).uid);
         if (index == -1) {
             return null;
         }
@@ -116,85 +118,97 @@ public class MenuAction {
             .opcode(opcode.getId())
             .param0(0)
             .param1(0)
-            .entity(component)
+            .entity(npc)
             .build();
     }
 
-    public static MenuAction forNpc(Npc component, int action) {
-        return forNpc(component, MenuOpcode.getNpcOpcode(action));
+    @Nullable
+    public static MenuAction forNpc(@NonNull Npc npc, int action) {
+        return forNpc(npc, MenuOpcode.getNpcOpcode(action));
     }
 
-    public static MenuAction forNpc(Npc component, String action) {
-        return forNpc(component, MenuOpcode.getNpcOpcode(component, action));
+    @Nullable
+    public static MenuAction forNpc(@NonNull Npc npc, @NonNull String action) {
+        return forNpc(npc, MenuOpcode.getNpcOpcode(npc, action));
     }
 
-    public static MenuAction forNpc(Npc component, Pattern action) {
-        return forNpc(component, MenuOpcode.getNpcOpcode(component, action));
+    @Nullable
+    public static MenuAction forNpc(@NonNull Npc npc, @NonNull Pattern action) {
+        return forNpc(npc, MenuOpcode.getNpcOpcode(npc, action));
     }
 
-    public static MenuAction forGameObject(GameObject component, MenuOpcode opcode) {
+    @Nullable
+    public static MenuAction forGameObject(@NonNull GameObject obj, MenuOpcode opcode) {
         if (opcode == null) {
             return null;
         }
-        final var area = component.getArea();
+        final var area = obj.getArea();
         if (area == null) {
             return null;
         }
         final var position = area.getBottomLeft();
         final var offset = position.offset();
         return MenuAction.builder()
-            .identifier(component.getId())
+            .identifier(obj.getId())
             .opcode(opcode.getId())
             .param0(offset.getX())
             .param1(offset.getY())
-            .entity(component)
+            .entity(obj)
             .build();
     }
 
-    public static MenuAction forGameObject(GameObject component, int action) {
-        return forGameObject(component, MenuOpcode.getGameObjectOpcode(action));
+    @Nullable
+    public static MenuAction forGameObject(@NonNull GameObject obj, int action) {
+        return forGameObject(obj, MenuOpcode.getGameObjectOpcode(action));
     }
 
-    public static MenuAction forGameObject(GameObject component, String action) {
-        return forGameObject(component, MenuOpcode.getGameObjectOpcode(component, action));
+    @Nullable
+    public static MenuAction forGameObject(@NonNull GameObject obj, @NonNull String action) {
+        return forGameObject(obj, MenuOpcode.getGameObjectOpcode(obj, action));
     }
 
-    public static MenuAction forGameObject(GameObject component, Pattern action) {
-        return forGameObject(component, MenuOpcode.getGameObjectOpcode(component, action));
+    @Nullable
+    public static MenuAction forGameObject(@NonNull GameObject obj, @NonNull Pattern action) {
+        return forGameObject(obj, MenuOpcode.getGameObjectOpcode(obj, action));
     }
 
-    public static MenuAction forGroundItem(GroundItem component, MenuOpcode opcode) {
+    @Nullable
+    public static MenuAction forGroundItem(@NonNull GroundItem item, MenuOpcode opcode) {
         if (opcode == null) {
             return null;
         }
-        final var position = component.getPosition();
+        final var position = item.getPosition();
         if (position == null) {
             return null;
         }
         final var offset = position.offset();
         return MenuAction.builder()
-            .identifier(component.getId())
+            .identifier(item.getId())
             .opcode(opcode.getId())
             .param0(offset.getX())
             .param1(offset.getY())
-            .entity(component)
+            .entity(item)
             .build();
     }
 
-    public static MenuAction forGroundItem(GroundItem component, int action) {
-        return forGroundItem(component, MenuOpcode.getGroundItemOpcode(action));
+    @Nullable
+    public static MenuAction forGroundItem(@NonNull GroundItem item, int action) {
+        return forGroundItem(item, MenuOpcode.getGroundItemOpcode(action));
     }
 
-    public static MenuAction forGroundItem(GroundItem component, String action) {
-        return forGroundItem(component, MenuOpcode.getGroundItemOpcode(component, action));
+    @Nullable
+    public static MenuAction forGroundItem(@NonNull GroundItem item, @NonNull String action) {
+        return forGroundItem(item, MenuOpcode.getGroundItemOpcode(item, action));
     }
 
-    public static MenuAction forGroundItem(GroundItem component, Pattern action) {
-        return forGroundItem(component, MenuOpcode.getGroundItemOpcode(component, action));
+    @Nullable
+    public static MenuAction forGroundItem(@NonNull GroundItem item, @NonNull Pattern action) {
+        return forGroundItem(item, MenuOpcode.getGroundItemOpcode(item, action));
     }
 
-    public static MenuAction forSpriteItem(InterfaceComponent component, SpriteItem item, int action, MenuOpcode opcode) {
-        if (opcode == null || component == null) {
+    @Nullable
+    public static MenuAction forSpriteItem(@NonNull InterfaceComponent component, @NonNull SpriteItem item, int action, MenuOpcode opcode) {
+        if (opcode == null) {
             return null;
         }
         return MenuAction.builder()
@@ -207,29 +221,58 @@ public class MenuAction {
             .build();
     }
 
-    public static MenuAction forSpriteItem(SpriteItem item, int action, MenuOpcode opcode) {
+    @Nullable
+    public static MenuAction forSpriteItem(@NonNull SpriteItem item, int action, MenuOpcode opcode) {
         final var component = getSpriteItemComponent(item);
+        if (component == null) {
+            return null;
+        }
+
         return forSpriteItem(component, item, action, opcode);
     }
 
-    public static MenuAction forSpriteItem(SpriteItem item, int action) {
+    @Nullable
+    public static MenuAction forSpriteItem(@NonNull SpriteItem item, int action) {
         final var component = getSpriteItemComponent(item);
+        if (component == null) {
+            return null;
+        }
+
         return forSpriteItem(component, item, action, MenuOpcode.getItemOpcode(component, action));
     }
 
-    public static MenuAction forSpriteItem(SpriteItem item, String action) {
+    @Nullable
+    public static MenuAction forSpriteItem(@NonNull SpriteItem item, @NonNull String action) {
         final var component = getSpriteItemComponent(item);
+        if (component == null) {
+            return null;
+        }
+
         final var index = MenuOpcode.getItemActionIndex(component, action);
+        if (index == -1) {
+            return null;
+        }
+
         return forSpriteItem(component, item, index, MenuOpcode.getItemOpcode(component, index));
     }
 
-    public static MenuAction forSpriteItem(SpriteItem item, Pattern action) {
+    @Nullable
+    public static MenuAction forSpriteItem(@NonNull SpriteItem item, @NonNull Pattern action) {
         final var component = getSpriteItemComponent(item);
+        if (component == null) {
+            return null;
+        }
+
         final var index = MenuOpcode.getItemActionIndex(component, action);
+        if (index == -1) {
+            return null;
+        }
+
         return forSpriteItem(component, item, index, MenuOpcode.getItemOpcode(component, index));
     }
 
-    public static InterfaceComponent getSpriteItemComponent(SpriteItem item) {
+    @Nullable
+    public static InterfaceComponent getSpriteItemComponent(@NonNull SpriteItem item) {
         //TODO other origin implementations
         switch (item.getOrigin()) {
             case INVENTORY:
@@ -242,6 +285,7 @@ public class MenuAction {
             case EQUIPMENT:
                 return Equipment.Slot.resolve(item.getIndex()).getComponent();
             default:
+                log.warn("MenuAction currently does not support item origin {}", item.getOrigin());
                 return null;
         }
     }

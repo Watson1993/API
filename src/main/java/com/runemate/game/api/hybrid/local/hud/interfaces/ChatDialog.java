@@ -232,6 +232,14 @@ public final class ChatDialog {
             return number;
         }
 
+        public boolean hasStrikethrough() {
+            final var component = getComponent();
+            String text;
+            return component != null
+            && (text = component.getRawText()) != null
+            && text.startsWith("<str>");
+        }
+
         public InterfaceComponent getComponent() {
             return component;
         }

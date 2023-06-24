@@ -74,6 +74,10 @@ public class SettingEquipmentButton extends Button implements SettingControl {
             final var value = dialog.showAndWait();
             value.ifPresentOrElse(valueProperty::set, () -> valueProperty.set(new EquipmentLoadout()));
         });
+
+        if (!isDependencyMet()) {
+            setVisible(false);
+        }
     }
 
     private static class SettingEquipmentDialog extends Dialog<EquipmentLoadout> {

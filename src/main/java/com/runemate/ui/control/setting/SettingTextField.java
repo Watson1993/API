@@ -3,7 +3,6 @@ package com.runemate.ui.control.setting;
 import com.runemate.ui.setting.descriptor.open.*;
 import com.runemate.ui.setting.open.*;
 import com.google.common.base.*;
-import java.util.stream.*;
 import javafx.scene.control.*;
 import lombok.*;
 import lombok.experimental.*;
@@ -22,13 +21,18 @@ public class SettingTextField extends TextField implements SettingControl {
         this.setting = setting;
 
         managedProperty().bind(visibleProperty());
-        setDisable(setting.setting().disabled());
         setFocusTraversable(true);
-        disableProperty().bind(manager.lockedProperty());
+
+        if (setting.setting().disabled()) {
+            setDisable(true);
+        } else {
+            disableProperty().bind(manager.lockedProperty());
+        }
 
         textProperty().addListener((obs, old, value) -> manager.set(group, setting, String.valueOf(value)));
 
         setText(manager.get(group, setting));
+        setPromptText(setting.setting().description());
         //We use setOnAction rather than listening to the textProperty() because we don't want I/O every time the user makes a keystroke
         setOnAction(e -> {
             if (Strings.isNullOrEmpty(getText())) {
@@ -48,6 +52,10 @@ public class SettingTextField extends TextField implements SettingControl {
                 }
             }
         });
+
+        if (!isDependencyMet()) {
+            setVisible(false);
+        }
     }
 
 

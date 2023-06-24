@@ -1,5 +1,8 @@
 package com.runemate.game.api.osrs.location;
 
+import lombok.extern.log4j.*;
+
+@Log4j2
 public enum WorldRegion {
 
     AMERICA("US", "USA"),
@@ -35,11 +38,12 @@ public enum WorldRegion {
                 return AMERICA;
             case 1:
                 return UNITED_KINGDOM;
-            case 2:
-                return AUSTRALIA;
             case 3:
+                return AUSTRALIA;
+            case 7:
                 return GERMANY;
             default:
+                log.warn("Failed to resolve region from id {}", location);
                 return null;
         }
     }
