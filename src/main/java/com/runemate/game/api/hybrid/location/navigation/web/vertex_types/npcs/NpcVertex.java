@@ -8,7 +8,8 @@ import com.runemate.game.api.hybrid.location.navigation.web.vertex_types.*;
 import com.runemate.game.api.hybrid.util.collections.*;
 import java.io.*;
 import java.util.*;
-import javax.annotation.*;
+import lombok.*;
+import org.jetbrains.annotations.*;
 
 public abstract class NpcVertex extends WebVertex implements FilterableVertex<Npc> {
 
@@ -48,7 +49,7 @@ public abstract class NpcVertex extends WebVertex implements FilterableVertex<Np
 
     public abstract Npc getNpc();
 
-    @Nonnull
+    @NonNull
     @Override
     protected Pair<WebVertex, WebPath.VertexSearchAction> getStep(Map<String, Object> args) {
         if (args.containsKey(NPC_CACHE)) {

@@ -11,12 +11,14 @@ import java.io.*;
 import java.util.*;
 import java.util.concurrent.*;
 import java.util.stream.*;
-import javax.annotation.*;
+import lombok.*;
+import org.jetbrains.annotations.*;
 
 /**
  * A vertex for use in a Web
  */
 public abstract class WebVertex implements SerializableVertex, Locatable, Usable {
+
     public final static String PREVIOUS = "Previous",
         STEPS = "Steps",
         AVATAR = "LocalPlayer",
@@ -36,7 +38,7 @@ public abstract class WebVertex implements SerializableVertex, Locatable, Usable
     private Map<WebVertex, Double> inputCosts, outputCosts;
 
     public WebVertex(
-        @Nonnull Coordinate position,
+        @NonNull Coordinate position,
         final Collection<WebRequirement> mustFulfillAnyOfRequirements,
         final Collection<WebRequirement> mustFulfillNoneOfRequirements
     ) {
@@ -50,14 +52,14 @@ public abstract class WebVertex implements SerializableVertex, Locatable, Usable
     }
 
     public WebVertex(
-        @Nonnull Coordinate position,
+        @NonNull Coordinate position,
         final Collection<WebRequirement> mustFulfillAnyOfRequirements
     ) {
         this(position, mustFulfillAnyOfRequirements, Collections.emptyList());
     }
 
     public WebVertex(
-        @Nonnull Coordinate position,
+        @NonNull Coordinate position,
         Collection<WebRequirement> mustFulfillAnyOfRequirements,
         Collection<WebRequirement> mustFulfillNoneOfRequirements, int protocol,
         ObjectInput stream
@@ -182,19 +184,19 @@ public abstract class WebVertex implements SerializableVertex, Locatable, Usable
         return getOutputCosts().keySet();
     }
 
-    @Nonnull
+    @NonNull
     @Override
     public final Coordinate getPosition() {
         return position;
     }
 
-    @Nonnull
+    @NonNull
     @Override
     public final Coordinate.HighPrecision getHighPrecisionPosition() {
         return position.getHighPrecisionPosition();
     }
 
-    @Nonnull
+    @NonNull
     @Override
     public Area.Rectangular getArea() {
         return position.getArea();
@@ -334,6 +336,6 @@ public abstract class WebVertex implements SerializableVertex, Locatable, Usable
 
     public abstract boolean step(boolean prefersViewport);
 
-    @Nonnull
+    @NonNull
     protected abstract Pair<WebVertex, WebPath.VertexSearchAction> getStep(Map<String, Object> args);
 }

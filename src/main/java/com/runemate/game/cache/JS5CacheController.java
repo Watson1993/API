@@ -6,7 +6,7 @@ import com.runemate.game.cache.file.*;
 import java.io.*;
 import java.nio.file.*;
 import java.util.concurrent.*;
-import javax.annotation.*;
+import org.jetbrains.annotations.*;
 
 public final class JS5CacheController implements CacheController {
     private static JS5CacheController LARGEST_OSRS_CONTROLLER;

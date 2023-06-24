@@ -15,6 +15,7 @@ import java.awt.*;
 import java.util.List;
 import java.util.*;
 import java.util.concurrent.*;
+import lombok.*;
 import lombok.extern.log4j.*;
 import org.jetbrains.annotations.*;
 
@@ -101,7 +102,7 @@ public final class GameEventControllerImpl extends Task implements GameEventCont
         return events;
     }
 
-    @NotNull
+    @NonNull
     @Override
     public EventListener getListener() {
         if (listener == null) {

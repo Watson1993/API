@@ -14,7 +14,8 @@ import java.util.*;
 import java.util.regex.*;
 import java.util.stream.*;
 import javafx.scene.canvas.*;
-import javax.annotation.*;
+import javax.annotation.Nullable;
+import lombok.*;
 
 public abstract class Area implements Locatable, Interactable, Renderable, Serializable {
     public static Area.Absolute absolute(Collection<Coordinate> coordinates) {
@@ -94,7 +95,7 @@ public abstract class Area implements Locatable, Interactable, Renderable, Seria
         return false;
     }
 
-    @Nonnull
+    @NonNull
     public Coordinate getCenter() {
         List<Coordinate> coordinates = getCoordinates();
         int amount = coordinates.size();
@@ -162,13 +163,13 @@ public abstract class Area implements Locatable, Interactable, Renderable, Seria
     }
 
 
-    @Nonnull
+    @NonNull
     @Override
     public Coordinate getPosition() {
         return getCenter();
     }
 
-    @Nonnull
+    @NonNull
     @Override
     public Coordinate.HighPrecision getHighPrecisionPosition() {
         return getPosition().getHighPrecisionPosition();
@@ -534,7 +535,7 @@ public abstract class Area implements Locatable, Interactable, Renderable, Seria
             return "Area[center=" + center + ",radius=" + radius + ']';
         }
 
-        @Nonnull
+        @NonNull
         @Override
         public Coordinate getCenter() {
             return center;
@@ -677,7 +678,7 @@ public abstract class Area implements Locatable, Interactable, Renderable, Seria
             return false;
         }
 
-        @Nonnull
+        @NonNull
         @Override
         public Coordinate getCenter() {
             if (bounds.npoints <= 0) {
@@ -739,6 +740,7 @@ public abstract class Area implements Locatable, Interactable, Renderable, Seria
          * @param vertical   the amount to grow vertically on each side on the y axis
          * @return an enlarged (or shrunk if negative values are used) Area.Rectangular
          */
+        @NonNull
         public Area.Rectangular grow(int horizontal, int vertical) {
             return Area.rectangular(
                 bottomLeft.derive(-horizontal, -vertical),
@@ -831,7 +833,7 @@ public abstract class Area implements Locatable, Interactable, Renderable, Seria
                 && (ignorePlane || position.getPlane() <= topRight.getPlane());
         }
 
-        @Nonnull
+        @NonNull
         @Override
         public Coordinate getCenter() {
             if (center != null) {

@@ -7,7 +7,7 @@ import com.runemate.game.api.hybrid.queries.results.*;
 import com.runemate.game.api.osrs.local.hud.interfaces.*;
 import com.runemate.game.api.script.framework.*;
 import java.util.function.*;
-import javax.annotation.*;
+import org.jetbrains.annotations.*;
 
 public final class Worlds {
 

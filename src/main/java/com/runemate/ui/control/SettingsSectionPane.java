@@ -47,6 +47,10 @@ public class SettingsSectionPane extends TitledPane {
         this(parent, null, false);
     }
 
+    public int order() {
+        return section == null ? Integer.MIN_VALUE : section.order();
+    }
+
     public void init(SettingsManager manager, SettingsDescriptor settings) {
         final var items = settings.settings().stream()
             .filter(this::belongsToSection)

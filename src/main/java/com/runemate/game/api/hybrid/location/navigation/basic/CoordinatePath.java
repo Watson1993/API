@@ -11,7 +11,8 @@ import com.runemate.game.api.hybrid.util.calculations.*;
 import java.awt.*;
 import java.util.List;
 import java.util.*;
-import javax.annotation.*;
+import lombok.*;
+import org.jetbrains.annotations.*;
 
 public abstract class CoordinatePath extends Path {
     private int maxStepDeviation;
@@ -52,7 +53,7 @@ public abstract class CoordinatePath extends Path {
     }
 
     @Override
-    public final boolean step(@Nonnull TraversalOption... options) {
+    public final boolean step(@NonNull TraversalOption... options) {
         boolean toggleRunBeforeStepping =
             PlayerSense.getAsBoolean(PlayerSense.Key.TOGGLE_RUN_BEFORE_TRAVERSING);
         if (toggleRunBeforeStepping && !triggerRun(options)) {

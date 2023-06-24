@@ -1,6 +1,6 @@
 package com.runemate.game.api.hybrid.entities.details;
 
-import javax.annotation.*;
+import org.jetbrains.annotations.*;
 
 /**
  * Anything that has a name, the opposite of anonymous.

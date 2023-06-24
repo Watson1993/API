@@ -16,7 +16,7 @@ import java.awt.image.*;
 import java.time.*;
 import java.util.regex.*;
 import javafx.scene.canvas.*;
-import javax.annotation.*;
+import org.jetbrains.annotations.*;
 import lombok.*;
 import lombok.extern.log4j.*;
 

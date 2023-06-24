@@ -9,7 +9,8 @@ import com.runemate.game.api.script.annotations.*;
 import java.util.*;
 import java.util.function.*;
 import java.util.regex.*;
-import javax.annotation.*;
+import lombok.*;
+import javax.annotation.Nullable;
 
 //TODO maybe deprecate... it's a pain to maintain, especially on RS3
 public final class Shop {
@@ -393,22 +394,22 @@ public final class Shop {
         return getItems((Predicate<SpriteItem>) null);
     }
 
-    @Nonnull
+    @NonNull
     public static SpriteItemQueryResults getItems(final Predicate<SpriteItem> filter) {
         return OSRSShop.getItems(filter);
     }
 
-    @Nonnull
+    @NonNull
     public static SpriteItemQueryResults getItems(final int... ids) {
         return getItems(spriteItem -> Arrays.stream(ids).anyMatch(id -> spriteItem.getId() == id));
     }
 
-    @Nonnull
+    @NonNull
     public static SpriteItemQueryResults getItems(final String... names) {
         return getItems(Items.getNamePredicate(names));
     }
 
-    @Nonnull
+    @NonNull
     public static SpriteItemQueryResults getItems(final Pattern... names) {
         return getItems(Items.getNamePredicate(names));
     }

@@ -13,7 +13,8 @@ import com.runemate.game.api.osrs.region.*;
 import com.runemate.game.api.rs3.entities.*;
 import com.runemate.game.api.script.annotations.*;
 import java.util.*;
-import javax.annotation.*;
+import lombok.*;
+import javax.annotation.Nullable;
 
 public final class OSRSPlayer extends OSRSActor implements Player {
     private OpenPlayer player;
@@ -103,13 +104,12 @@ public final class OSRSPlayer extends OSRSActor implements Player {
     }
 
     @Deprecated
-    @Nonnull
+    @NonNull
     public List<ItemDefinition> getEquipment() {
         return getWornItems();
     }
 
-    @Nonnull
-
+    @NonNull
     @Override
     public List<ItemDefinition> getWornItems() {
         final OpenPlayerComposite composite = composite();
@@ -227,7 +227,7 @@ public final class OSRSPlayer extends OSRSActor implements Player {
         return null;
     }
 
-    @Nonnull
+    @NonNull
 
     @Override
     public List<OverheadIcon> getOverheadIcons() {

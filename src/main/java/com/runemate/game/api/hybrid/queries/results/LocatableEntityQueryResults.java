@@ -8,7 +8,7 @@ import com.runemate.game.api.hybrid.util.*;
 import com.runemate.game.api.hybrid.util.calculations.*;
 import java.util.*;
 import java.util.concurrent.*;
-import javax.annotation.*;
+import org.jetbrains.annotations.*;
 
 public class LocatableEntityQueryResults<T extends LocatableEntity>
     extends InteractableQueryResults<T, LocatableEntityQueryResults<T>> {

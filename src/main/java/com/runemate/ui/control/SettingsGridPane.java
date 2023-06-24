@@ -1,9 +1,7 @@
 package com.runemate.ui.control;
 
-import com.google.common.base.*;
 import com.runemate.game.api.hybrid.*;
 import com.runemate.game.api.hybrid.location.*;
-import com.runemate.game.api.hybrid.util.collections.*;
 import com.runemate.game.api.script.framework.listeners.*;
 import com.runemate.game.api.script.framework.listeners.events.*;
 import com.runemate.ui.*;
@@ -11,9 +9,8 @@ import com.runemate.ui.control.setting.*;
 import com.runemate.ui.setting.annotation.open.*;
 import com.runemate.ui.setting.descriptor.open.*;
 import com.runemate.ui.setting.open.*;
-import com.google.common.collect.*;
+import com.google.common.base.*;
 import java.util.*;
-import java.util.Objects;
 import javafx.geometry.*;
 import javafx.scene.control.*;
 import javafx.scene.layout.*;
@@ -56,7 +53,9 @@ public class SettingsGridPane extends GridPane implements SettingsListener {
             } else if (item.type() == double.class) {
                 control = new SettingDoubleSpinner(manager, settings, item);
             } else if (item.type() == String.class) {
-                if (item.setting().secret()) {
+                if (item.getProperty(Multiline.class) != null) {
+                    control = new SettingTextArea(manager, settings, item);
+                } else if (item.setting().secret()) {
                     control = new SettingPasswordField(manager, settings, item);
                 } else {
                     control = new SettingTextField(manager, settings, item);

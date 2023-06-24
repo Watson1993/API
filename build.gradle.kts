@@ -1,3 +1,5 @@
+import io.freefair.gradle.plugins.lombok.tasks.Delombok
+
 plugins {
     java
     idea
@@ -10,7 +12,7 @@ plugins {
 }
 
 group = "com.runemate"
-version = "1.15.8"
+version = "1.16.0"
 
 repositories {
     maven("https://gitlab.com/api/v4/projects/10471880/packages/maven")
@@ -30,7 +32,7 @@ val runemate by configurations.creating {
 
 dependencies {
     //Provided transitively at runtime
-    runemate("com.runemate:runemate-client:3.11.5.2")
+    runemate("com.runemate:runemate-client:3.12.0.0")
     runemate("com.google.code.gson:gson:2.8.9")
     runemate("org.jetbrains:annotations:22.0.0")
     runemate("com.google.guava:guava:31.0.1-jre")
@@ -79,10 +81,16 @@ tasks.withType<Javadoc> {
     }
 }
 
-task("launch", JavaExec::class) {
+val launch = task("launch", JavaExec::class) {
     group = "runemate"
     classpath = files(runemate, tasks.shadowJar)
     mainClass.set(bootClass)
+}
+
+gradle.taskGraph.whenReady {
+    if (hasTask(launch)) {
+        tasks.withType<Delombok>().forEach { it.enabled = false }
+    }
 }
 
 task("testJar", Jar::class) {

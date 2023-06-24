@@ -5,7 +5,7 @@ import com.runemate.game.api.hybrid.local.hud.*;
 import com.runemate.game.api.hybrid.util.*;
 import java.awt.*;
 import java.util.regex.*;
-import javax.annotation.*;
+import org.jetbrains.annotations.*;
 
 /**
  * An entity that can be interacted with

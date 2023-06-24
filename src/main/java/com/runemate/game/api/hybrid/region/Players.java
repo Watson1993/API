@@ -7,7 +7,7 @@ import com.runemate.game.api.hybrid.queries.*;
 import com.runemate.game.api.hybrid.queries.results.*;
 import com.runemate.game.api.osrs.region.*;
 import java.util.function.*;
-import javax.annotation.*;
+import org.jetbrains.annotations.*;
 
 /**
  * For retrieval, sorting, and analysis of Players

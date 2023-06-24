@@ -13,7 +13,7 @@ import java.util.*;
 import java.util.function.*;
 import java.util.regex.*;
 import java.util.stream.*;
-import javax.annotation.*;
+import org.jetbrains.annotations.*;
 import lombok.extern.log4j.*;
 
 @Log4j2

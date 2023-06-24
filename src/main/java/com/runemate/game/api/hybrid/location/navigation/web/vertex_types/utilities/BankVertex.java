@@ -9,7 +9,8 @@ import com.runemate.game.api.hybrid.util.collections.*;
 import java.io.*;
 import java.util.*;
 import java.util.regex.*;
-import javax.annotation.*;
+import lombok.*;
+import org.jetbrains.annotations.*;
 
 public abstract class BankVertex extends UtilityVertex {
     protected Pattern name, action;
@@ -57,7 +58,7 @@ public abstract class BankVertex extends UtilityVertex {
             position.getY() + ", " + position.getPlane() + ')';
     }
 
-    @Nonnull
+    @NonNull
     @Override
     public Pair<WebVertex, WebPath.VertexSearchAction> getStep(Map<String, Object> args) {
         final LocatableEntity bank = getBank();

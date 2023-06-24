@@ -8,9 +8,9 @@ import com.runemate.game.api.hybrid.entities.status.*;
 import com.runemate.game.api.hybrid.local.hud.*;
 import com.runemate.game.api.hybrid.location.*;
 import com.runemate.game.api.hybrid.region.*;
-import com.runemate.game.api.osrs.region.*;
 import java.util.*;
-import javax.annotation.*;
+import lombok.*;
+import javax.annotation.Nullable;
 
 public final class OSRSNpc extends OSRSActor implements Npc {
 
@@ -46,7 +46,7 @@ public final class OSRSNpc extends OSRSActor implements Npc {
         return NpcDefinition.get(getId());
     }
 
-    @Nonnull
+    @NonNull
     @Override
     public List<OverheadIcon> getOverheadIcons() {
         final NpcDefinition definition = getActiveDefinition();

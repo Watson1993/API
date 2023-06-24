@@ -13,7 +13,8 @@ import java.awt.*;
 import java.util.List;
 import java.util.regex.*;
 import java.util.stream.*;
-import javax.annotation.*;
+import lombok.*;
+import javax.annotation.Nullable;
 import lombok.extern.log4j.*;
 
 /**
@@ -96,7 +97,7 @@ public final class Menu {
         return item != null ? item.getIndex() : -1;
     }
 
-    public static int indexOf(@Nonnull final MenuItem item) {
+    public static int indexOf(@NonNull final MenuItem item) {
         return item.getIndex();
     }
 

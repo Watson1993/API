@@ -15,8 +15,10 @@ import com.runemate.game.api.script.framework.logger.*;
 import com.runemate.game.events.*;
 import java.util.*;
 import java.util.regex.*;
-import javax.annotation.*;
+import lombok.*;
+import org.jetbrains.annotations.*;
 import lombok.extern.log4j.*;
+import org.jetbrains.annotations.*;
 
 @Log4j2
 public class EventNpcDismisser extends GameEventHandler {
@@ -87,7 +89,7 @@ public class EventNpcDismisser extends GameEventHandler {
         }
     }
 
-    @Nonnull
+    @NonNull
     @Override
     public List<GameEvents.GameEvent> getChildren(AbstractBot bot) {
         return Collections.emptyList();

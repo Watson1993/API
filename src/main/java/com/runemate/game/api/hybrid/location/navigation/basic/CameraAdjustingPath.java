@@ -7,7 +7,9 @@ import com.runemate.game.api.hybrid.location.navigation.*;
 import com.runemate.game.api.hybrid.util.calculations.Random;
 import com.runemate.game.api.hybrid.util.calculations.*;
 import java.util.*;
-import javax.annotation.*;
+import javax.annotation.Nullable;
+import lombok.*;
+import org.jetbrains.annotations.*;
 
 /**
  * TODO deprecate
@@ -49,7 +51,7 @@ public class CameraAdjustingPath extends Path {
     }
 
     @Override
-    public boolean step(@Nonnull TraversalOption... traversalOptions) {
+    public boolean step(@NonNull TraversalOption... traversalOptions) {
         if (wrapped.step(traversalOptions)) {
             if (!Camera.isTurning()) {
                 final Coordinate dest = Traversal.getDestination();

@@ -12,7 +12,8 @@ import com.runemate.game.api.osrs.entities.status.*;
 import com.runemate.game.api.osrs.region.*;
 import java.util.*;
 import java.util.stream.*;
-import javax.annotation.*;
+import lombok.*;
+import org.jetbrains.annotations.*;
 
 abstract class OSRSActor extends OSRSEntity implements Actor {
 
@@ -116,7 +117,7 @@ abstract class OSRSActor extends OSRSEntity implements Actor {
 
 
     @Override
-    @Nonnull
+    @NonNull
     public List<Integer> getSpotAnimationIds() {
         return actor().getSpotAnimations().stream().map(OpenSpotAnimationDefinition::getId).collect(Collectors.toList());
     }
@@ -143,7 +144,7 @@ abstract class OSRSActor extends OSRSEntity implements Actor {
 
 
     @Override
-    @Nonnull
+    @NonNull
     public List<Hitsplat> getHitsplats() {
         int[] endCycles = actor().getHitsplatEndCycles();
         if (endCycles != null && endCycles.length > 0) {
@@ -180,7 +181,7 @@ abstract class OSRSActor extends OSRSEntity implements Actor {
         return path.isEmpty() ? getPosition() : path.get(0);
     }
 
-    @Nonnull
+    @NonNull
     @Override
     public List<Coordinate> getPath() {
         int pathLength = actor().getSpeed();
