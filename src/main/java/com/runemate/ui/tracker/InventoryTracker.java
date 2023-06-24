@@ -15,9 +15,11 @@ import javafx.beans.value.*;
 import javafx.collections.*;
 import lombok.*;
 import lombok.experimental.*;
+import lombok.extern.log4j.*;
 import org.jetbrains.annotations.*;
 
 @Getter
+@Log4j2
 @FieldDefaults(level = AccessLevel.PRIVATE)
 public class InventoryTracker implements InventoryListener, EquipmentListener, EngineListener {
 
@@ -126,8 +128,12 @@ public class InventoryTracker implements InventoryListener, EquipmentListener, E
     }
 
     private void update(@NonNull WritableNumberValue expr, int change) {
-        final var current = expr.getValue().intValue();
-        expr.setValue(current + change);
+        try {
+            final var current = expr.getValue().intValue();
+            expr.setValue(current + change);
+        } catch (Exception e) {
+            log.warn("Failed to update expression by {}", change, e);
+        }
     }
 
     @Override

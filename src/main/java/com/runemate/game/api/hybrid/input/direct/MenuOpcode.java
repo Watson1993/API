@@ -7,6 +7,7 @@ import java.util.*;
 import java.util.function.*;
 import java.util.regex.*;
 import lombok.*;
+import org.jetbrains.annotations.*;
 
 @RequiredArgsConstructor
 public enum MenuOpcode {
@@ -163,6 +164,7 @@ public enum MenuOpcode {
         }
     }
 
+    @Nullable
     public static MenuOpcode getGroundItemOpcode(GroundItem item, Predicate<String> filter) {
         final var definition = item.getDefinition();
         if (definition == null) {
@@ -205,6 +207,7 @@ public enum MenuOpcode {
         return getGameObjectOpcode(item, action::equals);
     }
 
+    @Nullable
     public static MenuOpcode getGameObjectOpcode(GameObject object, Predicate<String> filter) {
         final var definition = object.getActiveDefinition();
         if (definition == null) {
@@ -244,7 +247,7 @@ public enum MenuOpcode {
         return getComponentMenuIdentifier(component, index);
     }
 
-    private static int getComponentActionIndex(InterfaceComponent component, Predicate<String> filter) {
+    private static int getComponentActionIndex(@NonNull InterfaceComponent component, Predicate<String> filter) {
         final var actions = component.getRawActions();
         if (actions == null || actions.length == 0) {
             return -1;
@@ -261,7 +264,7 @@ public enum MenuOpcode {
         return -1;
     }
 
-    public static int getComponentMenuIdentifier(InterfaceComponent component, int actionIndex) {
+    public static int getComponentMenuIdentifier(@NonNull InterfaceComponent component, int actionIndex) {
         switch (component.getType()) {
             case SPRITE:
                 final var verb = component.getSpellActionName();
@@ -273,7 +276,11 @@ public enum MenuOpcode {
         }
     }
 
+    @Nullable
     public static MenuOpcode getComponentOpcode(InterfaceComponent component) {
+        if (component == null) {
+            return null;
+        }
         switch (component.getType()) {
             case SPRITE: {
                 final var verb = component.getSpellActionName();
@@ -296,6 +303,9 @@ public enum MenuOpcode {
     }
 
     public static int getItemActionIndex(InterfaceComponent object, Predicate<String> filter) {
+        if (object == null) {
+            return -1;
+        }
         final var actions = object.getRawActions();
         if (actions == null || actions.length == 0) {
             return -1;
@@ -312,7 +322,11 @@ public enum MenuOpcode {
         return -1;
     }
 
+    @Nullable
     public static MenuOpcode getItemOpcode(InterfaceComponent component, int action) {
+        if (component == null) {
+            return null;
+        }
         if (action == 0) {
             final var actions = component.getRawActions();
             if (actions == null || actions[0] == null) {
@@ -322,6 +336,7 @@ public enum MenuOpcode {
         return action >= 4 ? MenuOpcode.CC_OP_LOW_PRIORITY : MenuOpcode.CC_OP;
     }
 
+    @Nullable
     private static MenuOpcode lookup(Supplier<String[]> supplier, Predicate<String> filter, Function<Integer, MenuOpcode> func) {
         final var actions = supplier.get();
         if (actions == null || actions.length == 0) {

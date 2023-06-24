@@ -6,13 +6,48 @@ import com.runemate.game.api.hybrid.entities.details.*;
 import com.runemate.game.api.hybrid.local.*;
 import com.runemate.game.api.hybrid.local.hud.interfaces.*;
 import com.runemate.game.api.hybrid.location.*;
+import com.runemate.game.api.hybrid.region.*;
+import lombok.*;
 import lombok.experimental.*;
 
 @UtilityClass
 public class DirectInput {
 
+    /**
+     * Sends an action directly to the game, performing no validation as it does, to be processed in the next game cycle.
+     * <p>
+     * Care should be taken when constructing MenuActions to ensure that they are valid, for example by comparing against "real" actions
+     * using the {@link com.runemate.game.api.script.framework.listeners.MenuInteractionListener}. Failure to do so could result in
+     * instability in the game client.
+     * <p>
+     * The resulting red-click visible in-game for entity interactions is purely visual, and does not represent an actual mouse event
+     * in-game, and will be drawn in the top-left of the screen if the entity is not visible within the viewport.
+     * <br />
+     * <br />
+     * <p>
+     * Examples:
+     * <p>
+     * <pre>
+     *     //Sends the "Drop" action for a SpriteItem
+     *     final SpriteItem item = ...;
+     *     final var action = MenuAction.forSpriteItem(item, "Drop");
+     *     if (action != null) {
+     *         DirectInput.send(action);
+     *     }
+     *
+     *     //Sends the "top" action for an InterfaceComponent
+     *     final InterfaceComponent component = ...;
+     *     final var action = MenuAction.forInterfaceComponent(component, 0);
+     *     if (action != null) {
+     *         DirectInput.send(action);
+     *     }
+     * </pre>
+     *
+     */
     public void send(MenuAction action) {
-        if (action == null) return;
+        if (action == null) {
+            return;
+        }
         
         var clickX = -1;
         var clickY = -1;
@@ -52,10 +87,23 @@ public class DirectInput {
         sendMovement(offset.getX(), offset.getY());
     }
 
+    /**
+     * Sends a movement action directly to the client where the parameters are the x-offset and y-offset relative
+     * to the scene base (not to be confused with the current map region base).
+     * <p>
+     * It is almost certainly a better option to use {@link #sendMovement(Locatable)} and allowing the API to do the offset calculations.
+     *
+     * @see Region#getBase()
+     */
     public void sendMovement(int localX, int localY) {
         OpenClient.setDestination(localX, localY);
     }
 
+    /**
+     * Directly sets the selected InterfaceComponent for the provided SpriteItem, <b>without verifying that the InterfaceComponent currently
+     * contains the item.</b> Be careful when performing subsequent actions, as there is no guarantee the item will still exist once
+     * it is selected.
+     */
     public boolean setSelectedItem(SpriteItem item) {
         final var component = MenuAction.getSpriteItemComponent(item);
         if (component == null) {
@@ -65,6 +113,9 @@ public class DirectInput {
         return true;
     }
 
+    /**
+     * Directly selects the InterfaceComponent for the provided Spell, <b>without verifying that the Spell can actually be cast.</b>
+     */
     public boolean setSelectedSpell(Spell spell) {
         final var component = spell.getComponent();
         if (component == null) {
@@ -130,7 +181,12 @@ public class DirectInput {
         return currentItemId;
     }
 
-    public void sendItemUseOn(SpriteItem item, Interactable target) {
+    /**
+     * Utility method that combines {@link #setSelectedItem(SpriteItem)} and then {@link #send(MenuAction)}.
+     * <p>
+     * Can only be used on SpriteItems where the SpriteItem.Origin is {@link SpriteItem.Origin#INVENTORY}
+     */
+    public void sendItemUseOn(@NonNull SpriteItem item, @NonNull Interactable target) {
         if (item.getOrigin() != SpriteItem.Origin.INVENTORY) {
             throw new UnsupportedOperationException("can only 'Use' items in inventory");
         }
@@ -145,7 +201,10 @@ public class DirectInput {
         }
     }
 
-    public void sendSpellCastOn(Spell spell, Interactable target) {
+    /**
+     * Utility method that combines {@link #setSelectedSpell(Spell)} and then {@link #send(MenuAction)}.
+     */
+    public void sendSpellCastOn(@NonNull Spell spell, @NonNull Interactable target) {
         var action = componentTarget(target);
         if (action == null) {
             return;
