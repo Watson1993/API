@@ -8,12 +8,9 @@ import com.runemate.game.api.hybrid.entities.status.*;
 import com.runemate.game.api.hybrid.local.hud.*;
 import com.runemate.game.api.hybrid.location.*;
 import com.runemate.game.api.hybrid.region.*;
-import com.runemate.game.api.osrs.region.*;
 import java.util.*;
 import lombok.*;
-import org.jetbrains.annotations.*;
 import javax.annotation.Nullable;
-import org.jetbrains.annotations.*;
 
 public final class OSRSNpc extends OSRSActor implements Npc {
 

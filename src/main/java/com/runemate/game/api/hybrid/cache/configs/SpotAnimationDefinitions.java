@@ -11,9 +11,7 @@ import java.util.*;
 import java.util.concurrent.*;
 import java.util.function.*;
 import lombok.*;
-import org.jetbrains.annotations.*;
 import javax.annotation.Nullable;
-import org.jetbrains.annotations.*;
 
 public class SpotAnimationDefinitions {
 

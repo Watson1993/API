@@ -3,7 +3,6 @@ package com.runemate.game.api.rs3.local.hud.eoc;
 import com.runemate.game.api.hybrid.local.hud.interfaces.*;
 import java.util.*;
 import lombok.*;
-import org.jetbrains.annotations.*;
 
 /**
  * ActionWindows are the windows opened by clicking the icons within the various management windows within the ribbon bar (all official naming)

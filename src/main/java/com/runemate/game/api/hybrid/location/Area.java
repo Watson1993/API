@@ -14,10 +14,8 @@ import java.util.*;
 import java.util.regex.*;
 import java.util.stream.*;
 import javafx.scene.canvas.*;
-import org.jetbrains.annotations.*;
 import javax.annotation.Nullable;
 import lombok.*;
-import org.jetbrains.annotations.*;
 
 public abstract class Area implements Locatable, Interactable, Renderable, Serializable {
     public static Area.Absolute absolute(Collection<Coordinate> coordinates) {

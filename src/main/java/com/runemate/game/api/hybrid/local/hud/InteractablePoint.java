@@ -5,8 +5,6 @@ import com.runemate.game.api.hybrid.input.*;
 import java.awt.*;
 import java.util.regex.*;
 import lombok.*;
-import org.jetbrains.annotations.*;
-import org.jetbrains.annotations.*;
 
 /**
  * A java.awt.Point wrapped to provide Interactable functionality, use of this class is HIGHLY discouraged.

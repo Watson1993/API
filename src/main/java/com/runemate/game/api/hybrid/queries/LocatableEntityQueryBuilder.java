@@ -7,9 +7,7 @@ import com.runemate.game.api.hybrid.queries.results.*;
 import com.runemate.game.api.hybrid.region.*;
 import java.util.*;
 import java.util.concurrent.*;
-import org.jetbrains.annotations.*;
 import lombok.*;
-import org.jetbrains.annotations.*;
 
 public abstract class LocatableEntityQueryBuilder<T extends LocatableEntity, QB extends QueryBuilder>
     extends InteractableQueryBuilder<T, QB, LocatableEntityQueryResults<T>> {

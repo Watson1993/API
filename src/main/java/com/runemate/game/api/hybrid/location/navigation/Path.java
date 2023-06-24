@@ -14,7 +14,6 @@ import java.util.*;
 import javafx.scene.canvas.*;
 import javax.annotation.Nullable;
 import lombok.*;
-import org.jetbrains.annotations.*;
 
 /**
  * A path through the game's landscape that is to be traversed no more than once without regeneration.

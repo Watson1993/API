@@ -12,10 +12,8 @@ import java.util.function.*;
 import java.util.regex.*;
 import javafx.scene.canvas.*;
 import lombok.*;
-import org.jetbrains.annotations.*;
 import javax.annotation.Nullable;
 import lombok.extern.log4j.*;
-import org.jetbrains.annotations.*;
 
 @Log4j2
 public class PredefinedEntity implements LocatableEntity {

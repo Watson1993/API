@@ -8,8 +8,6 @@ import java.awt.*;
 import java.util.regex.*;
 import javafx.scene.canvas.*;
 import lombok.*;
-import org.jetbrains.annotations.*;
-import org.jetbrains.annotations.*;
 
 /**
  * A java.awt.Rectangle wrapped to provide Interactable functionality, use of this class is discouraged.

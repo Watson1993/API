@@ -14,10 +14,8 @@ import java.util.List;
 import java.util.regex.*;
 import java.util.stream.*;
 import lombok.*;
-import org.jetbrains.annotations.*;
 import javax.annotation.Nullable;
 import lombok.extern.log4j.*;
-import org.jetbrains.annotations.*;
 
 /**
  * Used for interacting with the game's right-click context menu

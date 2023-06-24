@@ -5,9 +5,7 @@ import static com.runemate.game.api.hybrid.local.Varbit.Domain.*;
 import com.runemate.game.api.hybrid.util.calculations.*;
 import com.runemate.game.api.hybrid.util.collections.*;
 import lombok.*;
-import org.jetbrains.annotations.*;
 import lombok.extern.log4j.*;
-import org.jetbrains.annotations.*;
 
 @Log4j2
 public class Varbit {

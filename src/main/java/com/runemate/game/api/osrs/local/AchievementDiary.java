@@ -3,7 +3,6 @@ package com.runemate.game.api.osrs.local;
 import com.runemate.game.api.hybrid.local.*;
 import java.util.*;
 import lombok.*;
-import org.jetbrains.annotations.*;
 
 //TODO Can this be deprecated with the Quest API update?
 public enum AchievementDiary {

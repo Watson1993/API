@@ -4,9 +4,7 @@ import com.runemate.game.api.hybrid.util.calculations.Random;
 import java.util.*;
 import java.util.concurrent.*;
 import lombok.*;
-import org.jetbrains.annotations.*;
 import javax.annotation.Nullable;
-import org.jetbrains.annotations.*;
 
 public abstract class QueryResults<T, QR extends QueryResults> implements Collection<T> {
     protected final List<T> backingList;

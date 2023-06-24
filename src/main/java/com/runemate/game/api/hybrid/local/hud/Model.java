@@ -18,10 +18,8 @@ import java.util.regex.*;
 import java.util.stream.*;
 import javafx.scene.canvas.*;
 import lombok.*;
-import org.jetbrains.annotations.*;
 import javax.annotation.Nullable;
 import lombok.extern.log4j.*;
-import org.jetbrains.annotations.*;
 
 /**
  * A 3D in-game entity model
