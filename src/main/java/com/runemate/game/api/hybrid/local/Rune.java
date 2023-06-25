@@ -82,7 +82,7 @@ public enum Rune {
             return Integer.MAX_VALUE;
         }
         int count = Items.getQuantity(provider, name);
-        if (Items.containsAnyOf(provider, "Rune pouch", "Divine rune pouch")) {
+        if (Items.containsAnyOf(provider, "Rune pouch", "Rune pouch (l)", "Divine rune pouch", "Divine rune pouch (l)")) {
             count += RunePouch.getQuantity(this);
         }
         if (!isCombinationRune()) {
@@ -108,7 +108,9 @@ public enum Rune {
         }
         itemNames.add(name);
         itemNames.add("Rune pouch");
+        itemNames.add("Rune pouch (l)");
         itemNames.add("Divine rune pouch");
+        itemNames.add("Divine rune pouch (l)");
         final List<SpriteItem> items = Inventory.newQuery().names(itemNames.toArray(new String[0])).results().asList();
         items.addAll(Equipment.newQuery().filter(predicate).results().asList());
         return items;
