@@ -34,6 +34,7 @@ public enum Rune {
     private static final Pattern TOME_OF_FIRE = Regex.getPatternForExactString("Tome of fire");
     private static final Pattern TOME_OF_WATER = Regex.getPatternForExactString("Tome of water");
     private static final Pattern KODAI_WAND = Regex.getPatternForExactString("Kodai wand");
+    private static final Pattern RUNE_POUCH = Pattern.compile("(Divine )?rune pouch( \\(l\\))?", Pattern.CASE_INSENSITIVE);
     public final int pouchType;
     private final String name;
     private final Pattern staffPattern;
@@ -82,7 +83,7 @@ public enum Rune {
             return Integer.MAX_VALUE;
         }
         int count = Items.getQuantity(provider, name);
-        if (Items.containsAnyOf(provider, "Rune pouch", "Rune pouch (l)", "Divine rune pouch", "Divine rune pouch (l)")) {
+        if (Items.contains(provider, RUNE_POUCH)) {
             count += RunePouch.getQuantity(this);
         }
         if (!isCombinationRune()) {
@@ -107,12 +108,9 @@ public enum Rune {
             predicate = predicate.or(replacer.getSubstitutableEquipmentPredicate());
         }
         itemNames.add(name);
-        itemNames.add("Rune pouch");
-        itemNames.add("Rune pouch (l)");
-        itemNames.add("Divine rune pouch");
-        itemNames.add("Divine rune pouch (l)");
         final List<SpriteItem> items = Inventory.newQuery().names(itemNames.toArray(new String[0])).results().asList();
         items.addAll(Equipment.newQuery().filter(predicate).results().asList());
+        items.addAll(Inventory.newQuery().names(RUNE_POUCH).results().asList());
         return items;
     }
 
