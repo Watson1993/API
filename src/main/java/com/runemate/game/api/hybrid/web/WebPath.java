@@ -89,7 +89,7 @@ public class WebPath extends Path {
         Vertex suggested = null;
         TeleportVertex teleport = null;
 
-        var index = lastSuccessfulIndex;
+        var index = lastSuccessfulIndex + 1;
         for (; index < vertices.size(); index++) {
             final var current = vertices.get(index);
             final var previous = index > 0 ? vertices.get(index - 1) : null;
