@@ -53,7 +53,7 @@ public class SettingPositionButton extends ValueButton<Coordinate> implements Se
                     setValue((Coordinate) parsed);
                 }
             } catch (Exception e) {
-                log.warn("Error parsing Coordinate from input {}", initialText);
+                log.warn("Error parsing Coordinate from input {}", initialText, e);
             }
         }
     }
