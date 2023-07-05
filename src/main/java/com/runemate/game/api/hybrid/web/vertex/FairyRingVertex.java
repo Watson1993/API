@@ -1,6 +1,7 @@
 package com.runemate.game.api.hybrid.web.vertex;
 
 import com.runemate.game.api.hybrid.entities.*;
+import com.runemate.game.api.hybrid.input.direct.*;
 import com.runemate.game.api.hybrid.local.*;
 import com.runemate.game.api.hybrid.local.hud.interfaces.*;
 import com.runemate.game.api.hybrid.location.*;
@@ -53,9 +54,27 @@ public class FairyRingVertex implements Vertex {
 
             if (ring.isPreviousDestination()) {
                 log.debug("Using \"Last-destination\" option for {}", ring);
-                return object.interact("Last-destination (" + ring.name() + ")")
+                var action = "Last-destination (" + ring.name() + ")";
+                if ((boolean) cache.get(WebPath.DIRECT_INPUT)) {
+                    var ma = MenuAction.forGameObject(object, action);
+                    if (ma != null) {
+                        DirectInput.send(ma);
+                        return Execution.delayUntil(() -> local.getAnimationId() != -1, 1200)
+                            && Execution.delayWhile(() -> localPos.equals(local.getPosition()), () -> local.getAnimationId() != -1, 2400);
+                    }
+                }
+
+                return object.interact(action)
                     && Execution.delayUntil(() -> local.getAnimationId() != -1, 1200)
                     && Execution.delayWhile(() -> localPos.equals(local.getPosition()), () -> local.getAnimationId() != -1, 2400);
+            }
+
+            if ((boolean) cache.get(WebPath.DIRECT_INPUT)) {
+                var ma = MenuAction.forGameObject(object, "Configure");
+                if (ma != null) {
+                    DirectInput.send(ma);
+                    return Execution.delayUntil(FairyRing::isConfigurationOpen, local::isMoving, 2400);
+                }
             }
 
             return object.interact("Configure")

@@ -1,6 +1,7 @@
 package com.runemate.game.api.hybrid.web.vertex.npcs;
 
 import com.runemate.game.api.hybrid.entities.*;
+import com.runemate.game.api.hybrid.input.direct.*;
 import com.runemate.game.api.hybrid.local.*;
 import com.runemate.game.api.hybrid.local.hud.interfaces.*;
 import com.runemate.game.api.hybrid.location.*;
@@ -46,13 +47,15 @@ public class DialogNpcVertex extends BasicNpcVertex {
             Camera.concurrentlyTurnTo(npc);
         }
 
-        return npc.interact(action)
-            && Execution.delayUntil(() -> local.isMoving() || local.getAnimationId() != -1 || !localPos.equals(local.getPosition()), 3000)
-            && Execution.delayUntil(
-            () -> !local.isMoving() && local.getAnimationId() == -1 && !localPos.equals(local.getPosition()),
-            () -> local.isMoving() || local.getAnimationId() != -1,
-            3000
-        );
+        if ((boolean) cache.get(WebPath.DIRECT_INPUT)) {
+            var ma = MenuAction.forNpc(npc, action);
+            if (ma != null) {
+                DirectInput.send(ma);
+                return Execution.delayUntil(this::isDialogAvailable, moving(local, localPos), 3000);
+            }
+        }
+
+        return npc.interact(action) && Execution.delayUntil(this::isDialogAvailable, moving(local, localPos), 3000);
     }
 
     private boolean isDialogAvailable() {

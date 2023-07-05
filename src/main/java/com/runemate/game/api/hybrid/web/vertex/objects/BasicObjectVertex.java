@@ -1,12 +1,14 @@
 package com.runemate.game.api.hybrid.web.vertex.objects;
 
 import com.runemate.game.api.hybrid.entities.*;
+import com.runemate.game.api.hybrid.input.direct.*;
 import com.runemate.game.api.hybrid.local.*;
 import com.runemate.game.api.hybrid.location.*;
 import com.runemate.game.api.hybrid.queries.*;
 import com.runemate.game.api.hybrid.web.*;
 import com.runemate.game.api.script.*;
 import java.util.*;
+import java.util.concurrent.*;
 import java.util.regex.*;
 import lombok.extern.log4j.*;
 
@@ -31,17 +33,30 @@ public class BasicObjectVertex extends ObjectVertex {
             return false;
         }
 
+        if ((boolean) cache.get(WebPath.DIRECT_INPUT)) {
+            final var ma = MenuAction.forGameObject(object, action);
+            if (ma != null) {
+                DirectInput.send(ma);
+                return Execution.delayUntil(moving(local, localPos), 3000)
+                    && Execution.delayUntil(moved(local, localPos), () -> local.isMoving() || local.getAnimationId() != -1, 3000);
+            }
+        }
+
         if (object.getVisibility() <= 40) {
             Camera.concurrentlyTurnTo(object);
         }
 
         return object.interact(action)
-            && Execution.delayUntil(() -> local.isMoving() || local.getAnimationId() != -1 || !localPos.equals(local.getPosition()), 3000)
-            && Execution.delayUntil(
-            () -> !local.isMoving() && local.getAnimationId() == -1 && !localPos.equals(local.getPosition()),
-            () -> local.isMoving() || local.getAnimationId() != -1,
-            3000
-        );
+            && Execution.delayUntil(moving(local, localPos), 3000)
+            && Execution.delayUntil(moved(local, localPos), () -> local.isMoving() || local.getAnimationId() != -1, 3000);
+    }
+
+    protected Callable<Boolean> moving(Player local, Coordinate initial) {
+        return () -> local.isMoving() || local.getAnimationId() != -1 || !initial.equals(local.getServerPosition());
+    }
+
+    protected Callable<Boolean> moved(Player local, Coordinate initial) {
+        return () -> !local.isMoving() && local.getAnimationId() == -1 && !initial.equals(local.getPosition());
     }
 
     @Override

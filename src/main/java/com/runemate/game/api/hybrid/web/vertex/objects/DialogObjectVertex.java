@@ -1,6 +1,7 @@
 package com.runemate.game.api.hybrid.web.vertex.objects;
 
 import com.runemate.game.api.hybrid.entities.*;
+import com.runemate.game.api.hybrid.input.direct.*;
 import com.runemate.game.api.hybrid.local.*;
 import com.runemate.game.api.hybrid.local.hud.interfaces.*;
 import com.runemate.game.api.hybrid.location.*;
@@ -34,13 +35,23 @@ public class DialogObjectVertex extends BasicObjectVertex {
         }
 
         if (isDialogAvailable()) {
-            return handleDialog();
+            return handleDialog()
+                && Execution.delayUntil(moving(local, localPos), 3000)
+                && Execution.delayUntil(moved(local, localPos), () -> local.isMoving() || local.getAnimationId() != -1, 3000);
         }
 
         final var object = getObject();
         if (object == null) {
             log.warn("Failed to resolve target entity for {}", this);
             return false;
+        }
+
+        if ((boolean) cache.get(WebPath.DIRECT_INPUT)) {
+            final var ma = MenuAction.forGameObject(object, action);
+            if (ma != null) {
+                DirectInput.send(ma);
+                return Execution.delayUntil(this::isDialogAvailable, local::isMoving, 3000);
+            }
         }
 
         if (object.getVisibility() <= 40) {

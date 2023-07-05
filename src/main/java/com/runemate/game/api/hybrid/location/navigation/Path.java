@@ -1,6 +1,7 @@
 package com.runemate.game.api.hybrid.location.navigation;
 
-import com.runemate.game.api.hybrid.*;
+import static com.runemate.game.api.hybrid.player_sense.PlayerSense.Key.*;
+
 import com.runemate.game.api.hybrid.entities.*;
 import com.runemate.game.api.hybrid.entities.details.*;
 import com.runemate.game.api.hybrid.local.hud.interfaces.*;
@@ -12,15 +13,18 @@ import java.awt.*;
 import java.util.List;
 import java.util.*;
 import javafx.scene.canvas.*;
-import javax.annotation.Nullable;
+import javax.annotation.*;
 import lombok.*;
+import lombok.extern.log4j.*;
+import org.apache.commons.lang3.*;
 
 /**
  * A path through the game's landscape that is to be traversed no more than once without regeneration.
  */
+@Log4j2
 public abstract class Path implements Renderable {
-    private static final TraversalOption[] EMPTY_TRAVERSAL_OPTIONS = new TraversalOption[0];
-    private static final TraversalOption[] DEFAULT_TRAVERSAL_OPTIONS = {
+    public static final TraversalOption[] EMPTY_TRAVERSAL_OPTIONS = new TraversalOption[0];
+    public static final TraversalOption[] DEFAULT_TRAVERSAL_OPTIONS = {
         TraversalOption.MANAGE_RUN,
         TraversalOption.MANAGE_DISTANCE_BETWEEN_STEPS,
         TraversalOption.MANAGE_STAMINA_ENHANCERS
@@ -87,50 +91,68 @@ public abstract class Path implements Renderable {
     }
 
     protected boolean isEligibleToStep(@NonNull TraversalOption... options) {
-        if (!Arrays.asList(options).contains(TraversalOption.MANAGE_DISTANCE_BETWEEN_STEPS)) {
+        if (!ArrayUtils.contains(options, TraversalOption.MANAGE_DISTANCE_BETWEEN_STEPS)) {
             return true;
         }
-        Coordinate destination = Traversal.getDestination();
+        var destination = Traversal.getDestination();
         if (destination == null) {
             return true;
         }
-        Player local_player = Players.getLocal();
-        if (local_player != null) {
-            if (!local_player.isMoving()) {
-                return true;
-            } else if (Distance.between(local_player.getServerPosition(), destination) <=
-                PlayerSense.getAsDouble(PlayerSense.Key.STEP_THRESHOLD)) {
-                List<? extends Locatable> vertices = getVertices();
-                if (vertices.isEmpty()) {
-                    return false;
-                }
-                return Distance.between(vertices.get(vertices.size() - 1), destination) > 5;
-            }
+
+        final var local = Optional.ofNullable(Players.getLocal())
+            .map(Actor::getServerPosition)
+            .orElse(null);
+
+        if (local == null) {
+            return false;
         }
-        return false;
+
+        final var last = getLast();
+        if (last != null && local.equals(last.getPosition())) {
+            return false;
+        }
+
+        if (getVertices().isEmpty()) {
+            return false;
+        }
+
+        //When running we can expand this threshold but cap it at a reasonable number
+        var threshold = PlayerSense.getAsDouble(STEP_THRESHOLD);
+        if (Traversal.isRunEnabled()) {
+            threshold = Math.min(14, threshold * 1.5);
+        }
+
+        log.trace("Using step distance threshold of {}", threshold);
+        return Distance.between(local, destination, Distance.Algorithm.CHEBYSHEV) <= threshold //Close enough to destination
+            || Distance.between(local, destination, Distance.Algorithm.CHEBYSHEV) > 14; //Too far from destination (if we miss-clicked etc.)
     }
 
     protected boolean triggerRun(@NonNull TraversalOption... options) {
-        if (Arrays.asList(options).contains(TraversalOption.MANAGE_RUN)
-            && !Traversal.isRunEnabled()
-            &&
-            Traversal.getRunEnergy() >= PlayerSense.getAsInteger(PlayerSense.Key.ENABLE_RUN_AT)) {
-            return Traversal.toggleRun();
+        if (!ArrayUtils.contains(options, TraversalOption.MANAGE_RUN)
+            || Traversal.isRunEnabled()
+            || Traversal.getRunEnergy() < PlayerSense.getAsInteger(ENABLE_RUN_AT)) {
+            return true;
         }
-        return true;
+
+        return Traversal.toggleRun();
     }
 
     protected boolean triggerStaminaEnhancement(@NonNull TraversalOption... options) {
-        if (Arrays.asList(options).contains(TraversalOption.MANAGE_STAMINA_ENHANCERS)
-            && Environment.isOSRS()
-            && !Traversal.isStaminaEnhanced()
-            && Traversal.getRunEnergy() <=
-            PlayerSense.getAsInteger(PlayerSense.Key.ENABLE_STAMINA_ENHANCERS_BELOW)
-            && !Inventory.isItemSelected()
-            && !Bank.isOpen()) {
-            return !Traversal.hasStaminaEnhancer() || Traversal.drinkStaminaEnhancer(false);
+        if (!ArrayUtils.contains(options, TraversalOption.MANAGE_STAMINA_ENHANCERS)) {
+            return true;
         }
-        return true;
+
+        if (Traversal.isStaminaEnhanced()
+            || !Traversal.hasStaminaEnhancer()
+            || Traversal.getRunEnergy() > PlayerSense.getAsInteger(ENABLE_STAMINA_ENHANCERS_BELOW)) {
+            return true;
+        }
+
+        if (Inventory.isItemSelected() || Bank.isOpen()) {
+            return true;
+        }
+
+        return Traversal.drinkStaminaEnhancer(false);
     }
 
     public int getLength() {
@@ -151,6 +173,11 @@ public abstract class Path implements Renderable {
             previous = vertex;
         }
         return length;
+    }
+
+    public Locatable getLast() {
+        var vertices = getVertices();
+        return vertices.isEmpty() ? null : vertices.get(vertices.size() - 1);
     }
 
     @Override
@@ -174,6 +201,7 @@ public abstract class Path implements Renderable {
         PREFER_VIEWPORT,
         MANAGE_RUN,
         MANAGE_DISTANCE_BETWEEN_STEPS,
-        MANAGE_STAMINA_ENHANCERS
+        MANAGE_STAMINA_ENHANCERS,
+        USE_DIRECT_INPUT
     }
 }
