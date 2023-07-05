@@ -3,6 +3,7 @@ package com.runemate.game.api.hybrid.input.direct;
 import com.runemate.client.game.open.*;
 import com.runemate.game.api.hybrid.entities.*;
 import com.runemate.game.api.hybrid.entities.details.*;
+import com.runemate.game.api.hybrid.local.*;
 import com.runemate.game.api.hybrid.local.hud.interfaces.*;
 import java.util.regex.*;
 import lombok.*;
@@ -204,6 +205,75 @@ public class MenuAction {
     @Nullable
     public static MenuAction forGroundItem(@NonNull GroundItem item, @NonNull Pattern action) {
         return forGroundItem(item, MenuOpcode.getGroundItemOpcode(item, action));
+    }
+
+    /**
+     * Builds a MenuAction to withdraw an item from the bank.
+     * <p>
+     * Default quantities: -1 (All-but-1), 0 (All), 1, 5, 10
+     * <p>
+     * When using any quantity other than those listed above, the default withdraw quantity must be set before this action is built.
+     */
+    @Nullable
+    public static MenuAction forBankWithdrawal(@NonNull SpriteItem item, int quantity) {
+        var defaultQuantity = Bank.getExactDefaultQuantity();
+        var customQuantity = VarbitID.BANK_CUSTOM_WITHDRAW_QUANTITY.getValue(0);
+
+        if (defaultQuantity != 1 && customQuantity != quantity) {
+            log.warn("Cannot build bank withdraw action for quantity {} when custom quantity is {}", quantity, customQuantity);
+            return null;
+        }
+
+        int action;
+        switch (quantity) {
+            case -1:
+                if (customQuantity == 0) {
+                    action = 7;
+                } else {
+                    action = 8;
+                }
+                break;
+            case 0: //All
+                if (customQuantity == 0) {
+                    action = 6;
+                } else {
+                    action = 7;
+                }
+                break;
+            case 1:
+                action = 1;
+                break;
+            case 5:
+                action = 3;
+                break;
+            case 10:
+                action = 4;
+                break;
+            default:
+                action = 5;
+        }
+
+        if (defaultQuantity != 1) {
+            if (defaultQuantity == quantity) {
+                action = 1;
+            } else {
+                action++;
+            }
+        }
+
+        final var component = getSpriteItemComponent(item);
+        if (component == null) {
+            return null;
+        }
+
+        return MenuAction.builder()
+            .identifier(action)
+            .opcode(MenuOpcode.CC_OP.getId())
+            .param0(item.getIndex())
+            .param1(component.getId())
+            .itemId(item.getId())
+            .entity(item)
+            .build();
     }
 
     @Nullable

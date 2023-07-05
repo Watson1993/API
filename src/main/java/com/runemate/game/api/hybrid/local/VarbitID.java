@@ -551,6 +551,11 @@ public enum VarbitID {
     CAMELOT_TRAINING_ROOM_STATUS(3909),
 
     /**
+     * 0 = unset
+     */
+    BANK_CUSTOM_WITHDRAW_QUANTITY(3960),
+
+    /**
      * Daily Tasks (Collection availability)
      */
     DAILY_HERB_BOXES_COLLECTED(3961),
@@ -826,6 +831,15 @@ public enum VarbitID {
 
 
     private final int id;
+
+    public int getValue(int defaultValue) {
+        final var varbit = Varbits.load(id);
+        return varbit != null ? varbit.getValue() : defaultValue;
+    }
+
+    public int getValue() {
+        return getValue(-1);
+    }
 
     public static VarbitID byId(int id) {
         for (final var value : values()) {
