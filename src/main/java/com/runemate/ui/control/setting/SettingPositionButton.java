@@ -8,11 +8,12 @@ import com.runemate.ui.control.*;
 import com.runemate.ui.setting.descriptor.open.*;
 import com.runemate.ui.setting.open.*;
 import com.google.common.base.*;
-import java.util.Objects;
 import lombok.*;
 import lombok.experimental.*;
+import lombok.extern.log4j.*;
 
 @Getter
+@Log4j2(topic = "DefaultUI")
 @Accessors(fluent = true)
 public class SettingPositionButton extends ValueButton<Coordinate> implements SettingControl {
     private final SettingsManager manager;
@@ -42,6 +43,18 @@ public class SettingPositionButton extends ValueButton<Coordinate> implements Se
 
         if (!isDependencyMet()) {
             setVisible(false);
+        }
+
+        var initialText = manager.get(group, setting);
+        if (initialText != null && !initialText.isEmpty()) {
+            try {
+                var parsed = getSettingConverter().fromString(initialText, Coordinate.class);
+                if (parsed != null) {
+                    setValue((Coordinate) parsed);
+                }
+            } catch (Exception e) {
+                log.warn("Error parsing Coordinate from input {}", initialText);
+            }
         }
     }
 
