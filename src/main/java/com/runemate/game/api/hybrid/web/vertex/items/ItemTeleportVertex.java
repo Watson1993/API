@@ -29,12 +29,10 @@ public abstract class ItemTeleportVertex extends TeleportVertex {
     @Override
     public ScanResult scan(final Map<String, Object> cache) {
         if (position.isVisible()) {
-            log.info("{} is visible", position);
             return new ScanResult(null, ScanAction.CONTINUE);
         }
 
         final var item = getItem();
-        log.info("item={}", item);
         return new ScanResult(item != null ? this : null, ScanAction.CONTINUE);
     }
 

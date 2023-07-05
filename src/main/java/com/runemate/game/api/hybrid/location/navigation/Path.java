@@ -23,7 +23,7 @@ import org.apache.commons.lang3.*;
  */
 @Log4j2
 public abstract class Path implements Renderable {
-    public static final TraversalOption[] EMPTY_TRAVERSAL_OPTIONS = new TraversalOption[0];
+    private static final TraversalOption[] EMPTY_TRAVERSAL_OPTIONS = new TraversalOption[0];
     public static final TraversalOption[] DEFAULT_TRAVERSAL_OPTIONS = {
         TraversalOption.MANAGE_RUN,
         TraversalOption.MANAGE_DISTANCE_BETWEEN_STEPS,
