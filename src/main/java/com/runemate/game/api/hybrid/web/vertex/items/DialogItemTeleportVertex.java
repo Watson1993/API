@@ -1,19 +1,19 @@
 package com.runemate.game.api.hybrid.web.vertex.items;
 
 import com.runemate.game.api.hybrid.entities.*;
+import com.runemate.game.api.hybrid.input.direct.*;
 import com.runemate.game.api.hybrid.local.hud.interfaces.*;
 import com.runemate.game.api.hybrid.location.*;
 import com.runemate.game.api.hybrid.queries.*;
 import com.runemate.game.api.hybrid.web.*;
 import com.runemate.game.api.script.*;
+import com.runemate.game.api.script.framework.core.*;
 import java.util.*;
 import java.util.regex.*;
-import lombok.*;
 import lombok.extern.log4j.*;
 import org.jetbrains.annotations.*;
 
 @Log4j2
-@ToString(callSuper = true)
 public class DialogItemTeleportVertex extends BasicItemTeleportVertex {
     
     private final Pattern dialog;
@@ -41,6 +41,14 @@ public class DialogItemTeleportVertex extends BasicItemTeleportVertex {
             return false;
         }
 
+        if ((boolean) cache.get(WebPath.DIRECT_INPUT)) {
+            var ma = MenuAction.forSpriteItem(item, action);
+            if (ma != null) {
+                DirectInput.send(ma);
+                return Execution.delayUntil(this::isDialogAvailable, () -> local.getAnimationId() != -1, 3000);
+            }
+        }
+
         return item.interact(action) && Execution.delayUntil(this::isDialogAvailable, 3000);
     }
 
@@ -64,5 +72,18 @@ public class DialogItemTeleportVertex extends BasicItemTeleportVertex {
 
     private @Nullable InterfaceComponent getHeadsUpComponent() {
         return Interfaces.newQuery().containers(187).types(InterfaceComponent.Type.LABEL).texts(dialog).results().first();
+    }
+
+    @Override
+    public String toString() {
+        final var joiner = new StringJoiner(",", "DialogItemTeleportVertex(", ")");
+        joiner.add("position=" + position);
+        joiner.add("action=" + action.pattern());
+        joiner.add("option=" + dialog.pattern());
+        if (BotPlatform.isBotThread()) {
+            var result = getItem();
+            joiner.add("item=" + result);
+        }
+        return joiner.toString();
     }
 }
