@@ -1,8 +1,8 @@
 package com.runemate.ui.control.setting;
 
+import com.runemate.game.api.hybrid.util.*;
 import com.runemate.ui.setting.descriptor.open.*;
 import com.runemate.ui.setting.open.*;
-import java.util.*;
 import javafx.collections.*;
 import javafx.scene.control.*;
 import javafx.util.*;
@@ -40,9 +40,11 @@ public class SettingComboBox extends ComboBox<Enum<?>> implements SettingControl
         final var initialText = manager.get(group, setting);
 
         try {
-            final var initial = Enum.valueOf(type, initialText);
-            if (getItems().contains(initial)) {
+            final var initial = Enums.safeValueOf(type, initialText, true);
+            if (initial != null && getItems().contains(initial)) {
                 getSelectionModel().select(initial);
+            } else {
+                getSelectionModel().selectFirst();
             }
         } catch (NullPointerException e) {
             log.warn("No enum constant named '" + initialText + "' found");
