@@ -1,6 +1,7 @@
 package com.runemate.game.api.hybrid.web.vertex;
 
 import com.runemate.game.api.hybrid.entities.details.*;
+import com.runemate.game.api.hybrid.input.direct.*;
 import com.runemate.game.api.hybrid.location.*;
 import com.runemate.game.api.hybrid.util.calculations.*;
 import com.runemate.game.api.hybrid.web.*;
@@ -35,6 +36,10 @@ public class BasicVertex implements Vertex {
 
     @Override
     public boolean step(final Map<String, Object> cache) {
+        if ((boolean) cache.get(WebPath.DIRECT_INPUT)) {
+            DirectInput.sendMovement(position);
+            return true;
+        }
         final var viewport = (boolean) cache.get(WebPath.PREFERS_VIEWPORT);
         if (viewport) {
             return position.interact("Walk here");

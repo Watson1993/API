@@ -1,6 +1,7 @@
 package com.runemate.game.api.hybrid.web.vertex.objects;
 
 import com.runemate.game.api.hybrid.entities.*;
+import com.runemate.game.api.hybrid.input.direct.*;
 import com.runemate.game.api.hybrid.local.*;
 import com.runemate.game.api.hybrid.local.hud.interfaces.*;
 import com.runemate.game.api.hybrid.location.*;
@@ -41,6 +42,14 @@ public class SpiritTreeVertex extends ObjectVertex {
         if (object == null) {
             log.warn("Failed to resolve target object for {}", this);
             return false;
+        }
+
+        if ((boolean) cache.get(WebPath.DIRECT_INPUT)) {
+            var ma = MenuAction.forGameObject(object, action);
+            if (ma != null) {
+                DirectInput.send(ma);
+                return Execution.delayUntil(() -> getInterfaceComponent() != null, () -> local.getAnimationId() != -1, 3000);
+            }
         }
 
         if (object.getVisibility() <= 40) {

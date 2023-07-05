@@ -127,7 +127,11 @@ public class InventoryTracker implements InventoryListener, EquipmentListener, E
         }
     }
 
-    private void update(@NonNull WritableNumberValue expr, int change) {
+    private void update(WritableNumberValue expr, int change) {
+        if (expr == null) {
+            return;
+        }
+
         try {
             final var current = expr.getValue().intValue();
             expr.setValue(current + change);

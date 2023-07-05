@@ -1,11 +1,13 @@
 package com.runemate.game.api.hybrid.web.vertex.items;
 
+import com.runemate.game.api.hybrid.entities.*;
 import com.runemate.game.api.hybrid.local.hud.interfaces.*;
 import com.runemate.game.api.hybrid.location.*;
 import com.runemate.game.api.hybrid.queries.*;
 import com.runemate.game.api.hybrid.web.*;
 import com.runemate.game.api.hybrid.web.vertex.*;
 import java.util.*;
+import java.util.concurrent.*;
 import java.util.regex.*;
 import lombok.*;
 import lombok.extern.log4j.*;
@@ -32,6 +34,10 @@ public abstract class ItemTeleportVertex extends TeleportVertex {
 
         final var item = getItem();
         return new ScanResult(item != null ? this : null, ScanAction.CONTINUE);
+    }
+
+    protected Callable<Boolean> nearDestination(Player local) {
+        return () -> distanceTo(local) <= 6;
     }
 
     @Nullable

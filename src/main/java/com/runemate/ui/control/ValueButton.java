@@ -60,6 +60,10 @@ public class ValueButton<T> extends Button {
         settingConverterProperty().setValue(converter);
     }
 
+    public SettingConverter getSettingConverter() {
+        return settingConverterProperty().getValue();
+    }
+
     @Nullable
     public String getValueString() {
         final var value = getValue();
