@@ -11,6 +11,8 @@ import com.runemate.ui.setting.descriptor.open.*;
 import com.runemate.ui.setting.open.*;
 import com.google.common.base.*;
 import java.util.*;
+import javafx.beans.binding.*;
+import javafx.beans.property.*;
 import javafx.geometry.*;
 import javafx.scene.control.*;
 import javafx.scene.layout.*;
@@ -19,7 +21,11 @@ import lombok.extern.log4j.*;
 @Log4j2
 public class SettingsGridPane extends GridPane implements SettingsListener {
 
-    public SettingsGridPane() {
+    private final Control parent;
+
+    public SettingsGridPane(Control parent) {
+        this.parent = parent;
+
         setAlignment(Pos.TOP_LEFT);
         setGridLinesVisible(false);
         setPadding(new Insets(4, 4, 4, 24));
@@ -38,6 +44,7 @@ public class SettingsGridPane extends GridPane implements SettingsListener {
     }
 
     public void addItems(DefaultUI parent, SettingsManager manager, SettingsDescriptor settings, List<SettingDescriptor> items) {
+        BooleanExpression hide = BooleanBinding.booleanExpression(new SimpleBooleanProperty(true));
         for (int row = 0; row < items.size(); row++) {
             final var item = items.get(row);
             if (item.setting().hidden()) {
@@ -83,9 +90,13 @@ public class SettingsGridPane extends GridPane implements SettingsListener {
             label.visibleProperty().bind(control.visibleProperty());
             label.managedProperty().bind(control.managedProperty());
 
+            hide = Bindings.and(hide, control.visibleProperty().not());
+
             add(label, 0, row);
             add(control, 1, row);
         }
+
+        this.parent.visibleProperty().bind(hide.not());
     }
 
     @Override

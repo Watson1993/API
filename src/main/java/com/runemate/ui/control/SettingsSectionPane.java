@@ -1,10 +1,10 @@
 package com.runemate.ui.control;
 
-import com.google.common.base.*;
-import com.google.common.collect.*;
 import com.runemate.ui.*;
 import com.runemate.ui.setting.descriptor.open.*;
 import com.runemate.ui.setting.open.*;
+import com.google.common.base.*;
+import com.google.common.collect.*;
 import java.util.stream.*;
 import javafx.geometry.*;
 import javafx.scene.control.*;
@@ -18,7 +18,7 @@ public class SettingsSectionPane extends TitledPane {
     public SettingsSectionPane(DefaultUI parent, SettingsSectionDescriptor section, boolean collapsible) {
         this.parent = parent;
         this.section = section;
-        this.contents = new SettingsGridPane();
+        this.contents = new SettingsGridPane(this);
         parent.bot().getEventDispatcher().addListener(contents);
 
         setMaxHeight(Integer.MAX_VALUE);
@@ -37,6 +37,8 @@ public class SettingsSectionPane extends TitledPane {
         }
 
         getStyleClass().add("settings-section");
+
+        managedProperty().bind(visibleProperty());
     }
 
     public SettingsSectionPane(DefaultUI parent, SettingsSectionDescriptor section) {
@@ -63,7 +65,6 @@ public class SettingsSectionPane extends TitledPane {
 
         if (items.isEmpty()) {
             setVisible(false);
-            setManaged(false);
         }
 
         contents.addItems(parent, manager, settings, items);
