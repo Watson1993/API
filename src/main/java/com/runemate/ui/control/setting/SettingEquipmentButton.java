@@ -80,6 +80,21 @@ public class SettingEquipmentButton extends Button implements SettingControl {
         }
     }
 
+    @Override
+    public void onValueChanged(final String value) {
+        if (value != null && !value.isEmpty()) {
+            EquipmentLoadout loadout;
+            try {
+                loadout = (EquipmentLoadout) converter.fromString(value, EquipmentLoadout.class);
+            } catch (Exception e) {
+                log.warn("Failed to unmarshal previous equipment loadout", e);
+                loadout = new EquipmentLoadout();
+            }
+            valueProperty.set(loadout);
+            setText(loadout.isEmpty() ? "Not set" : loadout.size() + " items");
+        }
+    }
+
     private static class SettingEquipmentDialog extends Dialog<EquipmentLoadout> {
 
         public SettingEquipmentDialog(final BotPlatform bot) {

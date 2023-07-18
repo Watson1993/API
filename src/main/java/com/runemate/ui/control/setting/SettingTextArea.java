@@ -62,4 +62,8 @@ public class SettingTextArea extends TextArea implements SettingControl {
     }
 
 
+    @Override
+    public void onValueChanged(final String value) {
+        setText(value);
+    }
 }

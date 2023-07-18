@@ -58,6 +58,18 @@ public class SettingPositionButton extends ValueButton<Coordinate> implements Se
         }
     }
 
+    @Override
+    public void onValueChanged(final String value) {
+        try {
+            var coordinate = (Coordinate) getSettingConverter().fromString(value, Coordinate.class);
+            if (coordinate != null) {
+                setValue(coordinate);
+            }
+        } catch (Exception e) {
+            log.warn("Failed to parse Coordinate from {}", value, e);
+        }
+    }
+
     @SneakyThrows
     private static Coordinate sneakyCoordinate(BotPlatform platform) {
         return platform.invokeAndWait(() -> {

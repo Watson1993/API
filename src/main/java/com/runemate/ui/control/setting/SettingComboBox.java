@@ -14,13 +14,13 @@ import org.apache.commons.text.*;
 @Getter
 @Log4j2
 @Accessors(fluent = true)
+@SuppressWarnings({ "unchecked", "rawtypes" })
 public class SettingComboBox extends ComboBox<Enum<?>> implements SettingControl {
 
     private final SettingsManager manager;
     private final SettingsDescriptor group;
     private final SettingDescriptor setting;
 
-    @SuppressWarnings({ "unchecked", "rawtypes" })
     public SettingComboBox(final SettingsManager manager, final SettingsDescriptor group, final SettingDescriptor setting) {
         this.manager = manager;
         this.group = group;
@@ -52,6 +52,14 @@ public class SettingComboBox extends ComboBox<Enum<?>> implements SettingControl
 
         if (!isDependencyMet()) {
             setVisible(false);
+        }
+    }
+
+    @Override
+    public void onValueChanged(final String value) {
+        final var initial = Enums.safeValueOf((Class<? extends Enum>) setting.type(), value, true);
+        if (initial != null && getItems().contains(initial)) {
+            getSelectionModel().select(initial);
         }
     }
 
