@@ -34,6 +34,10 @@ public class MenuInteractionEvent implements Event {
     @Getter(lazy = true)
     Interactable targetEntity = getTargetType().resolve(opcode, identifier, param0, param1);
 
+    @Getter(lazy = true)
+    @ToString.Include(rank = -1)
+    boolean directInputEvent = "Automated".equals(getAction());
+
     @Deprecated
     public MenuItem.Type getType() {
         return getTargetType();

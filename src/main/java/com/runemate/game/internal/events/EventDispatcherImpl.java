@@ -16,7 +16,6 @@ import com.runemate.game.api.script.framework.core.*;
 import com.runemate.game.api.script.framework.listeners.*;
 import com.runemate.game.api.script.framework.listeners.dispatchers.*;
 import com.runemate.game.api.script.framework.listeners.events.*;
-import com.runemate.game.api.script.framework.listeners.events.ItemEvent;
 import com.runemate.rmi.*;
 import java.util.*;
 import java.util.concurrent.*;
@@ -405,7 +404,7 @@ public class EventDispatcherImpl extends EventDispatcher {
     }
 
     @Override
-    public void createVarcStringEvent(final int index, @NonNull final String old, @NonNull final String value) {
+    public void createVarcStringEvent(final int index, final String old, final String value) {
         dispatchLater(new VarcEvent(true, index, old, value));
     }
 

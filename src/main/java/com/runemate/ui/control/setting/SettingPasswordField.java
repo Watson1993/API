@@ -3,7 +3,6 @@ package com.runemate.ui.control.setting;
 import com.runemate.ui.setting.descriptor.open.*;
 import com.runemate.ui.setting.open.*;
 import com.google.common.base.*;
-import java.util.Objects;
 import javafx.scene.control.*;
 import lombok.*;
 import lombok.experimental.*;
@@ -54,5 +53,8 @@ public class SettingPasswordField extends PasswordField implements SettingContro
         }
     }
 
-
+    @Override
+    public void onValueChanged(final String value) {
+        setText(value);
+    }
 }
