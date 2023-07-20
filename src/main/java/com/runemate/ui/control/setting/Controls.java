@@ -104,9 +104,11 @@ class Controls {
             control = new PasswordField();
         } else if (setting.setting().getProperty(Multiline.class) != null) {
             control = new TextArea();
+            control.setPrefHeight(60);
         } else {
             control = new TextField();
         }
+        control.setPrefWidth(120);
 
         defaults(manager, setting, control);
         control.setPromptText(setting.setting().setting().description());
