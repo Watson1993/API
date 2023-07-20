@@ -13,13 +13,16 @@ public interface ExampleSettings extends Settings {
     @SettingsSection(title = "Section title", description = "Section description", order = 0)
     String customSection = "customSection";
 
+    @SettingsSection(title = "Section title2", description = "Section description", order = 2)
+    String customSection2 = "customSection2";
+
     @Setting(key = "testCheckbox", title = "Test Checkbox")
     default boolean testCheckbox() {
         return true;
     }
 
     @Suffix(Suffix.PERCENT)
-    @Range(min = 1, max = 10)
+    @Range(max = 10)
     @Setting(key = "testIntSpinner", title = "Test Integer")
     default int testIntSpinner() {
         return 1;
@@ -33,13 +36,20 @@ public interface ExampleSettings extends Settings {
         return 1.15;
     }
 
-    @Setting(key = "testText", title = "Test TextField")
+    @Setting(key = "testText", title = "Test TextField", section = customSection2)
     @DependsOn(group = "group1", key = "testCheckbox", value = "true")
+    @DependsOn(group = "group1", key = "testIntSpinner", value = "[2-4]")
     default String testText() {
         return "Default Text";
     }
 
-    @Setting(key = "testPassword", title = "Test Password", secret = true)
+    @Setting(key = "testTextMultiline", title = "Test TextField", disabled = true)
+    @Multiline
+    default String testTextMultiline() {
+        return "Default Text";
+    }
+
+    @Setting(key = "testPassword", title = "Test Password 1111111111111", secret = true)
     default String testPassword() {
         return "Default Text";
     }
@@ -57,6 +67,11 @@ public interface ExampleSettings extends Settings {
     @Setting(key = "testEquipment", title = "Test Equipment", section = customSection, converter = EquipmentLoadout.SettingConverter.class)
     default EquipmentLoadout loadout() {
         return new EquipmentLoadout();
+    }
+
+    @Setting(key = "testCheckbox2", title = "Test Checkbox")
+    default boolean testCheckbox2() {
+        return true;
     }
 
 }

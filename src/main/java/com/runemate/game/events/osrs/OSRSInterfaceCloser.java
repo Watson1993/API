@@ -50,12 +50,14 @@ public class OSRSInterfaceCloser extends InterfaceCloser {
                 .texts("Proceed regardless", "Enter the swamp."),
             false
         ),
-        new UnwantedInterface(
-            "Entering Wilderness Warning",
-            Interfaces.newQuery().containers(475).grandchildren(2).grandchildren(false)
-                .types(InterfaceComponent.Type.CONTAINER).actions("Enter Wilderness"),
-            false
-        ),
+        //There is no reason we should close this by default. If the author wants to enter the wilderness they
+        //can handle his interface themselves.
+//        new UnwantedInterface(
+//            "Entering Wilderness Warning",
+//            Interfaces.newQuery().containers(475).grandchildren(2).grandchildren(false)
+//                .types(InterfaceComponent.Type.CONTAINER).actions("Enter Wilderness"),
+//            false
+//        ),
         new UnwantedInterface(
             "Sophanem Dungeon Entrance Warning",
             Interfaces.newQuery().containers(562).grandchildren(false)
