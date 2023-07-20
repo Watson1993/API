@@ -90,8 +90,12 @@ public class SettingEquipmentButton extends Button implements SettingControl {
                 log.warn("Failed to unmarshal previous equipment loadout", e);
                 loadout = new EquipmentLoadout();
             }
-            valueProperty.set(loadout);
-            setText(loadout.isEmpty() ? "Not set" : loadout.size() + " items");
+
+            var current = valueProperty.get();
+            if (!Objects.equals(current, loadout)) {
+                valueProperty.set(loadout);
+                setText(loadout.isEmpty() ? "Not set" : loadout.size() + " items");
+            }
         }
     }
 

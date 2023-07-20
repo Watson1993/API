@@ -55,6 +55,8 @@ public class SettingPasswordField extends PasswordField implements SettingContro
 
     @Override
     public void onValueChanged(final String value) {
-        setText(value);
+        if (!Objects.equal(value, getText())) {
+            setText(value);
+        }
     }
 }

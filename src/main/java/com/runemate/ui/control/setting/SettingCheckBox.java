@@ -35,6 +35,9 @@ public class SettingCheckBox extends CheckBox implements SettingControl {
 
     @Override
     public void onValueChanged(final String value) {
-        setSelected(Boolean.parseBoolean(value));
+        var selected = Boolean.parseBoolean(value);
+        if (selected != isSelected()) {
+            setSelected(Boolean.parseBoolean(value));
+        }
     }
 }

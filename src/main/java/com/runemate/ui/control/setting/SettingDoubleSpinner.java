@@ -39,7 +39,9 @@ public class SettingDoubleSpinner extends Spinner<Double> implements SettingCont
 
     @Override
     public void onValueChanged(final String value) {
-        final var initial = Strings.isNullOrEmpty(value) ? 0 : Double.parseDouble(value);
-        setValueFactory(new SpinnerValueFactory.DoubleSpinnerValueFactory(0, Double.MAX_VALUE, initial, 0.1));
+        final var next = Strings.isNullOrEmpty(value) ? 0 : Double.parseDouble(value);
+        if (next != getValue()) {
+            setValueFactory(new SpinnerValueFactory.DoubleSpinnerValueFactory(0, Double.MAX_VALUE, next, 0.1));
+        }
     }
 }

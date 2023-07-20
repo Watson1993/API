@@ -60,6 +60,8 @@ public class SettingTextField extends TextField implements SettingControl {
 
     @Override
     public void onValueChanged(final String value) {
-        setText(value);
+        if (!Objects.equal(value, getText())) {
+            setText(value);
+        }
     }
 }

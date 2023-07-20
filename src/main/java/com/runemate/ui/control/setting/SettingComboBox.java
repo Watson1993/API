@@ -3,6 +3,7 @@ package com.runemate.ui.control.setting;
 import com.runemate.game.api.hybrid.util.*;
 import com.runemate.ui.setting.descriptor.open.*;
 import com.runemate.ui.setting.open.*;
+import java.util.*;
 import javafx.collections.*;
 import javafx.scene.control.*;
 import javafx.util.*;
@@ -57,9 +58,9 @@ public class SettingComboBox extends ComboBox<Enum<?>> implements SettingControl
 
     @Override
     public void onValueChanged(final String value) {
-        final var initial = Enums.safeValueOf((Class<? extends Enum>) setting.type(), value, true);
-        if (initial != null && getItems().contains(initial)) {
-            getSelectionModel().select(initial);
+        var next = Enums.safeValueOf((Class<? extends Enum>) setting.type(), value, true);
+        if (next != null && getItems().contains(next) && !Objects.equals(next, getValue())) {
+            getSelectionModel().select(next);
         }
     }
 

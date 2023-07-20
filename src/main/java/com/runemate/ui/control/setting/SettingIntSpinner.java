@@ -61,6 +61,8 @@ public class SettingIntSpinner extends Spinner<Integer> implements SettingContro
     @Override
     public void onValueChanged(final String value) {
         final var parsed = Strings.isNullOrEmpty(value) ? 0 : Integer.parseInt(value);
-        getValueFactory().setValue(parsed);
+        if (parsed != getValue()) {
+            getValueFactory().setValue(parsed);
+        }
     }
 }

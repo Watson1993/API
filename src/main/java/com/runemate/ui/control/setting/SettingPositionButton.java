@@ -62,7 +62,7 @@ public class SettingPositionButton extends ValueButton<Coordinate> implements Se
     public void onValueChanged(final String value) {
         try {
             var coordinate = (Coordinate) getSettingConverter().fromString(value, Coordinate.class);
-            if (coordinate != null) {
+            if (coordinate != null && !Objects.equal(coordinate, getValue())) {
                 setValue(coordinate);
             }
         } catch (Exception e) {
