@@ -3,6 +3,7 @@ package com.runemate.ui.control;
 import com.runemate.game.internal.*;
 import com.runemate.ui.*;
 import com.runemate.ui.binding.*;
+import com.runemate.ui.control.setting.*;
 import java.net.*;
 import java.util.*;
 import javafx.application.*;
