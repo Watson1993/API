@@ -35,7 +35,7 @@ public class SettingsPane extends TitledPane {
         setText("Settings");
         setContent(parent);
 
-        var settings = new Settings(ui.bot(), manager);
+        var settings = new Settings(ui.bot());
         settings.init();
 
         var sections = new ArrayList<SectionPane>();

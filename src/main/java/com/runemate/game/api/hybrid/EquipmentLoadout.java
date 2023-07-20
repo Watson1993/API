@@ -89,6 +89,9 @@ public class EquipmentLoadout extends EnumMap<Equipment.Slot, Pattern> {
 
         @Override
         public Object fromString(final String s, final Type type) {
+            if (s == null || s.isEmpty()) {
+                return new EquipmentLoadout();
+            }
             if (type == EquipmentLoadout.class) {
                 final var split = s.split(";;");
                 final var loadout = new EquipmentLoadout();
