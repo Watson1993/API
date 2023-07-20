@@ -12,7 +12,7 @@ plugins {
 }
 
 group = "com.runemate"
-version = "1.16.4"
+version = "1.16.5"
 
 repositories {
     maven("https://gitlab.com/api/v4/projects/10471880/packages/maven")
@@ -32,7 +32,7 @@ val runemate by configurations.creating {
 
 dependencies {
     //Provided transitively at runtime
-    runemate("com.runemate:runemate-client:3.12.1.0")
+    runemate("com.runemate:runemate-client:3.12.1.1-SNAPSHOT")
     runemate("com.google.code.gson:gson:2.8.9")
     runemate("org.jetbrains:annotations:22.0.0")
     runemate("com.google.guava:guava:31.0.1-jre")

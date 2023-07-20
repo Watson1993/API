@@ -20,17 +20,20 @@ import lombok.experimental.*;
 import lombok.extern.log4j.*;
 
 @Log4j2(topic = "Settings")
-@RequiredArgsConstructor
 public class Settings implements SettingsListener {
 
     private final AbstractBot bot;
     private final SettingsManager manager;
 
+    public Settings(final AbstractBot bot) {
+        this.bot = bot;
+        this.manager = bot.getSettingsManager();
+    }
+
     @Getter
     private final Map<Setting, Control> settings = new HashMap<>();
 
     public void init() {
-        bot.getEventDispatcher().addListener(this);
 
         var groups = new ArrayList<>(manager.getSettingsDescriptors());
         Collections.reverse(groups);
@@ -63,10 +66,17 @@ public class Settings implements SettingsListener {
                     }
                 }));
 
-                desc.settingProperty().set(manager.get(group, setting));
                 settings.put(desc, control);
             }
         }
+
+        settings.keySet().forEach(setting -> {
+            var previous = manager.get(setting.group(), setting.setting());
+            if (previous != null) {
+                setting.settingProperty().set(previous);
+            }
+        });
+        bot.getEventDispatcher().addListener(this);
     }
 
     public Map<Setting, Control> bySection(SettingsSectionDescriptor section) {
