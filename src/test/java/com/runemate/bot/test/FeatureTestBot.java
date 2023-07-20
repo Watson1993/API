@@ -1,6 +1,5 @@
 package com.runemate.bot.test;
 
-import com.runemate.client.game.open.*;
 import com.runemate.game.api.hybrid.*;
 import com.runemate.game.api.hybrid.input.direct.*;
 import com.runemate.game.api.hybrid.local.hud.interfaces.*;
@@ -23,7 +22,7 @@ import lombok.extern.log4j.*;
  * testJar launch --args="--dev"
  */
 @Log4j2
-public class FeatureTestBot extends LoopingBot implements MenuInteractionListener {
+public class FeatureTestBot extends LoopingBot implements SettingsListener {
 
     @SettingsProvider(updatable = true)
     private ExampleSettings settings;
@@ -41,9 +40,19 @@ public class FeatureTestBot extends LoopingBot implements MenuInteractionListene
 
     @Override
     public void onLoop() {
-        log.info("scale {}", OpenCamera.getJagZoom());
-        log.info("width {}", OpenClient.getViewportWidth());
-        log.info("height {}", OpenClient.getViewportHeight());
+        if (settings == null) {
+            return;
+        }
+
+        var current = settings.testIntSpinner();
+        log.info(current);
+        settings.setIntSpinner(current + 1);
+
+        log.info("enum {}", settings.testEnum());
+        log.info("boolean {}", settings.testCheckbox());
+        log.info("double {}", settings.testDoubleSpinner());
+        log.info("coordinate {}", settings.testCoordinate());
+        log.info("equipment {}", settings.loadout());
     }
 
     private void withdraw(String name, int quantity) {
@@ -101,7 +110,12 @@ public class FeatureTestBot extends LoopingBot implements MenuInteractionListene
     }
 
     @Override
-    public void onInteraction(final MenuInteractionEvent event) {
-        log.info(event);
+    public void onSettingChanged(final SettingChangedEvent e) {
+        log.info("{}.{} -> {}", e.getGroup(), e.getKey(), e.getValue());
+    }
+
+    @Override
+    public void onSettingsConfirmed() {
+
     }
 }

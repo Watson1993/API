@@ -13,6 +13,9 @@ public interface ExampleSettings extends Settings {
     @SettingsSection(title = "Section title", description = "Section description", order = 0)
     String customSection = "customSection";
 
+    @SettingsSection(title = "Section title2", description = "Section description", order = 2)
+    String customSection2 = "customSection2";
+
     @Setting(key = "testCheckbox", title = "Test Checkbox")
     default boolean testCheckbox() {
         return true;
@@ -33,7 +36,7 @@ public interface ExampleSettings extends Settings {
         return 1.15;
     }
 
-    @Setting(key = "testText", title = "Test TextField")
+    @Setting(key = "testText", title = "Test TextField", section = customSection2)
     @DependsOn(group = "group1", key = "testCheckbox", value = "true")
     @DependsOn(group = "group1", key = "testIntSpinner", value = "[2-4]")
     default String testText() {
