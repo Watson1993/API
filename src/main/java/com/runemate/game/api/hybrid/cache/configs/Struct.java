@@ -5,9 +5,7 @@ import com.runemate.game.cache.item.*;
 import java.io.*;
 import java.util.*;
 import lombok.*;
-import lombok.extern.log4j.*;
 
-@Log4j2
 @RequiredArgsConstructor
 @Getter
 @ToString
@@ -18,7 +16,6 @@ public class Struct extends IncrementallyDecodedItem {
 
     @Override
     protected void decode(final Js5InputStream stream, final int opcode) throws IOException {
-        log.info("opcode {}", opcode);
         if (opcode == 249) {
             var length = stream.readUnsignedByte();
             for (int i = 0; i < length; i++) {
