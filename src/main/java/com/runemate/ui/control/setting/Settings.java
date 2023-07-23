@@ -56,16 +56,6 @@ public class Settings implements SettingsListener {
                     control.setTooltip(new Tooltip(setting.setting().description()));
                 }
 
-                desc.settingProperty().addListener(((observable, oldValue, newValue) -> {
-                    if (!Objects.equals(oldValue, newValue)) {
-                        if (newValue == null || newValue.isEmpty()) {
-                            manager.remove(group, setting);
-                        } else {
-                            manager.set(group, setting, newValue);
-                        }
-                    }
-                }));
-
                 settings.put(desc, control);
             }
         }
@@ -129,6 +119,14 @@ public class Settings implements SettingsListener {
             dependencies = new ArrayList<>();
             for (var dependency : setting.dependencies()) {
                 dependencies.add(new Dependency(dependency));
+            }
+        }
+
+        public void setSettingValue(String value) {
+            if (Strings.isNullOrEmpty(value)) {
+                manager.remove(group, setting);
+            } else {
+                manager.set(group, setting, value);
             }
         }
 

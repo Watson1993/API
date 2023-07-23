@@ -12,9 +12,11 @@ import com.runemate.ui.setting.open.*;
 import java.util.concurrent.*;
 import javafx.beans.binding.*;
 import javafx.beans.property.*;
+import javafx.beans.value.*;
 import javafx.collections.*;
 import javafx.scene.control.*;
 import javafx.util.*;
+import lombok.*;
 import lombok.experimental.*;
 import lombok.extern.log4j.*;
 import org.apache.commons.text.*;
@@ -61,16 +63,13 @@ class Controls {
         var cb = defaults(manager, setting, new CheckBox());
         var converter = manager.getConverter(setting.setting());
         Bindings.bindBidirectional(setting.settingProperty(), cb.selectedProperty(), mapper(setting, converter));
+        cb.selectedProperty().addListener(new SettingChangeListener<>(setting, converter));
         return cb;
     }
 
     Control forInteger(SettingsManager manager, Settings.Setting setting) {
         var spinner = defaults(manager, setting, new Spinner<Integer>());
         var factory = new SpinnerValueFactory.IntegerSpinnerValueFactory(0, Integer.MAX_VALUE);
-        var suffix = setting.setting().getProperty(Suffix.class);
-        if (suffix != null) {
-            factory.setConverter(new SuffixConverter(suffix));
-        }
 
         var range = setting.setting().getProperty(Range.class);
         if (range != null) {
@@ -79,11 +78,21 @@ class Controls {
             factory.setAmountToStepBy(range.step());
         }
 
+        var suffix = setting.setting().getProperty(Suffix.class);
+        if (suffix != null) {
+            factory.setConverter(new SuffixConverter(suffix));
+        }
+
         spinner.setEditable(true);
         spinner.setValueFactory(factory);
 
+        factory.valueProperty().addListener((obs, old, newValue) -> {
+            log.info("New value of {} -> {} > {}", setting.setting().key(), old, newValue);
+        });
+
         var converter = manager.getConverter(setting.setting());
         Bindings.bindBidirectional(setting.settingProperty(), factory.valueProperty(), mapper(setting, converter));
+        factory.valueProperty().addListener(new SettingChangeListener<>(setting, converter));
         return spinner;
     }
 
@@ -95,6 +104,7 @@ class Controls {
         spinner.setValueFactory(factory);
         var converter = manager.getConverter(setting.setting());
         Bindings.bindBidirectional(setting.settingProperty(), factory.valueProperty(), mapper(setting, converter));
+        factory.valueProperty().addListener(new SettingChangeListener<>(setting, converter));
         return spinner;
     }
 
@@ -114,6 +124,7 @@ class Controls {
         control.setPromptText(setting.setting().setting().description());
         var converter = manager.getConverter(setting.setting());
         Bindings.bindBidirectional(setting.settingProperty(), control.textProperty(), mapper(setting, converter));
+        control.textProperty().addListener(new SettingChangeListener<>(setting, converter));
         return control;
     }
 
@@ -127,6 +138,7 @@ class Controls {
 
         var converter = manager.getConverter(setting.setting());
         Bindings.bindBidirectional(setting.settingProperty(), control.valueProperty(), mapper(setting, converter));
+        control.valueProperty().addListener(new SettingChangeListener<>(setting, converter));
         return control;
     }
 
@@ -143,6 +155,7 @@ class Controls {
 
         var converter = manager.getConverter(setting.setting());
         Bindings.bindBidirectional(setting.settingProperty(), property, mapper(setting, converter));
+        property.addListener(new SettingChangeListener<>(setting, converter));
         return button;
     }
 
@@ -166,7 +179,20 @@ class Controls {
 
         var converter = manager.getConverter(setting.setting());
         Bindings.bindBidirectional(setting.settingProperty(), property, mapper(setting, converter));
+        property.addListener(new SettingChangeListener<>(setting, converter));
         return button;
+    }
+
+    @RequiredArgsConstructor
+    private static class SettingChangeListener<T> implements ChangeListener<T> {
+
+        private final Settings.Setting setting;
+        private final SettingConverter converter;
+
+        @Override
+        public void changed(final ObservableValue<? extends T> observable, final T oldValue, final T newValue) {
+            setting.setSettingValue(converter.toString(newValue));
+        }
     }
 
     private <T> StringConverter<T> mapper(Settings.Setting setting, SettingConverter converter) {
