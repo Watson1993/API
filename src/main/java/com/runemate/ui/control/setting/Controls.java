@@ -86,10 +86,6 @@ class Controls {
         spinner.setEditable(true);
         spinner.setValueFactory(factory);
 
-        factory.valueProperty().addListener((obs, old, newValue) -> {
-            log.info("New value of {} -> {} > {}", setting.setting().key(), old, newValue);
-        });
-
         var converter = manager.getConverter(setting.setting());
         Bindings.bindBidirectional(setting.settingProperty(), factory.valueProperty(), mapper(setting, converter));
         factory.valueProperty().addListener(new SettingChangeListener<>(setting, converter));
