@@ -828,6 +828,7 @@ public enum VarbitID {
      */
     FOSSIL_ISLAND_MUSEUM_CAMP(5806),
 
+    POH_LOCATION(2187)
 
     ;
 
