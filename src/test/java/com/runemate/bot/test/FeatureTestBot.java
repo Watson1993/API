@@ -2,6 +2,7 @@ package com.runemate.bot.test;
 
 import com.runemate.game.api.hybrid.*;
 import com.runemate.game.api.hybrid.input.direct.*;
+import com.runemate.game.api.hybrid.local.*;
 import com.runemate.game.api.hybrid.local.hud.interfaces.*;
 import com.runemate.game.api.hybrid.location.*;
 import com.runemate.game.api.hybrid.location.navigation.*;
@@ -35,24 +36,17 @@ public class FeatureTestBot extends LoopingBot implements SettingsListener {
     @Override
     public void onStart(final String... arguments) {
         getEventDispatcher().addListener(this);
+        GameEvents.Universal.LOGIN_HANDLER.disable(this);
         setLoopDelay(3000);
     }
 
     @Override
     public void onLoop() {
-        if (settings == null) {
-            return;
-        }
 
-        var current = settings.testIntSpinner();
-        log.info(current);
-        settings.setIntSpinner(current + 1);
+        log.info(Quest.OSRS.SECRETS_OF_THE_NORTH.getStatus());
+        log.info(Quest.OSRS.DESERT_TREASURE_II.getStatus());
 
-        log.info("enum {}", settings.testEnum());
-        log.info("boolean {}", settings.testCheckbox());
-        log.info("double {}", settings.testDoubleSpinner());
-        log.info("coordinate {}", settings.testCoordinate());
-        log.info("equipment {}", settings.loadout());
+        log.info("---");
     }
 
     private void withdraw(String name, int quantity) {
@@ -111,7 +105,7 @@ public class FeatureTestBot extends LoopingBot implements SettingsListener {
 
     @Override
     public void onSettingChanged(final SettingChangedEvent e) {
-        log.info("{}.{} -> {}", e.getGroup(), e.getKey(), e.getValue());
+//        log.info("{}.{} -> {}", e.getGroup(), e.getKey(), e.getValue());
     }
 
     @Override
