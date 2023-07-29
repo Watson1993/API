@@ -238,7 +238,8 @@ public interface Quest {
         WHAT_LIES_BELOW(159, 131, "What Lies Below", 150, VarbitID.QUEST_WHAT_LIES_BELOW),
         WITCHS_HOUSE(160, 20, "Witch's House", 7, VarpID.QUEST_WITCHS_HOUSE),
         ZOGRE_FLESH_EATERS(163, 82, "Zogre Flesh Eaters", 14, VarbitID.QUEST_ZOGRE_FLESH_EATERS),
-        SECRETS_OF_THE_NORTH(2338, 183, "Secrets of the North", 90),
+        SECRETS_OF_THE_NORTH(2338, 183, "Secrets of the North", 90, VarbitID.QUEST_SECRETS_OF_THE_NORTH),
+        DESERT_TREASURE_II(2343, 185, "Desert Treasure II - The Fallen Empire", 118, VarbitID.QUEST_DESERT_TREASURE_II),
 
         /* Miniquests */
         ALFRED_GRIMHANDS_BARCRAWL(4, 23, "Alfred Grimhand's Barcrawl", 2, VarpID.QUEST_ALFRED_GRIMHANDS_BARCRAWL),

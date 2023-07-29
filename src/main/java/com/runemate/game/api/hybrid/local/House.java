@@ -9,6 +9,7 @@ import com.runemate.game.api.hybrid.region.*;
 import com.runemate.game.api.osrs.local.hud.interfaces.*;
 import com.runemate.game.api.script.*;
 import com.runemate.game.api.script.annotations.*;
+import lombok.*;
 
 public final class House {
 
@@ -99,28 +100,26 @@ public final class House {
         return GameObjects.newQuery().actions("Ring").results();
     }
 
+    @RequiredArgsConstructor
     public enum Location {
-        RIMMINGTON(1, new Coordinate(2954, 3224, 0)),
-        TAVERLEY(2, new Coordinate(2893, 3465, 0)),
-        POLLNIVNEACH(3, new Coordinate(3339, 3003, 0)),
-        RELLEKKA(4),
-        BRIMHAVEN(5),
-        YANILLE(6),
-        KOUREND(8, new Coordinate(1743, 3516, 0));
-        private final int varbitValue;
+        RIMMINGTON(new Coordinate(2955, 3223, 0), 1),
+        TAVERLEY(new Coordinate(2895, 3465, 0), 2),
+        POLLNIVNEACH(new Coordinate(3340, 3003, 0), 3),
+        RELLEKKA(new Coordinate(2670, 3632, 0), 4),
+        BRIMHAVEN(new Coordinate(2758, 3718, 0), 5),
+        YANILLE(new Coordinate(2544, 3095, 0), 6),
+        KOUREND(new Coordinate(1743, 3518, 0), 8),
+        PRIFDDINAS(new Coordinate(3239, 6075, 0), 9);
+
         private final Coordinate teleportDestination;
-
-        Location(int varbitValue) {
-            this(varbitValue, null);
-        }
-
-        Location(int varbitValue, Coordinate teleportDestination) {
-            this.varbitValue = varbitValue;
-            this.teleportDestination = teleportDestination;
-        }
+        private final int varbitValue;
 
         public Coordinate getTeleportDestination() {
             return teleportDestination;
+        }
+
+        public boolean isHome() {
+            return VarbitID.POH_LOCATION.getValue() == varbitValue;
         }
     }
 

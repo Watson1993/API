@@ -15,6 +15,7 @@ import javafx.beans.property.*;
 import javafx.beans.value.*;
 import javafx.collections.*;
 import javafx.scene.control.*;
+import javafx.scene.input.*;
 import javafx.util.*;
 import lombok.*;
 import lombok.experimental.*;
@@ -159,6 +160,12 @@ class Controls {
         var button = defaults(manager, setting, new Button("Not set"));
         var property = new SimpleObjectProperty<Coordinate>(null);
         property.addListener((obs, old, coord) -> button.setText(coord == null ? "Not set" : coord.toString()));
+
+        button.setOnMouseClicked(event -> {
+            if (event.getButton() == MouseButton.SECONDARY) {
+                property.set(null);
+            }
+        });
 
         button.setOnAction(event -> {
             button.setText("Loading...");
