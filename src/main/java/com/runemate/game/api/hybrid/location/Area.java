@@ -14,7 +14,7 @@ import java.util.*;
 import java.util.regex.*;
 import java.util.stream.*;
 import javafx.scene.canvas.*;
-import javax.annotation.Nullable;
+import javax.annotation.*;
 import lombok.*;
 
 public abstract class Area implements Locatable, Interactable, Renderable, Serializable {
@@ -788,8 +788,7 @@ public abstract class Area implements Locatable, Interactable, Renderable, Seria
 
         public List<Coordinate> getSurroundingCoordinates() {
             int width = getWidth(), height = getHeight();
-            final List<Coordinate> coordinates =
-                new ArrayList<>(((width + 2) << 1) + (height << 1));
+            final List<Coordinate> coordinates = new ArrayList<>(((width + 2) << 1) + (height << 1));
             for (int x = -1; x < width; x++) {
                 coordinates.add(bottomLeft.derive(x, -1));
                 coordinates.add(topRight.derive(-x, 1));

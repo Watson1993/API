@@ -9,7 +9,7 @@ import java.util.function.*;
 
 public final class Banks {
     private static final Predicate<Npc> BANKER_FILTER = Npcs.getActionPredicate("Bank");
-    private static final Predicate<GameObject> BANK_CHEST_FILTER = GameObjects.getNamePredicate("Bank chest", "Shantay chest").and(GameObjects.getActionPredicate());
+    private static final Predicate<GameObject> BANK_CHEST_FILTER = GameObjects.getNamePredicate("Bank chest", "Shantay chest");
     private static final Predicate<GameObject> BANK_BOOTH_FILTER = GameObjects.getActionPredicate("Bank");
 
     private static final Coordinate[] OSRS_BANK_BLACKLIST = {
