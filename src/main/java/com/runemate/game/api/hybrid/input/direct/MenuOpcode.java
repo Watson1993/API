@@ -333,7 +333,7 @@ public enum MenuOpcode {
                 return MenuOpcode.COMPONENT_TARGET;
             }
         }
-        return action >= 4 ? MenuOpcode.CC_OP_LOW_PRIORITY : MenuOpcode.CC_OP;
+        return action > 4 ? MenuOpcode.CC_OP_LOW_PRIORITY : MenuOpcode.CC_OP;
     }
 
     @Nullable
