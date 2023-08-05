@@ -311,7 +311,7 @@ public class EventDispatcherImpl extends EventDispatcher {
     }
 
     @Override
-    @SneakyThrows({ExecutionException.class, InterruptedException.class})
+    @SneakyThrows({ ExecutionException.class, InterruptedException.class })
     public void createDeathEvent(@NonNull String type, long actorUid, int gameCycle) {
         final var entityType = EntityEvent.resolveType(type);
         final Actor actor = createActor(entityType, actorUid);
@@ -383,7 +383,7 @@ public class EventDispatcherImpl extends EventDispatcher {
     }
 
     @Override
-    @SneakyThrows({ExecutionException.class, InterruptedException.class})
+    @SneakyThrows({ ExecutionException.class, InterruptedException.class })
     public void createTargetEvent(final @NonNull String type, long actorUid, int targetIndex) {
         final var entityType = EntityEvent.resolveType(type);
         dispatchLater(new TargetEvent(
@@ -400,16 +400,20 @@ public class EventDispatcherImpl extends EventDispatcher {
 
     @Override
     public void createVarcIntEvent(final int index, final int old, final int value) {
-        dispatchLater(new VarcEvent(false, index, old, value));
+        if (old != value) {
+            dispatchLater(new VarcEvent(false, index, old, value));
+        }
     }
 
     @Override
     public void createVarcStringEvent(final int index, final String old, final String value) {
-        dispatchLater(new VarcEvent(true, index, old, value));
+        if (!Objects.equals(old, value)) {
+            dispatchLater(new VarcEvent(true, index, old, value));
+        }
     }
 
     @Override
-    @SneakyThrows({ExecutionException.class, InterruptedException.class})
+    @SneakyThrows({ ExecutionException.class, InterruptedException.class })
     public void createVarpEvent(final int index, final int old, final int value) {
         var varp = bot.getPlatform().invokeAndWait(() -> Varps.getAt(index));
         dispatchLater(new VarpEvent(varp, old, value));
@@ -458,7 +462,7 @@ public class EventDispatcherImpl extends EventDispatcher {
     }
 
     @Override
-    @SneakyThrows({ExecutionException.class, InterruptedException.class})
+    @SneakyThrows({ ExecutionException.class, InterruptedException.class })
     public void createProjectileMovedEvent(final long uid, final int x, final int y) {
         final var plane = bot.getPlatform().invokeAndWait(Region::getCurrentPlane);
         dispatchLater(new ProjectileMovedEvent(new OSRSProjectile(uid), new Coordinate(x, y, plane)));
