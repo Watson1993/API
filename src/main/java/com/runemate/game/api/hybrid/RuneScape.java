@@ -122,6 +122,10 @@ public final class RuneScape {
         return OSRSRunescape.getLoginState();
     }
 
+    public static boolean isDisconnected() {
+        return getLoginState() == LoginState.DISCONNECTED;
+    }
+
     /**
      * Known Engine States.
      */
@@ -159,5 +163,15 @@ public final class RuneScape {
         public int getValue() {
             return value;
         }
+    }
+
+    public interface LoginState {
+        int MAIN_MENU = 0;
+        int BETA_WORLD = 1;
+        int ENTER_CREDENTIALS = 2;
+        int INVALID_CREDENTIALS = 3;
+        int AUTHENTICATOR = 4;
+        int DISABLED = 14;
+        int DISCONNECTED = 24;
     }
 }
