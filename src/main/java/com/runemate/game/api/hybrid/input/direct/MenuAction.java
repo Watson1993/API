@@ -281,14 +281,20 @@ public class MenuAction {
         if (opcode == null) {
             return null;
         }
-        return MenuAction.builder()
+        var ma = MenuAction.builder()
             .identifier(action == 0 ? 0 : action + 1)
             .opcode(opcode.getId())
-            .param0(item.getIndex())
             .param1(component.getId())
             .itemId(item.getId())
-            .entity(item)
-            .build();
+            .entity(item);
+
+        if (item.getOrigin() == SpriteItem.Origin.EQUIPMENT) {
+            ma.param0(-1);
+        } else {
+            ma.param0(item.getIndex());
+        }
+
+        return ma.build();
     }
 
     @Nullable
