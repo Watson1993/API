@@ -14,44 +14,45 @@ public final class OSRSRegion {
     private OSRSRegion() {
     }
 
+    public static void setStoredBase(Coordinate base) {
+        final var bot = Environment.getBot();
+        if (bot != null) {
+            bot.getCache().put("RegionBase", new Coordinate(base.getX(), base.getY(), 0));
+            bot.getCache().put("CurrentPlane", base.getPlane());
+        }
+    }
+
+    public static Coordinate getStoredBase() {
+        final var bot = Environment.getBot();
+        if (bot == null) {
+            return null;
+        }
+        Coordinate base = (Coordinate) bot.getCache().get("RegionBase");
+        Integer plane = (Integer) bot.getCache().get("CurrentPlane");
+        if (base == null || plane == null) {
+            return null;
+        }
+
+        return new Coordinate(base.getX(), base.getY(), plane);
+    }
+
     /**
      * Retrieves the cached region base if available, otherwise defers to {@link #getCurrentBase()}
      */
     public static Coordinate getBase() {
-        final AbstractBot bot = Environment.getBot();
-        int xBase;
-        int yBase;
-        Integer plane;
-        if (bot != null) {
-            Coordinate base = (Coordinate) bot.getCache().get("RegionBase");
-            if (base != null) {
-                xBase = base.getX();
-                yBase = base.getY();
-            } else {
-                xBase = OpenRegion.getBaseX();
-                yBase = OpenRegion.getBaseY();
-                bot.getCache().put("RegionBase", new Coordinate(xBase, yBase, 0));
-            }
-            plane = (Integer) bot.getCache().get("CurrentPlane");
-            if (plane == null) {
-                plane = OpenRegion.getPlane();
-                bot.getCache().put("CurrentPlane", plane);
-            }
-            return new Coordinate(xBase, yBase, plane);
+        var base = getStoredBase();
+        if (base == null) {
+            base = getCurrentBase();
+            setStoredBase(base);
         }
-
-        return getCurrentBase();
+        return base;
     }
 
     /**
      * Retrieves the current region base from the game client, rather than the (potentially) cached base from {@link #getBase()}
      */
     public static Coordinate getCurrentBase() {
-        return new Coordinate(
-            OpenRegion.getBaseX(),
-            OpenRegion.getBaseY(),
-            OpenRegion.getPlane()
-        );
+        return new Coordinate(OpenRegion.getBaseX(), OpenRegion.getBaseY(), OpenRegion.getPlane());
     }
 
     public static int getCurrentPlane() {

@@ -19,8 +19,7 @@ public final class Execution {
      */
     public static boolean delay(long length) {
         if (length < 0) {
-            throw new IllegalArgumentException(
-                "The specified delay length of " + length + " can not be a negative value.");
+            throw new IllegalArgumentException("The specified delay length of " + length + " can not be a negative value.");
         }
         if (length == 0) {
             return true;
@@ -109,26 +108,18 @@ public final class Execution {
         return delayUntil(condition, null, minTimeout, maxTimeout);
     }
 
-    public static boolean delayUntil(
-        Callable<Boolean> condition, Callable<Boolean> reset,
-        int timeout
-    ) {
+    public static boolean delayUntil(Callable<Boolean> condition, Callable<Boolean> reset, int timeout) {
         return delayUntil(condition, reset, timeout, timeout);
     }
 
-    public static boolean delayUntil(
-        Callable<Boolean> condition, Callable<Boolean> reset,
-        int minTimeout, int maxTimeout
-    ) {
-        return delayUntil(condition, reset, calculateOptimalFrequency(minTimeout, maxTimeout),
-            minTimeout, maxTimeout
-        );
+    public static boolean delayUntil(Callable<Boolean> condition, Callable<Boolean> reset, int minTimeout, int maxTimeout) {
+        return delayUntil(condition, reset, calculateOptimalFrequency(minTimeout, maxTimeout), minTimeout, maxTimeout);
     }
 
     /**
      * Delays execution of the current thread until the condition is met (returns true)
      * The current result will be checked every X milliseconds (frequency) until the condition
-     * is met or the timeout is reached
+     * is met or the timeout is reached.
      *
      * @param condition  The condition that the thread will wait on
      * @param reset      A condition that will be used to reset the current time to 0
@@ -139,17 +130,13 @@ public final class Execution {
      *                   the method times out
      */
     @SneakyThrows(Exception.class)
-    public static boolean delayUntil(
-        Callable<Boolean> condition, Callable<Boolean> reset,
-        int frequency, int minTimeout, int maxTimeout
-    ) {
+    public static boolean delayUntil(Callable<Boolean> condition, Callable<Boolean> reset, int frequency, int minTimeout, int maxTimeout) {
         final StopWatch watch = new StopWatch();
         watch.start();
-        int timeout = (minTimeout == maxTimeout) ? minTimeout :
-            (int) Random.nextGaussian(minTimeout, maxTimeout);
+        int timeout = (minTimeout == maxTimeout) ? minTimeout : (int) Random.nextGaussian(minTimeout, maxTimeout);
         while (!condition.call() && watch.getRuntime() < timeout) {
             delay(frequency);
-            if (reset != null && reset.call()) {
+            if (reset != null && reset.call() && !RuneScape.isDisconnected()) {
                 watch.reset();
             }
         }
@@ -178,33 +165,22 @@ public final class Execution {
         return delayWhile(condition, null, timeout);
     }
 
-    public static boolean delayWhile(
-        final Callable<Boolean> condition, final int minTimeout,
-        final int maxTimeout
-    ) {
+    public static boolean delayWhile(final Callable<Boolean> condition, final int minTimeout, final int maxTimeout) {
         return delayWhile(condition, null, minTimeout, maxTimeout);
     }
 
-    public static boolean delayWhile(
-        Callable<Boolean> condition, Callable<Boolean> reset,
-        int timeout
-    ) {
+    public static boolean delayWhile(Callable<Boolean> condition, Callable<Boolean> reset, int timeout) {
         return delayWhile(condition, reset, calculateOptimalFrequency(timeout), timeout, timeout);
     }
 
-    public static boolean delayWhile(
-        Callable<Boolean> condition, Callable<Boolean> reset,
-        int minTimeout, int maxTimeout
-    ) {
-        return delayWhile(condition, reset, calculateOptimalFrequency(minTimeout, maxTimeout),
-            minTimeout, maxTimeout
-        );
+    public static boolean delayWhile(Callable<Boolean> condition, Callable<Boolean> reset, int minTimeout, int maxTimeout) {
+        return delayWhile(condition, reset, calculateOptimalFrequency(minTimeout, maxTimeout), minTimeout, maxTimeout);
     }
 
     /**
      * Delays execution of the current thread while the condition is met (returns true)
      * The current result will be checked every X milliseconds (frequency) until the
-     * condition is met or the timeout is reached
+     * condition is met or the timeout is reached.
      *
      * @param condition  The condition that the thread will wait on
      * @param reset      A condition that will be used to reset the current time to 0
@@ -215,17 +191,13 @@ public final class Execution {
      *                   method times out
      */
     @SneakyThrows(Exception.class)
-    public static boolean delayWhile(
-        Callable<Boolean> condition, Callable<Boolean> reset,
-        int frequency, int minTimeout, int maxTimeout
-    ) {
+    public static boolean delayWhile(Callable<Boolean> condition, Callable<Boolean> reset, int frequency, int minTimeout, int maxTimeout) {
         final StopWatch watch = new StopWatch();
         watch.start();
-        int timeout = (minTimeout == maxTimeout) ? minTimeout :
-            (int) Random.nextGaussian(minTimeout, maxTimeout);
+        int timeout = (minTimeout == maxTimeout) ? minTimeout : (int) Random.nextGaussian(minTimeout, maxTimeout);
         while (condition.call() && watch.getRuntime() < timeout) {
             delay(frequency);
-            if (reset != null && reset.call()) {
+            if (reset != null && reset.call() && !RuneScape.isDisconnected()) {
                 watch.reset();
             }
         }
