@@ -20,7 +20,7 @@ repositories {
 
 val bootClass by extra("com.runemate.client.boot.Boot")
 
-val externalRepositoryUrl: String? by project
+val externalRepositoryUrl: String by project
 val externalRepositoryCredentialsName: String? by project
 val externalRepositoryCredentialsValue: String? by project
 
@@ -105,15 +105,13 @@ publishing {
         }
     }
 
-    val repositoryUrl = externalRepositoryUrl
-    val repositoryCredentialsValue = externalRepositoryCredentialsValue
-    if (repositoryUrl != null && repositoryCredentialsValue != null) {
-        repositories.maven {
-            name = "external"
-            url = uri(repositoryUrl)
+    repositories.maven {
+        name = "external"
+        url = uri(externalRepositoryUrl)
+        if (externalRepositoryCredentialsValue != null) {
             credentials(HttpHeaderCredentials::class) {
                 name = externalRepositoryCredentialsName ?: "Private-Token"
-                value = repositoryCredentialsValue
+                value = externalRepositoryCredentialsValue
             }
             authentication.create<HttpHeaderAuthentication>("header")
         }
