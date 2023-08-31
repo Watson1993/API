@@ -82,7 +82,7 @@ tasks.withType<Javadoc> {
 
 val launch = task("launch", JavaExec::class) {
     group = "runemate"
-    classpath = files(runemate.plus(tasks.shadowJar.get().outputs))
+    classpath = files(runemate, tasks.shadowJar)
     mainClass.set(bootClass)
 }
 
