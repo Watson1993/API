@@ -1,4 +1,4 @@
-image: gradle:jdk11-jammy
+image: gradle:jdk17-jammy
 
 before_script:
   - GRADLE_USER_HOME="$(pwd)/.gradle"
