@@ -67,6 +67,8 @@ java {
     sourceCompatibility = JavaVersion.VERSION_17
     targetCompatibility = JavaVersion.VERSION_17
     withSourcesJar()
+
+    //TODO investigate why this crashes gradle 8.2.1
 //    withJavadocJar()
 }
 
