@@ -64,10 +64,12 @@ javafx {
 }
 
 java {
-    sourceCompatibility = JavaVersion.VERSION_11
-    targetCompatibility = JavaVersion.VERSION_11
+    sourceCompatibility = JavaVersion.VERSION_17
+    targetCompatibility = JavaVersion.VERSION_17
     withSourcesJar()
-    withJavadocJar()
+
+    //TODO investigate why this crashes gradle 8.2.1
+//    withJavadocJar()
 }
 
 tasks.withType<Javadoc> {
