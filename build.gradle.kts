@@ -10,7 +10,7 @@ plugins {
 }
 
 group = "com.runemate"
-version = "1.17.0"
+version = "1.18.0"
 
 repositories {
     maven("https://gitlab.com/api/v4/projects/10471880/packages/maven")
@@ -20,8 +20,9 @@ repositories {
 
 val bootClass by extra("com.runemate.client.boot.Boot")
 
-val externalRepositoryUrl: String? by project
-val externalRepositoryPrivateToken: String? by project
+val externalRepositoryUrl: String by project
+val externalRepositoryCredentialsName: String? by project
+val externalRepositoryCredentialsValue: String? by project
 
 val runemate by configurations.creating {
     configurations["compileOnly"].extendsFrom(this)
@@ -63,10 +64,12 @@ javafx {
 }
 
 java {
-    sourceCompatibility = JavaVersion.VERSION_11
-    targetCompatibility = JavaVersion.VERSION_11
+    sourceCompatibility = JavaVersion.VERSION_17
+    targetCompatibility = JavaVersion.VERSION_17
     withSourcesJar()
-    withJavadocJar()
+
+    //TODO investigate why this crashes gradle 8.2.1
+//    withJavadocJar()
 }
 
 tasks.withType<Javadoc> {
@@ -104,15 +107,13 @@ publishing {
         }
     }
 
-    val repoUrl = externalRepositoryUrl
-    val repoToken = externalRepositoryPrivateToken
-    if (repoUrl != null && repoToken != null) {
-        repositories.maven {
-            name = "external"
-            url = uri(repoUrl)
+    repositories.maven {
+        name = "external"
+        url = uri(externalRepositoryUrl)
+        if (externalRepositoryCredentialsValue != null) {
             credentials(HttpHeaderCredentials::class) {
-                name = "Private-Token"
-                value = repoToken
+                name = externalRepositoryCredentialsName ?: "Private-Token"
+                value = externalRepositoryCredentialsValue
             }
             authentication.create<HttpHeaderAuthentication>("header")
         }
