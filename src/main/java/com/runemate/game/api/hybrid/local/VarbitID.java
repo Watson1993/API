@@ -388,7 +388,7 @@ public enum VarbitID {
      * State of teleblock spell effect on player (local).
      * 0 = Teleblock inactive
      */
-    IS_TELEBLOCKED(4163),
+    TELEBLOCKED_STATUS(4163),
 
     /**
      * Fishing Trawler
