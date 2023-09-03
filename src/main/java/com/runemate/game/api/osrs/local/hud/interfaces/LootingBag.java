@@ -9,7 +9,7 @@ import javax.annotation.*;
 
 public final class LootingBag {
 
-    SpriteItemQueryResults allItems = LootingBag.getItems();
+    SpriteItemQueryResults allItems = getItems();
 
     private LootingBag() {
     }
