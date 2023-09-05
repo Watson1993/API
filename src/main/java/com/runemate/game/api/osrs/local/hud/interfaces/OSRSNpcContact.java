@@ -69,12 +69,9 @@ public final class OSRSNpcContact {
     }
 
     private static boolean hasRunes() {
-        final List<SpriteItem> provider = Inventory.newQuery()
-            .names(Rune.AIR.getName(), Rune.ASTRAL.getName(), Rune.COSMIC.getName()).results()
-            .asList();
-        return Rune.AIR.getQuantity(provider) >= 2
-            && Rune.ASTRAL.getQuantity(provider) >= 1
-            && Rune.COSMIC.getQuantity(provider) >= 1;
+        return Rune.AIR.getQuantity() >= 2
+            && Rune.ASTRAL.getQuantity() >= 1
+            && Rune.COSMIC.getQuantity() >= 1;
     }
 
 }
