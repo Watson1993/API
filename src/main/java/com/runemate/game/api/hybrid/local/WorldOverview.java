@@ -146,4 +146,6 @@ public interface WorldOverview {
     int getPopulation();
 
     WorldRegion getRegion();
+
+    WorldRegionQualifier getRegionQualifier();
 }
