@@ -31,7 +31,7 @@ val runemate by configurations.creating {
 
 dependencies {
     //Provided transitively at runtime
-    runemate("com.runemate:runemate-client:3.12.3.2")
+    runemate("com.runemate:runemate-client:3.14.3.1")
     runemate("com.google.code.gson:gson:2.8.9")
     runemate("org.jetbrains:annotations:22.0.0")
     runemate("com.google.guava:guava:31.0.1-jre")
@@ -51,6 +51,13 @@ dependencies {
 val javafxVersion = "18-ea+9"
 val javafxModules = arrayOf(
         "javafx.base", "javafx.fxml", "javafx.controls", "javafx.media", "javafx.web", "javafx.graphics", "javafx.swing"
+)
+
+val requiredOpens = arrayOf(
+        "java.base/java.lang.reflect",
+        "java.base/java.nio",
+        "java.base/sun.nio.ch",
+        "java.base/java.util.regex"
 )
 
 tasks.withType<JavaCompile> {
@@ -86,6 +93,7 @@ val launch = task("launch", JavaExec::class) {
     group = "runemate"
     classpath = files(runemate, tasks.shadowJar)
     mainClass.set(bootClass)
+    requiredOpens.forEach { jvmArgs("--add-opens=${it}=ALL-UNNAMED") }
 }
 
 gradle.taskGraph.whenReady {
