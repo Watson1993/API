@@ -1,7 +1,9 @@
 package com.runemate.game.api.osrs.location;
 
-import lombok.extern.log4j.*;
+import lombok.*;
+import lombok.extern.log4j.Log4j2;
 
+@Getter
 @Log4j2
 public enum WorldRegion {
 
@@ -22,14 +24,6 @@ public enum WorldRegion {
     WorldRegion(final String alpha2, final String alpha3) {
         this.alpha2 = alpha2;
         this.alpha3 = alpha3;
-    }
-
-    public String getAlpha2() {
-        return alpha2;
-    }
-
-    public String getAlpha3() {
-        return alpha3;
     }
 
     public static WorldRegion valueOf(int location) {

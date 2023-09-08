@@ -1,13 +1,19 @@
 package com.runemate.ui.control.setting;
 
-import com.runemate.ui.setting.descriptor.open.*;
-import java.util.stream.*;
-import javafx.beans.binding.*;
-import javafx.beans.property.*;
-import javafx.geometry.*;
-import javafx.scene.control.*;
-import javafx.scene.layout.*;
-import lombok.*;
+import com.runemate.ui.setting.descriptor.open.SettingsSectionDescriptor;
+import javafx.beans.binding.Bindings;
+import javafx.beans.binding.BooleanBinding;
+import javafx.beans.property.SimpleBooleanProperty;
+import javafx.geometry.HPos;
+import javafx.geometry.Insets;
+import javafx.geometry.Pos;
+import javafx.scene.control.Label;
+import javafx.scene.control.TitledPane;
+import javafx.scene.layout.ColumnConstraints;
+import javafx.scene.layout.GridPane;
+import lombok.Getter;
+
+import java.util.stream.Collectors;
 
 public class SectionPane extends TitledPane {
 
@@ -32,11 +38,11 @@ public class SectionPane extends TitledPane {
         }
 
         var grid = new GridPane();
-        grid.setAlignment(Pos.TOP_LEFT);
+        grid.setAlignment(Pos.CENTER_LEFT);
         grid.setGridLinesVisible(false);
         grid.setPadding(new Insets(4, 4, 4, 24));
-        grid.setVgap(8);
         grid.setHgap(8);
+        grid.setVgap(2);
 
         var textConstraints = new ColumnConstraints();
         textConstraints.setHalignment(HPos.RIGHT);
