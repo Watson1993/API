@@ -9,8 +9,6 @@ import javax.annotation.*;
 
 public final class LootingBag {
 
-    SpriteItemQueryResults allItems = getItems();
-
     private LootingBag() {
     }
 
@@ -27,7 +25,7 @@ public final class LootingBag {
     }
 
     public static boolean isEmpty() {
-        return getUsedSlots() == 0;
+        return getEmptySlots() == 0;
     }
 
     public static boolean isFull() {
