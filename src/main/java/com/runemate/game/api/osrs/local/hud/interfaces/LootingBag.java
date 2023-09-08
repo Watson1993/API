@@ -25,11 +25,11 @@ public final class LootingBag {
     }
 
     public static boolean isEmpty() {
-        return getEmptySlots() == 0;
+        return getUsedSlots() == 0;
     }
 
     public static boolean isFull() {
-        return getUsedSlots() == 28;
+        return getEmptySlots() == 0;
     }
 
     public static SpriteItemQueryResults getItems() {
