@@ -173,5 +173,6 @@ public final class RuneScape {
         int AUTHENTICATOR = 4;
         int DISABLED = 14;
         int DISCONNECTED = 24;
+        int TOO_MANY_ATTEMPTS = 33;
     }
 }
