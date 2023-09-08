@@ -4,7 +4,6 @@ import com.runemate.game.internal.*;
 import com.runemate.ui.*;
 import com.runemate.ui.tracker.*;
 import java.util.*;
-import javafx.animation.*;
 import javafx.application.*;
 import javafx.collections.*;
 import javafx.geometry.*;
@@ -28,7 +27,15 @@ public class LootPane extends TitledPane {
         tracker = new InventoryTracker(ui.bot());
         tracker.getItems().addListener((MapChangeListener<Integer, InventoryTracker.ItemTracker>) change -> {
             if (change.wasAdded()) {
-                addTracker(change.getValueAdded());
+                var added = change.getValueAdded();
+                if (added != null) {
+                    addTracker(added);
+                }
+            } else if (change.wasRemoved()) {
+                var removed = change.getValueRemoved();
+                if (removed != null) {
+                    removeTracker(removed);
+                }
             }
         });
 
@@ -55,12 +62,17 @@ public class LootPane extends TitledPane {
         tracker.setItemEventFilter(filter);
     }
 
-    private void addTracker(@NonNull InventoryTracker.ItemTracker tracker) {
-        synchronized (container) {
-            Platform.runLater(() -> {
-                log.info("Adding tracker for " + tracker.getName());
-                container.getChildren().add(new ItemControl(ui, tracker));
-            });
-        }
+    private synchronized void addTracker(@NonNull InventoryTracker.ItemTracker tracker) {
+        Platform.runLater(() -> {
+            log.info("Adding tracker for " + tracker.getName());
+            container.getChildren().add(new ItemControl(ui, tracker));
+        });
+    }
+
+    private synchronized void removeTracker(@NonNull InventoryTracker.ItemTracker tracker) {
+        Platform.runLater(() -> {
+            log.info("Removing tracker for " + tracker.getName());
+            container.getChildren().removeIf(it -> it instanceof ItemControl control && Objects.equals(tracker, control.getTracker()));
+        });
     }
 }
