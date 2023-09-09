@@ -134,7 +134,7 @@ public final class ChatDialog {
         for (Option option : getOptions()) {
             String optText = option.getText();
             for (Pattern pattern : patterns) {
-                if (pattern.matcher(optText).matches()) {
+                if (pattern.matcher(optText).find()) {
                     return option;
                 }
             }
