@@ -387,6 +387,14 @@ public enum VarbitID {
     IN_WILDERNESS(5963),
 
     /**
+     * State of teleblock spell effect on player (local).
+     * 0 = Teleblock inactive, no immunity
+     * 1 &lt;= X &lt;= 100 = Teleblock inactive, remaining ticks of immunity from reapplication of spell effect
+     * 101 &lt;= Teleblock active, remaining ticks of blocking effect
+     */
+    TELEBLOCKED_STATUS(4163),
+
+    /**
      * Fishing Trawler
      * FISHING_TRAWLER_ACTIVITY Expected values: 0-255
      */
