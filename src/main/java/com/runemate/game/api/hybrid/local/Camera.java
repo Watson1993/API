@@ -1,5 +1,6 @@
 package com.runemate.game.api.hybrid.local;
 
+import com.runemate.client.bind.*;
 import com.runemate.client.game.open.*;
 import com.runemate.game.api.hybrid.*;
 import com.runemate.game.api.hybrid.entities.*;
@@ -528,20 +529,33 @@ public final class Camera {
         int cameraTileX = getCameraTileX();
         int cameraTileZ = getCameraTileZ();
 
-        int minTileX = Math.max(0, cameraTileX - 25);
-        int minTileZ = Math.max(0, cameraTileZ - 25);
-        int maxTileX = Math.min(103, cameraTileX + 25);
-        int maxTileZ = Math.min(103, cameraTileZ + 25);
+        final int sceneOffset = getSceneOffset();
+        int minTileX = Math.max(0, cameraTileX - sceneOffset);
+        int minTileZ = Math.max(0, cameraTileZ - sceneOffset);
+        int maxTileX = Math.min(103, cameraTileX + sceneOffset);
+        int maxTileZ = Math.min(103, cameraTileZ + sceneOffset);
 
-        if (tileX < minTileX || tileX >= maxTileX || tileZ < minTileZ || tileZ >= maxTileZ) {
+        var tx = tileX + sceneOffset;
+        var tz = tileZ + sceneOffset;
+
+        if (tx < minTileX || tx >= maxTileX || tz < minTileZ || tz >= maxTileZ) {
             return false;
         }
         boolean[][] tileVisibilityGrid = getTileVisibilityGrid();
-        if (tileVisibilityGrid[tileX - cameraTileX + 25][tileZ - cameraTileZ + 25]) {
+        if (tileVisibilityGrid[tileX - cameraTileX + sceneOffset][tileZ - cameraTileZ + sceneOffset]) {
             return true;
         }
-        int[][] heightmap = getHeightmap(floor);
-        return heightmap[tileX][tileZ] - getY() >= 2000;
+        try {
+            int[][] heightmap = getHeightmap(floor);
+            return heightmap[tileX][tileZ] + getY() >= 2000;
+        } catch (Exception e) {
+            log.warn("Error getting height of {}, {}", tileX, tileZ, e);
+            return false;
+        }
+    }
+
+    private static int getSceneOffset() {
+        return Environment.getClientType() == ClientType.OFFICIAL ? 25 : 40;
     }
 
     private static int[][] getHeightmap(int floor) {
