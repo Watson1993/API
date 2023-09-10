@@ -27,8 +27,6 @@ public class InventoryTracker implements InventoryListener, EquipmentListener, E
     final ObservableMap<Integer, ItemTracker> items = FXCollections.observableMap(new ConcurrentHashMap<>());
     final IntegerProperty profit = new SimpleIntegerProperty(0);
 
-    final Object LOCK = new Object();
-
     volatile boolean blocking = false;
 
     ItemEventFilter itemEventFilter = event -> {
@@ -45,7 +43,7 @@ public class InventoryTracker implements InventoryListener, EquipmentListener, E
     }
 
     @Nullable
-    public synchronized ItemTracker getItem(int id) {
+    private synchronized ItemTracker getTracker(int id) {
         var def = ItemDefinition.get(id);
         if (def == null) {
             return null;
@@ -76,58 +74,50 @@ public class InventoryTracker implements InventoryListener, EquipmentListener, E
     }
 
     @Override
-    public void onItemEquipped(final ItemEvent event) {
-        synchronized (LOCK) {
-            //Inverse of inventory operations, so we don't have -1 when we equip an item
-            final var item = getItem(event.getItem().getId());
-            if (item != null && accept(event)) {
-                Platform.runLater(() -> {
-                    update(item.quantity, event.getQuantityChange());
-                    update(profit, item.value * event.getQuantityChange());
-                });
-            }
+    public synchronized void onItemEquipped(final ItemEvent event) {
+        //Inverse of inventory operations, so we don't have -1 when we equip an item
+        final var item = getTracker(event.getItem().getId());
+        if (item != null && accept(event)) {
+            Platform.runLater(() -> {
+                update(item.quantity, event.getQuantityChange());
+                update(profit, item.value * event.getQuantityChange());
+            });
         }
     }
 
     @Override
-    public void onItemUnequipped(final ItemEvent event) {
-        synchronized (LOCK) {
-            //Inverse of inventory operations, so we don't have +1 when we un-equip an item
-            final var item = getItem(event.getItem().getId());
-            if (item != null && accept(event)) {
-                Platform.runLater(() -> {
-                    update(item.quantity, -event.getQuantityChange());
-                    update(profit, item.value * -event.getQuantityChange());
-                });
-            }
-        }
-    }
-
-    @Override
-    public void onItemAdded(final ItemEvent event) {
-        synchronized (LOCK) {
-            final var item = getItem(event.getItem().getId());
-            if (item != null && accept(event)) {
-                Platform.runLater(() -> {
-                    update(item.quantity, event.getQuantityChange());
-                    update(profit, item.value * event.getQuantityChange());
-                });
-            }
-        }
-    }
-
-    @Override
-    public void onItemRemoved(final ItemEvent event) {
-        synchronized (LOCK) {
-            final var item = getItem(event.getItem().getId());
-            if (item != null && accept(event)) {
+    public synchronized void onItemUnequipped(final ItemEvent event) {
+        //Inverse of inventory operations, so we don't have +1 when we un-equip an item
+        final var item = getTracker(event.getItem().getId());
+        if (item != null && accept(event)) {
+            Platform.runLater(() -> {
                 update(item.quantity, -event.getQuantityChange());
                 update(profit, item.value * -event.getQuantityChange());
-            }
+            });
         }
     }
 
-    private void update(WritableNumberValue expr, int change) {
+    @Override
+    public synchronized void onItemAdded(final ItemEvent event) {
+        final var item = getTracker(event.getItem().getId());
+        if (item != null && accept(event)) {
+            Platform.runLater(() -> {
+                update(item.quantity, event.getQuantityChange());
+                update(profit, item.value * event.getQuantityChange());
+            });
+        }
+    }
+
+    @Override
+    public synchronized void onItemRemoved(final ItemEvent event) {
+        final var item = getTracker(event.getItem().getId());
+        if (item != null && accept(event)) {
+            update(item.quantity, -event.getQuantityChange());
+            update(profit, item.value * -event.getQuantityChange());
+        }
+    }
+
+    private synchronized void update(WritableNumberValue expr, int change) {
         if (expr == null) {
             return;
         }

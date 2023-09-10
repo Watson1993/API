@@ -10,7 +10,7 @@ plugins {
 }
 
 group = "com.runemate"
-version = "1.17.1-SNAPSHOT"
+version = "1.18.3-SNAPSHOT"
 
 repositories {
     maven("https://gitlab.com/api/v4/projects/10471880/packages/maven")
@@ -53,6 +53,13 @@ val javafxModules = arrayOf(
         "javafx.base", "javafx.fxml", "javafx.controls", "javafx.media", "javafx.web", "javafx.graphics", "javafx.swing"
 )
 
+val requiredOpens = arrayOf(
+        "java.base/java.lang.reflect",
+        "java.base/java.nio",
+        "java.base/sun.nio.ch",
+        "java.base/java.util.regex"
+)
+
 tasks.withType<JavaCompile> {
     options.encoding = "UTF-8"
 }
@@ -64,10 +71,12 @@ javafx {
 }
 
 java {
-    sourceCompatibility = JavaVersion.VERSION_11
-    targetCompatibility = JavaVersion.VERSION_11
+    sourceCompatibility = JavaVersion.VERSION_17
+    targetCompatibility = JavaVersion.VERSION_17
     withSourcesJar()
-    withJavadocJar()
+
+    //TODO investigate why this crashes gradle 8.2.1
+//    withJavadocJar()
 }
 
 tasks.withType<Javadoc> {
@@ -79,13 +88,6 @@ tasks.withType<Javadoc> {
         encoding = "UTF-8"
     }
 }
-
-val requiredOpens = arrayOf(
-        "java.base/java.lang.reflect",
-        "java.base/java.nio",
-        "java.base/sun.nio.ch",
-        "java.base/java.util.regex"
-)
 
 val launch = task("launch", JavaExec::class) {
     group = "runemate"
