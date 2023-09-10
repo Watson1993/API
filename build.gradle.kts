@@ -97,12 +97,12 @@ val launch = task("launch", JavaExec::class) {
 }
 
 gradle.taskGraph.whenReady {
-    if (hasTask(launch)) {
+    if (hasTask("launch")) {
         tasks.withType<Javadoc>().forEach { it.enabled = false }
     }
 }
 
-task("testJar", Jar::class) {
+tasks.register("testJar", Jar::class) {
     group = "build"
     from(sourceSets.test.get().output)
     archiveClassifier.set("test")
