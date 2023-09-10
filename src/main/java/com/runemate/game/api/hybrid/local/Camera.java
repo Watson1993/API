@@ -526,23 +526,27 @@ public final class Camera {
     }
 
     public static boolean isSceneTileDrawn(int floor, int tileX, int tileZ) {
-        int cameraTileX = getCameraTileX();
-        int cameraTileZ = getCameraTileZ();
+        int offset = getSceneOffset();
+        int cameraTileX = getCameraTileX() - offset;
+        int cameraTileZ = getCameraTileZ() - offset;
 
-        final int sceneOffset = getSceneOffset();
-        int minTileX = Math.max(0, cameraTileX - sceneOffset);
-        int minTileZ = Math.max(0, cameraTileZ - sceneOffset);
-        int maxTileX = Math.min(103, cameraTileX + sceneOffset);
-        int maxTileZ = Math.min(103, cameraTileZ + sceneOffset);
+        int minTileX = Math.max(0, cameraTileX - offset);
+        int minTileZ = Math.max(0, cameraTileZ - offset);
+        int maxTileX = Math.min(103, cameraTileX + offset);
+        int maxTileZ = Math.min(103, cameraTileZ + offset);
 
-        var tx = tileX + sceneOffset;
-        var tz = tileZ + sceneOffset;
-
-        if (tx < minTileX || tx >= maxTileX || tz < minTileZ || tz >= maxTileZ) {
+        if (tileX < minTileX || tileX >= maxTileX || tileZ < minTileZ || tileZ >= maxTileZ) {
             return false;
         }
+
         boolean[][] tileVisibilityGrid = getTileVisibilityGrid();
-        if (tileVisibilityGrid[tileX - cameraTileX + sceneOffset][tileZ - cameraTileZ + sceneOffset]) {
+        int visiX = tileX - cameraTileX + 25;
+        int visiY = tileZ - cameraTileZ + 25;
+        if (visiX >= 0
+            && visiY >= 0
+            && visiX < tileVisibilityGrid.length
+            && visiY < tileVisibilityGrid[visiX].length
+            && tileVisibilityGrid[visiX][visiY]) {
             return true;
         }
         try {
