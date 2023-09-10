@@ -31,7 +31,7 @@ val runemate by configurations.creating {
 
 dependencies {
     //Provided transitively at runtime
-    runemate("com.runemate:runemate-client:3.14.3.1")
+    runemate("com.runemate:runemate-client:3.14.6.0")
     runemate("com.google.code.gson:gson:2.8.9")
     runemate("org.jetbrains:annotations:22.0.0")
     runemate("com.google.guava:guava:31.0.1-jre")
@@ -48,7 +48,7 @@ dependencies {
     implementation("org.jblas:jblas:1.2.5")
 }
 
-val javafxVersion = "18-ea+9"
+val javafxVersion = "20"
 val javafxModules = arrayOf(
         "javafx.base", "javafx.fxml", "javafx.controls", "javafx.media", "javafx.web", "javafx.graphics", "javafx.swing"
 )
@@ -97,12 +97,12 @@ val launch = task("launch", JavaExec::class) {
 }
 
 gradle.taskGraph.whenReady {
-    if (hasTask(launch)) {
+    if (hasTask("launch")) {
         tasks.withType<Javadoc>().forEach { it.enabled = false }
     }
 }
 
-task("testJar", Jar::class) {
+tasks.register("testJar", Jar::class) {
     group = "build"
     from(sourceSets.test.get().output)
     archiveClassifier.set("test")
