@@ -148,13 +148,12 @@ public final class OSRSProjection {
             }
             spanningCoordinates.add(new Point(x >> 7, z >> 7));
         }
+
         for (Point coordinate : spanningCoordinates) {
             String key = coordinate.x + "_" + coordinate.y + "_drawn";
             if (!cache.containsKey(key)) {
                 //Stores the results of calculating which tiles were drawn since if they weren't drawn the vertices on it wouldn't be either..
-                cache.put(key, true);// Camera.isSceneTileDrawn(regionBase.getPlane(), coordinate.x, coordinate.y));
-                //TODO check if scene tile is drawn
-//              ;
+                cache.put(key, Camera.isSceneTileDrawn(regionBase.getPlane(), coordinate.x, coordinate.y));
             }
         }
 
