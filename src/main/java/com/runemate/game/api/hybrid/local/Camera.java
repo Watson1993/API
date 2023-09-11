@@ -526,6 +526,32 @@ public final class Camera {
     }
 
     public static boolean isSceneTileDrawn(int floor, int tileX, int tileZ) {
+        return Environment.getClientType() == ClientType.RUNELITE
+            ? isSceneTileDrawnRuneLite(floor, tileX, tileZ)
+            : isSceneTileDrawnVanilla(floor, tileX, tileZ);
+    }
+
+    private static boolean isSceneTileDrawnVanilla(int floor, int tileX, int tileZ) {
+        int cameraTileX = getCameraTileX();
+        int cameraTileZ = getCameraTileZ();
+
+        int minTileX = Math.max(0, cameraTileX - 25);
+        int minTileZ = Math.max(0, cameraTileZ - 25);
+        int maxTileX = Math.min(103, cameraTileX + 25);
+        int maxTileZ = Math.min(103, cameraTileZ + 25);
+
+        if (tileX < minTileX || tileX >= maxTileX || tileZ < minTileZ || tileZ >= maxTileZ) {
+            return false;
+        }
+        boolean[][] tileVisibilityGrid = getTileVisibilityGrid();
+        if (tileVisibilityGrid[tileX - cameraTileX + 25][tileZ - cameraTileZ + 25]) {
+            return true;
+        }
+        int[][] heightmap = getHeightmap(floor);
+        return heightmap[tileX][tileZ] - getY() >= 2000;
+    }
+
+    private static boolean isSceneTileDrawnRuneLite(int floor, int tileX, int tileZ) {
         int offset = getSceneOffset();
         int cameraTileX = getCameraTileX() - offset;
         int cameraTileZ = getCameraTileZ() - offset;
