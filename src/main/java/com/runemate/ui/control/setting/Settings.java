@@ -80,6 +80,13 @@ public class Settings implements SettingsListener {
             .result();
     }
 
+    public static Comparator<Setting> orderedSettings() {
+        return (a, b) -> ComparisonChain.start()
+            .compare(a.settingOrder(), b.settingOrder())
+            .compare(a.setting().title(), b.setting().title())
+            .result();
+    }
+
     @Override
     public void onSettingChanged(SettingChangedEvent event) {
         Platform.runLater(() -> {
