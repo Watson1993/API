@@ -19,6 +19,7 @@ import com.runemate.game.api.osrs.local.hud.interfaces.*;
 import com.runemate.game.api.script.*;
 import com.runemate.game.api.script.annotations.*;
 import com.runemate.game.api.script.framework.*;
+import com.runemate.game.internal.*;
 import com.google.common.util.concurrent.*;
 import java.awt.*;
 import java.awt.event.*;
@@ -534,6 +535,7 @@ public final class Camera {
         return Math.max(.1, -0.0179 * Distance.between(center, target) + 0.688);
     }
 
+    @InternalAPI
     public static boolean isSceneTileDrawn(int floor, int tileX, int tileZ, Map<String, Object> cache) {
         if (Environment.getClientType() == ClientType.OFFICIAL) {
             return isSceneTileDrawnVanilla(floor, tileX, tileZ);
@@ -542,9 +544,8 @@ public final class Camera {
         return isSceneTileDrawnRuneLite(floor, tileX, tileZ, cache);
     }
 
-    @Deprecated
     public static boolean isSceneTileDrawn(int floor, int tileX, int tileZ) {
-        return isSceneTileDrawnVanilla(floor, tileX, tileZ);
+        return isSceneTileDrawn(floor, tileX, tileZ, new HashMap<>());
     }
 
     private static boolean isSceneTileDrawnVanilla(int floor, int tileX, int tileZ) {
@@ -568,7 +569,7 @@ public final class Camera {
     }
 
     private static boolean isSceneTileDrawnRuneLite(int floor, int tileX, int tileZ, Map<String, Object> cache) {
-        boolean gpu = (boolean) cache.getOrDefault("RuneLite.gpu", false);
+        boolean gpu = (boolean) cache.computeIfAbsent("RuneLite.gpu", t -> Environment.getActiveRuneLitePlugins().contains("GPU"));
 
         int offset = gpu ? 40 : 25;
         int size = gpu ? 184 : 104;
