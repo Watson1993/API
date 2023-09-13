@@ -11,15 +11,19 @@ import com.runemate.game.api.hybrid.local.hud.interfaces.*;
 import com.runemate.game.api.hybrid.player_sense.*;
 import com.runemate.game.api.hybrid.projection.*;
 import com.runemate.game.api.hybrid.region.*;
+import com.runemate.game.api.hybrid.util.Timer;
 import com.runemate.game.api.hybrid.util.*;
+import com.runemate.game.api.hybrid.util.calculations.Random;
 import com.runemate.game.api.hybrid.util.calculations.*;
 import com.runemate.game.api.osrs.local.hud.interfaces.*;
 import com.runemate.game.api.script.*;
 import com.runemate.game.api.script.annotations.*;
 import com.runemate.game.api.script.framework.*;
+import com.runemate.game.internal.*;
 import com.google.common.util.concurrent.*;
 import java.awt.*;
 import java.awt.event.*;
+import java.util.*;
 import java.util.concurrent.*;
 import lombok.extern.log4j.*;
 
@@ -297,7 +301,13 @@ public final class Camera {
                 }
                 if (moveY && !Keyboard.isPressed(yKey)) {
                     if (log.isDebugEnabled()) {
-                        log.debug("Pressing {} to change pitch to {} from {} [{}]", KeyEvent.getKeyText(yKey), desiredPitch, getPitch(), yStr);
+                        log.debug(
+                            "Pressing {} to change pitch to {} from {} [{}]",
+                            KeyEvent.getKeyText(yKey),
+                            desiredPitch,
+                            getPitch(),
+                            yStr
+                        );
                     }
                     Keyboard.pressKey(yKey);
                 }
@@ -525,10 +535,17 @@ public final class Camera {
         return Math.max(.1, -0.0179 * Distance.between(center, target) + 0.688);
     }
 
+    @InternalAPI
+    public static boolean isSceneTileDrawn(int floor, int tileX, int tileZ, Map<String, Object> cache) {
+        if (Environment.getClientType() == ClientType.OFFICIAL) {
+            return isSceneTileDrawnVanilla(floor, tileX, tileZ);
+        }
+
+        return isSceneTileDrawnRuneLite(floor, tileX, tileZ, cache);
+    }
+
     public static boolean isSceneTileDrawn(int floor, int tileX, int tileZ) {
-        return Environment.getClientType() == ClientType.RUNELITE
-            ? isSceneTileDrawnRuneLite(floor, tileX, tileZ)
-            : isSceneTileDrawnVanilla(floor, tileX, tileZ);
+        return isSceneTileDrawn(floor, tileX, tileZ, new HashMap<>());
     }
 
     private static boolean isSceneTileDrawnVanilla(int floor, int tileX, int tileZ) {
@@ -551,40 +568,65 @@ public final class Camera {
         return heightmap[tileX][tileZ] - getY() >= 2000;
     }
 
-    private static boolean isSceneTileDrawnRuneLite(int floor, int tileX, int tileZ) {
-        int offset = getSceneOffset();
-        int cameraTileX = getCameraTileX() - offset;
-        int cameraTileZ = getCameraTileZ() - offset;
+    private static boolean isSceneTileDrawnRuneLite(int floor, int tileX, int tileZ, Map<String, Object> cache) {
+        boolean gpu = (boolean) cache.computeIfAbsent("RuneLite.gpu", t -> Environment.getActiveRuneLitePlugins().contains("GPU"));
 
-        int minTileX = Math.max(0, cameraTileX - offset);
-        int minTileZ = Math.max(0, cameraTileZ - offset);
-        int maxTileX = Math.min(103, cameraTileX + offset);
-        int maxTileZ = Math.min(103, cameraTileZ + offset);
+        int offset = gpu ? 40 : 25;
+        int size = gpu ? 184 : 104;
+        int cameraTileX = (int) cache.computeIfAbsent("Camera.cameraTileX", t -> getCameraTileX());
+        int cameraTileZ = (int) cache.computeIfAbsent("Camera.cameraTileZ", t -> getCameraTileZ());
+
+        tileX += 40;
+        tileZ += 40;
+
+        int minTileX = cameraTileX - offset;
+        if (minTileX < 0) {
+            minTileX = 0;
+        }
+
+        int minTileZ = cameraTileZ - offset;
+        if (minTileZ < 0) {
+            minTileZ = 0;
+        }
+
+        int maxTileX = cameraTileX + offset;
+        if (maxTileX > size) {
+            maxTileX = size;
+        }
+
+        int maxTileZ = cameraTileZ + offset;
+        if (maxTileZ > size) {
+            maxTileZ = size;
+        }
 
         if (tileX < minTileX || tileX >= maxTileX || tileZ < minTileZ || tileZ >= maxTileZ) {
             return false;
         }
 
-        boolean[][] tileVisibilityGrid = getTileVisibilityGrid();
-        int visiX = tileX - cameraTileX + 25;
-        int visiY = tileZ - cameraTileZ + 25;
-        if (visiX >= 0
-            && visiY >= 0
-            && visiX < tileVisibilityGrid.length
-            && visiY < tileVisibilityGrid[visiX].length
-            && tileVisibilityGrid[visiX][visiY]) {
-            return true;
+        try {
+            boolean[][] tileVisibilityGrid = getTileVisibilityGrid();
+            if (tileVisibilityGrid[tileX - cameraTileX + 25][tileZ - cameraTileZ + 25]) {
+                return true;
+            }
+        } catch (Exception e) {
+            log.warn("Error checking visibility of {}, {}", tileX, tileZ);
+            return false;
         }
+
         try {
             int[][] heightmap = getHeightmap(floor);
-            return heightmap[tileX][tileZ] + getY() >= 2000;
+            return heightmap[tileX][tileZ] - getY() >= 2000;
         } catch (Exception e) {
             log.warn("Error getting height of {}, {}", tileX, tileZ, e);
             return false;
         }
     }
 
-    private static int getSceneOffset() {
+    private static boolean isGpu() {
+        return Environment.getActiveRuneLitePlugins().contains("GPU");
+    }
+
+    public static int getSceneOffset() {
         return Environment.getClientType() == ClientType.OFFICIAL ? 25 : 40;
     }
 

@@ -1,24 +1,21 @@
 package com.runemate.ui.control.setting;
 
-import com.runemate.ui.setting.descriptor.open.SettingsSectionDescriptor;
-import javafx.beans.binding.Bindings;
-import javafx.beans.binding.BooleanBinding;
-import javafx.beans.property.SimpleBooleanProperty;
-import javafx.geometry.HPos;
-import javafx.geometry.Insets;
-import javafx.geometry.Pos;
-import javafx.scene.control.Label;
-import javafx.scene.control.TitledPane;
-import javafx.scene.layout.ColumnConstraints;
-import javafx.scene.layout.GridPane;
-import lombok.Getter;
-
-import java.util.stream.Collectors;
+import com.runemate.ui.setting.descriptor.open.*;
+import java.util.*;
+import javafx.beans.binding.*;
+import javafx.beans.property.*;
+import javafx.geometry.*;
+import javafx.scene.control.*;
+import javafx.scene.layout.*;
+import javafx.util.*;
+import lombok.*;
 
 public class SectionPane extends TitledPane {
 
     @Getter
     private final int order;
+
+    private final Map<Settings.Setting, Pair<Label, Control>> settings;
 
     public SectionPane(Settings settings, SettingsSectionDescriptor section, boolean collapsible) {
         setMaxHeight(Integer.MAX_VALUE);
@@ -38,11 +35,11 @@ public class SectionPane extends TitledPane {
         }
 
         var grid = new GridPane();
-        grid.setAlignment(Pos.CENTER_LEFT);
+        grid.setAlignment(Pos.TOP_LEFT);
         grid.setGridLinesVisible(false);
         grid.setPadding(new Insets(4, 4, 4, 24));
         grid.setHgap(8);
-        grid.setVgap(2);
+        grid.setVgap(4);
 
         var textConstraints = new ColumnConstraints();
         textConstraints.setHalignment(HPos.RIGHT);
@@ -56,11 +53,10 @@ public class SectionPane extends TitledPane {
         setContent(grid);
 
         var values = settings.bySection(section);
-        var hide = BooleanBinding.booleanExpression(new SimpleBooleanProperty(true));
+        this.settings = new HashMap<>();
 
-        var entries = values.entrySet().stream().sorted(Settings.ordered()).collect(Collectors.toList());
-        for (int row = 0; row < entries.size(); row++) {
-            var entry = entries.get(row);
+        var hide = BooleanBinding.booleanExpression(new SimpleBooleanProperty(true));
+        for (var entry : values.entrySet()) {
             var setting = entry.getKey();
             var control = entry.getValue();
 
@@ -70,10 +66,27 @@ public class SectionPane extends TitledPane {
 
             hide = Bindings.and(hide, control.visibleProperty().not());
 
-            grid.add(label, 0, row);
-            grid.add(control, 1, row);
+            control.visibleProperty().addListener(((observable, oldValue, newValue) -> updateContents()));
+            this.settings.put(setting, new Pair<>(label, control));
         }
 
         visibleProperty().bind(hide.not());
+        updateContents();
+    }
+
+    private void updateContents() {
+        GridPane pane = (GridPane) getContent();
+        pane.getChildren().clear();
+
+        var row = 0;
+        for (var entry : settings.entrySet().stream().sorted(Map.Entry.comparingByKey(Settings.orderedSettings())).toList()) {
+            if (!entry.getValue().getValue().isVisible()) {
+                continue;
+            }
+
+            pane.add(entry.getValue().getKey(), 0, row);
+            pane.add(entry.getValue().getValue(), 1, row);
+            row++;
+        }
     }
 }

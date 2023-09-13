@@ -4,6 +4,7 @@ import static com.runemate.game.api.hybrid.region.Region.RenderFlags.LOWER_OBJEC
 
 import com.runemate.client.framework.open.*;
 import com.runemate.client.game.open.*;
+import com.runemate.game.api.hybrid.*;
 import com.runemate.game.api.hybrid.entities.*;
 import com.runemate.game.api.hybrid.local.*;
 import com.runemate.game.api.hybrid.local.hud.*;
@@ -131,6 +132,8 @@ public final class OSRSProjection {
         final int viewportWidth = (Integer) computeIfAbsent(cache, "Client.viewportWidth", OpenClient::getViewportWidth);
         final int viewportHeight = (Integer) computeIfAbsent(cache, "Client.viewportHeight", OpenClient::getViewportHeight);
 
+        boolean gpu = (boolean) computeIfAbsent(cache, "RuneLite.gpu", () -> Environment.getActiveRuneLitePlugins().contains("GPU"));
+
         Coordinate regionBase = (Coordinate) computeIfAbsent(cache, "region_base", Region::getBase);
         Coordinate playerPosition = (Coordinate) computeIfAbsent(cache, "player_position", () -> {
             Player player = Players.getLocal();
@@ -153,7 +156,7 @@ public final class OSRSProjection {
             String key = coordinate.x + "_" + coordinate.y + "_drawn";
             if (!cache.containsKey(key)) {
                 //Stores the results of calculating which tiles were drawn since if they weren't drawn the vertices on it wouldn't be either..
-                cache.put(key, Camera.isSceneTileDrawn(regionBase.getPlane(), coordinate.x, coordinate.y));
+                cache.put(key, Camera.isSceneTileDrawn(regionBase.getPlane(), coordinate.x, coordinate.y, cache));
             }
         }
 
