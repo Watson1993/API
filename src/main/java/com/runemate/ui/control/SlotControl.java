@@ -127,10 +127,4 @@ public class SlotControl extends StackPane {
         input = WHITESPACE.matcher(input).replaceAll("$0?");
         return input;
     }
-
-
-    public static void main(String[] args) {
-        var input = "Amulet of glory(4)";
-        log.info(pattern(input));
-    }
 }
