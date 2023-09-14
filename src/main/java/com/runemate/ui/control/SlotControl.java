@@ -102,7 +102,7 @@ public class SlotControl extends StackPane {
     private static final Pattern WHITESPACE = Pattern.compile("\\s");
     private static final Pattern SPECIAL = Pattern.compile("[{}()\\[\\].+*?^$\\\\|]");
     private static final Pattern CHARGED = Pattern.compile("\\\\\\(\\d+\\\\\\)");
-    private static final Pattern BARROWS = Pattern.compile("^(Ahrim|Dharok|Guthan|Verac|Torag|Karil)'s ([a-zA-Z]+) ?(\\d+)?$");
+    private static final Pattern BARROWS = Pattern.compile("^(Ahrim|Dharok|Guthan|Verac|Torag|Karil)'s ([a-zA-Z]+)( \\d*)?$");
 
     private static Pattern pattern(String input) {
         log.trace("Input string '{}'", input);
@@ -114,7 +114,7 @@ public class SlotControl extends StackPane {
         if (barrows.matches()) {
             var brother = barrows.group(1);
             var piece = barrows.group(2);
-            return Pattern.compile("^" + brother + "'s " + piece + " ?(\\d+)?$");
+            return Pattern.compile("^" + brother + "'s " + piece + "( \\d*)?$");
         }
 
         log.trace("Cleaned '{}'", escape(input));
