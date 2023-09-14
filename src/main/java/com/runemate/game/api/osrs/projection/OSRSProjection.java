@@ -132,8 +132,6 @@ public final class OSRSProjection {
         final int viewportWidth = (Integer) computeIfAbsent(cache, "Client.viewportWidth", OpenClient::getViewportWidth);
         final int viewportHeight = (Integer) computeIfAbsent(cache, "Client.viewportHeight", OpenClient::getViewportHeight);
 
-        boolean gpu = (boolean) computeIfAbsent(cache, "RuneLite.gpu", () -> Environment.getActiveRuneLitePlugins().contains("GPU"));
-
         Coordinate regionBase = (Coordinate) computeIfAbsent(cache, "region_base", Region::getBase);
         Coordinate playerPosition = (Coordinate) computeIfAbsent(cache, "player_position", () -> {
             Player player = Players.getLocal();
