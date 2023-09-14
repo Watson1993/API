@@ -49,7 +49,7 @@ public class GenieHandler extends GameEventHandler {
             return true;
         }
         genie = Npcs.newQuery().levels(0).names("Genie").reachableFrom(player).visible().targeting(player).results().first();
-        return genie != null;
+        return genie != null && lamp == null;
     }
 
     @Override
