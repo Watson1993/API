@@ -19,7 +19,8 @@ import java.util.regex.Pattern
 public class GenieHandler extends GameEventHandler {
 
     private static final int MAX_FAILURES = 10;
-    private static final int NEGATE_GENIE_NAME = Pattern.compile("^(?!Genie).+\$");
+    
+    private static final Pattern NEGATE_GENIE_NAME = Pattern.compile("^(?!Genie).+\$");
 
     private Npc genie;
     private SpriteItem lamp;
