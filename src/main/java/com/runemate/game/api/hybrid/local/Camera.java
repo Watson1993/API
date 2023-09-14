@@ -8,6 +8,7 @@ import com.runemate.game.api.hybrid.entities.details.*;
 import com.runemate.game.api.hybrid.input.*;
 import com.runemate.game.api.hybrid.local.hud.*;
 import com.runemate.game.api.hybrid.local.hud.interfaces.*;
+import com.runemate.game.api.hybrid.location.*;
 import com.runemate.game.api.hybrid.player_sense.*;
 import com.runemate.game.api.hybrid.projection.*;
 import com.runemate.game.api.hybrid.region.*;
@@ -569,10 +570,13 @@ public final class Camera {
     }
 
     private static boolean isSceneTileDrawnRuneLite(int floor, int tileX, int tileZ, Map<String, Object> cache) {
-        boolean gpu = (boolean) cache.computeIfAbsent("RuneLite.gpu", t -> Environment.getActiveRuneLitePlugins().contains("GPU"));
+        Coordinate base = (Coordinate) cache.computeIfAbsent("region_base", t -> Region.getBase());
+        if (base.getPlane() != floor) {
+            return false;
+        }
 
-        int offset = gpu ? 40 : 25;
-        int size = gpu ? 184 : 104;
+        boolean gpu = (boolean) cache.computeIfAbsent("RuneLite.gpu", t -> isGpu());
+        int offset = gpu ? OpenCamera.getDrawDistance() : 25;
         int cameraTileX = (int) cache.computeIfAbsent("Camera.cameraTileX", t -> getCameraTileX());
         int cameraTileZ = (int) cache.computeIfAbsent("Camera.cameraTileZ", t -> getCameraTileZ());
 
@@ -590,36 +594,9 @@ public final class Camera {
         }
 
         int maxTileX = cameraTileX + offset;
-        if (maxTileX > size) {
-            maxTileX = size;
-        }
-
         int maxTileZ = cameraTileZ + offset;
-        if (maxTileZ > size) {
-            maxTileZ = size;
-        }
 
-        if (tileX < minTileX || tileX >= maxTileX || tileZ < minTileZ || tileZ >= maxTileZ) {
-            return false;
-        }
-
-        try {
-            boolean[][] tileVisibilityGrid = getTileVisibilityGrid();
-            if (tileVisibilityGrid[tileX - cameraTileX + 25][tileZ - cameraTileZ + 25]) {
-                return true;
-            }
-        } catch (Exception e) {
-            log.warn("Error checking visibility of {}, {}", tileX, tileZ);
-            return false;
-        }
-
-        try {
-            int[][] heightmap = getHeightmap(floor);
-            return heightmap[tileX][tileZ] - getY() >= 2000;
-        } catch (Exception e) {
-            log.warn("Error getting height of {}, {}", tileX, tileZ, e);
-            return false;
-        }
+        return tileX >= minTileX && tileX < maxTileX && tileZ >= minTileZ && tileZ < maxTileZ;
     }
 
     private static boolean isGpu() {
