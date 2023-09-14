@@ -13,11 +13,13 @@ import com.runemate.game.api.script.*;
 import com.runemate.game.events.*;
 import lombok.*;
 import lombok.extern.log4j.*;
+import java.util.regex.Pattern
 
 @Log4j2
 public class GenieHandler extends GameEventHandler {
 
     private static final int MAX_FAILURES = 10;
+    private static final int NEGATE_GENIE_NAME = Pattern.compile("^(?!Genie).+\$");
 
     private Npc genie;
     private SpriteItem lamp;
@@ -43,7 +45,7 @@ public class GenieHandler extends GameEventHandler {
             return false;
         }
         lamp = Inventory.newQuery().names("Lamp").actions("Rub").results().first();
-        if (lamp != null) {
+        if (lamp != null && Npcs.newQuery().names(NEGATE_GENIE_NAME).actions("Attack").targeting(local).results().isEmpty()) {
             return true;
         }
         genie = Npcs.newQuery().levels(0).names("Genie").reachableFrom(player).visible().targeting(player).results().first();
