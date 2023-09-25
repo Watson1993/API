@@ -42,7 +42,7 @@ public class SettingsPane extends TitledPane {
         settings.getSettings().keySet().stream()
             .map(Settings.Setting::section)
             .distinct()
-            .forEach(section -> sections.add(new SectionPane(settings, section, false)));
+            .forEach(section -> sections.add(new SectionPane(settings, section)));
         sections.sort(Comparator.comparingInt(SectionPane::getOrder));
         container.getChildren().addAll(sections);
 
