@@ -6,6 +6,7 @@ import com.runemate.game.api.hybrid.location.Coordinate;
 import com.runemate.game.api.hybrid.region.Players;
 import com.runemate.game.api.hybrid.local.Varbit;
 import com.runemate.game.api.hybrid.local.Varbits;
+import com.runemate.game.api.hybrid.local.VarbitID;
 
 public class Wilderness {
     private final static Area WILDERNESS_1 = new Area.Rectangular(new Coordinate(2944, 3520, 0), new Coordinate(3391, 4351, 0));
@@ -43,11 +44,12 @@ public class Wilderness {
     }
 
     public static boolean isInWilderness() {
-        Varbit varbit = Varbits.load(5963);
-        return !(varbit == null || varbit.getValue() == 0);
+        Varbit varbit = Varbits.load(VarbitID.IN_WILDERNESS);
+        return varbit != null && varbit.getValue() == 1;
     }
 
     public static short getDepth() {
         return getDepth(Players.getLocal());
     }
+    
 }
