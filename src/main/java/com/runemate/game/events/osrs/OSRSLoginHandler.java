@@ -17,7 +17,6 @@ import java.awt.*;
 import java.awt.event.*;
 import java.util.List;
 import java.util.*;
-import javax.annotation.*;
 import lombok.*;
 import lombok.extern.log4j.*;
 
@@ -53,6 +52,7 @@ Code 27 : Service unavailable
 Code 28 : Unexpected server response
 Code 29 : Stays on logging in forever?
 Code 30 : This is a members account
+Code 33 : Too many login attempts. Jagex Launcher to continue playing
  */
 @Log4j2
 public final class OSRSLoginHandler extends GameEventHandler {
@@ -145,12 +145,20 @@ public final class OSRSLoginHandler extends GameEventHandler {
         return new InteractableRectangle(((screen.width - 765) / 2) + 315, 315, 138, 32);
     }
 
+    private static InteractableRectangle getBackButtonButtonBounds() {
+        Rectangle screen = Screen.getBounds();
+        if (screen == null) {
+            screen = new Rectangle(765, 503);
+        }
+        return new InteractableRectangle(((screen.width - 765) / 2) + 315, 310, 138, 30);
+    }
+
     private void handleLoginResponse(){
         final var handler = GameEvents.LoginManager.getFailedLoginHandler();
         log.debug("Logging in");
         if (Execution.delayUntil(() -> "Connecting to server...".equals(OSRSRunescape.getServerResponseMessage()), 2500)) {
             Execution.delayWhile(() -> "Connecting to server...".equals(OSRSRunescape.getServerResponseMessage())
-                    || OSRSRunescape.getEngineState() == 20, 10000);
+                || OSRSRunescape.getEngineState() == 20, 10000);
             int state = OSRSRunescape.getEngineState();
             if (state == 10 || state == 11) {
                 //banned/invalid credentials/game updated
@@ -187,12 +195,7 @@ public final class OSRSLoginHandler extends GameEventHandler {
                 } else if (contains(response, "in non-member skills")) {
                     log.debug("Selecting a non-members world with a lower skill requirement.");
                     setNewWorld(true, false, false);
-                } else if (contains(
-                        response,
-                        "standing in a members",
-                        "log into a members world and move",
-                        "need a skill total"
-                )) {
+                } else if (contains(response, "standing in a members", "log into a members world and move", "need a skill total")) {
                     log.debug("In members area, selecting members world");
                     setNewWorld(false, true, false);
                 } else if (contains(response, "must be a Fresh Start Player")) {
@@ -202,12 +205,7 @@ public final class OSRSLoginHandler extends GameEventHandler {
                     log.debug("Fresh Start account, selecting fresh start world");
                     setNewWorld(false, true, true);
 
-                } else if (contains(
-                        response,
-                        "is already logged in",
-                        "account has not logged out from its last session",
-                        "Too many login attempts."
-                )) {
+                } else if (contains(response, "is already logged in", "account has not logged out from its last session", "Too many login attempts.")) {
                     notify(response);
                     handler.handle(GameEvents.LoginManager.Fail.ALREADY_LOGGED_IN, ++fails);
                 }
@@ -221,7 +219,7 @@ public final class OSRSLoginHandler extends GameEventHandler {
         }
     }
 
-    private void handleServerResponse(){
+    private void handleServerResponse() {
         final var handler = GameEvents.LoginManager.getFailedLoginHandler();
         final String response = OSRSRunescape.getServerResponseMessage().replace("\n", " ");
         if (contains(response, "PIN", "enter a")) {
@@ -275,7 +273,7 @@ public final class OSRSLoginHandler extends GameEventHandler {
         }
     }
 
-    @Nonnull
+    @NonNull
     @Override
     public List<GameEvents.GameEvent> getChildren(AbstractBot bot) {
         return Collections.emptyList();
@@ -289,8 +287,10 @@ public final class OSRSLoginHandler extends GameEventHandler {
     @Override
     public boolean isValid() {
         if (OpenAccountDetails.hasActiveAccount()) {
-            int state = OSRSRunescape.getEngineState();
-            return state == 10 || state == 11;
+            var state = RuneScape.getEngineState();
+            return state == RuneScape.EngineState.SESSION_SETUP
+                || state == RuneScape.EngineState.AWAITING_TOTP
+                || RuneScape.isDisconnected();
         }
         return false;
     }
@@ -307,84 +307,115 @@ public final class OSRSLoginHandler extends GameEventHandler {
         if (preferredWorld != -1 && !WorldSelect.isSelected(preferredWorld) && WorldSelect.isSelectable(preferredWorld)) {
             log.debug("Switching worlds to " + preferredWorld);
             WorldSelect.select(preferredWorld);
-        } else {
-            if (OSRSWorldSelect.isOpen()) {
-                OSRSWorldSelect.close();
-            } else {
-                final int loginState = OSRSRunescape.getLoginState();
-                if (loginState == 0) {
-                    log.debug("Pressing Existing User");
-                    if (getExistingUserBoundsButton().click()) {
-                        Execution.delayUntil(() -> OSRSRunescape.getLoginState() == 2, 1000);
-                    }
-                } else if (loginState == 1) {
-                    //High-risk pvp world warning
-                    final String response = OSRSRunescape.getServerResponseMessage().replace("\n", " ");
-                    if (contains(response, "Your normal account will not be affected")) {
-                        log.debug("Beta world detected, switching to a different world.");
-                        Keyboard.typeKey(KeyEvent.VK_ESCAPE);
-                        setNewWorld(false, true, false);
-                    } else {
-                        log.debug("Dismissing high-risk warning");
-                        Keyboard.typeKey(KeyEvent.VK_ENTER);
-                        setNewWorld(false, true, false);
-                    }
-                } else if (loginState == 2) {
-                    if (!OpenAccountDetails.isUsernameEntered()) {
-                        if (OpenAccountDetails.getEnteredUsernameLength() == 0) {
-                            log.debug("Entering username");
-                            OpenAccountDetails.typeUsername();
-                            if (OpenAccountDetails.getEnteredUsernameLength() > 0) {
-                                Keyboard.typeKey(KeyEvent.VK_TAB);
-                            } else {
-                                getLoginFieldBounds().click();
-                            }
-                        } else {
-                            log.debug("Clearing username");
-                            if (!clearEnteredLoginName()) {
-                                getLoginFieldBounds().click();
-                            }
-                        }
-                    } else if (!OpenAccountDetails.isPasswordEntered()) {
-                        if (OpenAccountDetails.getEnteredPasswordLength() > 0) {
-                            log.debug("Clearing password");
-                            clearEnteredPassword();
-                        } else {
-                            log.debug("Entering password");
-                            OpenAccountDetails.typePassword();
-                        }
-                    } else if (Keyboard.typeKey(KeyEvent.VK_ENTER)) {
-                        handleLoginResponse();
-                    }
-                } else if (loginState == 4) {
-                    handleServerResponse();
-                } else if (loginState == 9) {
-                    log.debug("Clicking Try Again button.");
-                    handleServerResponse();
-                    getTryAgainButtonBounds().click();
-                } else if (loginState == 10) {
-                    log.debug("Clicking Login Button On Launcher.");
-                    if (getLauncherLoginButton().click()) {
-                        handleLoginResponse();
-                    }
-                } else if (loginState == 14) {
-                    final String response = OSRSRunescape.getServerResponseMessage().replace("\n", " ");
-                    if (contains(response, "serious rule breaking")) {
-                        handler.handle(GameEvents.LoginManager.Fail.BAN, ++fails);
-                        log.warn("Your account has been temporarily or permanently banned");
-                        notify("Your account has been temporarily or permanently banned");
-                    } else if (contains(response, "suspect it has been stolen")) {
-                        handler.handle(GameEvents.LoginManager.Fail.SUSPECTED_STOLEN, ++fails);
-                        log.warn("Your account has been disabled due to being suspected stolen");
-                        notify("Your account has been disabled due to being suspected stolen");
-                    }
-                } else if (loginState == 24) {
-                    handler.handle(GameEvents.LoginManager.Fail.DISCONNECTED_FROM_SERVER);
-                    log.debug("You were disconnected from the server. Clicking ok and logging back in.");
-                    getDisconnectedFromTheServerButtonBounds().click();
-                    notify("You were disconnected from the server. Clicking ok and logging back in.");
-                }
+            return;
+        }
+
+        if (OSRSWorldSelect.isOpen()) {
+            OSRSWorldSelect.close();
+            return;
+        }
+
+
+        final int loginState = RuneScape.getLoginState();
+        if (loginState == RuneScape.LoginState.MAIN_MENU) {
+            log.debug("Pressing Existing User");
+            if (getExistingUserBoundsButton().click()) {
+                Execution.delayUntil(() -> OSRSRunescape.getLoginState() == 2, 1000);
             }
+            return;
+        }
+
+        if (loginState == RuneScape.LoginState.BETA_WORLD) {
+            //High-risk pvp world warning
+            final String response = OSRSRunescape.getServerResponseMessage().replace("\n", " ");
+            if (contains(response, "Your normal account will not be affected")) {
+                log.debug("Beta world detected, switching to a different world.");
+                Keyboard.typeKey(KeyEvent.VK_ESCAPE);
+                setNewWorld(false, true, false);
+            } else {
+                log.debug("Dismissing high-risk warning");
+                Keyboard.typeKey(KeyEvent.VK_ENTER);
+                setNewWorld(false, true, false);
+            }
+            return;
+        }
+
+        if (loginState == RuneScape.LoginState.ENTER_CREDENTIALS) {
+            if (!OpenAccountDetails.isUsernameEntered()) {
+                if (OpenAccountDetails.getEnteredUsernameLength() == 0) {
+                    log.debug("Entering username");
+                    OpenAccountDetails.typeUsername();
+                    if (OpenAccountDetails.getEnteredUsernameLength() > 0) {
+                        Keyboard.typeKey(KeyEvent.VK_TAB);
+                    } else {
+                        getLoginFieldBounds().click();
+                    }
+                } else {
+                    log.debug("Clearing username");
+                    if (!clearEnteredLoginName()) {
+                        getLoginFieldBounds().click();
+                    }
+                }
+            } else if (!OpenAccountDetails.isPasswordEntered()) {
+                if (OpenAccountDetails.getEnteredPasswordLength() > 0) {
+                    log.debug("Clearing password");
+                    clearEnteredPassword();
+                } else {
+                    log.debug("Entering password");
+                    OpenAccountDetails.typePassword();
+                }
+            } else if (Keyboard.typeKey(KeyEvent.VK_ENTER)) {
+                handleLoginResponse();
+            }
+            return;
+        }
+
+        if (loginState == RuneScape.LoginState.AUTHENTICATOR) {
+            handleServerResponse();
+            return;
+        }
+
+        if (loginState == 9) {
+            log.debug("Clicking Try Again button.");
+            handleServerResponse();
+            getTryAgainButtonBounds().click();
+            return;
+        }
+
+        if (loginState == 10) {
+            log.debug("Clicking Login Button On Launcher.");
+            if (getLauncherLoginButton().click()) {
+                handleLoginResponse();
+            }
+            return;
+        }
+
+        if (loginState == RuneScape.LoginState.DISABLED) {
+            final String response = OSRSRunescape.getServerResponseMessage().replace("\n", " ");
+            if (contains(response, "serious rule breaking")) {
+                handler.handle(GameEvents.LoginManager.Fail.BAN, ++fails);
+                log.warn("Your account has been temporarily or permanently banned");
+                notify("Your account has been temporarily or permanently banned");
+            } else if (contains(response, "suspect it has been stolen")) {
+                handler.handle(GameEvents.LoginManager.Fail.SUSPECTED_STOLEN, ++fails);
+                log.warn("Your account has been disabled due to being suspected stolen");
+                notify("Your account has been disabled due to being suspected stolen");
+            }
+            return;
+        }
+
+        if (loginState == RuneScape.LoginState.DISCONNECTED) {
+            handler.handle(GameEvents.LoginManager.Fail.DISCONNECTED_FROM_SERVER);
+            log.debug("You were disconnected from the server. Clicking ok and logging back in.");
+            getDisconnectedFromTheServerButtonBounds().click();
+            notify("You were disconnected from the server. Clicking ok and logging back in.");
+            return;
+        }
+
+        if (loginState == RuneScape.LoginState.TOO_MANY_ATTEMPTS) {
+            log.debug("Too many login attempts. Presumably via world hop limit");
+            getBackButtonButtonBounds().click();
+            handler.handle(GameEvents.LoginManager.Fail.LOGIN_LIMIT_EXCEEDED, ++fails);
         }
     }
 
@@ -403,4 +434,5 @@ public final class OSRSLoginHandler extends GameEventHandler {
         }
         return false;
     }
+
 }

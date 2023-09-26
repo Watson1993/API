@@ -9,7 +9,7 @@ import com.runemate.game.api.osrs.local.hud.interfaces.*;
 import java.util.*;
 import java.util.function.*;
 import java.util.regex.*;
-import javax.annotation.*;
+import org.jetbrains.annotations.*;
 
 public final class Equipment {
     private Equipment() {

@@ -9,7 +9,7 @@ import com.runemate.game.api.hybrid.util.*;
 import com.runemate.game.api.osrs.region.*;
 import java.awt.*;
 import javafx.scene.canvas.*;
-import javax.annotation.*;
+import org.jetbrains.annotations.*;
 
 public final class OSRSHintArrow implements HintArrow, Validatable {
     private static final OSRSHintArrow instance = new OSRSHintArrow();

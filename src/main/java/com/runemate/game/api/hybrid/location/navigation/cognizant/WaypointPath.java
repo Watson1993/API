@@ -1,7 +1,6 @@
 package com.runemate.game.api.hybrid.location.navigation.cognizant;
 
 import com.google.common.collect.*;
-import com.runemate.game.api.hybrid.*;
 import com.runemate.game.api.hybrid.entities.*;
 import com.runemate.game.api.hybrid.entities.details.*;
 import com.runemate.game.api.hybrid.location.*;
@@ -9,8 +8,10 @@ import com.runemate.game.api.hybrid.location.navigation.*;
 import com.runemate.game.api.hybrid.player_sense.*;
 import com.runemate.game.api.hybrid.region.*;
 import java.util.*;
-import javax.annotation.*;
+import javax.annotation.Nullable;
+import lombok.*;
 import lombok.extern.log4j.*;
+import org.jetbrains.annotations.*;
 
 /**
  * A predefined list of coordinates to use as waypoints to traverse through while doing long-distance navigation.
@@ -29,11 +30,11 @@ public class WaypointPath extends Path {
         this.path = Collections.unmodifiableList(path);
     }
 
-    public static WaypointPath create(@Nonnull final Locatable... coordinates) {
+    public static WaypointPath create(@NonNull final Locatable... coordinates) {
         return new WaypointPath(coordinates);
     }
 
-    public static WaypointPath create(@Nonnull final List<Locatable> coordinates) {
+    public static WaypointPath create(@NonNull final List<Locatable> coordinates) {
         return new WaypointPath(coordinates);
     }
 
@@ -43,7 +44,7 @@ public class WaypointPath extends Path {
     }
 
     @Override
-    public boolean step(@Nonnull TraversalOption... options) {
+    public boolean step(@NonNull TraversalOption... options) {
         boolean toggleRunBeforeStepping =
             PlayerSense.getAsBoolean(PlayerSense.Key.TOGGLE_RUN_BEFORE_TRAVERSING);
         if (toggleRunBeforeStepping && !triggerRun(options)) {

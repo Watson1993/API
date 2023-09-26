@@ -2,20 +2,19 @@ package com.runemate.game.api.hybrid.location.navigation;
 
 import com.runemate.client.boot.*;
 import com.runemate.client.game.open.*;
-import com.runemate.game.api.hybrid.*;
 import com.runemate.game.api.hybrid.entities.*;
 import com.runemate.game.api.hybrid.local.*;
 import com.runemate.game.api.hybrid.local.hud.interfaces.*;
 import com.runemate.game.api.hybrid.location.*;
 import com.runemate.game.api.hybrid.location.navigation.web.*;
+import com.runemate.game.api.hybrid.queries.results.*;
 import com.runemate.game.api.hybrid.region.*;
 import com.runemate.game.api.osrs.location.navigation.*;
-import com.runemate.game.api.osrs.region.*;
 import com.runemate.game.api.script.*;
 import com.runemate.game.api.script.annotations.*;
 import java.util.*;
 import java.util.regex.*;
-import javax.annotation.*;
+import org.jetbrains.annotations.*;
 
 public final class Traversal {
 
@@ -83,11 +82,9 @@ public final class Traversal {
      */
     @OSRSOnly
     public static boolean isStaminaEnhanced() {
-        if (Environment.isOSRS()) {
-            Varbit staminaPotionVarbit = Varbits.load(25);
-            if (staminaPotionVarbit != null) {
-                return staminaPotionVarbit.getValue() == 1;
-            }
+        Varbit staminaPotionVarbit = Varbits.load(25);
+        if (staminaPotionVarbit != null) {
+            return staminaPotionVarbit.getValue() == 1;
         }
         return false;
     }
@@ -99,16 +96,9 @@ public final class Traversal {
      */
     @OSRSOnly
     public static boolean drinkStaminaEnhancer(boolean delayUntilStaminaIsEnhanced) {
-        if (Environment.isOSRS()) {
-            SpriteItem staminaPotion =
-                Inventory.newQuery().names(STAMINA_ENHANCERS).unnoted().actions("Drink").results()
-                    .sortByDistanceFromMouse().first();
-            if (staminaPotion != null && staminaPotion.interact("Drink")) {
-                return !delayUntilStaminaIsEnhanced ||
-                    Execution.delayUntil(() -> !staminaPotion.isValid() || isStaminaEnhanced(), 900,
-                        1800
-                    );
-            }
+        var potion = getStaminaEnhancers().sortByDistanceFromMouse().first();
+        if (potion != null && potion.interact("Drink")) {
+            return !delayUntilStaminaIsEnhanced || Execution.delayUntil(() -> !potion.isValid() || isStaminaEnhanced(), 900, 1800);
         }
         return false;
     }
@@ -124,9 +114,13 @@ public final class Traversal {
     }
 
     @OSRSOnly
+    public static SpriteItemQueryResults getStaminaEnhancers() {
+        return Inventory.newQuery().names(STAMINA_ENHANCERS).unnoted().actions("Drink").results();
+    }
+
+    @OSRSOnly
     static boolean hasStaminaEnhancer() {
-        return !Inventory.newQuery().names(STAMINA_ENHANCERS).unnoted().actions("Drink").results()
-            .isEmpty();
+        return !getStaminaEnhancers().isEmpty();
     }
 
     @RS3Only

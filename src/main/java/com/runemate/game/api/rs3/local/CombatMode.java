@@ -1,9 +1,6 @@
 package com.runemate.game.api.rs3.local;
 
-import com.runemate.game.api.hybrid.local.*;
-import com.runemate.game.api.hybrid.local.hud.interfaces.*;
-import com.runemate.game.api.script.*;
-import javax.annotation.*;
+import org.jetbrains.annotations.*;
 
 @Deprecated
 public enum CombatMode {

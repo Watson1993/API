@@ -9,7 +9,7 @@ import java.util.function.*;
 
 public final class Banks {
     private static final Predicate<Npc> BANKER_FILTER = Npcs.getActionPredicate("Bank");
-    private static final Predicate<GameObject> BANK_CHEST_FILTER = GameObjects.getNamePredicate("Bank chest", "Shantay chest").and(GameObjects.getActionPredicate());
+    private static final Predicate<GameObject> BANK_CHEST_FILTER = GameObjects.getNamePredicate("Bank chest", "Shantay chest", "Bank Chest-wreck");
     private static final Predicate<GameObject> BANK_BOOTH_FILTER = GameObjects.getActionPredicate("Bank");
 
     private static final Coordinate[] OSRS_BANK_BLACKLIST = {
@@ -68,7 +68,7 @@ public final class Banks {
 
     public static LocatableEntityQueryResults<GameObject> getLoadedBankChests() {
         return GameObjects.newQuery().types(GameObject.Type.PRIMARY)
-            .names("Bank chest", "Shantay chest", "Bank boat").actions("Use", "Open")
+            .names("Bank chest", "Shantay chest", "Bank boat", "Bank Chest-wreck").actions("Use", "Open")
             .off(OSRS_BANK_BLACKLIST)
             .results();
     }

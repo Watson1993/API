@@ -7,7 +7,6 @@ import com.runemate.game.api.hybrid.queries.results.*;
 import com.runemate.game.api.hybrid.region.*;
 import java.util.*;
 import java.util.concurrent.*;
-import javax.annotation.*;
 import lombok.*;
 
 public abstract class LocatableEntityQueryBuilder<T extends LocatableEntity, QB extends QueryBuilder>
@@ -118,7 +117,7 @@ public abstract class LocatableEntityQueryBuilder<T extends LocatableEntity, QB 
      * @param areas a variable amount of non-null Areas
      * @return itself
      */
-    public final QB within(@Nonnull final Area... areas) {
+    public final QB within(@NonNull final Area... areas) {
         return within(Arrays.asList(areas));
     }
 
@@ -128,7 +127,7 @@ public abstract class LocatableEntityQueryBuilder<T extends LocatableEntity, QB 
      * @param areas a Collection of non-null Areas
      * @return itself
      */
-    public final QB within(@Nonnull Collection<Area> areas) {
+    public final QB within(@NonNull Collection<Area> areas) {
         this.within = areas;
         return get();
     }

@@ -4,7 +4,7 @@ import com.runemate.game.api.hybrid.cache.configs.*;
 import com.runemate.game.api.hybrid.entities.details.*;
 import com.runemate.game.api.hybrid.location.*;
 import com.runemate.game.api.script.annotations.*;
-import javax.annotation.*;
+import org.jetbrains.annotations.*;
 
 /**
  * An entity moving over the world-graph that is targeting an Actor

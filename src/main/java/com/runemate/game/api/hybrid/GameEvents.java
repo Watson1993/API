@@ -10,9 +10,11 @@ import com.runemate.game.api.script.framework.*;
 import com.runemate.game.internal.events.*;
 import java.util.*;
 import java.util.concurrent.*;
-import javax.annotation.*;
+import lombok.*;
+import org.jetbrains.annotations.*;
 
 public final class GameEvents {
+
     private GameEvents() {
     }
 
@@ -48,19 +50,17 @@ public final class GameEvents {
             this.name = name;
         }
 
-        @Nonnull
+        @NonNull
         @Override
         public List<GameEvent> getChildren(AbstractBot bot) {
-            final GameEvent parent =
-                ((GameEventControllerImpl) bot.getGameEventController()).getGameEvent(this);
+            final GameEvent parent = ((GameEventControllerImpl) bot.getGameEventController()).getGameEvent(this);
             return parent == null ? Collections.emptyList() : parent.getChildren(bot);
         }
 
         @Override
         public String getName() {
             if (name == null) {
-                return name =
-                    StringFormat.format(name(), "_", " ", StringFormat.FormatStyle.CAMEL_CASE);
+                return name = StringFormat.format(name(), "_", " ", StringFormat.FormatStyle.CAMEL_CASE);
             }
             return name;
         }
@@ -90,19 +90,17 @@ public final class GameEvents {
             this.name = name;
         }
 
-        @Nonnull
+        @NonNull
         @Override
         public List<GameEvent> getChildren(AbstractBot bot) {
-            final GameEvent parent =
-                ((GameEventControllerImpl) bot.getGameEventController()).getGameEvent(this);
+            final GameEvent parent = ((GameEventControllerImpl) bot.getGameEventController()).getGameEvent(this);
             return parent == null ? Collections.emptyList() : parent.getChildren(bot);
         }
 
         @Override
         public String getName() {
             if (name == null) {
-                return name =
-                    StringFormat.format(name(), "_", " ", StringFormat.FormatStyle.CAMEL_CASE);
+                return name = StringFormat.format(name(), "_", " ", StringFormat.FormatStyle.CAMEL_CASE);
             }
             return name;
         }
@@ -124,33 +122,32 @@ public final class GameEvents {
             this.name = name;
         }
 
-        @Nonnull
+        @NonNull
         @Override
         public List<GameEvent> getChildren(AbstractBot bot) {
-            final GameEvent parent =
-                ((GameEventControllerImpl) bot.getGameEventController()).getGameEvent(this);
+            final GameEvent parent = ((GameEventControllerImpl) bot.getGameEventController()).getGameEvent(this);
             return parent == null ? Collections.emptyList() : parent.getChildren(bot);
         }
 
         @Override
         public String getName() {
             if (name == null) {
-                return name =
-                    StringFormat.format(name(), "_", " ", StringFormat.FormatStyle.CAMEL_CASE);
+                return name = StringFormat.format(name(), "_", " ", StringFormat.FormatStyle.CAMEL_CASE);
             }
             return name;
         }
     }
 
     public interface GameEvent {
+
         String getName();
 
-        @Nonnull
+        @NonNull
         default List<GameEvent> getChildren() {
             return getChildren(Environment.getBot());
         }
 
-        @Nonnull
+        @NonNull
         default List<GameEvent> getChildren(AbstractBot bot) {
             return Collections.emptyList();
         }
@@ -178,8 +175,7 @@ public final class GameEvents {
             if (active == null) {
                 return false;
             }
-            final Boolean value = (Boolean) active.getConfiguration()
-                .get("random." + getName().toLowerCase() + ".enabled");
+            final Boolean value = (Boolean) active.getConfiguration().get("random." + getName().toLowerCase() + ".enabled");
             if (value == null) {
                 return true;
             }
@@ -188,8 +184,7 @@ public final class GameEvents {
 
         default void disable(AbstractBot active) {
             if (active != null) {
-                active.getConfiguration()
-                    .put("random." + getName().toLowerCase() + ".enabled", false);
+                active.getConfiguration().put("random." + getName().toLowerCase() + ".enabled", false);
             }
         }
 
@@ -199,8 +194,7 @@ public final class GameEvents {
 
         default void enable(AbstractBot active) {
             if (active != null) {
-                active.getConfiguration()
-                    .put("random." + getName().toLowerCase() + ".enabled", true);
+                active.getConfiguration().put("random." + getName().toLowerCase() + ".enabled", true);
             }
         }
 
@@ -216,8 +210,7 @@ public final class GameEvents {
             if (active == null) {
                 return true;
             }
-            final Boolean value = (Boolean) active.getConfiguration()
-                .get("random." + getName().toLowerCase() + ".tray_notifications");
+            final Boolean value = (Boolean) active.getConfiguration().get("random." + getName().toLowerCase() + ".tray_notifications");
             if (value == null) {
                 return true;
             }
@@ -230,8 +223,7 @@ public final class GameEvents {
 
         default void disableTrayNotifications(AbstractBot active) {
             if (active != null) {
-                active.getConfiguration()
-                    .put("random." + getName().toLowerCase() + ".tray_notifications", false);
+                active.getConfiguration().put("random." + getName().toLowerCase() + ".tray_notifications", false);
             }
         }
 
@@ -241,44 +233,34 @@ public final class GameEvents {
 
         default void enableTrayNotifications(AbstractBot active) {
             if (active != null) {
-                active.getConfiguration()
-                    .put("random." + getName().toLowerCase() + ".tray_notifications", true);
+                active.getConfiguration().put("random." + getName().toLowerCase() + ".tray_notifications", true);
             }
         }
     }
 
     public static class LoginManager {
+
         static final FailedLoginHandler DEFAULT_FAILED_LOGIN_HANDLER = new FailedLoginHandler() {
             @Override
             public void handle(Fail fail, int occurrencesThusFar) {
                 AbstractBot bot = Environment.getBot();
                 if (fail == null) {
-                    ClientUI.showAlert(
-                        "A login handler failure occurred but was classified as 'null'");
+                    ClientUI.showAlert("A login handler failure occurred but was classified as 'null'");
                     bot.stop("Login failed");
                     return;
                 }
                 if (fail == Fail.AUTHENTICATOR) {
-                    ClientUI.showAlert(
-                        "Please enter your 6 digit authenticator code "
-                            + "to continue the login process.");
-                    bot.pause(
-                        "You need to ever your 6 digit authenticator code "
-                            + "to continue the login process.");
+                    ClientUI.showAlert("Please enter your 6 digit authenticator code " + "to continue the login process.");
+                    bot.pause("You need to ever your 6 digit authenticator code " + "to continue the login process.");
                     return;
                 }
                 if (fail == Fail.SESSION_ENDED || fail == Fail.RUNESCAPE_UPDATED) {
                     Environment.restart();
-                } else if (occurrencesThusFar < fail.getAllowedRetries() && (
-                    fail == Fail.LOGIN_LIMIT_EXCEEDED
-                        || fail == Fail.ALREADY_LOGGED_IN
-                        || fail == Fail.CONNECTION_ERROR
-                )
-                ) {
+                } else if (occurrencesThusFar < fail.getAllowedRetries() && (fail == Fail.LOGIN_LIMIT_EXCEEDED
+                    || fail == Fail.ALREADY_LOGGED_IN
+                    || fail == Fail.CONNECTION_ERROR)) {
                     int secondsUntilRetry = (int) Random.nextGaussian(15, 90, 40);
-                    ClientUI.sendTrayNotification(
-                        fail.getDescription() + " - trying again in " + secondsUntilRetry
-                            + " seconds.");
+                    ClientUI.sendTrayNotification(fail.getDescription() + " - trying again in " + secondsUntilRetry + " seconds.");
                     Execution.delay(TimeUnit.SECONDS.toMillis(secondsUntilRetry));
                 } else if (occurrencesThusFar >= fail.getAllowedRetries()) {
                     ClientUI.showAlert(fail.getDescription());
@@ -296,8 +278,7 @@ public final class GameEvents {
             final AbstractBot active = Environment.getBot();
             FailedLoginHandler handler = null;
             if (active != null) {
-                handler = (FailedLoginHandler) active.getConfiguration()
-                    .get("random.failed_login_handler");
+                handler = (FailedLoginHandler) active.getConfiguration().get("random.failed_login_handler");
             }
             return handler == null ? DEFAULT_FAILED_LOGIN_HANDLER : handler;
         }
@@ -306,10 +287,7 @@ public final class GameEvents {
             setFailedLoginHandler(Environment.getBot(), failedLoginHandler);
         }
 
-        public static void setFailedLoginHandler(
-            AbstractBot active,
-            FailedLoginHandler failedLoginHandler
-        ) {
+        public static void setFailedLoginHandler(AbstractBot active, FailedLoginHandler failedLoginHandler) {
             if (active != null) {
                 active.getConfiguration().put("random.failed_login_handler", failedLoginHandler);
             }

@@ -15,7 +15,7 @@ import java.util.List;
 import java.util.*;
 import java.util.concurrent.*;
 import java.util.function.*;
-import javax.annotation.*;
+import org.jetbrains.annotations.*;
 
 public final class Interfaces {
     private Interfaces() {

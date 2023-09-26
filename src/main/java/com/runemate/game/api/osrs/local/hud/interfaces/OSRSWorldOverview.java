@@ -1,17 +1,25 @@
 package com.runemate.game.api.osrs.local.hud.interfaces;
 
 import com.runemate.client.game.open.*;
+import com.runemate.game.api.hybrid.cache.configs.*;
 import com.runemate.game.api.hybrid.local.*;
 import com.runemate.game.api.osrs.location.*;
 import com.runemate.game.api.script.annotations.*;
 import java.util.*;
+import lombok.*;
 
 public class OSRSWorldOverview implements WorldOverview {
+
+    private static final int ENUM_WORLD_LOCATION = 4992;
+    private static final int ENUM_LOCATION_FLAG = 1125;
+    private static final int FLAG_US_WEST = 4936;
+    private static final int FLAG_US_EAST = 4937;
 
     private final long uid;
     private final int id;
     private final int type;
     private final String activity;
+    @Getter
     private final String address;
     private final int location;
     private final int population;
@@ -44,6 +52,23 @@ public class OSRSWorldOverview implements WorldOverview {
     @Override
     public WorldRegion getRegion() {
         return WorldRegion.valueOf(location);
+    }
+
+    @Override
+    public WorldRegionQualifier getRegionQualifier() {
+        WorldRegion region = getRegion();
+        if (region != WorldRegion.AMERICA) {
+            return null;
+        }
+
+        switch (getFlag()) {
+            case FLAG_US_EAST:
+                return WorldRegionQualifier.EAST;
+            case FLAG_US_WEST:
+                return WorldRegionQualifier.WEST;
+            default:
+                return null;
+        }
     }
 
     @Override
@@ -273,7 +298,18 @@ public class OSRSWorldOverview implements WorldOverview {
         return "World " + getId() + " Overview";
     }
 
-    public String getAddress() {
-        return address;
+    private int getFlag() {
+        try {
+            var locationEnum = EnumDefinitions.load(ENUM_WORLD_LOCATION);
+            var spriteEnum = EnumDefinitions.load(ENUM_LOCATION_FLAG);
+            if (locationEnum == null || spriteEnum == null) {
+                return -1;
+            }
+
+            var location = locationEnum.getInt(getId());
+            return spriteEnum.getInt(location);
+        } catch (Exception ignored) {
+            return -1;
+        }
     }
 }

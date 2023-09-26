@@ -1,18 +1,23 @@
 package com.runemate.game.api.hybrid.location.navigation.basic;
 
-import com.google.common.collect.*;
+import static com.runemate.game.api.hybrid.player_sense.PlayerSense.Key.*;
+
+import com.runemate.game.api.hybrid.*;
+import com.runemate.game.api.hybrid.input.direct.*;
 import com.runemate.game.api.hybrid.local.*;
 import com.runemate.game.api.hybrid.location.*;
 import com.runemate.game.api.hybrid.location.navigation.*;
 import com.runemate.game.api.hybrid.player_sense.*;
 import com.runemate.game.api.hybrid.projection.*;
-import com.runemate.game.api.hybrid.region.*;
 import com.runemate.game.api.hybrid.util.calculations.*;
+import com.google.common.collect.*;
 import java.awt.*;
 import java.util.List;
-import java.util.*;
-import javax.annotation.*;
+import lombok.*;
+import lombok.extern.log4j.*;
+import org.apache.commons.lang3.*;
 
+@Log4j2
 public abstract class CoordinatePath extends Path {
     private int maxStepDeviation;
     private int maxMinimapStepDistance = 15;
@@ -24,26 +29,20 @@ public abstract class CoordinatePath extends Path {
     }
 
     public Coordinate getNext(boolean preferViewportTraversal) {
-        List<Coordinate> backwards_path = Lists.reverse(getVertices());
-        if (!backwards_path.isEmpty()) {
-            Area.Rectangular region = Region.getArea();
-            if (region != null) {
-                if (preferViewportTraversal) {
-                    Shape viewport = Projection.getViewport();
-                    //Gets the last coordinate in the path that is at least 95% visible.
-                    for (final Coordinate coordinate : backwards_path) {
-                        if (coordinate.getVisibility(viewport) >= 95 &&
-                            Distance.to(coordinate) <= maxViewportStepDistance) {
-                            return coordinate;
-                        }
+        var reversed = Lists.reverse(getVertices());
+        if (!reversed.isEmpty()) {
+            if (preferViewportTraversal) { //Gets the last coordinate in the path that is at least 95% visible.
+                Shape viewport = Projection.getViewport();
+                for (var coordinate : reversed) {
+                    if (coordinate.getVisibility(viewport) >= 95 && Distance.to(coordinate) <= maxViewportStepDistance) {
+                        return coordinate;
                     }
                 }
-                if (false || Minimap.isInteractable()) {
-                    for (final Coordinate coordinate : backwards_path) {
-                        if (coordinate.minimap().isVisible() &&
-                            Distance.to(coordinate) <= maxMinimapStepDistance) {
-                            return coordinate;
-                        }
+            }
+            if (Minimap.isInteractable()) {
+                for (var coordinate : reversed) {
+                    if (coordinate.minimap().isVisible() && Distance.to(coordinate) <= maxMinimapStepDistance) {
+                        return coordinate;
                     }
                 }
             }
@@ -52,30 +51,55 @@ public abstract class CoordinatePath extends Path {
     }
 
     @Override
-    public final boolean step(@Nonnull TraversalOption... options) {
-        boolean toggleRunBeforeStepping =
-            PlayerSense.getAsBoolean(PlayerSense.Key.TOGGLE_RUN_BEFORE_TRAVERSING);
+    public final boolean step(@NonNull TraversalOption... options) {
+        boolean toggleRunBeforeStepping = PlayerSense.getAsBoolean(TOGGLE_RUN_BEFORE_TRAVERSING);
         if (toggleRunBeforeStepping && !triggerRun(options)) {
             return false;
         }
-        if (isEligibleToStep(options)) {
-            boolean useViewport = Arrays.asList(options).contains(TraversalOption.PREFER_VIEWPORT);
-            Coordinate next = getNext(useViewport);
-            if (next == null) {
-                return false;
-            }
-            if (maxStepDeviation > 0) {
-                next = next.randomize(maxStepDeviation, maxStepDeviation);
-            }
-            if (useViewport ? !next.isVisible() : !next.minimap().isVisible()) {
-                return false;
-            }
-            if (useViewport ? !next.interact("Walk here") : !next.minimap().click()) {
-                return false;
+
+        if (!isEligibleToStep(options)) {
+            return triggerStaminaEnhancement(options) && (toggleRunBeforeStepping || triggerRun(options));
+        }
+
+        boolean useViewport = ArrayUtils.contains(options, TraversalOption.PREFER_VIEWPORT);
+        Coordinate next = getNext(useViewport);
+        if (next == null) {
+            return false;
+        }
+
+        var destination = Traversal.getDestination();
+        if (next.equals(destination)) {
+            log.trace("Skipping {} since it is our destination", next);
+            return true;
+        }
+
+        var last = getLast();
+        if (destination != null && last != null) {
+            //If next is close to our destination we don't want to step unless we're close to the end of the path
+            if (Distance.between(destination, next, Distance.Algorithm.CHEBYSHEV) < 5
+                && Distance.between(destination, last, Distance.Algorithm.CHEBYSHEV) >= 5) {
+                log.trace("Skipping {} as it's too close to our current destination", next);
+                return true;
             }
         }
-        return triggerStaminaEnhancement(options) &&
-            (toggleRunBeforeStepping || triggerRun(options));
+
+        //Only randomize if the next tile isn't our destination
+        if (!next.equals(getLast()) && maxStepDeviation > 0) {
+            next = next.randomize(maxStepDeviation, maxStepDeviation);
+        }
+
+        if (Environment.isDirectInputEnabled() && ArrayUtils.contains(options, TraversalOption.USE_DIRECT_INPUT)) {
+            log.trace("Moving with direct input to {}", next);
+            DirectInput.sendMovement(next);
+            return true;
+        }
+        if (useViewport) {
+            log.trace("Moving with viewport to {}", next);
+            return next.isVisible() && next.interact("Walk here");
+        }
+
+        log.trace("Moving with minimap to {}", next);
+        return next.minimap().isVisible() && next.minimap().click();
     }
 
     /**

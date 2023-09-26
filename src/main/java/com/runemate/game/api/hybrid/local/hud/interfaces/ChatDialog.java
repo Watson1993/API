@@ -10,7 +10,7 @@ import java.awt.event.*;
 import java.util.*;
 import java.util.function.*;
 import java.util.regex.*;
-import javax.annotation.*;
+import org.jetbrains.annotations.*;
 import lombok.extern.log4j.*;
 
 
@@ -134,7 +134,7 @@ public final class ChatDialog {
         for (Option option : getOptions()) {
             String optText = option.getText();
             for (Pattern pattern : patterns) {
-                if (pattern.matcher(optText).matches()) {
+                if (pattern.matcher(optText).find()) {
                     return option;
                 }
             }
@@ -230,6 +230,14 @@ public final class ChatDialog {
 
         public int getNumber() {
             return number;
+        }
+
+        public boolean hasStrikethrough() {
+            final var component = getComponent();
+            String text;
+            return component != null
+            && (text = component.getRawText()) != null
+            && text.startsWith("<str>");
         }
 
         public InterfaceComponent getComponent() {

@@ -21,7 +21,8 @@ import java.util.concurrent.*;
 import java.util.function.*;
 import java.util.stream.*;
 import javafx.scene.canvas.*;
-import javax.annotation.*;
+import lombok.*;
+import org.jetbrains.annotations.*;
 import lombok.extern.log4j.*;
 
 /**
@@ -242,30 +243,30 @@ public class Web implements Renderable, IWeb {
     }
 
     @Nullable
-    public List<WebVertex> getVerticesOn(@Nonnull Coordinate coordinate) {
+    public List<WebVertex> getVerticesOn(@NonNull Coordinate coordinate) {
         return vertex_map.get(coordinate.hashCode());
     }
 
-    public boolean hasVerticesOn(@Nonnull Coordinate coordinate) {
+    public boolean hasVerticesOn(@NonNull Coordinate coordinate) {
         return vertex_map.containsKey(coordinate.hashCode()) &&
             vertex_map.get(coordinate.hashCode()).size() > 0;
     }
 
-    public long countVerticesOn(@Nonnull Coordinate coordinate) {
+    public long countVerticesOn(@NonNull Coordinate coordinate) {
         return vertex_map.getOrDefault(coordinate.hashCode(), Collections.emptyList()).size();
     }
 
-    @Nonnull
-    public List<WebVertex> getVerticesWithin(@Nonnull Area area) {
+    @NonNull
+    public List<WebVertex> getVerticesWithin(@NonNull Area area) {
         List<Coordinate> tiles = area.getCoordinates();
         List<WebVertex> vertices = new ArrayList<>(tiles.size());
         tiles.stream().map(this::getVerticesOn).filter(Objects::nonNull).forEach(vertices::addAll);
         return vertices;
     }
 
-    @Nonnull
+    @NonNull
     public <T extends WebVertex> List<T> getVerticesWithin(
-        @Nonnull Area area,
+        @NonNull Area area,
         final Class<T> type
     ) {
         ArrayList<T> vertices = new ArrayList<>();
@@ -278,9 +279,9 @@ public class Web implements Renderable, IWeb {
         return vertices;
     }
 
-    @Nonnull
+    @NonNull
     public List<WebVertex> getVerticesWithin(
-        @Nonnull Area area,
+        @NonNull Area area,
         final Predicate<WebVertex> predicate
     ) {
         ArrayList<WebVertex> vertices = new ArrayList<>();
@@ -293,12 +294,12 @@ public class Web implements Renderable, IWeb {
         return vertices;
     }
 
-    public boolean hasVerticesWithin(@Nonnull Area area) {
+    public boolean hasVerticesWithin(@NonNull Area area) {
         return area.getCoordinates().stream().map(this::getVerticesOn)
             .anyMatch(on -> on != null && on.size() > 0);
     }
 
-    public long countVerticesWithin(@Nonnull Area area) {
+    public long countVerticesWithin(@NonNull Area area) {
         return area.getCoordinates().stream().map(this::getVerticesOn)
             .filter(on -> on != null && on.size() > 0).count();
     }

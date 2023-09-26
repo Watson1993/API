@@ -16,7 +16,6 @@ import com.runemate.game.api.script.framework.core.*;
 import com.runemate.game.api.script.framework.listeners.*;
 import com.runemate.game.api.script.framework.listeners.dispatchers.*;
 import com.runemate.game.api.script.framework.listeners.events.*;
-import com.runemate.game.api.script.framework.listeners.events.ItemEvent;
 import com.runemate.rmi.*;
 import java.util.*;
 import java.util.concurrent.*;
@@ -296,13 +295,13 @@ public class EventDispatcherImpl extends EventDispatcher {
     }
 
     @Override
-    public void createAnimationEvent(@NotNull String type, long characterUid, int animationId) {
+    public void createAnimationEvent(@NonNull String type, long characterUid, int animationId) {
         final var entityType = EntityEvent.resolveType(type);
         dispatchLater(new AnimationEvent(entityType, createActor(entityType, characterUid), animationId));
     }
 
     @Override
-    public void createChatboxEvent(int type, @NotNull String sender, @NotNull String message) {
+    public void createChatboxEvent(int type, @NonNull String sender, @NonNull String message) {
         dispatchLater(new MessageEvent(Chatbox.Message.Type.resolve(type, message, sender), sender, message));
     }
 
@@ -312,8 +311,8 @@ public class EventDispatcherImpl extends EventDispatcher {
     }
 
     @Override
-    @SneakyThrows({ExecutionException.class, InterruptedException.class})
-    public void createDeathEvent(@NotNull String type, long actorUid, int gameCycle) {
+    @SneakyThrows({ ExecutionException.class, InterruptedException.class })
+    public void createDeathEvent(@NonNull String type, long actorUid, int gameCycle) {
         final var entityType = EntityEvent.resolveType(type);
         final Actor actor = createActor(entityType, actorUid);
         if (actor == null) //Shouldn't happen but just to be safe
@@ -333,7 +332,7 @@ public class EventDispatcherImpl extends EventDispatcher {
     @Override
     //TODO cleanup parameter types (long endCycle)
     public void createHitsplatEvent(
-        @NotNull String type, long actorUid, int typeId, int damage, int specialTypeId, int startCyle, int endCycle
+        @NonNull String type, long actorUid, int typeId, int damage, int specialTypeId, int startCyle, int endCycle
     ) {
         final var hitsplat = new Hitsplat(typeId, damage, specialTypeId, startCyle, endCycle);
         final var entityType = EntityEvent.resolveType(type);
@@ -343,7 +342,7 @@ public class EventDispatcherImpl extends EventDispatcher {
 
     @Override
     public void createMenuInteractionEvent(
-        int arg0, int arg1, int opcode, int identifier, @NotNull String action, @NotNull String target, int mx, int my
+        int arg0, int arg1, int opcode, int identifier, @NonNull String action, @NonNull String target, int mx, int my
     ) {
         dispatchLater(new MenuInteractionEvent(arg0, arg1, opcode, identifier, JagTags.remove(action), JagTags.remove(target), mx, my));
     }
@@ -384,8 +383,8 @@ public class EventDispatcherImpl extends EventDispatcher {
     }
 
     @Override
-    @SneakyThrows({ExecutionException.class, InterruptedException.class})
-    public void createTargetEvent(final @NotNull String type, long actorUid, int targetIndex) {
+    @SneakyThrows({ ExecutionException.class, InterruptedException.class })
+    public void createTargetEvent(final @NonNull String type, long actorUid, int targetIndex) {
         final var entityType = EntityEvent.resolveType(type);
         dispatchLater(new TargetEvent(
             entityType,
@@ -401,16 +400,20 @@ public class EventDispatcherImpl extends EventDispatcher {
 
     @Override
     public void createVarcIntEvent(final int index, final int old, final int value) {
-        dispatchLater(new VarcEvent(false, index, old, value));
+        if (old != value) {
+            dispatchLater(new VarcEvent(false, index, old, value));
+        }
     }
 
     @Override
-    public void createVarcStringEvent(final int index, @NotNull final String old, @NotNull final String value) {
-        dispatchLater(new VarcEvent(true, index, old, value));
+    public void createVarcStringEvent(final int index, final String old, final String value) {
+        if (!Objects.equals(old, value)) {
+            dispatchLater(new VarcEvent(true, index, old, value));
+        }
     }
 
     @Override
-    @SneakyThrows({ExecutionException.class, InterruptedException.class})
+    @SneakyThrows({ ExecutionException.class, InterruptedException.class })
     public void createVarpEvent(final int index, final int old, final int value) {
         var varp = bot.getPlatform().invokeAndWait(() -> Varps.getAt(index));
         dispatchLater(new VarpEvent(varp, old, value));
@@ -459,7 +462,7 @@ public class EventDispatcherImpl extends EventDispatcher {
     }
 
     @Override
-    @SneakyThrows({ExecutionException.class, InterruptedException.class})
+    @SneakyThrows({ ExecutionException.class, InterruptedException.class })
     public void createProjectileMovedEvent(final long uid, final int x, final int y) {
         final var plane = bot.getPlatform().invokeAndWait(Region::getCurrentPlane);
         dispatchLater(new ProjectileMovedEvent(new OSRSProjectile(uid), new Coordinate(x, y, plane)));
@@ -505,7 +508,7 @@ public class EventDispatcherImpl extends EventDispatcher {
     private class DelegatingExecutorService extends AbstractExecutorService {
 
         @Override
-        public void execute(@NotNull final Runnable command) {
+        public void execute(@NonNull final Runnable command) {
             bot.getPlatform().invokeLater(command);
         }
 
@@ -514,7 +517,7 @@ public class EventDispatcherImpl extends EventDispatcher {
             bot.getPlatform().shutdown();
         }
 
-        @NotNull
+        @NonNull
         @Override
         public List<Runnable> shutdownNow() {
             return Collections.emptyList();
@@ -531,7 +534,7 @@ public class EventDispatcherImpl extends EventDispatcher {
         }
 
         @Override
-        public boolean awaitTermination(final long timeout, @NotNull final TimeUnit unit) throws InterruptedException {
+        public boolean awaitTermination(final long timeout, @NonNull final TimeUnit unit) throws InterruptedException {
             return false;
         }
     }

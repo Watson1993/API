@@ -11,8 +11,8 @@ import com.runemate.game.api.script.*;
 import java.awt.event.*;
 import java.util.*;
 import java.util.regex.*;
-import javax.annotation.*;
 import lombok.extern.log4j.*;
+import org.jetbrains.annotations.*;
 
 @Log4j2
 public class OptionsTab {
@@ -246,6 +246,11 @@ public class OptionsTab {
     @Deprecated
     public static boolean toggleShiftDropping() {
         return setShiftDropping(!AllSettings.SHIFT_DROPPING.isEnabled());
+    }
+
+    public static int getDropWarningValue() {
+        final var varbit = Varbits.load(5412);
+        return varbit != null ? varbit.getValue() : 0;
     }
 
     /**
@@ -566,7 +571,8 @@ public class OptionsTab {
         GHORROCK_TABLET_WARNING("tablet gho", 3931, 0),
         CEMETERY_TABLET_WARNING("cem", 2322, 0),
         WILDERNESS_CRABS_TABLET_WARNING("crab", 3932, 0),
-        ICE_PLATEAU_TABLET_WARNING("ice", 2323, 0);
+        ICE_PLATEAU_TABLET_WARNING("ice", 2323, 0),
+        DROP_ITEM_WARNING("drop", 5411, 1);
 
         private final String searchTerm;
         private final int varbit;

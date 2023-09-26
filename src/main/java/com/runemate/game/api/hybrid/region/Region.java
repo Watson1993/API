@@ -6,8 +6,10 @@ import com.runemate.game.api.hybrid.location.*;
 import com.runemate.game.api.osrs.region.*;
 import com.runemate.game.api.script.annotations.*;
 import java.util.*;
-import javax.annotation.*;
+import lombok.extern.log4j.*;
+import org.jetbrains.annotations.*;
 
+@Log4j2
 public final class Region {
     private Region() {
     }
@@ -29,10 +31,30 @@ public final class Region {
     }
 
     /**
-     * Gets the base of the map (plane = local player's plane)
+     * By default, looks up the result of the last region update from {@link com.runemate.game.api.script.framework.listeners.RegionListener}.
+     * Otherwise, uses {@link #getCurrentBase()}.
+     *
+     * @return the base of the current loaded map (plane = local player's plane).
      */
     public static Coordinate getBase() {
         return OSRSRegion.getBase();
+    }
+
+    /**
+     * Retrieves the base of the current loaded map directly from the game, updating the cache used by {@link #getBase()}
+     * if necessary.
+     *
+     * @return the base of the current loaded map (plane = local player's plane).
+     */
+    public static Coordinate getCurrentBase() {
+        var base = OSRSRegion.getCurrentBase();
+
+        //Base can get sometimes get desynced on teleport/death/other (cause unknown), causing functionality that relies on it to fail.
+        if (!Objects.equals(base, getBase())) {
+            log.debug("Current base differs from cached base, updating it.");
+            OSRSRegion.setStoredBase(base);
+        }
+        return base;
     }
 
 

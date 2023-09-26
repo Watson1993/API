@@ -13,7 +13,7 @@ import com.runemate.game.api.rs3.local.hud.eoc.*;
 import com.runemate.game.api.script.*;
 import java.awt.event.*;
 import java.util.*;
-import javax.annotation.*;
+import org.jetbrains.annotations.*;
 
 @Deprecated
 public enum Lodestone implements Locatable {

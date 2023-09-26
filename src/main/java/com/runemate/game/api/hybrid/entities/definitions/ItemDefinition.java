@@ -17,7 +17,10 @@ import java.util.*;
 import java.util.concurrent.*;
 import java.util.function.*;
 import java.util.stream.*;
-import javax.annotation.*;
+import lombok.*;
+import org.jetbrains.annotations.*;
+import javax.annotation.Nullable;
+import org.jetbrains.annotations.*;
 
 /**
  * The definition of an item
@@ -140,7 +143,7 @@ public abstract class ItemDefinition implements Onymous, Identifiable {
         };
     }
 
-    @Nonnull
+    @NonNull
     @Override
     public abstract String getName();
 
@@ -161,7 +164,7 @@ public abstract class ItemDefinition implements Onymous, Identifiable {
 
     public abstract String[] getRawGroundActions();
 
-    @Nonnull
+    @NonNull
     public final List<String> getGroundActions() {
         String[] gaa = getRawGroundActions();
         final List<String> actions = new ArrayList<>(gaa.length);
@@ -203,6 +206,10 @@ public abstract class ItemDefinition implements Onymous, Identifiable {
      * Get the id of the item when it's noted (if available)
      */
     public abstract int getNotedId();
+
+    public abstract ItemDefinition getPlaceholderDefinition();
+
+    public abstract ItemDefinition getPlaceholderBaseDefinition();
 
     /**
      * Gets the first valid equipment slot occupied by this item
@@ -276,6 +283,10 @@ public abstract class ItemDefinition implements Onymous, Identifiable {
     @RS3Only
     public abstract boolean isShard();*/
 
+    public abstract int getCosmeticTemplateId();
+
+    public abstract boolean isCosmetic();
+
     @OSRSOnly
     public abstract boolean isPlaceholder();
 
@@ -297,6 +308,12 @@ public abstract class ItemDefinition implements Onymous, Identifiable {
     public abstract boolean isTwoHanded();
 
     public abstract int getTeamId();
+
+    public abstract ItemDefinition getCosmeticDefinition();
+
+    public abstract ItemDefinition getCosmeticBaseDefinition();
+
+    public abstract int getPlaceholderId();
 
     /**
      * On osrs, it returns the action that is triggered when a shift click style drop is used on this item.

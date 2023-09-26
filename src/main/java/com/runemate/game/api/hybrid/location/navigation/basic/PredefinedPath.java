@@ -2,7 +2,8 @@ package com.runemate.game.api.hybrid.location.navigation.basic;
 
 import com.runemate.game.api.hybrid.location.*;
 import java.util.*;
-import javax.annotation.*;
+import lombok.*;
+import org.jetbrains.annotations.*;
 
 /**
  * A predefined list of coordinates to take steps on (the direct equivalent to the "TilePath" class of some other APIs)
@@ -18,11 +19,11 @@ public final class PredefinedPath extends CoordinatePath {
         this.path = Collections.unmodifiableList(path);
     }
 
-    public static PredefinedPath create(@Nonnull final Coordinate... coordinates) {
+    public static PredefinedPath create(@NonNull final Coordinate... coordinates) {
         return new PredefinedPath(coordinates);
     }
 
-    public static PredefinedPath create(@Nonnull final List<Coordinate> coordinates) {
+    public static PredefinedPath create(@NonNull final List<Coordinate> coordinates) {
         return new PredefinedPath(coordinates);
     }
 

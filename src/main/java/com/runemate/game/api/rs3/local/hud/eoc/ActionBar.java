@@ -2,24 +2,16 @@ package com.runemate.game.api.rs3.local.hud.eoc;
 
 import com.runemate.game.api.hybrid.entities.definitions.*;
 import com.runemate.game.api.hybrid.entities.details.*;
-import com.runemate.game.api.hybrid.input.*;
-import com.runemate.game.api.hybrid.local.*;
 import com.runemate.game.api.hybrid.local.hud.*;
 import com.runemate.game.api.hybrid.local.hud.interfaces.*;
-import com.runemate.game.api.hybrid.player_sense.*;
-import com.runemate.game.api.hybrid.queries.results.*;
-import com.runemate.game.api.rs3.local.*;
 import com.runemate.game.api.rs3.queries.*;
 import com.runemate.game.api.rs3.queries.results.*;
-import com.runemate.game.api.script.*;
 import java.awt.*;
-import java.awt.event.*;
 import java.util.List;
 import java.util.*;
-import java.util.function.*;
 import java.util.regex.*;
 import javafx.scene.canvas.*;
-import javax.annotation.*;
+import org.jetbrains.annotations.*;
 
 @Deprecated
 public final class ActionBar {
@@ -87,6 +79,7 @@ public final class ActionBar {
 
     @Deprecated
     public static class Slot implements Interactable, Renderable {
+
         private final int bar;
         private final int index;
         private final int id;

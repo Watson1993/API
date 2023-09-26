@@ -10,7 +10,7 @@ plugins {
 }
 
 group = "com.runemate"
-version = "1.15.5-SNAPSHOT"
+version = "1.18.8-SNAPSHOT"
 
 repositories {
     maven("https://gitlab.com/api/v4/projects/10471880/packages/maven")
@@ -20,8 +20,9 @@ repositories {
 
 val bootClass by extra("com.runemate.client.boot.Boot")
 
-val externalRepositoryUrl: String? by project
-val externalRepositoryPrivateToken: String? by project
+val externalRepositoryUrl: String by project
+val externalRepositoryCredentialsName: String? by project
+val externalRepositoryCredentialsValue: String? by project
 
 val runemate by configurations.creating {
     configurations["compileOnly"].extendsFrom(this)
@@ -30,7 +31,7 @@ val runemate by configurations.creating {
 
 dependencies {
     //Provided transitively at runtime
-    runemate("com.runemate:runemate-client:3.11.1.0")
+    runemate("com.runemate:runemate-client:3.14.9.0")
     runemate("com.google.code.gson:gson:2.8.9")
     runemate("org.jetbrains:annotations:22.0.0")
     runemate("com.google.guava:guava:31.0.1-jre")
@@ -47,9 +48,16 @@ dependencies {
     implementation("org.jblas:jblas:1.2.5")
 }
 
-val javafxVersion = "18-ea+9"
+val javafxVersion = "20"
 val javafxModules = arrayOf(
         "javafx.base", "javafx.fxml", "javafx.controls", "javafx.media", "javafx.web", "javafx.graphics", "javafx.swing"
+)
+
+val requiredOpens = arrayOf(
+        "java.base/java.lang.reflect",
+        "java.base/java.nio",
+        "java.base/sun.nio.ch",
+        "java.base/java.util.regex"
 )
 
 tasks.withType<JavaCompile> {
@@ -63,10 +71,12 @@ javafx {
 }
 
 java {
-    sourceCompatibility = JavaVersion.VERSION_11
-    targetCompatibility = JavaVersion.VERSION_11
+    sourceCompatibility = JavaVersion.VERSION_17
+    targetCompatibility = JavaVersion.VERSION_17
     withSourcesJar()
-    withJavadocJar()
+
+    //TODO investigate why this crashes gradle 8.2.1
+//    withJavadocJar()
 }
 
 tasks.withType<Javadoc> {
@@ -75,16 +85,24 @@ tasks.withType<Javadoc> {
 
     options {
         showFromPublic()
+        encoding = "UTF-8"
     }
 }
 
-task("launch", JavaExec::class) {
+val launch = task("launch", JavaExec::class) {
     group = "runemate"
     classpath = files(runemate, tasks.shadowJar)
     mainClass.set(bootClass)
+    requiredOpens.forEach { jvmArgs("--add-opens=${it}=ALL-UNNAMED") }
 }
 
-task("testJar", Jar::class) {
+gradle.taskGraph.whenReady {
+    if (hasTask("launch")) {
+        tasks.withType<Javadoc>().forEach { it.enabled = false }
+    }
+}
+
+tasks.register("testJar", Jar::class) {
     group = "build"
     from(sourceSets.test.get().output)
     archiveClassifier.set("test")
@@ -97,15 +115,13 @@ publishing {
         }
     }
 
-    val repoUrl = externalRepositoryUrl
-    val repoToken = externalRepositoryPrivateToken
-    if (repoUrl != null && repoToken != null) {
-        repositories.maven {
-            name = "external"
-            url = uri(repoUrl)
+    repositories.maven {
+        name = "external"
+        url = uri(externalRepositoryUrl)
+        if (externalRepositoryCredentialsValue != null) {
             credentials(HttpHeaderCredentials::class) {
-                name = "Private-Token"
-                value = repoToken
+                name = externalRepositoryCredentialsName ?: "Private-Token"
+                value = externalRepositoryCredentialsValue
             }
             authentication.create<HttpHeaderAuthentication>("header")
         }

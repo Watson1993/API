@@ -3,8 +3,8 @@ package com.runemate.game.api.osrs.local;
 import static com.runemate.game.api.hybrid.local.VarbitID.*;
 
 import com.runemate.game.api.hybrid.local.*;
-import javax.annotation.*;
 import lombok.*;
+import org.jetbrains.annotations.*;
 
 public class RunePouch {
 

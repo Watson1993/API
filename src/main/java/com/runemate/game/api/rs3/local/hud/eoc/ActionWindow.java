@@ -1,19 +1,8 @@
 package com.runemate.game.api.rs3.local.hud.eoc;
 
-import com.runemate.game.api.hybrid.*;
-import com.runemate.game.api.hybrid.local.*;
-import com.runemate.game.api.hybrid.local.hud.*;
 import com.runemate.game.api.hybrid.local.hud.interfaces.*;
-import com.runemate.game.api.hybrid.net.*;
-import com.runemate.game.api.hybrid.queries.results.*;
-import com.runemate.game.api.rs3.local.hud.interfaces.*;
-import com.runemate.game.api.script.*;
-import java.awt.*;
-import java.util.List;
 import java.util.*;
-import java.util.function.*;
-import java.util.stream.*;
-import javax.annotation.*;
+import lombok.*;
 
 /**
  * ActionWindows are the windows opened by clicking the icons within the various management windows within the ribbon bar (all official naming)
@@ -47,7 +36,7 @@ public enum ActionWindow implements Openable, Closeable, Lockable {
     /**
      * Gets all open action windows
      */
-    @Nonnull
+    @NonNull
     public static List<ActionWindow> getOpen() {
         return Collections.emptyList();
     }

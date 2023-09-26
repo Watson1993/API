@@ -2,7 +2,7 @@ package com.runemate.game.api.hybrid.entities.details;
 
 import com.runemate.game.api.hybrid.local.hud.*;
 import com.runemate.game.api.hybrid.util.collections.*;
-import javax.annotation.*;
+import org.jetbrains.annotations.*;
 
 public interface Modeled extends Renderable {
     /**

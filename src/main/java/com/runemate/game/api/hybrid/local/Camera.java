@@ -1,5 +1,6 @@
 package com.runemate.game.api.hybrid.local;
 
+import com.runemate.client.bind.*;
 import com.runemate.client.game.open.*;
 import com.runemate.game.api.hybrid.*;
 import com.runemate.game.api.hybrid.entities.*;
@@ -7,18 +8,23 @@ import com.runemate.game.api.hybrid.entities.details.*;
 import com.runemate.game.api.hybrid.input.*;
 import com.runemate.game.api.hybrid.local.hud.*;
 import com.runemate.game.api.hybrid.local.hud.interfaces.*;
+import com.runemate.game.api.hybrid.location.*;
 import com.runemate.game.api.hybrid.player_sense.*;
 import com.runemate.game.api.hybrid.projection.*;
 import com.runemate.game.api.hybrid.region.*;
+import com.runemate.game.api.hybrid.util.Timer;
 import com.runemate.game.api.hybrid.util.*;
+import com.runemate.game.api.hybrid.util.calculations.Random;
 import com.runemate.game.api.hybrid.util.calculations.*;
 import com.runemate.game.api.osrs.local.hud.interfaces.*;
 import com.runemate.game.api.script.*;
 import com.runemate.game.api.script.annotations.*;
 import com.runemate.game.api.script.framework.*;
+import com.runemate.game.internal.*;
 import com.google.common.util.concurrent.*;
 import java.awt.*;
 import java.awt.event.*;
+import java.util.*;
 import java.util.concurrent.*;
 import lombok.extern.log4j.*;
 
@@ -296,7 +302,13 @@ public final class Camera {
                 }
                 if (moveY && !Keyboard.isPressed(yKey)) {
                     if (log.isDebugEnabled()) {
-                        log.debug("Pressing {} to change pitch to {} from {} [{}]", KeyEvent.getKeyText(yKey), desiredPitch, getPitch(), yStr);
+                        log.debug(
+                            "Pressing {} to change pitch to {} from {} [{}]",
+                            KeyEvent.getKeyText(yKey),
+                            desiredPitch,
+                            getPitch(),
+                            yStr
+                        );
                     }
                     Keyboard.pressKey(yKey);
                 }
@@ -524,7 +536,20 @@ public final class Camera {
         return Math.max(.1, -0.0179 * Distance.between(center, target) + 0.688);
     }
 
+    @InternalAPI
+    public static boolean isSceneTileDrawn(int floor, int tileX, int tileZ, Map<String, Object> cache) {
+        if (Environment.getClientType() == ClientType.OFFICIAL) {
+            return isSceneTileDrawnVanilla(floor, tileX, tileZ);
+        }
+
+        return isSceneTileDrawnRuneLite(floor, tileX, tileZ, cache);
+    }
+
     public static boolean isSceneTileDrawn(int floor, int tileX, int tileZ) {
+        return isSceneTileDrawn(floor, tileX, tileZ, new HashMap<>());
+    }
+
+    private static boolean isSceneTileDrawnVanilla(int floor, int tileX, int tileZ) {
         int cameraTileX = getCameraTileX();
         int cameraTileZ = getCameraTileZ();
 
@@ -542,6 +567,44 @@ public final class Camera {
         }
         int[][] heightmap = getHeightmap(floor);
         return heightmap[tileX][tileZ] - getY() >= 2000;
+    }
+
+    private static boolean isSceneTileDrawnRuneLite(int floor, int tileX, int tileZ, Map<String, Object> cache) {
+        Coordinate base = (Coordinate) cache.computeIfAbsent("region_base", t -> Region.getBase());
+        if (base.getPlane() != floor) {
+            return false;
+        }
+
+        boolean gpu = (boolean) cache.computeIfAbsent("RuneLite.gpu", t -> isGpu());
+        int offset = gpu ? OpenCamera.getDrawDistance() : 25;
+        int cameraTileX = (int) cache.computeIfAbsent("Camera.cameraTileX", t -> getCameraTileX());
+        int cameraTileZ = (int) cache.computeIfAbsent("Camera.cameraTileZ", t -> getCameraTileZ());
+
+        tileX += 40;
+        tileZ += 40;
+
+        int minTileX = cameraTileX - offset;
+        if (minTileX < 0) {
+            minTileX = 0;
+        }
+
+        int minTileZ = cameraTileZ - offset;
+        if (minTileZ < 0) {
+            minTileZ = 0;
+        }
+
+        int maxTileX = cameraTileX + offset;
+        int maxTileZ = cameraTileZ + offset;
+
+        return tileX >= minTileX && tileX < maxTileX && tileZ >= minTileZ && tileZ < maxTileZ;
+    }
+
+    private static boolean isGpu() {
+        return Environment.getActiveRuneLitePlugins().contains("GPU");
+    }
+
+    public static int getSceneOffset() {
+        return Environment.getClientType() == ClientType.OFFICIAL ? 25 : 40;
     }
 
     private static int[][] getHeightmap(int floor) {

@@ -13,7 +13,7 @@ import com.runemate.game.api.hybrid.util.collections.*;
 import java.io.*;
 import java.util.*;
 import java.util.regex.*;
-import javax.annotation.*;
+import org.jetbrains.annotations.*;
 import lombok.*;
 import org.apache.commons.lang3.builder.*;
 
@@ -66,7 +66,7 @@ public class GrandExchangeVertex extends UtilityVertex implements SerializableVe
         return step();
     }
 
-    @Nonnull
+    @NonNull
     @Override
     public Pair<WebVertex, WebPath.VertexSearchAction> getStep(Map<String, Object> args) {
         final Npc clerk = getClerk();

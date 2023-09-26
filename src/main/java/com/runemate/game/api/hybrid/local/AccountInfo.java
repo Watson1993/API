@@ -38,6 +38,8 @@ public class AccountInfo {
                 return AccountType.GROUP_IRONMAN;
             case 5:
                 return AccountType.HARDCORE_GROUP_IRONMAN;
+            case 6:
+                return AccountType.UNRANKED_GROUP_IRONMAN;
             default:
                 return AccountType.REGULAR;
         }
@@ -52,6 +54,7 @@ public class AccountInfo {
         ULTIMATE_IRONMAN,
         HARDCORE_IRONMAN,
         GROUP_IRONMAN,
-        HARDCORE_GROUP_IRONMAN
+        HARDCORE_GROUP_IRONMAN,
+        UNRANKED_GROUP_IRONMAN
     }
 }

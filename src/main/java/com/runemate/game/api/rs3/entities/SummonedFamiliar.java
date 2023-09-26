@@ -11,6 +11,7 @@ import java.awt.*;
 import java.util.List;
 import java.util.regex.*;
 import javafx.scene.canvas.*;
+import lombok.*;
 import org.jetbrains.annotations.*;
 
 /**
@@ -73,7 +74,7 @@ public final class SummonedFamiliar implements Npc {
         return null;
     }
 
-    @NotNull
+    @NonNull
     @Override
     public List<OverheadIcon> getOverheadIcons() {
         return null;
@@ -84,19 +85,19 @@ public final class SummonedFamiliar implements Npc {
         return null;
     }
 
-    @NotNull
+    @NonNull
     @Override
     public List<Integer> getSpotAnimationIds() {
         return null;
     }
 
-    @NotNull
+    @NonNull
     @Override
     public List<Hitsplat> getHitsplats() {
         return null;
     }
 
-    @NotNull
+    @NonNull
     @Override
     public List<Coordinate> getPath() {
         return null;

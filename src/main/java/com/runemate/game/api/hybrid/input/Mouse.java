@@ -81,7 +81,10 @@ public final class Mouse {
     }
 
     public static boolean drag(final Interactable start, final Interactable target, final Button button) {
-        return move(start) && press(button) && move(target) && release(button);
+        return move(start) && Execution.delay(80, 160)
+            && press(button) && Execution.delay(80, 160)
+            && move(target) && Execution.delay(80, 160)
+            && release(button);
     }
 
 

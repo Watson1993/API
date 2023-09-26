@@ -12,7 +12,8 @@ import com.runemate.game.api.hybrid.util.collections.*;
 import java.io.*;
 import java.util.*;
 import java.util.regex.*;
-import javax.annotation.*;
+import lombok.*;
+import org.jetbrains.annotations.*;
 import lombok.extern.log4j.*;
 
 @Log4j2
@@ -148,7 +149,7 @@ public abstract class ObjectVertex extends WebVertex {
         return object;
     }
 
-    @Nonnull
+    @NonNull
     @Override
     @SuppressWarnings("unchecked")
     public Pair<WebVertex, WebPath.VertexSearchAction> getStep(Map<String, Object> args) {

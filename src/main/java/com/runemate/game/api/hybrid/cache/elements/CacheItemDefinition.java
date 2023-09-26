@@ -15,7 +15,8 @@ import java.awt.*;
 import java.io.*;
 import java.util.List;
 import java.util.*;
-import javax.annotation.*;
+import lombok.*;
+import javax.annotation.Nullable;
 
 public class CacheItemDefinition extends IncrementallyDecodedItem {
 
@@ -758,6 +759,55 @@ public class CacheItemDefinition extends IncrementallyDecodedItem {
             return -1;
         }
 
+        @Override
+        public int getCosmeticTemplateId() {
+            return cosmeticLinkId;
+        }
+
+        @Override
+        public boolean isCosmetic() {
+            return cosmeticTemplateId != -1 && cosmeticLinkId != -1;
+        }
+
+        @Override
+        public ItemDefinition getCosmeticDefinition() {
+            if (!isCosmetic()) {
+                return ItemDefinition.get(cosmeticLinkId);
+            }
+            return null;
+        }
+
+        @Override
+        public ItemDefinition getCosmeticBaseDefinition() {
+            if (isCosmetic()) {
+                return ItemDefinition.get(cosmeticLinkId);
+            }
+            return null;
+        }
+
+        @Override
+        public int getPlaceholderId() {
+            if (isPlaceholder()) {
+                return getId();
+            }
+            return placeholderLinkId;
+        }
+
+        @Override
+        public ItemDefinition getPlaceholderDefinition() {
+            if (!isPlaceholder()) {
+                return ItemDefinition.get(placeholderLinkId);
+            }
+            return null;
+        }
+
+        @Override
+        public ItemDefinition getPlaceholderBaseDefinition() {
+            if (isPlaceholder()) {
+                return ItemDefinition.get(placeholderLinkId);
+            }
+            return null;
+        }
 
         @Override
         public Equipment.Slot getEquipmentSlot() {
@@ -883,14 +933,9 @@ public class CacheItemDefinition extends IncrementallyDecodedItem {
         /*@Override
         public boolean isLendable() {
             return lentTemplateId != -1 && lentLinkId != -1;
-        }
+        }*/
 
-        @Override
-        public boolean isCosmetic() {
-            return cosmeticTemplateId != -1 && cosmeticLinkId != -1;
-        }
-
-        @Override
+        /*@Override
         public boolean isShard() {
             return combineTemplateId != -1 && combineLinkId != -1;
         }*/
@@ -961,7 +1006,7 @@ public class CacheItemDefinition extends IncrementallyDecodedItem {
             return null;
         }
 
-        @Nonnull
+        @NonNull
         @Override
         public String getName() {
             return !osrs || !isMembersOnly() || isCurrentWorldMembersOnlyPlatformSafe() ? name : "Members object";

@@ -9,7 +9,7 @@ import com.runemate.game.api.hybrid.location.*;
 import com.runemate.game.api.hybrid.region.*;
 import java.awt.*;
 import java.util.regex.*;
-import javax.annotation.*;
+import org.jetbrains.annotations.*;
 
 public abstract class OSRSCacheModelEntity extends Entity {
 

@@ -1,18 +1,20 @@
 package com.runemate.game.api.hybrid.cache.configs;
 
-import com.google.common.cache.*;
 import com.runemate.game.api.hybrid.cache.*;
 import com.runemate.game.api.hybrid.cache.elements.*;
 import com.runemate.game.api.hybrid.cache.loaders.*;
-import com.runemate.game.internal.exception.*;
 import com.runemate.game.cache.*;
+import com.runemate.game.internal.exception.*;
+import com.google.common.cache.*;
 import java.io.*;
 import java.util.*;
 import java.util.concurrent.*;
 import java.util.function.*;
 import javax.annotation.*;
+import lombok.*;
 
 public class IdentityKits {
+
     private static final Cache<Integer, IdentityKit> CACHE = CacheBuilder.newBuilder()
         .maximumSize(100)
         .expireAfterAccess(1, TimeUnit.MINUTES)
@@ -22,7 +24,7 @@ public class IdentityKits {
     /**
      * Gets a list of identity kits within the range of [first, last]
      */
-    @Nonnull
+    @NonNull
     public static List<IdentityKit> load(final int first, final int last) {
         return load(first, last, null);
     }
@@ -30,7 +32,7 @@ public class IdentityKits {
     /**
      * Gets a list of identity kits within the range of [first, last] that are accepted by the filter
      */
-    @Nonnull
+    @NonNull
     public static List<IdentityKit> load(final int first, final int last, final Predicate<IdentityKit> filter) {
         ArrayList<IdentityKit> definitions = new ArrayList<>(last - first + 1);
         for (int id = first; id <= last; ++id) {

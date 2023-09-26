@@ -3,7 +3,8 @@ package com.runemate.game.api.hybrid.queries.results;
 import com.runemate.game.api.hybrid.util.calculations.Random;
 import java.util.*;
 import java.util.concurrent.*;
-import javax.annotation.*;
+import lombok.*;
+import javax.annotation.Nullable;
 
 public abstract class QueryResults<T, QR extends QueryResults> implements Collection<T> {
     protected final List<T> backingList;
@@ -86,21 +87,21 @@ public abstract class QueryResults<T, QR extends QueryResults> implements Collec
         return backingSet.contains(o);
     }
 
-    @Nonnull
+    @NonNull
     @Override
     public Iterator<T> iterator() {
         return backingList.iterator();
     }
 
-    @Nonnull
+    @NonNull
     @Override
     public T[] toArray() {
         return (T[]) backingList.toArray();
     }
 
-    @Nonnull
+    @NonNull
     @Override
-    public T[] toArray(@Nonnull Object[] array) {
+    public T[] toArray(@NonNull Object[] array) {
         return backingList.toArray((T[]) array);
     }
 
@@ -115,22 +116,22 @@ public abstract class QueryResults<T, QR extends QueryResults> implements Collec
     }
 
     @Override
-    public boolean containsAll(@Nonnull Collection<?> c) {
+    public boolean containsAll(@NonNull Collection<?> c) {
         return backingSet.containsAll(c);
     }
 
     @Override
-    public boolean addAll(@Nonnull Collection<? extends T> c) {
+    public boolean addAll(@NonNull Collection<? extends T> c) {
         return backingSet.addAll(c) && backingList.addAll(c);
     }
 
     @Override
-    public boolean removeAll(@Nonnull Collection<?> c) {
+    public boolean removeAll(@NonNull Collection<?> c) {
         return backingSet.removeAll(c) && backingList.removeAll(c);
     }
 
     @Override
-    public boolean retainAll(@Nonnull Collection<?> c) {
+    public boolean retainAll(@NonNull Collection<?> c) {
         return backingSet.retainAll(c) && backingList.retainAll(c);
     }
 

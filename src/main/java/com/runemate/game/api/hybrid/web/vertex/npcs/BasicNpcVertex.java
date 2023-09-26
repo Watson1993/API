@@ -1,12 +1,14 @@
 package com.runemate.game.api.hybrid.web.vertex.npcs;
 
 import com.runemate.game.api.hybrid.entities.*;
+import com.runemate.game.api.hybrid.input.direct.*;
 import com.runemate.game.api.hybrid.local.*;
 import com.runemate.game.api.hybrid.location.*;
 import com.runemate.game.api.hybrid.queries.*;
 import com.runemate.game.api.hybrid.web.*;
 import com.runemate.game.api.script.*;
 import java.util.*;
+import java.util.concurrent.*;
 import java.util.regex.*;
 import lombok.extern.log4j.*;
 
@@ -35,13 +37,26 @@ public class BasicNpcVertex extends NpcVertex {
             Camera.concurrentlyTurnTo(npc);
         }
 
+        if ((boolean) cache.get(WebPath.DIRECT_INPUT)) {
+            var ma = MenuAction.forNpc(npc, action);
+            if (ma != null) {
+                DirectInput.send(ma);
+                return Execution.delayUntil(moving(local, localPos), 3000)
+                    && Execution.delayUntil(moved(local, localPos), () -> local.isMoving() || local.getAnimationId() != -1, 3000);
+            }
+        }
+
         return npc.interact(action)
-            && Execution.delayUntil(() -> local.isMoving() || local.getAnimationId() != -1 || !localPos.equals(local.getPosition()), 3000)
-            && Execution.delayUntil(
-            () -> !local.isMoving() && local.getAnimationId() == -1 && !localPos.equals(local.getPosition()),
-            () -> local.isMoving() || local.getAnimationId() != -1,
-            3000
-        );
+            && Execution.delayUntil(moving(local, localPos), 3000)
+            && Execution.delayUntil(moved(local, localPos), () -> local.isMoving() || local.getAnimationId() != -1, 3000);
+    }
+
+    protected Callable<Boolean> moving(Player local, Coordinate localPos) {
+        return () -> local.isMoving() || local.getAnimationId() != -1 || !localPos.equals(local.getPosition());
+    }
+
+    protected Callable<Boolean> moved(Player local, Coordinate localPos) {
+        return () -> !local.isMoving() && local.getAnimationId() == -1 && !localPos.equals(local.getPosition());
     }
 
     @Override

@@ -6,7 +6,8 @@ import com.runemate.game.api.script.*;
 import com.runemate.game.api.script.framework.*;
 import com.runemate.game.events.*;
 import java.util.*;
-import javax.annotation.*;
+import lombok.*;
+import org.jetbrains.annotations.*;
 
 public class OSRSLobbyHandler extends GameEventHandler {
     private static final int OLD_LOBBY_WIDGET = 378;
@@ -48,7 +49,7 @@ public class OSRSLobbyHandler extends GameEventHandler {
         }
     }
 
-    @Nonnull
+    @NonNull
     @Override
     public List<GameEvents.GameEvent> getChildren(AbstractBot bot) {
         return Collections.emptyList();

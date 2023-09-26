@@ -16,7 +16,10 @@ import java.util.List;
 import java.util.*;
 import java.util.concurrent.*;
 import java.util.function.*;
-import javax.annotation.*;
+import lombok.*;
+import org.jetbrains.annotations.*;
+import javax.annotation.Nullable;
+import org.jetbrains.annotations.*;
 
 /**
  * The definition of an npc
@@ -80,7 +83,7 @@ public abstract class NpcDefinition implements Onymous, Identifiable {
         return null;
     }
 
-    @Nonnull
+    @NonNull
     @Override
     public abstract String getName();
 
@@ -91,7 +94,7 @@ public abstract class NpcDefinition implements Onymous, Identifiable {
     /**
      * Gets the powers of this npc
      */
-    @Nonnull
+    @NonNull
     public abstract List<String> getActions();
 
     @Nullable
@@ -101,21 +104,21 @@ public abstract class NpcDefinition implements Onymous, Identifiable {
      * Gets a list of integers that are used to represent this entities appearance.
      * Internally these are used to generate an Npc's Model.
      */
-    @Nonnull
+    @NonNull
     public abstract List<Integer> getAppearance();
 
-    @Nonnull
+    @NonNull
     public abstract List<Integer> getChatHeadAppearance();
 
     public abstract Attribute getAttribute(final long id);
 
-    @Nonnull
+    @NonNull
     public abstract List<Attribute> getAttributes();
 
     /**
      * Gets a mapping of colors that are to be substituted in the base model.
      */
-    @Nonnull
+    @NonNull
     public abstract Map<Color, Color> getColorSubstitutions();
 
     /**
@@ -131,7 +134,7 @@ public abstract class NpcDefinition implements Onymous, Identifiable {
     @Nullable
     public abstract NpcDefinition getLocalState();
 
-    @Nonnull
+    @NonNull
     public abstract Map<Material, Material> getMaterialSubstitutions();
 
     public abstract int getMovementCapabilitiesFlag();
@@ -141,10 +144,10 @@ public abstract class NpcDefinition implements Onymous, Identifiable {
      *
      * @return a list of overhead icons
      */
-    @Nonnull
+    @NonNull
     public abstract List<OverheadIcon> getOverheadIcons();
 
-    @Nonnull
+    @NonNull
     public abstract Collection<NpcDefinition> getTransformations();
 
     public abstract boolean hasPrioritizedRendering();

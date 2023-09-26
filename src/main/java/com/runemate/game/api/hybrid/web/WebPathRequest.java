@@ -87,6 +87,7 @@ public class WebPathRequest {
             }
             return path;
         } catch (NoClassDefFoundError e) {
+            log.error("Failed to load navigation library", e);
             if (!SHOWN_ALERT) {
                 SHOWN_ALERT = true;
                 ClientUI.showAlert(ClientUI.AlertLevel.ERROR, "Failed to load the web navigation library which could result in bots failing to work correctly.");

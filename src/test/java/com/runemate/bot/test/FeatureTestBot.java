@@ -1,11 +1,16 @@
 package com.runemate.bot.test;
 
+import com.runemate.game.api.hybrid.*;
+import com.runemate.game.api.hybrid.input.direct.*;
+import com.runemate.game.api.hybrid.local.*;
 import com.runemate.game.api.hybrid.local.hud.interfaces.*;
-import com.runemate.game.api.hybrid.net.*;
+import com.runemate.game.api.hybrid.location.*;
+import com.runemate.game.api.hybrid.location.navigation.*;
 import com.runemate.game.api.script.framework.*;
 import com.runemate.game.api.script.framework.listeners.*;
 import com.runemate.game.api.script.framework.listeners.events.*;
 import com.runemate.ui.setting.annotation.open.*;
+import java.util.regex.*;
 import lombok.extern.log4j.*;
 
 /**
@@ -18,31 +23,93 @@ import lombok.extern.log4j.*;
  * testJar launch --args="--dev"
  */
 @Log4j2
-public class FeatureTestBot extends LoopingBot implements RegionListener {
+public class FeatureTestBot extends LoopingBot implements SettingsListener {
 
     @SettingsProvider(updatable = true)
     private ExampleSettings settings;
 
+    public static final Pattern WIELD = Pattern.compile("^(?:Wield|Wear|Equip)$");
+    private static final Coordinate GRAND_EXCHANGE = new Coordinate(3165, 3476, 0);
+
+    private Path path;
+
     @Override
     public void onStart(final String... arguments) {
         getEventDispatcher().addListener(this);
-        setLoopDelay(600);
+        GameEvents.Universal.LOGIN_HANDLER.disable(this);
+        setLoopDelay(3000);
     }
 
     @Override
     public void onLoop() {
-        for (var item : Inventory.getItems()) {
-            var ge = GrandExchange.lookup(item.getId());
-            if (ge != null) {
-                log.info("Item with id {} has price {}", item.getId(), ge.getPrice());
-            } else {
-                log.warn("Failed to resolve item {} on GE", item);
+
+        log.info(Quest.OSRS.SECRETS_OF_THE_NORTH.getStatus());
+        log.info(Quest.OSRS.DESERT_TREASURE_II.getStatus());
+
+        log.info("---");
+    }
+
+    private void withdraw(String name, int quantity) {
+        var item = Bank.getItems(name).first();
+        if (item != null) {
+            log.info("Withdrawing {} x{}", name, quantity);
+            var action = MenuAction.forBankWithdrawal(item, quantity);
+            if (action != null) {
+                log.info(action);
+                DirectInput.send(action);
             }
         }
     }
 
+    public boolean wear(SpriteItem item) {
+        var ma = MenuAction.forSpriteItem(item, WIELD);
+        if (ma == null) {
+            return false;
+        }
+
+        DirectInput.send(ma);
+        return true;
+    }
+
+    public boolean wear(EquipmentLoadout loadout) {
+        var mismatches = loadout.getMissingSlots();
+        if (mismatches.isEmpty()) {
+            return true;
+        }
+
+        var switched = 0;
+
+        final var items = Inventory.getItems();
+        for (var slot : mismatches) {
+            final var pattern = loadout.get(slot);
+            if (pattern == null) {
+                continue;
+            }
+
+            final var item = Inventory.newQuery().provider(items::asList).names(pattern).results().first();
+            if (item == null) {
+                return false;
+            }
+
+            if (wear(item)) {
+                switched++;
+            } else {
+                return false;
+            }
+        }
+
+        log.debug("Equipped {} items", switched);
+
+        return true;
+    }
+
     @Override
-    public void onRegionLoaded(final RegionLoadedEvent event) {
-        log.info(event);
+    public void onSettingChanged(final SettingChangedEvent e) {
+//        log.info("{}.{} -> {}", e.getGroup(), e.getKey(), e.getValue());
+    }
+
+    @Override
+    public void onSettingsConfirmed() {
+
     }
 }

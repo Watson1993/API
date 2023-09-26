@@ -12,6 +12,7 @@ import java.util.function.*;
 import java.util.regex.*;
 import javafx.scene.canvas.*;
 import javax.annotation.*;
+import lombok.*;
 import lombok.extern.log4j.*;
 
 @Log4j2
@@ -28,24 +29,21 @@ public class PredefinedEntity implements LocatableEntity {
     private LocatableEntity actual;
     private GameObject.Type actualObjectType;
 
-    public PredefinedEntity(Type type, Coordinate location) {
+    public PredefinedEntity(Type type, @NonNull Coordinate location) {
         this(type, location, (String) null);
     }
 
-    public PredefinedEntity(Type type, Area location) {
+    public PredefinedEntity(Type type, @NonNull Area location) {
         this(type, location, (String) null);
     }
 
-    public PredefinedEntity(Type type, Coordinate position, int id) {
+    public PredefinedEntity(Type type, @NonNull Coordinate position, int id) {
         this(type, Area.singular(position), id);
     }
 
-    public PredefinedEntity(Type type, Area location, int id) {
+    public PredefinedEntity(Type type, @NonNull Area location, int id) {
         if (type == null) {
             throw new IllegalArgumentException("The type of a PredefinedEntity cannot be null.");
-        }
-        if (location == null) {
-            throw new IllegalArgumentException("The location of a PredefinedEntity cannot be null.");
         }
         this.type = type;
         this.location = location;
@@ -56,16 +54,13 @@ public class PredefinedEntity implements LocatableEntity {
         this.nqb = null;
     }
 
-    public PredefinedEntity(Type type, Coordinate position, String name) {
+    public PredefinedEntity(Type type, @NonNull Coordinate position, String name) {
         this(type, Area.singular(position), name);
     }
 
-    public PredefinedEntity(Type type, Area location, String name) {
+    public PredefinedEntity(Type type, @NonNull Area location, String name) {
         if (type == null) {
             throw new IllegalArgumentException("The type of a PredefinedEntity cannot be null.");
-        }
-        if (location == null) {
-            throw new IllegalArgumentException("The location of a PredefinedEntity cannot be null.");
         }
         this.type = type;
         this.location = location;
@@ -76,16 +71,13 @@ public class PredefinedEntity implements LocatableEntity {
         this.nqb = null;
     }
 
-    public <QB extends QueryBuilder, QR extends QueryResults> PredefinedEntity(Type type, Coordinate position, Function<QB, QR> query) {
+    public <QB extends QueryBuilder, QR extends QueryResults> PredefinedEntity(Type type, @NonNull Coordinate position, Function<QB, QR> query) {
         this(type, Area.singular(position), query);
     }
 
-    public <QB extends QueryBuilder, QR extends QueryResults> PredefinedEntity(Type type, Area location, Function<QB, QR> query) {
+    public <QB extends QueryBuilder, QR extends QueryResults> PredefinedEntity(Type type, @NonNull Area location, Function<QB, QR> query) {
         if (type == null) {
             throw new IllegalArgumentException("The type of a PredefinedEntity cannot be null.");
-        }
-        if (location == null) {
-            throw new IllegalArgumentException("The location of a PredefinedEntity cannot be null.");
         }
         this.type = type;
         this.location = location;
@@ -114,84 +106,84 @@ public class PredefinedEntity implements LocatableEntity {
         }
     }
 
-    public static PredefinedEntity gameobject(Coordinate position, int id) {
+    public static PredefinedEntity gameobject(@NonNull Coordinate position, int id) {
         return new PredefinedEntity(Type.GAME_OBJECT, position, id);
     }
 
-    public static PredefinedEntity gameobject(Area area, int id) {
+    public static PredefinedEntity gameobject(@NonNull Area area, int id) {
         return new PredefinedEntity(Type.GAME_OBJECT, area, id);
     }
 
-    public static PredefinedEntity gameobject(Coordinate position, String name) {
+    public static PredefinedEntity gameobject(@NonNull Coordinate position, String name) {
         return new PredefinedEntity(Type.GAME_OBJECT, position, name);
     }
 
-    public static PredefinedEntity gameobject(Area area, String name) {
+    public static PredefinedEntity gameobject(@NonNull Area area, String name) {
         return new PredefinedEntity(Type.GAME_OBJECT, area, name);
     }
 
     public static PredefinedEntity gameobject(
-        Coordinate position, Function<GameObjectQueryBuilder, LocatableEntityQueryResults<GameObject>> query
+            @NonNull Coordinate position, Function<GameObjectQueryBuilder, LocatableEntityQueryResults<GameObject>> query
     ) {
         return new PredefinedEntity(Type.GAME_OBJECT, position, query);
     }
 
     public static PredefinedEntity gameobject(
-        Area area, Function<GameObjectQueryBuilder, LocatableEntityQueryResults<GameObject>> query
+            @NonNull Area area, Function<GameObjectQueryBuilder, LocatableEntityQueryResults<GameObject>> query
     ) {
         return new PredefinedEntity(Type.GAME_OBJECT, area, query);
     }
 
-    public static PredefinedEntity npc(Coordinate position, int id) {
+    public static PredefinedEntity npc(@NonNull Coordinate position, int id) {
         return new PredefinedEntity(Type.NPC, position, id);
     }
 
-    public static PredefinedEntity npc(Area location, int id) {
+    public static PredefinedEntity npc(@NonNull Area location, int id) {
         return new PredefinedEntity(Type.NPC, location, id);
     }
 
-    public static PredefinedEntity npc(Coordinate position, String name) {
+    public static PredefinedEntity npc(@NonNull Coordinate position, String name) {
         return new PredefinedEntity(Type.NPC, position, name);
     }
 
-    public static PredefinedEntity npc(Area location, String name) {
+    public static PredefinedEntity npc(@NonNull Area location, String name) {
         return new PredefinedEntity(Type.NPC, location, name);
     }
 
-    public static PredefinedEntity npc(Coordinate position, Function<NpcQueryBuilder, LocatableEntityQueryResults<Npc>> query) {
+    public static PredefinedEntity npc(@NonNull Coordinate position, Function<NpcQueryBuilder, LocatableEntityQueryResults<Npc>> query) {
         return new PredefinedEntity(Type.NPC, position, query);
     }
 
     public static PredefinedEntity npc(
-        Area location, Function<NpcQueryBuilder, LocatableEntityQueryResults<Npc>> query
+            @NonNull Area location, Function<NpcQueryBuilder, LocatableEntityQueryResults<Npc>> query
     ) {
         return new PredefinedEntity(Type.NPC, location, query);
     }
 
-    public static PredefinedEntity grounditem(Coordinate position, int id) {
+    public static PredefinedEntity grounditem(@NonNull Coordinate position, int id) {
         return new PredefinedEntity(Type.GROUND_ITEM, position, id);
     }
 
-    public static PredefinedEntity grounditem(Area location, int id) {
+    public static PredefinedEntity grounditem(@NonNull Area location, int id) {
         return new PredefinedEntity(Type.GROUND_ITEM, location, id);
     }
 
-    public static PredefinedEntity grounditem(Coordinate position, String name) {
+    public static PredefinedEntity grounditem(@NonNull Coordinate position, String name) {
         return new PredefinedEntity(Type.GROUND_ITEM, position, name);
     }
 
-    public static PredefinedEntity grounditem(Area location, String name) {
+    public static PredefinedEntity grounditem(@NonNull Area location, String name) {
         return new PredefinedEntity(Type.GROUND_ITEM, location, name);
     }
 
     public static PredefinedEntity grounditem(
-        Coordinate position, Function<GroundItemQueryBuilder, LocatableEntityQueryResults<GroundItem>> query
+            @NonNull Coordinate position, Function<GroundItemQueryBuilder, LocatableEntityQueryResults<GroundItem>> query
     ) {
         return new PredefinedEntity(Type.GROUND_ITEM, position, query);
     }
 
     public static PredefinedEntity grounditem(
-        Area location, Function<GroundItemQueryBuilder, LocatableEntityQueryResults<GroundItem>> query
+            @NonNull Area location, Function<GroundItemQueryBuilder, LocatableEntityQueryResults<GroundItem>> query
     ) {
         return new PredefinedEntity(Type.GROUND_ITEM, location, query);
     }
@@ -201,7 +193,7 @@ public class PredefinedEntity implements LocatableEntity {
      *
      * @return the PredefinedEntity.Type of this entity.
      */
-    @Nonnull
+    @NonNull
     public Type getType() {
         return type;
     }
@@ -231,7 +223,13 @@ public class PredefinedEntity implements LocatableEntity {
         return true;
     }
 
-    @Nonnull
+    @NonNull
+    @Override
+    public Coordinate getPosition() {
+        return getPosition(null);
+    }
+
+    @NonNull
     @Override
     public Coordinate getPosition(Coordinate regionBase) {
         LocatableEntity actual = resolve();
@@ -244,7 +242,13 @@ public class PredefinedEntity implements LocatableEntity {
         return location.getPosition();
     }
 
-    @Nonnull
+    @NonNull
+    @Override
+    public Coordinate.HighPrecision getHighPrecisionPosition() {
+        return getHighPrecisionPosition(null);
+    }
+
+    @NonNull
     @Override
     public Coordinate.HighPrecision getHighPrecisionPosition(Coordinate regionBase) {
         LocatableEntity actual = resolve();
@@ -257,7 +261,13 @@ public class PredefinedEntity implements LocatableEntity {
         return location.getHighPrecisionPosition();
     }
 
-    @Nonnull
+    @NonNull
+    @Override
+    public Area.Rectangular getArea() {
+        return getArea(null);
+    }
+
+    @NonNull
     @Override
     public Area.Rectangular getArea(Coordinate regionBase) {
         LocatableEntity actual = resolve();

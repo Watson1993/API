@@ -1,5 +1,8 @@
 package com.runemate.game.api.hybrid.web;
 
+import static com.runemate.game.api.hybrid.player_sense.PlayerSense.Key.*;
+
+import com.runemate.game.api.hybrid.*;
 import com.runemate.game.api.hybrid.entities.*;
 import com.runemate.game.api.hybrid.entities.details.*;
 import com.runemate.game.api.hybrid.local.hud.interfaces.*;
@@ -14,6 +17,7 @@ import java.util.*;
 import lombok.*;
 import lombok.experimental.*;
 import lombok.extern.log4j.*;
+import org.apache.commons.lang3.*;
 import org.jetbrains.annotations.*;
 
 @Log4j2
@@ -31,6 +35,7 @@ public class WebPath extends Path {
     public static final @InternalAPI String NPC_CACHE = "NPC_CACHE";
     public static final @InternalAPI String ITEM_CACHE = "ITEM_CACHE";
     public static final @InternalAPI String PREFERS_VIEWPORT = "PREFERS_VIEWPORT";
+    public static final @InternalAPI String DIRECT_INPUT = "DIRECT_INPUT";
 
     private final List<Vertex> vertices;
     private Vertex current;
@@ -64,6 +69,11 @@ public class WebPath extends Path {
             return null;
         }
 
+        var last = getLast();
+        if (last != null && playerPos.equals(last.getPosition())) {
+            return null;
+        }
+
         final int[][] flags = Region.getCollisionFlags(region.getPosition().getPlane());
         if (flags == null) {
             log.warn("Failed to find next step since the region flags could not be resolved");
@@ -89,11 +99,18 @@ public class WebPath extends Path {
         Vertex suggested = null;
         TeleportVertex teleport = null;
 
-        var index = lastSuccessfulIndex;
+        var index = 0;
+        if (lastSuccessfulIndex > 0) {
+            index = lastSuccessfulIndex + 1;
+        }
         for (; index < vertices.size(); index++) {
             final var current = vertices.get(index);
             final var previous = index > 0 ? vertices.get(index - 1) : null;
             cache.put(PREVIOUS, previous);
+            final var position = current.getPosition();
+            if (position == null || !(current instanceof TeleportVertex) && !position.isLoaded(region.getBottomLeft())) {
+                continue;
+            }
 
             final var result = current.scan(cache);
             var candidate = result.getVertex();
@@ -109,8 +126,7 @@ public class WebPath extends Path {
             }
         }
 
-        Locatable last;
-        if (suggested == null && (last = getLast()) != null && !playerPos.equals(last.getPosition())) {
+        if (suggested == null) {
             suggested = teleport;
         }
 
@@ -120,8 +136,8 @@ public class WebPath extends Path {
     }
 
     @Override
-    public boolean step(@NotNull TraversalOption... options) {
-        boolean toggleRunBeforeStepping = PlayerSense.getAsBoolean(PlayerSense.Key.TOGGLE_RUN_BEFORE_TRAVERSING);
+    public boolean step(@NonNull TraversalOption... options) {
+        boolean toggleRunBeforeStepping = PlayerSense.getAsBoolean(TOGGLE_RUN_BEFORE_TRAVERSING);
         if (toggleRunBeforeStepping && !triggerRun(options)) {
             log.debug("Failed to enable running");
             return false;
@@ -144,8 +160,8 @@ public class WebPath extends Path {
         }
 
         current = null;
+        cache.put(DIRECT_INPUT, Environment.isDirectInputEnabled() && ArrayUtils.contains(options, TraversalOption.USE_DIRECT_INPUT));
         var stepped = next.step(cache);
-
         if (!stepped) {
             return false;
         }
@@ -162,10 +178,6 @@ public class WebPath extends Path {
         }
 
         return true;
-    }
-
-    public Vertex getLast() {
-        return vertices.isEmpty() ? null : vertices.get(vertices.size() - 1);
     }
 
     public void reset() {
