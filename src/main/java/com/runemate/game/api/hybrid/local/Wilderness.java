@@ -42,7 +42,7 @@ public class Wilderness {
         return 0;
     }
 
-    public static boolean isLocalPlayerInWilderness(){
+    public static boolean isInWilderness() {
         Varbit varbit = Varbits.load(5963);
         return !(varbit == null || varbit.getValue() == 0);
     }
