@@ -4,6 +4,8 @@ import com.runemate.game.api.hybrid.entities.details.Locatable;
 import com.runemate.game.api.hybrid.location.Area;
 import com.runemate.game.api.hybrid.location.Coordinate;
 import com.runemate.game.api.hybrid.region.Players;
+import com.runemate.game.api.hybrid.local.Varbit;
+import com.runemate.game.api.hybrid.local.Varbits;
 
 public class Wilderness {
     private final static Area WILDERNESS_1 = new Area.Rectangular(new Coordinate(2944, 3520, 0), new Coordinate(3391, 4351, 0));
