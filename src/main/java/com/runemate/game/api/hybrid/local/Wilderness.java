@@ -44,7 +44,7 @@ public class Wilderness {
     }
 
     public static boolean isInWilderness() {
-        Varbit varbit = Varbits.load(VarbitID.IN_WILDERNESS);
+        Varbit varbit = Varbits.load(VarbitID.IN_WILDERNESS.getId());
         return varbit != null && varbit.getValue() == 1;
     }
 
