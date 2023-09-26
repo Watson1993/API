@@ -40,6 +40,11 @@ public class Wilderness {
         return 0;
     }
 
+    public static boolean isLocalPlayerInWilderness(){
+        Varbit varbit = Varbits.load(5963);
+        return !(varbit == null || varbit.getValue() == 0);
+    }
+
     public static short getDepth() {
         return getDepth(Players.getLocal());
     }
