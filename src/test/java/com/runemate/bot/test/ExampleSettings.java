@@ -6,6 +6,7 @@ import com.runemate.game.api.hybrid.util.*;
 import com.runemate.game.api.script.framework.*;
 import com.runemate.ui.setting.annotation.open.*;
 import com.runemate.ui.setting.open.*;
+import java.util.*;
 
 @SettingsGroup(group = "group1")
 public interface ExampleSettings extends Settings {
@@ -73,5 +74,14 @@ public interface ExampleSettings extends Settings {
     default boolean testCheckbox2() {
         return true;
     }
+
+    @Setting(key = "testUUID", title = "UUID", converter = FeatureTestBot.UUIDConverter.class)
+    @ControlProducer(FeatureTestBot.TestNodeProducer.class)
+    default UUID testUUID() {
+        return UUID.randomUUID();
+    }
+
+    @Setting(key = "testUUID", title = "UUID")
+    void setUUID(UUID uuid);
 
 }

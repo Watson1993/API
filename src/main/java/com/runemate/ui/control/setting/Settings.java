@@ -22,22 +22,18 @@ import lombok.extern.log4j.*;
 @Log4j2(topic = "Settings")
 public class Settings implements SettingsListener {
 
-    private final AbstractBot bot;
     private final SettingsManager manager;
-
-    public Settings(final AbstractBot bot) {
-        this.bot = bot;
-        this.manager = bot.getSettingsManager();
-    }
 
     @Getter
     private final Map<Setting, Control> settings = new HashMap<>();
 
-    public void init() {
+    public Settings(final AbstractBot bot) {
+        this.manager = bot.getSettingsManager();
 
         var groups = new ArrayList<>(manager.getSettingsDescriptors());
         Collections.reverse(groups);
         var sections = groups.stream().flatMap(group -> group.sections().stream()).collect(Collectors.toSet());
+        var controls = new Controls();
         for (var group : groups) {
             for (var setting : group.settings()) {
                 var section = sections.stream()
@@ -46,8 +42,7 @@ public class Settings implements SettingsListener {
                     .orElse(null);
 
                 var desc = new Setting(group, section, setting);
-
-                var control = Controls.build(bot, manager, desc);
+                var control = controls.build(bot, manager, desc);
                 if (control == null) {
                     continue;
                 }
@@ -71,13 +66,6 @@ public class Settings implements SettingsListener {
 
     public Map<Setting, Control> bySection(SettingsSectionDescriptor section) {
         return Maps.filterKeys(settings, setting -> setting.belongsTo(section));
-    }
-
-    public static Comparator<Map.Entry<Setting, Control>> ordered() {
-        return (a, b) -> ComparisonChain.start()
-            .compare(a.getKey().settingOrder(), b.getKey().settingOrder())
-            .compare(a.getKey().setting().title(), b.getKey().setting().title())
-            .result();
     }
 
     public static Comparator<Setting> orderedSettings() {
