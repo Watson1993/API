@@ -419,7 +419,7 @@ public class EventDispatcherImpl extends EventDispatcher {
         dispatchLater(new VarpEvent(varp, old, value));
 
         var varbits = bot.getPlatform().invokeAndWait(() -> Varbits.forVarp(index));
-        varbits.forEach(varbit -> {
+        varbits.stream().filter(Objects::nonNull).forEach(varbit -> {
             final var oldValue = varbit.getValue(old);
             final var newValue = varbit.getValue(value);
             if (oldValue != newValue) {
