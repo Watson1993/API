@@ -1,16 +1,16 @@
 package com.runemate.bot.test;
 
 import com.runemate.game.api.hybrid.*;
-import com.runemate.game.api.hybrid.input.direct.*;
-import com.runemate.game.api.hybrid.local.*;
-import com.runemate.game.api.hybrid.local.hud.interfaces.*;
-import com.runemate.game.api.hybrid.location.*;
-import com.runemate.game.api.hybrid.location.navigation.*;
 import com.runemate.game.api.script.framework.*;
 import com.runemate.game.api.script.framework.listeners.*;
 import com.runemate.game.api.script.framework.listeners.events.*;
 import com.runemate.ui.setting.annotation.open.*;
-import java.util.regex.*;
+import com.runemate.ui.setting.descriptor.open.*;
+import com.runemate.ui.setting.open.*;
+import java.lang.reflect.*;
+import java.util.*;
+import javafx.beans.property.*;
+import javafx.scene.control.*;
 import lombok.extern.log4j.*;
 
 /**
@@ -28,13 +28,9 @@ public class FeatureTestBot extends LoopingBot implements SettingsListener {
     @SettingsProvider(updatable = true)
     private ExampleSettings settings;
 
-    public static final Pattern WIELD = Pattern.compile("^(?:Wield|Wear|Equip)$");
-    private static final Coordinate GRAND_EXCHANGE = new Coordinate(3165, 3476, 0);
-
-    private Path path;
-
     @Override
     public void onStart(final String... arguments) {
+        log.info("Starting bot");
         getEventDispatcher().addListener(this);
         GameEvents.Universal.LOGIN_HANDLER.disable(this);
         setLoopDelay(3000);
@@ -42,70 +38,56 @@ public class FeatureTestBot extends LoopingBot implements SettingsListener {
 
     @Override
     public void onLoop() {
-
-        log.info(Quest.OSRS.SECRETS_OF_THE_NORTH.getStatus());
-        log.info(Quest.OSRS.DESERT_TREASURE_II.getStatus());
-
-        log.info("---");
-    }
-
-    private void withdraw(String name, int quantity) {
-        var item = Bank.getItems(name).first();
-        if (item != null) {
-            log.info("Withdrawing {} x{}", name, quantity);
-            var action = MenuAction.forBankWithdrawal(item, quantity);
-            if (action != null) {
-                log.info(action);
-                DirectInput.send(action);
-            }
+        if (settings != null) {
+            var uuid = UUID.randomUUID();
+            log.info("Setting UUID to {}", uuid);
+            settings.setUUID(uuid);
         }
     }
 
-    public boolean wear(SpriteItem item) {
-        var ma = MenuAction.forSpriteItem(item, WIELD);
-        if (ma == null) {
-            return false;
-        }
+    public static class TestNodeProducer implements CustomSettingControlProducer<UUID, TestNode> {
 
-        DirectInput.send(ma);
-        return true;
+        @Override
+        public TestNode produce(AbstractBot bot, SettingsManager manager, SettingDescriptor desc) {
+            return new TestNode();
+        }
     }
 
-    public boolean wear(EquipmentLoadout loadout) {
-        var mismatches = loadout.getMissingSlots();
-        if (mismatches.isEmpty()) {
-            return true;
+    public static class TestNode extends Button implements CustomSettingControl<UUID> {
+
+        private final ObjectProperty<UUID> uuid = new SimpleObjectProperty<>(UUID.randomUUID());
+
+        public TestNode() {
+            textProperty().bind(uuid.asString());
+            uuid.addListener((o, o1, n) -> log.info("New UUID {}", n));
+            setOnAction(e -> uuid.set(UUID.randomUUID()));
         }
 
-        var switched = 0;
+        @Override
+        public Property<UUID> valueProperty() {
+            return uuid;
+        }
+    }
 
-        final var items = Inventory.getItems();
-        for (var slot : mismatches) {
-            final var pattern = loadout.get(slot);
-            if (pattern == null) {
-                continue;
-            }
+    public static class UUIDConverter implements SettingConverter {
 
-            final var item = Inventory.newQuery().provider(items::asList).names(pattern).results().first();
-            if (item == null) {
-                return false;
+        @Override
+        public Object fromString(final String s, final Type type) throws Exception {
+            if (type.equals(UUID.class)) {
+                return UUID.fromString(s);
             }
-
-            if (wear(item)) {
-                switched++;
-            } else {
-                return false;
-            }
+            return null;
         }
 
-        log.debug("Equipped {} items", switched);
-
-        return true;
+        @Override
+        public String toString(final Object o) {
+            return o.toString();
+        }
     }
 
     @Override
     public void onSettingChanged(final SettingChangedEvent e) {
-//        log.info("{}.{} -> {}", e.getGroup(), e.getKey(), e.getValue());
+        log.info("{}.{} -> {}", e.getGroup(), e.getKey(), e.getValue());
     }
 
     @Override

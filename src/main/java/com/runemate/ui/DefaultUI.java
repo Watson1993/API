@@ -6,7 +6,9 @@ import com.runemate.game.api.hybrid.util.*;
 import com.runemate.game.api.script.framework.*;
 import com.runemate.game.internal.*;
 import com.runemate.ui.control.*;
+import com.runemate.ui.control.setting.*;
 import com.runemate.ui.tracker.*;
+import java.util.*;
 import javafx.animation.*;
 import javafx.application.*;
 import javafx.beans.property.*;
@@ -15,7 +17,9 @@ import javafx.scene.control.*;
 import javafx.util.*;
 import lombok.*;
 import lombok.experimental.*;
+import lombok.extern.log4j.*;
 
+@Log4j2(topic = "RuneMate")
 @Accessors(fluent = true)
 @FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
 public class DefaultUI implements EmbeddableUI {
@@ -57,7 +61,13 @@ public class DefaultUI implements EmbeddableUI {
 
     @InternalAPI
     public void addRepeatTask(@NonNull Runnable runnable) {
-        timeline.getKeyFrames().add(new KeyFrame(Duration.ZERO, e -> runnable.run()));
+        timeline.getKeyFrames().add(new KeyFrame(Duration.ZERO, e -> {
+            try {
+                runnable.run();
+            } catch (Throwable t) {
+                log.warn("Error when executing repeat task", t);
+            }
+        }));
     }
 
     @Override
@@ -90,13 +100,14 @@ public class DefaultUI implements EmbeddableUI {
     }
 
     public static void addPanel(int index, @NonNull AbstractBot bot, @NonNull String title, @NonNull Node content, boolean expanded) {
-        final var ui = bot.getEmbeddableUI();
-        if (ui instanceof DefaultUI) {
-            final var cp = ((DefaultUI) ui).controlPanel.get();
+        EmbeddableUI embedded = bot.getEmbeddableUI();
+        if (embedded instanceof DefaultUI ui) {
+            ControlPanel cp = ui.controlPanel.get();
             Platform.runLater(() -> {
-                final var pane = new TitledPane(title, content);
+                TitledPane pane = new TitledPane(title, content);
                 pane.setExpanded(expanded);
-                final var children = cp.getContentContainer().getChildren();
+
+                List<Node> children = cp.getContentContainer().getChildren();
                 children.add(index < 0 ? children.size() : index, pane);
             });
         }
