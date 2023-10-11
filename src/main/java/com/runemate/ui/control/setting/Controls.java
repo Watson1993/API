@@ -5,10 +5,12 @@ import com.runemate.game.api.hybrid.location.*;
 import com.runemate.game.api.hybrid.region.*;
 import com.runemate.game.api.script.framework.*;
 import com.runemate.game.api.script.framework.core.*;
+import com.runemate.game.internal.*;
 import com.runemate.ui.control.*;
 import com.runemate.ui.converter.*;
 import com.runemate.ui.setting.annotation.open.*;
 import com.runemate.ui.setting.open.*;
+import java.lang.reflect.*;
 import java.util.concurrent.*;
 import javafx.beans.binding.*;
 import javafx.beans.property.*;
@@ -16,51 +18,81 @@ import javafx.beans.value.*;
 import javafx.collections.*;
 import javafx.scene.control.*;
 import javafx.scene.input.*;
+import javafx.stage.*;
 import javafx.util.*;
 import lombok.*;
-import lombok.experimental.*;
 import lombok.extern.log4j.*;
 import org.apache.commons.text.*;
 
 @Log4j2(topic = "Settings")
-@UtilityClass
-class Controls {
+@InternalAPI
+public class Controls {
 
     Control build(AbstractBot bot, SettingsManager manager, Settings.Setting setting) {
-        var type = setting.setting().type();
+        Type type = setting.setting().type();
         if (type == boolean.class) {
-            return Controls.forBoolean(manager, setting);
+            return forBoolean(manager, setting);
         }
 
         if (type == int.class) {
-            return Controls.forInteger(manager, setting);
+            return forInteger(manager, setting);
         }
 
         if (type == double.class) {
-            return Controls.forDouble(manager, setting);
+            return forDouble(manager, setting);
         }
 
         if (type == String.class) {
-            return Controls.forString(manager, setting);
+            return forString(manager, setting);
         }
 
         if (type == EquipmentLoadout.class) {
-            return Controls.forEquipmentLoadout(bot.getPlatform(), manager, setting);
+            return forEquipmentLoadout(bot.getPlatform(), manager, setting);
         }
 
         if (type == Coordinate.class) {
-            return Controls.forCoordinate(bot.getPlatform(), manager, setting);
+            return forCoordinate(bot.getPlatform(), manager, setting);
         }
 
         if (((Class<?>) type).isEnum()) {
-            return Controls.forEnum(manager, setting);
+            return forEnum(manager, setting);
         }
 
-        log.warn("Unable to build setting control for type {}", setting.setting().type());
+        CustomSettingControlProducer<?, ? extends Control> producer = getProducer(setting);
+        if (producer != null) {
+            Control control = producer.produce(bot, manager, setting.setting());
+            if (control == null) {
+                log.warn("Producer for {} was unable to build a suitable control", type);
+                return null;
+            }
+
+            CustomSettingControl<?> custom = (CustomSettingControl<?>) control;
+            SettingConverter converter = manager.getConverter(setting.setting());
+            Bindings.bindBidirectional(setting.settingProperty(), custom.valueProperty(), mapper(setting, converter));
+            custom.valueProperty().addListener(new SettingChangeListener<>(setting, converter));
+            return defaults(manager, setting, control);
+        }
+
+        log.warn("No producer available for {}", setting.setting().key());
         return null;
     }
 
-    Control forBoolean(SettingsManager manager, Settings.Setting setting) {
+    private static CustomSettingControlProducer<?, ?> getProducer(Settings.Setting setting) {
+        try {
+            ControlProducer cp = setting.setting().getProperty(ControlProducer.class);
+            if (cp == null) {
+                log.warn("Unable to build setting control for {}, no control producer found!", setting.setting().key());
+                return null;
+            }
+
+            return cp.value().getDeclaredConstructor().newInstance();
+        } catch (ReflectiveOperationException e) {
+            log.warn("Unable to create ControlProducer for {}", setting.setting().key(), e);
+            return null;
+        }
+    }
+
+    private static Control forBoolean(SettingsManager manager, Settings.Setting setting) {
         var cb = defaults(manager, setting, new CheckBox());
         var converter = manager.getConverter(setting.setting());
         Bindings.bindBidirectional(setting.settingProperty(), cb.selectedProperty(), mapper(setting, converter));
@@ -68,7 +100,7 @@ class Controls {
         return cb;
     }
 
-    Control forInteger(SettingsManager manager, Settings.Setting setting) {
+    private static Control forInteger(SettingsManager manager, Settings.Setting setting) {
         var spinner = defaults(manager, setting, new Spinner<Integer>());
         var factory = new SpinnerValueFactory.IntegerSpinnerValueFactory(0, Integer.MAX_VALUE);
 
@@ -93,7 +125,7 @@ class Controls {
         return spinner;
     }
 
-    Control forDouble(SettingsManager manager, Settings.Setting setting) {
+    private static Control forDouble(SettingsManager manager, Settings.Setting setting) {
         var spinner = defaults(manager, setting, new Spinner<Double>());
         var factory = new SpinnerValueFactory.DoubleSpinnerValueFactory(0, Double.MAX_VALUE);
         factory.setAmountToStepBy(0.1);
@@ -105,7 +137,7 @@ class Controls {
         return spinner;
     }
 
-    Control forString(SettingsManager manager, Settings.Setting setting) {
+    private static Control forString(SettingsManager manager, Settings.Setting setting) {
         TextInputControl control;
         if (setting.setting().setting().secret()) {
             control = new PasswordField();
@@ -126,7 +158,7 @@ class Controls {
     }
 
     @SuppressWarnings({ "unchecked", "rawtypes" })
-    Control forEnum(SettingsManager manager, Settings.Setting setting) {
+    private static Control forEnum(SettingsManager manager, Settings.Setting setting) {
         var control = defaults(manager, setting, new ComboBox<Enum<?>>());
         var type = (Class<? extends Enum>) setting.setting().type();
         control.setMaxWidth(Double.MAX_VALUE);
@@ -139,7 +171,7 @@ class Controls {
         return control;
     }
 
-    Control forEquipmentLoadout(BotPlatform platform, SettingsManager manager, Settings.Setting setting) {
+    private static Control forEquipmentLoadout(BotPlatform platform, SettingsManager manager, Settings.Setting setting) {
         var button = defaults(manager, setting, new Button("Equipment"));
         var property = new SimpleObjectProperty<>(new EquipmentLoadout());
         property.addListener((obs, old, loadout) -> button.setText(loadout.isEmpty() ? "Not set" : loadout.size() + " items"));
@@ -147,6 +179,7 @@ class Controls {
         button.setOnAction(event -> {
             button.setText("Loading...");
             var dialog = new EquipmentDialog(platform, property.get());
+            dialog.initModality(Modality.WINDOW_MODAL);
             dialog.showAndWait().ifPresentOrElse(property::set, () -> property.set(new EquipmentLoadout()));
         });
 
@@ -156,7 +189,7 @@ class Controls {
         return button;
     }
 
-    Control forCoordinate(BotPlatform platform, SettingsManager manager, Settings.Setting setting) {
+    private static Control forCoordinate(BotPlatform platform, SettingsManager manager, Settings.Setting setting) {
         var button = defaults(manager, setting, new Button("Not set"));
         var property = new SimpleObjectProperty<Coordinate>(null);
         property.addListener((obs, old, coord) -> button.setText(coord == null ? "Not set" : coord.toString()));
@@ -198,7 +231,7 @@ class Controls {
         }
     }
 
-    private <T> StringConverter<T> mapper(Settings.Setting setting, SettingConverter converter) {
+    private static <T> StringConverter<T> mapper(Settings.Setting setting, SettingConverter converter) {
         return new StringConverter<>() {
             @Override
             public String toString(final T object) {
@@ -218,7 +251,7 @@ class Controls {
         };
     }
 
-    private <T extends Control> T defaults(SettingsManager manager, Settings.Setting setting, T control) {
+    private static <T extends Control> T defaults(SettingsManager manager, Settings.Setting setting, T control) {
         control.setVisible(setting.shouldBeShown());
         control.setFocusTraversable(true);
         control.managedProperty().bind(control.visibleProperty());

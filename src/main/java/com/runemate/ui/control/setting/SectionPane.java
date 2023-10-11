@@ -17,9 +17,8 @@ public class SectionPane extends TitledPane {
 
     private final Map<Settings.Setting, Pair<Label, Control>> settings;
 
-    public SectionPane(Settings settings, SettingsSectionDescriptor section, boolean collapsible) {
+    public SectionPane(Settings settings, SettingsSectionDescriptor section) {
         setMaxHeight(Integer.MAX_VALUE);
-        setCollapsible(collapsible);
         setPadding(new Insets(4));
         getStyleClass().add("settings-section");
         managedProperty().bind(visibleProperty());
@@ -27,6 +26,7 @@ public class SectionPane extends TitledPane {
         if (section == null) { //"General" section
             setText("General");
             setExpanded(true);
+            setCollapsible(false);
             order = Integer.MIN_VALUE;
         } else { //Named section
             setText(section.title());
