@@ -21,4 +21,10 @@ public interface NpcListener extends EventListener {
     default void onNpcTargetChanged(TargetEvent event) {
     }
 
+    default void onNpcDespawned(NpcDespawnedEvent event) {
+    }
+
+    default void onNpcDefinitionChanged(NpcDefinitionChangedEvent event) {
+    }
+
 }

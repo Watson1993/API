@@ -3,6 +3,7 @@ package com.runemate.game.internal.events;
 import com.runemate.client.framework.open.*;
 import com.runemate.client.game.open.*;
 import com.runemate.game.api.hybrid.entities.*;
+import com.runemate.game.api.hybrid.entities.definitions.*;
 import com.runemate.game.api.hybrid.entities.status.*;
 import com.runemate.game.api.hybrid.local.*;
 import com.runemate.game.api.hybrid.local.hud.interfaces.*;
@@ -76,56 +77,62 @@ public class EventDispatcherImpl extends EventDispatcher {
         if (event instanceof EntityEvent) {
             switch (((EntityEvent) event).getEntityType()) {
                 case PLAYER: {
-                    if (event instanceof DeathEvent) {
-                        forEach(PlayerListener.class, l -> l.onPlayerDeath((DeathEvent) event));
-                    } else if (event instanceof AnimationEvent) {
-                        forEach(PlayerListener.class, l -> l.onPlayerAnimationChanged((AnimationEvent) event));
-                    } else if (event instanceof TargetEvent) {
-                        forEach(PlayerListener.class, l -> l.onPlayerTargetChanged((TargetEvent) event));
-                    } else if (event instanceof PlayerMovementEvent) {
-                        forEach(PlayerListener.class, l -> l.onPlayerMoved((PlayerMovementEvent) event));
-                    } else if (event instanceof HitsplatEvent) {
-                        forEach(PlayerListener.class, l -> l.onPlayerHitsplat((HitsplatEvent) event));
+                    if (event instanceof DeathEvent e) {
+                        forEach(PlayerListener.class, l -> l.onPlayerDeath(e));
+                    } else if (event instanceof AnimationEvent e) {
+                        forEach(PlayerListener.class, l -> l.onPlayerAnimationChanged(e));
+                    } else if (event instanceof TargetEvent e) {
+                        forEach(PlayerListener.class, l -> l.onPlayerTargetChanged(e));
+                    } else if (event instanceof PlayerMovementEvent e) {
+                        forEach(PlayerListener.class, l -> l.onPlayerMoved(e));
+                    } else if (event instanceof HitsplatEvent e) {
+                        forEach(PlayerListener.class, l -> l.onPlayerHitsplat(e));
                     }
                     break;
                 }
                 case NPC: {
-                    if (event instanceof DeathEvent) {
-                        forEach(NpcListener.class, l -> l.onNpcDeath((DeathEvent) event));
-                    } else if (event instanceof AnimationEvent) {
-                        forEach(NpcListener.class, l -> l.onNpcAnimationChanged((AnimationEvent) event));
-                    } else if (event instanceof TargetEvent) {
-                        forEach(NpcListener.class, l -> l.onNpcTargetChanged((TargetEvent) event));
-                    } else if (event instanceof NpcSpawnedEvent) {
-                        forEach(NpcListener.class, l -> l.onNpcSpawned((NpcSpawnedEvent) event));
-                    } else if (event instanceof HitsplatEvent) {
-                        forEach(NpcListener.class, l -> l.onNpcHitsplat((HitsplatEvent) event));
+                    if (event instanceof DeathEvent e) {
+                        forEach(NpcListener.class, l -> l.onNpcDeath(e));
+                    } else if (event instanceof AnimationEvent e) {
+                        forEach(NpcListener.class, l -> l.onNpcAnimationChanged(e));
+                    } else if (event instanceof TargetEvent e) {
+                        forEach(NpcListener.class, l -> l.onNpcTargetChanged(e));
+                    } else if (event instanceof NpcSpawnedEvent e) {
+                        forEach(NpcListener.class, l -> l.onNpcSpawned(e));
+                    } else if (event instanceof HitsplatEvent e) {
+                        forEach(NpcListener.class, l -> l.onNpcHitsplat(e));
+                    } else if (event instanceof NpcDespawnedEvent e) {
+                        forEach(NpcListener.class, l -> l.onNpcDespawned(e));
+                    } else if (event instanceof NpcDefinitionChangedEvent e) {
+                        forEach(NpcListener.class, l -> l.onNpcDefinitionChanged(e));
                     }
                     break;
                 }
                 case PROJECTILE: {
-                    if (event instanceof ProjectileLaunchEvent) {
-                        forEach(ProjectileListener.class, l -> l.onProjectileLaunched((ProjectileLaunchEvent) event));
-                    } else if (event instanceof ProjectileMovedEvent) {
-                        forEach(ProjectileListener.class, l -> l.onProjectileMoved((ProjectileMovedEvent) event));
+                    if (event instanceof ProjectileLaunchEvent e) {
+                        forEach(ProjectileListener.class, l -> l.onProjectileLaunched(e));
+                    } else if (event instanceof ProjectileMovedEvent e) {
+                        forEach(ProjectileListener.class, l -> l.onProjectileMoved(e));
                     }
                     break;
                 }
                 case GROUNDITEM: {
-                    if (event instanceof GroundItemSpawnedEvent) {
-                        forEach(GroundItemListener.class, l -> l.onGroundItemSpawned((GroundItemSpawnedEvent) event));
+                    if (event instanceof GroundItemSpawnedEvent e) {
+                        forEach(GroundItemListener.class, l -> l.onGroundItemSpawned(e));
                     }
                     break;
                 }
                 case GAMEOBJECT: {
-                    if (event instanceof GameObjectSpawnEvent) {
-                        forEach(GameObjectListener.class, l -> l.onGameObjectSpawned((GameObjectSpawnEvent) event));
+                    if (event instanceof GameObjectSpawnEvent e) {
+                        forEach(GameObjectListener.class, l -> l.onGameObjectSpawned(e));
+                    } else if (event instanceof GameObjectDespawnEvent e) {
+                        forEach(GameObjectListener.class, l -> l.onGameObjectDespawned(e));
                     }
                     break;
                 }
                 case SPOTANIMATION: {
-                    if (event instanceof SpotAnimationSpawnEvent) {
-                        forEach(SpotAnimationListener.class, l -> l.onSpotAnimationSpawned((SpotAnimationSpawnEvent) event));
+                    if (event instanceof SpotAnimationSpawnEvent e) {
+                        forEach(SpotAnimationListener.class, l -> l.onSpotAnimationSpawned(e));
                     }
                     break;
                 }
@@ -503,6 +510,41 @@ public class EventDispatcherImpl extends EventDispatcher {
         if (!(executor instanceof DelegatingExecutorService)) {
             executor.shutdown();
         }
+    }
+
+    @Override
+    @SneakyThrows({ ExecutionException.class, InterruptedException.class })
+    public void createNpcDefinitionChangeEvent(long uid, int previousId, int nextId) {
+        if (previousId == nextId) {
+            return;
+        }
+
+        bot.getPlatform().invokeAndWait(() -> {
+            Npc npc = new OSRSNpc(uid);
+            NpcDefinition previous = previousId != -1 ? NpcDefinition.get(previousId) : null;
+            NpcDefinition current = nextId != -1 ? NpcDefinition.get(previousId) : null;
+            if (Objects.equals(previous, current)) {
+                return;
+            }
+
+            dispatchLater(new NpcDefinitionChangedEvent(npc, previous, current));
+        });
+    }
+
+    @Override
+    @SneakyThrows({ ExecutionException.class, InterruptedException.class })
+    public void createNpcDespawnEvent(long uid, int previousId, int x, int y) {
+        bot.getPlatform().invokeAndWait(() -> {
+            NpcDefinition definition = NpcDefinition.get(previousId);
+            Coordinate coordinate = new Coordinate(x, y, Region.getCurrentPlane());
+            dispatchLater(new NpcDespawnedEvent(coordinate, definition));
+        });
+    }
+
+    @Override
+    public void createEventObjectDespawnEvent(int x, int y, int plane, long uid, String type, int id) {
+        final var pos = new Coordinate(x, y, plane);
+        dispatchLater(new GameObjectDespawnEvent(new OSRSGameObject(uid, type, id, pos), pos));
     }
 
     private class DelegatingExecutorService extends AbstractExecutorService {
