@@ -23,25 +23,43 @@ import lombok.extern.log4j.*;
  * testJar launch --args="--dev"
  */
 @Log4j2
-public class FeatureTestBot extends LoopingBot implements SettingsListener {
+public class FeatureTestBot extends LoopingBot implements SettingsListener, NpcListener {
 
-    @SettingsProvider(updatable = true)
+//    @SettingsProvider(updatable = true)
     private ExampleSettings settings;
 
     @Override
     public void onStart(final String... arguments) {
         log.info("Starting bot");
         getEventDispatcher().addListener(this);
-        GameEvents.Universal.LOGIN_HANDLER.disable(this);
+//        GameEvents.Universal.LOGIN_HANDLER.disable(this);
         setLoopDelay(3000);
     }
 
     @Override
     public void onLoop() {
-        if (settings != null) {
-            var uuid = UUID.randomUUID();
-            log.info("Setting UUID to {}", uuid);
-            settings.setUUID(uuid);
+//        if (settings != null) {
+//            var uuid = UUID.randomUUID();
+//            log.info("Setting UUID to {}", uuid);
+//            settings.setUUID(uuid);
+//        }
+    }
+
+    @Override
+    public void onNpcDespawned(final NpcDespawnedEvent event) {
+        try {
+            log.info("event {}", event);
+        } catch (Exception e) {
+            log.warn("Failed to read event");
+        }
+    }
+
+    @Override
+    public void onNpcDefinitionChanged(final NpcDefinitionChangedEvent event) {
+        try {
+            log.info("event {}", event);
+        } catch (Exception e) {
+            log.warn("Failed to read event");
         }
     }
 
