@@ -8,4 +8,7 @@ public interface GameObjectListener extends EventListener {
     default void onGameObjectSpawned(GameObjectSpawnEvent event) {
     }
 
+    default void onGameObjectDespawned(GameObjectDespawnEvent event) {
+    }
+
 }
