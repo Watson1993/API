@@ -88,6 +88,7 @@ public class SlotControl extends StackPane {
             clear();
             return;
         }
+        log.info("Pattern for {} is {}", definition.getName(), pattern.pattern());
 
         Tooltip.install(this, new Tooltip(pattern.pattern()));
         final var item = new SpriteItem(definition.getId(), quantity);
@@ -103,9 +104,9 @@ public class SlotControl extends StackPane {
     private static final Pattern SPECIAL = Pattern.compile("[{}()\\[\\].+*?^$\\\\|]");
     private static final Pattern CHARGED = Pattern.compile("\\\\\\(\\d+\\\\\\)");
     private static final Pattern BARROWS = Pattern.compile("^(Ahrim|Dharok|Guthan|Verac|Torag|Karil)'s ([a-zA-Z]+)( \\d*)?$");
+    private static final Pattern TRIDENT = Pattern.compile("^Trident of the (seas|swamp) ?(\\(full\\))?$");
 
     private static Pattern pattern(String input) {
-        log.trace("Input string '{}'", input);
         if (input == null || input.isEmpty()) {
             return null;
         }
@@ -117,7 +118,12 @@ public class SlotControl extends StackPane {
             return Pattern.compile("^" + brother + "'s " + piece + "( \\d*)?$");
         }
 
-        log.trace("Cleaned '{}'", escape(input));
+        var trident = TRIDENT.matcher(input);
+        if (trident.matches()) {
+            var type = trident.group(1);
+            return Pattern.compile("^Trident of the " + type + " ?(\\(full\\))?$");
+        }
+
         return Pattern.compile("^" + escape(input) + "$");
     }
 
