@@ -88,7 +88,7 @@ public class SlotControl extends StackPane {
             clear();
             return;
         }
-        log.info("Pattern for {} is {}", definition.getName(), pattern.pattern());
+        log.debug("Pattern for {} is {}", definition.getName(), pattern.pattern());
 
         Tooltip.install(this, new Tooltip(pattern.pattern()));
         final var item = new SpriteItem(definition.getId(), quantity);
