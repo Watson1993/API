@@ -11,13 +11,15 @@ import com.runemate.game.api.hybrid.region.*;
 import com.runemate.game.api.osrs.local.hud.interfaces.*;
 import com.runemate.game.api.script.*;
 import com.runemate.game.events.*;
-import lombok.*;
 import lombok.extern.log4j.*;
+import java.util.regex.Pattern;
 
 @Log4j2
 public class GenieHandler extends GameEventHandler {
 
     private static final int MAX_FAILURES = 10;
+    
+    private static final Pattern NEGATE_GENIE_NAME = Pattern.compile("^(?!Genie).+$");
 
     private Npc genie;
     private SpriteItem lamp;
@@ -38,16 +40,16 @@ public class GenieHandler extends GameEventHandler {
         if ((skill = OpenAccountDetails.getLampSkill()) == null) {
             return false;
         }
-        final var player = Players.getLocal();
+        Player player = Players.getLocal();
         if (player == null || player.isMoving() || Bank.isOpen() || GrandExchange.isOpen() || Trade.isOpen()) {
             return false;
         }
         lamp = Inventory.newQuery().names("Lamp").actions("Rub").results().first();
-        if (lamp != null) {
+        if (lamp != null && Npcs.newQuery().names(NEGATE_GENIE_NAME).actions("Attack").targeting(player).results().isEmpty()) {
             return true;
         }
         genie = Npcs.newQuery().levels(0).names("Genie").reachableFrom(player).visible().targeting(player).results().first();
-        return genie != null;
+        return genie != null && lamp == null;
     }
 
     @Override

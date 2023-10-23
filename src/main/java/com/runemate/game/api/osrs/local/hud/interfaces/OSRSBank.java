@@ -47,7 +47,7 @@ public final class OSRSBank {
 
     public static boolean close(boolean hotkey) {
         if (!Bank.isOpen()) {
-            return false;
+            return true;
         }
         log.info("Closing bank");
         if (hotkey && OptionsTab.AllSettings.INTERFACES_CLOSABLE_WITH_ESCAPE.isEnabled()) {
