@@ -10,6 +10,7 @@ import java.awt.*;
 import java.util.List;
 import java.util.*;
 import java.util.regex.*;
+import lombok.NonNull;
 
 public abstract class ActorQueryBuilder<T extends Actor, Q extends QueryBuilder>
     extends RotatableQueryBuilder<T, Q> {
@@ -114,10 +115,9 @@ public abstract class ActorQueryBuilder<T extends Actor, Q extends QueryBuilder>
         return targeting(Arrays.asList(targeting));
     }
 
-    public final Q targeting(Collection<Actor> targeting) {
-        if (targeting == null) {
+    public final Q targeting(@NonNull Collection<Actor> targeting) {
+        if (targeting.isEmpty()) {
             this.targetless = true;
-            targeting = Collections.emptyList();
         }
         this.targeting = targeting;
         return get();
