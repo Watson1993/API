@@ -45,11 +45,7 @@ public class GenieHandler extends GameEventHandler {
             return false;
         }
         lamp = Inventory.newQuery().names("Lamp").actions("Rub").results().first();
-<<<<<<< HEAD
-        if (lamp != null && Npcs.newQuery().names(NEGATE_GENIE_NAME).actions("Attack").targeting(local).results().isEmpty()) {
-=======
         if (lamp != null && Npcs.newQuery().names(NEGATE_GENIE_NAME).actions("Attack").targeting(player).results().isEmpty()) {
->>>>>>> 8f5be7ea8894989e6cca4c3d7fa4298f3eff1eba
             return true;
         }
         genie = Npcs.newQuery().levels(0).names("Genie").reachableFrom(player).visible().targeting(player).results().first();
