@@ -2,6 +2,7 @@ package com.runemate.game.api.script.framework.listeners.events;
 
 import com.runemate.game.api.hybrid.entities.details.*;
 import com.runemate.game.api.hybrid.local.hud.*;
+import javax.annotation.*;
 import lombok.*;
 
 @Value
@@ -28,11 +29,13 @@ public class MenuInteractionEvent implements Event {
     @Getter(lazy = true)
     int param2 = identifier;
 
+    @Nullable
     @Getter(lazy = true)
     MenuItem.Type targetType = MenuItem.Type.getByOpcode(opcode);
 
+    @Nullable
     @Getter(lazy = true)
-    Interactable targetEntity = getTargetType().resolve(opcode, identifier, param0, param1);
+    Interactable targetEntity = resolveEntity();
 
     @Getter(lazy = true)
     @ToString.Include(rank = -1)
@@ -51,5 +54,11 @@ public class MenuInteractionEvent implements Event {
     @Deprecated
     public String getTitle() {
         return getTarget();
+    }
+
+    @Nullable
+    private Interactable resolveEntity() {
+        MenuItem.Type type = getTargetType();
+        return type == null ? null : type.resolve(opcode, identifier, param0, param1);
     }
 }
