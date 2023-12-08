@@ -50,6 +50,7 @@ public enum FairyRing {
     DKP(new Coordinate(2900, 3111, 0), 24),
     DKR(new Coordinate(3129, 3496, 0), 26),
     DKS(new Coordinate(2744, 3719, 0), 25),
+    DLS(new Coordinate(3447, 9824, 0), 21),
     DLQ(new Coordinate(3423, 3016, 0), 23),
     DLR(new Coordinate(2213, 3099, 0), 22),
     BLS(new Coordinate(1295, 3493, 0), 53)
