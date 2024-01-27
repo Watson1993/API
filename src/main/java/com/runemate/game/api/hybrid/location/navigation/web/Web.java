@@ -133,10 +133,18 @@ public class Web implements Renderable, IWeb {
         if (ignorePlane) {
             return (T) getVertexNearestTo(locatable, v -> type.isAssignableFrom(v.getClass()));
         }
-        int plane = locatable.getPosition().getPlane();
+        Coordinate position = locatable.getPosition();
+        if (position == null) {
+            return null;
+        }
+
+        int plane = position.getPlane();
         return (T) getVertexNearestTo(
             locatable,
-            v -> v.getPosition().getPlane() == plane && type.isAssignableFrom(v.getClass())
+            v -> {
+                Coordinate p1 = v.getPosition();
+                return p1 != null && p1.getPlane() == plane && type.isAssignableFrom(v.getClass());
+            }
         );
     }
 

@@ -41,7 +41,7 @@ public class GenieHandler extends GameEventHandler {
             return false;
         }
         Player player = Players.getLocal();
-        if (player == null || player.isMoving() || Bank.isOpen() || GrandExchange.isOpen() || Trade.isOpen()) {
+        if (player == null || player.isMoving() || Bank.isOpen() || GrandExchange.isOpen() || Trade.isOpen() || FairyRing.isConfigurationOpen()) {
             return false;
         }
         lamp = Inventory.newQuery().names("Lamp").actions("Rub").results().first();
