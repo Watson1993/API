@@ -1,10 +1,9 @@
 package com.runemate.game.api.osrs.projection;
 
-import static com.runemate.game.api.hybrid.region.Region.RenderFlags.LOWER_OBJECTS_TO_OVERRIDE_CLIPPING;
+import static com.runemate.game.api.hybrid.region.Region.RenderFlags.*;
 
 import com.runemate.client.framework.open.*;
 import com.runemate.client.game.open.*;
-import com.runemate.game.api.hybrid.*;
 import com.runemate.game.api.hybrid.entities.*;
 import com.runemate.game.api.hybrid.local.*;
 import com.runemate.game.api.hybrid.local.hud.*;
@@ -15,6 +14,7 @@ import com.runemate.game.api.osrs.local.hud.interfaces.*;
 import java.awt.*;
 import java.awt.geom.Area;
 import java.util.*;
+import java.util.List;
 import java.util.concurrent.*;
 import lombok.*;
 import lombok.extern.log4j.*;
@@ -95,7 +95,8 @@ public final class OSRSProjection {
     public static Shape getViewport() {
         if (OptionsTab.getCanvasMode() == OptionsTab.CanvasMode.FIXED) {
             //TODO find a query for this that works in the three states of hud
-            InterfaceComponent viewport = Interfaces.getAt(InterfaceContainers.getRootIndex(),
+            InterfaceComponent viewport = Interfaces.getAt(
+                InterfaceContainers.getRootIndex(),
                 RemoteConstants.getAsInt("ViewportIndexOSRS")
             );
             return viewport != null ? viewport.getBounds() : null;
@@ -106,7 +107,8 @@ public final class OSRSProjection {
     public static Point[] multiAbsoluteToScreen(
         int height, int[] xs, int[] ys, int[] zs, Map<String, Object> cache
     ) {
-        int viewportInset = (Integer) cache.computeIfAbsent("ViewportInset",
+        int viewportInset = (Integer) cache.computeIfAbsent(
+            "ViewportInset",
             key -> OptionsTab.CanvasMode.FIXED.equals(OptionsTab.getCanvasMode()) ? 4 : 0
         );
         return multiAbsoluteToScreen(viewportInset, viewportInset, height, xs, ys, zs, cache);
@@ -116,7 +118,13 @@ public final class OSRSProjection {
         int viewportXOffset, int viewportYOffset, int elevate, int[] xs, int[] ys, int[] zs, Map<String, Object> cache
     ) {
         if (xs.length != ys.length || ys.length != zs.length) {
-            throw new IllegalArgumentException("[Projection] All three arrays of points must be the same size (currently " + xs.length + ", " + ys.length + ", " + zs.length + ')');
+            throw new IllegalArgumentException("[Projection] All three arrays of points must be the same size (currently "
+                + xs.length
+                + ", "
+                + ys.length
+                + ", "
+                + zs.length
+                + ')');
         }
         Point[] projected = new Point[xs.length];
         if (projected.length == 0) {
@@ -310,31 +318,24 @@ public final class OSRSProjection {
     }
 
     private static Shape dynamicViewport() {
-        final var results = new ArrayList<Shape>();
-        if (OptionsTab.isUsingSidePanels()) {
-            exclude(results, Interfaces.getAt(164, 90)); //minimap
-            exclude(results, Interfaces.getAt(164, 91)); //chat
-            exclude(results, Interfaces.getAt(164, 92)); //rightMenuButtons
-            exclude(results, Interfaces.getAt(164, 93)); //leftMenuButtons
-            exclude(results, Interfaces.getAt(164, 94)); //menu
-        } else {
-            exclude(results, Interfaces.getAt(161, 93)); //minimap
-            exclude(results, Interfaces.getAt(161, 94)); //chat
-            exclude(results, Interfaces.getAt(161, 95)); //menu
-        }
+        boolean paneled = OptionsTab.isUsingSidePanels();
+        Area area = new Area(Screen.getBounds());
 
-        final var area = new Area(Screen.getBounds());
-        for (var exclusion : results) {
-            area.subtract(new Area(exclusion));
-        }
+        //For paneled mode, exclude last 5 (minimap, chat, leftMenuButtons, rightMenuButtons, menu
+        //Otherwise exclude last 3 (minimap, chat, menu)
+        Optional.ofNullable(InterfaceContainers.getAt(paneled ? 164 : 161))
+            .map(InterfaceContainer::getComponents)
+            .stream()
+            .flatMap(Collection::stream)
+            .sorted(Comparator.comparingInt(InterfaceComponent::getIndex).reversed())
+            .limit(paneled ? 5 : 3)
+            .forEach(r -> {
+                Rectangle bounds = r.getBounds();
+                if (bounds != null) {
+                    area.subtract(new Area(bounds));
+                }
+            });
+
         return area;
-    }
-
-    private static void exclude(Collection<Shape> shapes, InterfaceComponent component) {
-        Rectangle bounds;
-        if (component == null || (bounds = component.getBounds()) == null) {
-            return;
-        }
-        shapes.add(bounds);
     }
 }
