@@ -241,6 +241,8 @@ public class CacheNpcDefinition extends IncrementallyDecodedItem {
                 trans[1] = stream.readByte();
                 trans[2] = stream.readByte();
             }
+        } else if (opcode == 122) {
+            this.follower = true;
         } else if (opcode == 123) {
             stream.readUnsignedShort();
         } else if (opcode == 125) {
