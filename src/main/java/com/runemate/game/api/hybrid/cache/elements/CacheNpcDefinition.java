@@ -207,7 +207,7 @@ public class CacheNpcDefinition extends IncrementallyDecodedItem {
         } else if (opcode == 109) {
             halfStep = false;
         } else if (opcode == 111) {
-            this.follower = true;
+            follower = true;
         } else if (opcode == 112) {
             overheadGaugeWidth = stream.readUnsignedByte();
         } else if (opcode == 113) {
@@ -242,9 +242,9 @@ public class CacheNpcDefinition extends IncrementallyDecodedItem {
                 trans[2] = stream.readByte();
             }
         } else if (opcode == 122) {
-            this.follower = true;
+            follower = true;
         } else if (opcode == 123) {
-            stream.readUnsignedShort();
+            // no-op
         } else if (opcode == 125) {
             respawnDirection = stream.readByte();
         } else if (opcode == 127) {
