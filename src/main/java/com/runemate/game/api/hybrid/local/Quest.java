@@ -240,6 +240,9 @@ public interface Quest {
         ZOGRE_FLESH_EATERS(163, 82, "Zogre Flesh Eaters", 14, VarbitID.QUEST_ZOGRE_FLESH_EATERS),
         SECRETS_OF_THE_NORTH(2338, 183, "Secrets of the North", 90, VarbitID.QUEST_SECRETS_OF_THE_NORTH),
         DESERT_TREASURE_II(2343, 185, "Desert Treasure II - The Fallen Empire", 118, VarbitID.QUEST_DESERT_TREASURE_II),
+        DEFENDER_OF_VARROCK(3466, 188, "Defender of Varrock", 899),
+        CHILDREN_OF_THE_SUN(3450, 137, "Children of the Sun", 898),
+        THE_PATH_OF_GLOUPHRIE(3425, 186, "The Path of Glouphrie", 897),
 
         /* Miniquests */
         ALFRED_GRIMHANDS_BARCRAWL(4, 23, "Alfred Grimhand's Barcrawl", 2, VarpID.QUEST_ALFRED_GRIMHANDS_BARCRAWL),
