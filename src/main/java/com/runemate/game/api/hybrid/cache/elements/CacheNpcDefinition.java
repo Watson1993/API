@@ -30,6 +30,7 @@ public class CacheNpcDefinition extends IncrementallyDecodedItem {
     private boolean interactable = true;
     //familiars, pets, etc
     private boolean follower;
+    private boolean lowPriorityFollowerOps;
     private int idleAnimationId;
     private int level = -1;
     private int movementCapabilitiesFlag;
@@ -207,7 +208,8 @@ public class CacheNpcDefinition extends IncrementallyDecodedItem {
         } else if (opcode == 109) {
             halfStep = false;
         } else if (opcode == 111) {
-            follower = true;
+            this.follower = true;
+            this.lowPriorityFollowerOps = true;
         } else if (opcode == 112) {
             overheadGaugeWidth = stream.readUnsignedByte();
         } else if (opcode == 113) {
@@ -244,7 +246,7 @@ public class CacheNpcDefinition extends IncrementallyDecodedItem {
         } else if (opcode == 122) {
             follower = true;
         } else if (opcode == 123) {
-            // no-op
+            lowPriorityFollowerOps = true;
         } else if (opcode == 125) {
             respawnDirection = stream.readByte();
         } else if (opcode == 127) {

@@ -1,10 +1,8 @@
 package com.runemate.bot.test;
 
-import com.runemate.game.api.hybrid.*;
 import com.runemate.game.api.script.framework.*;
 import com.runemate.game.api.script.framework.listeners.*;
 import com.runemate.game.api.script.framework.listeners.events.*;
-import com.runemate.ui.setting.annotation.open.*;
 import com.runemate.ui.setting.descriptor.open.*;
 import com.runemate.ui.setting.open.*;
 import java.lang.reflect.*;
@@ -25,24 +23,17 @@ import lombok.extern.log4j.*;
 @Log4j2
 public class FeatureTestBot extends LoopingBot implements SettingsListener, NpcListener {
 
-//    @SettingsProvider(updatable = true)
+    //    @SettingsProvider(updatable = true)
     private ExampleSettings settings;
 
     @Override
     public void onStart(final String... arguments) {
-        log.info("Starting bot");
-        getEventDispatcher().addListener(this);
-//        GameEvents.Universal.LOGIN_HANDLER.disable(this);
-        setLoopDelay(3000);
+
     }
 
     @Override
     public void onLoop() {
-//        if (settings != null) {
-//            var uuid = UUID.randomUUID();
-//            log.info("Setting UUID to {}", uuid);
-//            settings.setUUID(uuid);
-//        }
+
     }
 
     @Override
