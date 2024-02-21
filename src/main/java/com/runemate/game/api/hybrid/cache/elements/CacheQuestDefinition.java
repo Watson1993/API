@@ -9,6 +9,7 @@ import org.jetbrains.annotations.*;
 
 @Data
 public class CacheQuestDefinition implements QuestDefinition {
+
     int id, rowId;
     @Nullable
     String sortName;
@@ -21,7 +22,12 @@ public class CacheQuestDefinition implements QuestDefinition {
     Difficulty difficulty;
     @Nullable
     Length length;
+    /**
+     * @deprecated replaced with 3-part release year
+     */
+    @Deprecated
     int releaseYear;
+    Date releaseDate;
     @Nullable
     Coordinate startPosition;
     int rewardPoints;
@@ -89,7 +95,15 @@ public class CacheQuestDefinition implements QuestDefinition {
             }
         }
 
-        setReleaseYear((int) readFirst(values, ColumnID.YEAR, -1));
+        List<Object> releaseData = readAll(values, ColumnID.RELEASE_DATE);
+        if (releaseData != null && releaseData.size() == 3) {
+            Calendar calendar = Calendar.getInstance();
+            calendar.clear();
+            calendar.set(Calendar.DAY_OF_MONTH, (int) releaseData.get(0));
+            calendar.set(Calendar.MONTH, (int) releaseData.get(1));
+            calendar.set(Calendar.YEAR, (int) releaseData.get(2));
+            setReleaseDate(calendar.getTime());
+        }
 
         var pos = (int) readFirst(values, ColumnID.STARTPOS, -1);
         if (pos != -1) {
@@ -108,16 +122,16 @@ public class CacheQuestDefinition implements QuestDefinition {
 
         setCompletionStatus((int) readFirst(values, ColumnID.STATUS_COMPLETE, -1));
 
-        final var statRequirements = readAll(values, ColumnID.STAT_REQ);
+        final var statRequirements = readAll(values, ColumnID.SKILLS_REQUIRED);
         for (int i = 0; i < statRequirements.size(); i += 2) {
             var req = new SkillRequirement(Skills.getByIndex((int) statRequirements.get(i)), (int) statRequirements.get(i + 1));
             skillRequirements.add(req);
         }
 
-        final var statRecommendations = readAll(values, ColumnID.STAT_REC);
+        final var statRecommendations = readAll(values, ColumnID.SKILLS_RECOMMENDED);
         for (int i = 0; i < statRecommendations.size(); i += 2) {
             var req = new SkillRequirement(Skills.getByIndex((int) statRecommendations.get(i)), (int) statRecommendations.get(i + 1));
-            skillRequirements.add(req);
+            skillRecommendations.add(req);
         }
 
         for (final var quest : readAll(values, ColumnID.QUEST_REQ)) {
@@ -142,6 +156,7 @@ public class CacheQuestDefinition implements QuestDefinition {
     }
 
     private interface ColumnID {
+
         int ID = 0;
         int SORT_NAME = 1;
         int NAME = 2;
@@ -151,26 +166,22 @@ public class CacheQuestDefinition implements QuestDefinition {
         int DIFFICULTY = 6;
         int LENGTH = 7;
         int LOCATION = 8;
-        int YEAR = 9;
-        int UNKNOWN_10 = 10;
-        int UNKNOWN_11 = 11;
+        int RELEASE_DATE = 9;
+        int STORYLINE = 10;
+        int STORY_SECTION = 11;
         int UNKNOWN_12 = 12;
         int STARTPOS = 13;
-        int MAPICON = 14;
-        int POINTS = 15;
-        int STATUS_PROGRESS = 16;
-        int STATUS_COMPLETE = 17;
-        int UNKNOWN_18 = 18;
-        int MAINQUEST = 19;
-        int UNKNOWN_20 = 20;
-        int STAT_REQ = 21;
-        int STAT_REC = 22;
-        int QUEST_REQ = 23;
-        int POINT_REQ = 24;
-        int COMBAT_REQ = 25;
-        int COMBAT_REC = 26;
-        int UNKNOWN_27 = 27;
-        int UNKNOWN_28 = 28;
+        int START_NPC = 14;
+        int MAPICON = 16;
+        int POINTS = 17;
+        int STATUS_PROGRESS = 18;
+        int STATUS_COMPLETE = 19;
+        int SKILLS_REQUIRED = 23;
+        int SKILLS_RECOMMENDED = 24;
+        int QUEST_REQ = 25;
+        int POINT_REQ = 26;
+        int COMBAT_REQ = 27;
+        int COMBAT_REC = 28;
         int SPEEDRUNNING_MODE = 29;
         int SPEEDRUNNING_BRONZE = 30;
         int SPEEDRUNNING_SILVER = 31;
