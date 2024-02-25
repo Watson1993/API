@@ -1,4 +1,4 @@
-package com.runemate.bot.test;
+package com.runemate.bot.test.tools;
 
 import com.runemate.game.api.hybrid.cache.elements.*;
 import com.runemate.game.api.hybrid.local.*;

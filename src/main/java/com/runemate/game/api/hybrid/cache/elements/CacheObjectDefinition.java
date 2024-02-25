@@ -258,10 +258,14 @@ public class CacheObjectDefinition extends IncrementallyDecodedItem {
         } else if (opcode == 78) {
             int continousSoundEffectId = stream.readUnsignedShort();
             int maxSoundEffectRadius = stream.readUnsignedByte();
+            // TODO revisit - added in rev 220
+            stream.skipBytes(1);
         } else if (opcode == 79) {
             int minSoundEffectTime = stream.readUnsignedShort();
             int maxSoundEffectTime = stream.readUnsignedShort();
             int maxSoundEffectRadius = stream.readUnsignedByte();
+            // TODO revisit - added in rev 220
+            stream.skipBytes(1);
             int length = stream.readUnsignedByte();
             int[] soundEffectIds = new int[length];
             for (int index = 0; index < length; index++) {
