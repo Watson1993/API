@@ -71,6 +71,10 @@ public class ScenePath extends CoordinatePath {
             if (start == null || collisionFlags == null || sceneBase == null) {
                 return null;
             }
+            this.width = collisionFlags.length;
+            this.height = collisionFlags[0].length;
+            this.parents = new int[width*height];
+            this.frontier = new int[4096];
             int sceneStart = index(toScene(start));
             Set<Integer> sceneDestinations = destinations.stream().filter(c -> c != null && c.getPlane() == plane)
                 .map(this::index)
@@ -78,10 +82,6 @@ public class ScenePath extends CoordinatePath {
             if (sceneDestinations.isEmpty()) {
                 return null;
             }
-            this.width = collisionFlags.length;
-            this.height = collisionFlags[0].length;
-            this.parents = new int[width*height];
-            this.frontier = new int[4096];
             Arrays.fill(parents, -1);
             parents[sceneStart] = -2;
             frontier[0] = sceneStart;
@@ -113,11 +113,11 @@ public class ScenePath extends CoordinatePath {
         }
 
         private int x(int index) {
-            return index / 128;
+            return index / width;
         }
 
         private int y(int index) {
-            return index % 128;
+            return index % width;
         }
 
         private void processMovements(int index) {
