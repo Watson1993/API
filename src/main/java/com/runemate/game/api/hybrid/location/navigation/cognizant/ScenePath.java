@@ -108,16 +108,24 @@ public class ScenePath extends CoordinatePath {
             return c.derive(-sceneBase.getX(), -sceneBase.getY());
         }
 
+        private int index(Coordinate c) {
+            return index(c.getX(), c.getY());
+        }
+
+        private int index(int x, int y) {
+            return x * height + y;
+        }
+
         private int toScene(int index) {
             return index - index(sceneBase);
         }
 
         private int x(int index) {
-            return index / width;
+            return index / height;
         }
 
         private int y(int index) {
-            return index % width;
+            return index % height;
         }
 
         private void processMovements(int index) {
@@ -182,14 +190,6 @@ public class ScenePath extends CoordinatePath {
                     parents[newIndex] = index;
                 }
             }
-        }
-
-        private int index(Coordinate c) {
-            return index(c.getX(), c.getY());
-        }
-
-        private int index(int x, int y) {
-            return x * width + y;
         }
 
     }
