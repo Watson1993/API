@@ -31,8 +31,10 @@ public class ScenePath extends CoordinatePath {
         private final int plane;
         private final int[][] collisionFlags;
         private final Coordinate sceneBase;
-        private final int[] frontier = new int[4096];
-        private final int[] parents = new int[128*128];
+        private int[] frontier;
+        private int[] parents;
+        private int width;
+        private int height;
         private int fHead = 1;
         private int fTail = 0;
 
@@ -66,16 +68,20 @@ public class ScenePath extends CoordinatePath {
         }
 
         public ScenePath build() {
-            if (start == null) {
+            if (start == null || collisionFlags == null || sceneBase == null) {
                 return null;
             }
             int sceneStart = index(toScene(start));
             Set<Integer> sceneDestinations = destinations.stream().filter(c -> c != null && c.getPlane() == plane)
-                .map(Builder::index)
+                .map(this::index)
                 .map(this::toScene).collect(Collectors.toCollection(LinkedHashSet::new));
             if (sceneDestinations.isEmpty()) {
                 return null;
             }
+            this.width = collisionFlags.length;
+            this.height = collisionFlags[0].length;
+            this.parents = new int[width*height];
+            this.frontier = new int[4096];
             Arrays.fill(parents, -1);
             parents[sceneStart] = -2;
             frontier[0] = sceneStart;
@@ -122,7 +128,7 @@ public class ScenePath extends CoordinatePath {
                 int newX = x + move[0];
                 int newY = y + move[1];
                 int flag = move[2];
-                if (newX >= 0 && newX < 128 && newY >= 0 && newY < 128
+                if (newX >= 0 && newX < width && newY >= 0 && newY < height
                     && parents[index(newX, newY)] == -1
                     && (collisionFlags[newX][newY] & flag) == 0) {
                     Coordinate newCoord = new Coordinate(newX, newY, plane);
@@ -178,12 +184,12 @@ public class ScenePath extends CoordinatePath {
             }
         }
 
-        private static int index(Coordinate c) {
+        private int index(Coordinate c) {
             return index(c.getX(), c.getY());
         }
 
-        private static int index(int x, int y) {
-            return x * 128 + y;
+        private int index(int x, int y) {
+            return x * width + y;
         }
 
     }
