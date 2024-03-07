@@ -15,6 +15,7 @@ public enum WorldType {
     HIGH_RISK(1 << 10),
     LAST_MAN_STANDING(1 << 14),
     BETA(1 << 16),
+    SUPER_SECRET(1 << 22),
     NOSAVE_MODE(1 << 25),
     TOURNAMENT_WORLD(1 << 26),
     FRESH_START_WORLD(1 << 27),
