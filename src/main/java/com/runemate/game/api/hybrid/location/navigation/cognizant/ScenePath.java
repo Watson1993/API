@@ -8,10 +8,10 @@ import java.util.*;
 import java.util.stream.*;
 import lombok.*;
 
-@RequiredArgsConstructor
+@RequiredArgsConstructor(access = AccessLevel.PRIVATE)
 public class ScenePath extends CoordinatePath {
 
-    private interface Flags {
+    private interface BlockedFlags {
         int EAST = 19136776;
         int WEST = 19136896;
         int NORTH = 19136770;
@@ -25,7 +25,7 @@ public class ScenePath extends CoordinatePath {
     @Getter
     private final List<Coordinate> vertices;
 
-    private static class Builder implements Flags {
+    private static class Builder implements BlockedFlags {
         private final Coordinate start;
         private final Collection<Coordinate> destinations;
         private final int plane;
@@ -38,15 +38,15 @@ public class ScenePath extends CoordinatePath {
         private int fHead = 1;
         private int fTail = 0;
 
-        private final int[][] movements = new int[][] {
-            {-1, 0, Flags.EAST },
-            {1, 0, Flags.WEST },
-            {0, -1, Flags.NORTH },
-            {0, 1, Flags.SOUTH },
-            {-1, -1, Flags.NORTH_EAST },
-            {-1, 1, Flags.SOUTH_EAST },
-            {1, -1, Flags.NORTH_WEST },
-            {1, 1, Flags.SOUTH_WEST }
+        private static final int[][] MOVEMENTS = new int[][] {
+            {-1, 0, BlockedFlags.EAST },
+            {1, 0, BlockedFlags.WEST },
+            {0, -1, BlockedFlags.NORTH },
+            {0, 1, BlockedFlags.SOUTH },
+            {-1, -1, BlockedFlags.NORTH_EAST },
+            {-1, 1, BlockedFlags.SOUTH_EAST },
+            {1, -1, BlockedFlags.NORTH_WEST },
+            {1, 1, BlockedFlags.SOUTH_WEST }
         };
 
         private static final int W = 0, E = 1, S = 2, N = 3, SW = 4, NW = 5, SE = 6, NE = 7;
@@ -131,8 +131,8 @@ public class ScenePath extends CoordinatePath {
         private void processMovements(int index) {
             int x = x(index);
             int y = y(index);
-            for (int i = 0; i < movements.length; i++) {
-                int[] move = movements[i];
+            for (int i = 0; i < MOVEMENTS.length; i++) {
+                int[] move = MOVEMENTS[i];
                 int newX = x + move[0];
                 int newY = y + move[1];
                 int flag = move[2];
@@ -143,41 +143,41 @@ public class ScenePath extends CoordinatePath {
                     if (i >= 4) {
                         switch (i) {
                             case SW -> {
-                                move = movements[S];
+                                move = MOVEMENTS[S];
                                 if ((collisionFlags[x + move[0]][y + move[1]] & move[2]) != 0) {
                                     continue;
                                 }
-                                move = movements[W];
+                                move = MOVEMENTS[W];
                                 if ((collisionFlags[x + move[0]][y + move[1]] & move[2]) != 0) {
                                     continue;
                                 }
                             }
                             case NW -> {
-                                move = movements[N];
+                                move = MOVEMENTS[N];
                                 if ((collisionFlags[x + move[0]][y + move[1]] & move[2]) != 0) {
                                     continue;
                                 }
-                                move = movements[W];
+                                move = MOVEMENTS[W];
                                 if ((collisionFlags[x + move[0]][y + move[1]] & move[2]) != 0) {
                                     continue;
                                 }
                             }
                             case SE -> {
-                                move = movements[S];
+                                move = MOVEMENTS[S];
                                 if ((collisionFlags[x + move[0]][y + move[1]] & move[2]) != 0) {
                                     continue;
                                 }
-                                move = movements[E];
+                                move = MOVEMENTS[E];
                                 if ((collisionFlags[x + move[0]][y + move[1]] & move[2]) != 0) {
                                     continue;
                                 }
                             }
                             case NE -> {
-                                move = movements[N];
+                                move = MOVEMENTS[N];
                                 if ((collisionFlags[x + move[0]][y + move[1]] & move[2]) != 0) {
                                     continue;
                                 }
-                                move = movements[E];
+                                move = MOVEMENTS[E];
                                 if ((collisionFlags[x + move[0]][y + move[1]] & move[2]) != 0) {
                                     continue;
                                 }
