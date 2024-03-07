@@ -93,7 +93,8 @@ public class WorldQueryBuilder extends QueryBuilder<WorldOverview, WorldQueryBui
             WorldType.SEASONAL,
             WorldType.HIGH_RISK,
             WorldType.SKILL_TOTAL,
-            WorldType.BETA
+            WorldType.BETA,
+            WorldType.SUPER_SECRET
         );
     }
 
