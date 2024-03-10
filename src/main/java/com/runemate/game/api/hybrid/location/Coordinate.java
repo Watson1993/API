@@ -66,16 +66,6 @@ public class Coordinate implements Serializable, Locatable, Interactable, Render
         return false;
     }
 
-    private static InteractablePoint getDesiredInteractionPoint(Point origin, int minX, int minY, int maxX, int maxY) {
-        double unroundedX = Random.nextGaussian(minX, maxX);
-        double unroundedY = Random.nextGaussian(minY, maxY);
-        long roundedX = Math.round(unroundedX);
-        long roundedY = Math.round(unroundedY);
-        int castedX = (int) roundedX;
-        int castedY = (int) roundedY;
-        return new InteractablePoint(castedX, castedY);
-    }
-
     public int getContainingRegionId() {
         return (y / Region.WIDTH) | ((x / Region.HEIGHT) << 8);
     }
@@ -89,14 +79,6 @@ public class Coordinate implements Serializable, Locatable, Interactable, Render
         final Polygon bounds = getBounds(viewport, regionBase);
         return bounds != null && bounds.contains(point);
     }
-
-    /*@Override
-    public boolean isHovered() {
-        if (Environment.isOSRS()) {
-            return Objects.equals(this, Region.getHoveredCoordinate());
-        }
-        return Interactable.super.isHovered();
-    }*/
 
     /**
      * Returns a new Coordinate translated by the x-offset and y-offset provided
