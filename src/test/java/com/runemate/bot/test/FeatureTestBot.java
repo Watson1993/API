@@ -6,6 +6,7 @@ import com.runemate.game.api.hybrid.region.*;
 import com.runemate.game.api.script.framework.*;
 import com.runemate.game.api.script.framework.listeners.*;
 import com.runemate.game.api.script.framework.listeners.events.*;
+import com.runemate.ui.setting.annotation.open.*;
 import com.runemate.ui.setting.descriptor.open.*;
 import com.runemate.ui.setting.open.*;
 import java.lang.reflect.*;
@@ -26,7 +27,7 @@ import lombok.extern.log4j.*;
 @Log4j2
 public class FeatureTestBot extends LoopingBot implements SettingsListener, NpcListener {
 
-    //    @SettingsProvider(updatable = true)
+    @SettingsProvider(updatable = true)
     private ExampleSettings settings;
 
     @Override
