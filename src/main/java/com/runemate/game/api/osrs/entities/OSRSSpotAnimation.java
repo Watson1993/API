@@ -33,7 +33,7 @@ public class OSRSSpotAnimation extends OSRSCacheModelEntity implements SpotAnima
     @Override
     public Coordinate getPosition(Coordinate regionBase) {
         if (regionBase == null) {
-            regionBase = Region.getBase();
+            regionBase = Scene.getBase();
         }
         int regionX = spotAnimation().getRegionX() >> 7;
         int regionY = spotAnimation().getRegionY() >> 7;

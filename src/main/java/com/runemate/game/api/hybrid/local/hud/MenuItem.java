@@ -333,7 +333,7 @@ public final class MenuItem implements Interactable, Renderable {
             new int[] { 1, 2, 3, 4, 5, 6, 1001, 1002 },
             //osrs identifier is object id, arg0 is region x, arg1 is region y
             (opcode, identifier, arg0, arg1) -> {
-                Coordinate base = Region.getBase();
+                Coordinate base = Scene.getBase();
                 if (base == null) {
                     return null;
                 }
@@ -370,7 +370,7 @@ public final class MenuItem implements Interactable, Renderable {
             new int[] { 16, 17, 18, 19, 20, 21, 22, 1004 },
             //identifier is item id, arg0 is region x, arg1 is region y
             (opcode, identifier, arg0, arg1) -> {
-                var base = Region.getBase();
+                var base = Scene.getBase();
                 return GroundItems.getLoadedOn(base.derive(arg0, arg1), identifier.intValue()).first();
             }
         ),

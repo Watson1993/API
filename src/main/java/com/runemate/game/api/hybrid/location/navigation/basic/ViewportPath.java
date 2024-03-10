@@ -76,7 +76,7 @@ public final class ViewportPath extends Path {
             Collections.reverse(reverse_sorted_vertices);
             //For performance reasons we store these two
             Shape viewport = Projection.getViewport();
-            Coordinate region_base = Region.getBase();
+            Coordinate region_base = Scene.getBase();
             //Iterate with the furthest vertex so we find the furthest one on screen
             //so we can move the farthest along the path with each click.
             for (final Coordinate position : reverse_sorted_vertices) {

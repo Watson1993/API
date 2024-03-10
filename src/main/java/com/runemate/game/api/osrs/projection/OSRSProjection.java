@@ -14,7 +14,6 @@ import com.runemate.game.api.osrs.local.hud.interfaces.*;
 import java.awt.*;
 import java.awt.geom.Area;
 import java.util.*;
-import java.util.List;
 import java.util.concurrent.*;
 import lombok.*;
 import lombok.extern.log4j.*;
@@ -52,10 +51,10 @@ public final class OSRSProjection {
         int sin = (int) ((SIN_TABLE[offset] << 8) / (double) 256);
         int cos = (int) ((COS_TABLE[offset] << 8) / (double) 256);
         final Rectangle minimapBounds = (Rectangle) cache.get("MinimapBounds");
-        Coordinate regionBase = Region.getBase();
+        Coordinate regionBase = Scene.getBase();
         final Coordinate localPosition = (Coordinate) cache.get("LocalPosition");
-        final int xOffset = ((coordinate.offset(regionBase).getX() - localPosition.offset(regionBase).getX()) << 2);
-        final int yOffset = ((coordinate.offset(regionBase).getY() - localPosition.offset(regionBase).getY()) << 2);
+        final int xOffset = ((coordinate.getOffset(regionBase).getX() - localPosition.getOffset(regionBase).getX()) << 2);
+        final int yOffset = ((coordinate.getOffset(regionBase).getY() - localPosition.getOffset(regionBase).getY()) << 2);
         return new InteractablePoint(
             (yOffset * sin + xOffset * cos >> 16) + minimapBounds.x + (minimapBounds.width >> 1),
             -(yOffset * cos - xOffset * sin >> 16) + minimapBounds.y + (minimapBounds.height >> 1)

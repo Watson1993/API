@@ -64,7 +64,7 @@ public final class OSRSModel extends RSModel {
                 xVertices[index] = storage;
             }
         }
-        final Coordinate region_base = Region.getBase();
+        final Coordinate region_base = Scene.getBase();
         final Coordinate.HighPrecision region_base_hp = region_base.getHighPrecisionPosition();
         final Coordinate.HighPrecision position = getHighPrecisionPosition(region_base);
         if (position != null) {

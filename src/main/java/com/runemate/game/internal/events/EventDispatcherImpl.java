@@ -74,8 +74,8 @@ public class EventDispatcherImpl extends EventDispatcher {
         }
 
         forEach(GlobalListener.class, l -> l.onEvent(event));
-        if (event instanceof EntityEvent) {
-            switch (((EntityEvent) event).getEntityType()) {
+        if (event instanceof EntityEvent ee) {
+            switch (ee.getEntityType()) {
                 case PLAYER: {
                     if (event instanceof DeathEvent e) {
                         forEach(PlayerListener.class, l -> l.onPlayerDeath(e));
@@ -142,8 +142,8 @@ public class EventDispatcherImpl extends EventDispatcher {
             }
         }
 
-        if (event instanceof EngineEvent) {
-            EngineEvent.Type type = ((EngineEvent) event).getType();
+        if (event instanceof EngineEvent e) {
+            EngineEvent.Type type = e.getType();
             switch (type) {
                 case CLIENT_CYCLE:
                     forEach(EngineListener.class, EngineListener::onCycleStart);
@@ -154,69 +154,64 @@ public class EventDispatcherImpl extends EventDispatcher {
                 default:
                     log.warn("Unsupported engine event type of {}", type);
             }
-        } else if (event instanceof CS2ScriptEvent) {
-            final CS2ScriptEvent sEvent = ((CS2ScriptEvent) event);
+        } else if (event instanceof CS2ScriptEvent e) {
             forEach(CS2ScriptEventListener.class, l -> {
-                if (CS2ScriptEvent.Type.STARTED.equals(sEvent.getType())) {
-                    l.onScriptExecutionStarted(sEvent);
+                if (CS2ScriptEvent.Type.STARTED.equals(e.getType())) {
+                    l.onScriptExecutionStarted(e);
                 }
             });
-        } else if (event instanceof EngineStateEvent) {
-            forEach(EngineListener.class, l -> l.onEngineStateChanged((EngineStateEvent) event));
-        } else if (event instanceof MenuInteractionEvent) {
-            forEach(MenuInteractionListener.class, l -> l.onInteraction((MenuInteractionEvent) event));
-        } else if (event instanceof ItemEvent) {
-            final var ie = (ItemEvent) event;
-            final var item = ie.getItem();
-            if (item.getOrigin() == SpriteItem.Origin.INVENTORY) {
-                forEach(InventoryListener.class, l -> {
-                    if (ie.getType() == ItemEvent.Type.ADDITION) {
-                        l.onItemAdded(ie);
+        } else if (event instanceof EngineStateEvent e) {
+            forEach(EngineListener.class, l -> l.onEngineStateChanged(e));
+        } else if (event instanceof MenuInteractionEvent e) {
+            forEach(MenuInteractionListener.class, l -> l.onInteraction(e));
+        } else if (event instanceof ItemEvent e) {
+            final var item = e.getItem();
+            switch (item.getOrigin()) {
+                case INVENTORY -> forEach(InventoryListener.class, l -> {
+                    if (e.getType() == ItemEvent.Type.ADDITION) {
+                        l.onItemAdded(e);
                     } else {
-                        l.onItemRemoved(ie);
+                        l.onItemRemoved(e);
                     }
                 });
-            } else if (SpriteItem.Origin.EQUIPMENT.equals(item.getOrigin())) {
-                forEach(EquipmentListener.class, l -> {
-                    if (ie.getType() == ItemEvent.Type.ADDITION) {
-                        l.onItemEquipped(ie);
+                case EQUIPMENT -> forEach(EquipmentListener.class, l -> {
+                    if (e.getType() == ItemEvent.Type.ADDITION) {
+                        l.onItemEquipped(e);
                     } else {
-                        l.onItemUnequipped(ie);
+                        l.onItemUnequipped(e);
                     }
                 });
             }
-        } else if (event instanceof SkillEvent) {
+        } else if (event instanceof SkillEvent e) {
             forEach(SkillListener.class, l -> {
-                final var s = (SkillEvent) event;
-                if (s.getType() == SkillEvent.Type.LEVEL_GAINED) {
-                    l.onLevelUp(s);
-                } else if (s.getType() == SkillEvent.Type.EXPERIENCE_GAINED) {
-                    l.onExperienceGained(s);
-                } else if (s.getType() == SkillEvent.Type.CURRENT_LEVEL_CHANGED) {
-                    l.onCurrentLevelChanged(s);
+                if (e.getType() == SkillEvent.Type.LEVEL_GAINED) {
+                    l.onLevelUp(e);
+                } else if (e.getType() == SkillEvent.Type.EXPERIENCE_GAINED) {
+                    l.onExperienceGained(e);
+                } else if (e.getType() == SkillEvent.Type.CURRENT_LEVEL_CHANGED) {
+                    l.onCurrentLevelChanged(e);
                 }
             });
-        } else if (event instanceof MessageEvent) {
-            forEach(ChatboxListener.class, l -> l.onMessageReceived((MessageEvent) event));
-        } else if (event instanceof VarpEvent) {
-            forEach(VarpListener.class, l -> l.onValueChanged((VarpEvent) event));
-        } else if (event instanceof VarcEvent) {
-            final var v = (VarcEvent) event;
+        } else if (event instanceof MessageEvent e) {
+            forEach(ChatboxListener.class, l -> l.onMessageReceived(e));
+        } else if (event instanceof VarpEvent e) {
+            forEach(VarpListener.class, l -> l.onValueChanged(e));
+        } else if (event instanceof VarcEvent e) {
             forEach(VarcListener.class, l -> {
-                if (v.isString()) {
-                    l.onStringChanged(v);
+                if (e.isString()) {
+                    l.onStringChanged(e);
                 } else {
-                    l.onIntChanged(v);
+                    l.onIntChanged(e);
                 }
             });
-        } else if (event instanceof VarbitEvent) {
-            forEach(VarbitListener.class, l -> l.onValueChanged((VarbitEvent) event));
-        } else if (event instanceof GrandExchangeEvent) {
-            forEach(GrandExchangeListener.class, l -> l.onSlotUpdated((GrandExchangeEvent) event));
-        } else if (event instanceof RegionLoadedEvent) {
-            forEach(RegionListener.class, l -> l.onRegionLoaded((RegionLoadedEvent) event));
-        } else if (event instanceof SettingChangedEvent) {
-            forEach(SettingsListener.class, l -> l.onSettingChanged((SettingChangedEvent) event));
+        } else if (event instanceof VarbitEvent e) {
+            forEach(VarbitListener.class, l -> l.onValueChanged(e));
+        } else if (event instanceof GrandExchangeEvent e) {
+            forEach(GrandExchangeListener.class, l -> l.onSlotUpdated(e));
+        } else if (event instanceof SceneUpdatedEvent e) {
+            forEach(SceneListener.class, l -> l.onSceneUpdated(e));
+        } else if (event instanceof SettingChangedEvent e) {
+            forEach(SettingsListener.class, l -> l.onSettingChanged(e));
         } else if (event instanceof SettingsConfirmedEvent) {
             forEach(SettingsListener.class, SettingsListener::onSettingsConfirmed);
 
@@ -233,6 +228,8 @@ public class EventDispatcherImpl extends EventDispatcher {
             forEach(DeathListener.class, l -> l.onDeath((DeathEvent) event));
         } else if (event instanceof AnimationEvent) {
             forEach(AnimationListener.class, l -> l.onAnimationChanged((AnimationEvent) event));
+        } else if (event instanceof RegionLoadedEvent) {
+            forEach(RegionListener.class, l -> l.onRegionLoaded((RegionLoadedEvent) event));
         }
     }
 
@@ -283,7 +280,7 @@ public class EventDispatcherImpl extends EventDispatcher {
             if (listener instanceof ProjectileListener) {
                 registerCallback(Callback.PROJECTILE);
             }
-            if (listener instanceof RegionListener) {
+            if (listener instanceof RegionListener || listener instanceof SceneListener) {
                 registerCallback(Callback.REGION);
             }
             if (listener instanceof VarpListener) {
@@ -471,7 +468,7 @@ public class EventDispatcherImpl extends EventDispatcher {
     @Override
     @SneakyThrows({ ExecutionException.class, InterruptedException.class })
     public void createProjectileMovedEvent(final long uid, final int x, final int y) {
-        final var plane = bot.getPlatform().invokeAndWait(Region::getCurrentPlane);
+        final int plane = bot.getPlatform().invokeAndWait(Scene::getCurrentPlane);
         dispatchLater(new ProjectileMovedEvent(new OSRSProjectile(uid), new Coordinate(x, y, plane)));
     }
 
@@ -536,7 +533,7 @@ public class EventDispatcherImpl extends EventDispatcher {
     public void createNpcDespawnEvent(long uid, int previousId, int x, int y) {
         bot.getPlatform().invokeAndWait(() -> {
             NpcDefinition definition = NpcDefinition.get(previousId);
-            Coordinate coordinate = new Coordinate(x, y, Region.getCurrentPlane());
+            Coordinate coordinate = new Coordinate(x, y, Scene.getCurrentPlane());
             dispatchLater(new NpcDespawnedEvent(coordinate, definition));
         });
     }

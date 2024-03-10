@@ -24,11 +24,22 @@ public interface Locatable {
 
     /**
      * The position of this entity relative to the region base
+     * @deprecated use {@link #getSceneOffset()}
      */
     @Nullable
+    @Deprecated
     default Coordinate.RegionOffset getLocalPosition() {
         final var position = getPosition();
         return position != null ? position.offset() : null;
+    }
+
+    /**
+     * The position of this entity relative to the region base
+     */
+    @Nullable
+    default Coordinate.SceneOffset getSceneOffset() {
+        final var position = getPosition();
+        return position != null ? position.getOffset() : null;
     }
 
     /**

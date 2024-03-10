@@ -10,8 +10,8 @@ import com.runemate.game.internal.*;
 import java.util.*;
 
 @InternalAPI
-public final class OSRSRegion {
-    private OSRSRegion() {
+public final class OSRSScene {
+    private OSRSScene() {
     }
 
     public static void setStoredBase(Coordinate base) {

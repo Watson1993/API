@@ -43,7 +43,7 @@ public abstract class OSRSEntity extends OSRSCacheModelEntity {
     @Override
     public boolean isHovered() {
         if (this instanceof Player || this instanceof Npc || this instanceof GameObject || this instanceof GroundItem) {
-            return Region.getHoveredEntities().contains(this);
+            return Scene.getHoveredEntities().contains(this);
         }
         return super.isHovered();
     }

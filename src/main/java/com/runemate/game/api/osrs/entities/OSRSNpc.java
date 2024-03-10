@@ -125,7 +125,7 @@ public final class OSRSNpc extends OSRSActor implements Npc {
     @Override
     public Coordinate.HighPrecision getHighPrecisionPosition(Coordinate regionBase) {
         if (regionBase == null) {
-            regionBase = Region.getBase();
+            regionBase = Scene.getBase();
         }
         var base = regionBase.getHighPrecisionPosition();
         var size = getSize();

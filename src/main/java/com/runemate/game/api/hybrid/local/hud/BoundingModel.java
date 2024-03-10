@@ -83,7 +83,7 @@ public final class BoundingModel extends Model {
         }
         shift = 7;
         final Coordinate.HighPrecision highPrecision = getHighPrecisionPosition();
-        final Coordinate base = Region.getBase();
+        final Coordinate base = Scene.getBase();
         List<Triangle> triangles = new ArrayList<>(10);
         if (highPrecision != null && base != null) {
             int x = highPrecision.getX() - (base.getX() << shift);

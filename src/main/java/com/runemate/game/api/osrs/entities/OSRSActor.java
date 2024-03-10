@@ -133,7 +133,7 @@ abstract class OSRSActor extends OSRSEntity implements Actor {
     @Override
     public Coordinate.HighPrecision getHighPrecisionPosition(Coordinate regionBase) {
         if (regionBase == null) {
-            regionBase = Region.getBase();
+            regionBase = Scene.getBase();
         }
         return new Coordinate.HighPrecision(
             (regionBase.getX() << 7) + actor().getRegionX(),
@@ -186,7 +186,7 @@ abstract class OSRSActor extends OSRSEntity implements Actor {
     public List<Coordinate> getPath() {
         int pathLength = actor().getSpeed();
         if (pathLength > 0) {
-            Coordinate base = OSRSRegion.getBase();
+            Coordinate base = OSRSScene.getBase();
             List<Coordinate> path = new ArrayList<>(pathLength);
             int[] pathX = actor().getPathX();
             int[] pathY = actor().getPathY();

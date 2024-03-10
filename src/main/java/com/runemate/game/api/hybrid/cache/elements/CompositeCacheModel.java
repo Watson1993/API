@@ -112,7 +112,7 @@ public class CompositeCacheModel extends Model {
     @Override
     public final List<Triangle> projectTrianglesWithin(Shape viewport) {
         final List<Triangle> triangles = new ArrayList<>(100);
-        final Coordinate region_base = Region.getBase();
+        final Coordinate region_base = Scene.getBase();
         final Coordinate.HighPrecision current_hp = getHighPrecisionPosition(region_base);
         if (current_hp != null && region_base != null) {
             int orientation = getHighPrecisionOrientation();
@@ -249,7 +249,7 @@ public class CompositeCacheModel extends Model {
 
     @Override
     public final boolean isVisible() {
-        final Coordinate region_base = Region.getBase();
+        final Coordinate region_base = Scene.getBase();
         final Coordinate.HighPrecision current_hp = getHighPrecisionPosition(region_base);
         if (current_hp != null && region_base != null) {
             final int orientation = getHighPrecisionOrientation();

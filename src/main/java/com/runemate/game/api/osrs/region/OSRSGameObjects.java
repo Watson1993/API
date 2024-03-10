@@ -27,9 +27,9 @@ public final class OSRSGameObjects {
         if (objectData != null) {
             Set<GameObject> objects;
             if (filter != null) {
-                objects = new HashSet<>(Parallelize.collect(convertToGameObjects(objectData, Region.getBase()), filter));
+                objects = new HashSet<>(Parallelize.collect(convertToGameObjects(objectData, Scene.getBase()), filter));
             } else {
-                objects = new HashSet<>(convertToGameObjects(objectData, Region.getBase()));
+                objects = new HashSet<>(convertToGameObjects(objectData, Scene.getBase()));
             }
             return new LocatableEntityQueryResults<>(objects);
         }
@@ -41,7 +41,7 @@ public final class OSRSGameObjects {
         final Coordinate c,
         final Predicate<GameObject> filter
     ) {
-        Coordinate base = Region.getBase();
+        Coordinate base = Scene.getBase();
         Object[] objectData = (Object[]) OpenRegion.getObjectsLoadedOn(
             new Serializable[] {
                 new TileArea(new Tile(c.getX() - base.getX(), c.getY() - base.getY(), c.getPlane()))
@@ -67,7 +67,7 @@ public final class OSRSGameObjects {
         Area.Rectangular rectangular = area.toRectangular();
         Coordinate bl = rectangular.getBottomLeft();
         Coordinate tr = rectangular.getTopRight();
-        Coordinate base = Region.getBase();
+        Coordinate base = Scene.getBase();
         Object[] objectData = (Object[]) OpenRegion.getObjectsLoadedOn(new Serializable[] {
             new TileArea(
                 new Tile(bl.getX() - base.getX(), bl.getY() - base.getY(), bl.getPlane()),

@@ -29,7 +29,7 @@ public final class OSRSGroundItem extends OSRSCacheModelEntity implements Ground
 
     private OpenItemNode itemNode() {
         if (itemNode == null) {
-            final Coordinate.RegionOffset offset = position.offset();
+            final Coordinate.SceneOffset offset = position.getOffset();
             itemNode = OpenItemNode.create(uid, offset.getX(), offset.getY(), position.getPlane());
         }
         return itemNode;

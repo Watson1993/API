@@ -97,7 +97,7 @@ public final class OSRSProjectile extends OSRSCacheModelEntity implements Projec
     @OSRSOnly
     @Override
     public Coordinate getLaunchPosition() {
-        Coordinate regionBase = Region.getBase();
+        Coordinate regionBase = Scene.getBase();
         return new Coordinate(regionBase.getX() + (rmi().getStartRegionX() >> 7),
             regionBase.getY() + (rmi().getStartRegionY() >> 7), regionBase.getPlane()
         );
@@ -129,7 +129,7 @@ public final class OSRSProjectile extends OSRSCacheModelEntity implements Projec
     @Override
     public Coordinate getPosition(Coordinate regionBase) {
         if (regionBase == null) {
-            regionBase = Region.getBase();
+            regionBase = Scene.getBase();
         }
         return new Coordinate(
             regionBase.getX() + (getRegionX() >> 7),
@@ -141,7 +141,7 @@ public final class OSRSProjectile extends OSRSCacheModelEntity implements Projec
     @Override
     public Coordinate.HighPrecision getHighPrecisionPosition(Coordinate regionBase) {
         if (regionBase == null) {
-            regionBase = Region.getBase();
+            regionBase = Scene.getBase();
         }
         return new Coordinate.HighPrecision(
             (regionBase.getX() << 7) + getRegionX(),
