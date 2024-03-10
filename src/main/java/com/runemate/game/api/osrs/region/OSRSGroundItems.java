@@ -88,11 +88,13 @@ public final class OSRSGroundItems {
     ) {
         List<GroundItem> items = new ArrayList<>();
         List<Coordinate> coordinates = area.getCoordinates();
-        final Coordinate base = Scene.getBase(0);
         if (!coordinates.isEmpty()) {
             final long loadedGroundItemsUid = OpenClient.getLoadedGroundItemsUid();
             for (final Coordinate coordinate : coordinates) {
-                final Coordinate.SceneOffset offset = coordinate.offsetFrom(base);
+                final Coordinate.SceneOffset offset = coordinate.getSceneOffset();
+                if (offset == null) {
+                    continue;
+                }
                 final long[] uids = OpenItemNode.getLoadedOn(loadedGroundItemsUid, offset.getX(), offset.getY(), coordinate.getPlane());
                 for (long uid : uids) {
                     final GroundItem item = new OSRSGroundItem(uid, coordinate);

@@ -160,15 +160,15 @@ public class Coordinate implements Serializable, Locatable, Interactable, Render
     }
 
     @Nullable
-    public Polygon getBounds(Shape viewport, Coordinate regionBase, Map<String, Object> cache) {
-        if (getPlane() != regionBase.getPlane()) {
+    public Polygon getBounds(Shape viewport, Coordinate base, Map<String, Object> cache) {
+        if (getPlane() != base.getPlane()) {
             return null;
         }
         HighPrecision[] hp_offsets = {
-            offsetFrom(regionBase).getHighPrecision(),
-            derive(0, 1).offsetFrom(regionBase).getHighPrecision(),
-            derive(1, 1).offsetFrom(regionBase).getHighPrecision(),
-            derive(1, 0).offsetFrom(regionBase).getHighPrecision()
+            getSceneOffset(base).getHighPrecision(),
+            derive(0, 1).getSceneOffset(base).getHighPrecision(),
+            derive(1, 1).getSceneOffset(base).getHighPrecision(),
+            derive(1, 0).getSceneOffset(base).getHighPrecision()
         };
         Point[] vertices = Projection.multiAbsoluteToScreen(
             0,
@@ -391,7 +391,7 @@ public class Coordinate implements Serializable, Locatable, Interactable, Render
 
     public boolean isLoaded(Coordinate base) {
         int plane = getPlane();
-        return offsetFrom(base).isValid() && plane >= 0 && plane < Scene.FLOORS;
+        return getSceneOffset(base).isValid() && plane >= 0 && plane < Scene.FLOORS;
     }
 
     /**
@@ -536,15 +536,16 @@ public class Coordinate implements Serializable, Locatable, Interactable, Render
     }
 
     @Override
+    @NonNull
     public SceneOffset getSceneOffset() {
-        return offsetFrom(Scene.getBase(0));
+        return getSceneOffset(Scene.getBase(0));
     }
 
-    public SceneOffset offsetFrom(Coordinate base) {
+    private SceneOffset getSceneOffset(Coordinate base) {
         return new SceneOffset(base);
     }
 
-    public SceneOffset offsetFrom(int baseX, int baseY) {
+    private SceneOffset getSceneOffset(int baseX, int baseY) {
         return new SceneOffset(baseX, baseY);
     }
 
@@ -557,7 +558,7 @@ public class Coordinate implements Serializable, Locatable, Interactable, Render
     }
 
     /**
-     * @deprecated use {@link #offsetFrom(Coordinate)}
+     * @deprecated use {@link #getSceneOffset(Coordinate)}
      */
     @Deprecated
     public RegionOffset offset(Coordinate base) {
@@ -565,7 +566,7 @@ public class Coordinate implements Serializable, Locatable, Interactable, Render
     }
 
     /**
-     * @deprecated use {@link #offsetFrom(int, int)}
+     * @deprecated use {@link #getSceneOffset(int, int)}
      */
     @Deprecated
     public RegionOffset offset(int baseX, int baseY) {
@@ -764,8 +765,8 @@ public class Coordinate implements Serializable, Locatable, Interactable, Render
             if (center == null) {
                 return false;
             }
-            final int xOff = ((offsetFrom(region.getBottomLeft()).getX() - center.offsetFrom(region.getBottomLeft()).getX()) << 2) + 2;
-            final int yOff = ((offsetFrom(region.getBottomLeft()).getY() - center.offsetFrom(region.getBottomLeft()).getY()) << 2) + 2;
+            final int xOff = ((getSceneOffset(region.getBottomLeft()).getX() - center.getSceneOffset(region.getBottomLeft()).getX()) << 2) + 2;
+            final int yOff = ((getSceneOffset(region.getBottomLeft()).getY() - center.getSceneOffset(region.getBottomLeft()).getY()) << 2) + 2;
             if ((xOff * xOff) + (yOff * yOff) <= (58 * 58)) {
                 Varbit dataOrbsVarbit = Varbits.load(DATA_ORBS_VARBIT);
                 if (dataOrbsVarbit == null) {
@@ -951,7 +952,7 @@ public class Coordinate implements Serializable, Locatable, Interactable, Render
         }
 
         public SceneOffset derive(int x, int y) {
-            return Coordinate.this.derive(x, y).offsetFrom(this.baseX, this.baseY);
+            return Coordinate.this.derive(x, y).getSceneOffset(this.baseX, this.baseY);
         }
 
         public HighPrecision getHighPrecision() {
