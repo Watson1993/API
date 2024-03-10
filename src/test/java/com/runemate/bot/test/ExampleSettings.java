@@ -6,6 +6,7 @@ import com.runemate.game.api.hybrid.util.*;
 import com.runemate.game.api.script.framework.*;
 import com.runemate.ui.setting.annotation.open.*;
 import com.runemate.ui.setting.open.*;
+import java.time.*;
 import java.util.*;
 
 @SettingsGroup(group = "group1")
@@ -70,6 +71,11 @@ public interface ExampleSettings extends Settings {
         return new EquipmentLoadout();
     }
 
+    @Setting(key = "testDuration2", title = "Test Duration", section = customSection)
+    default Duration duration() {
+        return Duration.ZERO;
+    }
+
     @Setting(key = "testCheckbox2", title = "Test Checkbox")
     default boolean testCheckbox2() {
         return true;
@@ -80,8 +86,5 @@ public interface ExampleSettings extends Settings {
     default UUID testUUID() {
         return UUID.randomUUID();
     }
-
-    @Setting(key = "testUUID", title = "UUID")
-    void setUUID(UUID uuid);
 
 }

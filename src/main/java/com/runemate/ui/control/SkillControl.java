@@ -44,7 +44,7 @@ public class SkillControl extends GridPane implements Initializable {
 
         final var rate = new RateBinding(tracker.getExperienceGained(), ui.runtimeProperty());
         xpRate.textProperty().bind(new MetricBinding(rate));
-        ttl.textProperty().bind(new TimestampBinding(tracker.getExperienceLeft().divide(rate.divide(3_600_000))));
+        ttl.textProperty().bind(new TimestampBinding(tracker.getExperienceLeft().divide(rate.divide(360_000))));
 
         currentLevel.textProperty().bind(tracker.getLevel().asString("Lvl: %s"));
         nextLevel.textProperty().bind(tracker.getLevel().add(1).asString("Lvl: %s"));
