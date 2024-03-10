@@ -260,7 +260,7 @@ public class Coordinate implements Serializable, Locatable, Interactable, Render
     }
 
     /**
-     * Attempts to translate a {@link Coordinate} that is in an instance the position of the Coordinate in the base game world.
+     * Attempts to translate a {@link Coordinate} that is in an instance to the position of the Coordinate in the base game world.
      * @return the uninstanced variant of the Coordinate, or null if not currently in an instance
      * @see Chunk#uninstance(Locatable)
      */
