@@ -2,6 +2,7 @@ package com.runemate.game.api.hybrid.location.navigation.cognizant;
 
 import static com.runemate.game.api.hybrid.player_sense.PlayerSense.Key.*;
 
+import com.runemate.game.api.hybrid.*;
 import com.runemate.game.api.hybrid.entities.details.*;
 import com.runemate.game.api.hybrid.location.*;
 import com.runemate.game.api.hybrid.location.navigation.basic.*;

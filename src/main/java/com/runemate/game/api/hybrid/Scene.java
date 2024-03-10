@@ -1,4 +1,4 @@
-package com.runemate.game.api.hybrid.region;
+package com.runemate.game.api.hybrid;
 
 import com.runemate.client.game.open.*;
 import com.runemate.game.api.hybrid.entities.*;

@@ -1,10 +1,10 @@
 package com.runemate.game.api.hybrid.local.hud;
 
 import com.google.common.hash.*;
+import com.runemate.game.api.hybrid.*;
 import com.runemate.game.api.hybrid.entities.*;
 import com.runemate.game.api.hybrid.location.*;
 import com.runemate.game.api.hybrid.projection.*;
-import com.runemate.game.api.hybrid.region.*;
 import com.runemate.game.api.hybrid.util.*;
 import com.runemate.game.api.hybrid.util.collections.*;
 import com.runemate.game.api.hybrid.util.shapes.*;

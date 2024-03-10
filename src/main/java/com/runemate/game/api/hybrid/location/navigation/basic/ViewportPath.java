@@ -1,18 +1,17 @@
 package com.runemate.game.api.hybrid.location.navigation.basic;
 
+import com.runemate.game.api.hybrid.*;
 import com.runemate.game.api.hybrid.entities.details.*;
 import com.runemate.game.api.hybrid.location.*;
 import com.runemate.game.api.hybrid.location.navigation.*;
 import com.runemate.game.api.hybrid.location.navigation.cognizant.*;
 import com.runemate.game.api.hybrid.player_sense.*;
 import com.runemate.game.api.hybrid.projection.*;
-import com.runemate.game.api.hybrid.region.*;
 import java.awt.*;
 import java.util.List;
 import java.util.*;
 import javax.annotation.Nullable;
 import lombok.*;
-import org.jetbrains.annotations.*;
 
 /**
  * Wraps around a CoordinatePath such as a {@link RegionPath} or a {@link BresenhamPath} and attempts to walk it via the viewport

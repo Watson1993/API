@@ -1,12 +1,12 @@
 package com.runemate.game.api.hybrid.location.navigation.cognizant;
 
+import com.runemate.game.api.hybrid.*;
 import com.runemate.game.api.hybrid.entities.*;
 import com.runemate.game.api.hybrid.entities.details.*;
 import com.runemate.game.api.hybrid.location.*;
 import com.runemate.game.api.hybrid.location.navigation.*;
 import com.runemate.game.api.hybrid.location.navigation.basic.*;
 import com.runemate.game.api.hybrid.player_sense.*;
-import com.runemate.game.api.hybrid.region.*;
 import com.google.common.collect.*;
 import java.util.*;
 import javax.annotation.*;

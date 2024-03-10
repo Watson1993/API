@@ -1,12 +1,12 @@
 package com.runemate.game.api.osrs.entities;
 
 import com.runemate.client.game.open.*;
+import com.runemate.game.api.hybrid.*;
 import com.runemate.game.api.hybrid.entities.*;
 import com.runemate.game.api.hybrid.local.hud.*;
 import com.runemate.game.api.hybrid.location.*;
 import com.runemate.game.api.hybrid.location.Area;
 import com.runemate.game.api.hybrid.projection.*;
-import com.runemate.game.api.hybrid.region.*;
 import com.runemate.game.api.hybrid.util.shapes.*;
 import java.awt.*;
 import javafx.scene.canvas.*;

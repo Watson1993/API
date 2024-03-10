@@ -2,6 +2,7 @@ package com.runemate.game.internal.events;
 
 import com.runemate.client.framework.open.*;
 import com.runemate.client.game.open.*;
+import com.runemate.game.api.hybrid.*;
 import com.runemate.game.api.hybrid.entities.*;
 import com.runemate.game.api.hybrid.entities.definitions.*;
 import com.runemate.game.api.hybrid.entities.status.*;

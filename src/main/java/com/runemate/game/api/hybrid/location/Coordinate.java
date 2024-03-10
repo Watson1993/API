@@ -165,10 +165,10 @@ public class Coordinate implements Serializable, Locatable, Interactable, Render
             return null;
         }
         HighPrecision[] hp_offsets = {
-            getOffset(regionBase).getHighPrecision(),
-            derive(0, 1).getOffset(regionBase).getHighPrecision(),
-            derive(1, 1).getOffset(regionBase).getHighPrecision(),
-            derive(1, 0).getOffset(regionBase).getHighPrecision()
+            offsetFrom(regionBase).getHighPrecision(),
+            derive(0, 1).offsetFrom(regionBase).getHighPrecision(),
+            derive(1, 1).offsetFrom(regionBase).getHighPrecision(),
+            derive(1, 0).offsetFrom(regionBase).getHighPrecision()
         };
         Point[] vertices = Projection.multiAbsoluteToScreen(
             0,
@@ -216,7 +216,7 @@ public class Coordinate implements Serializable, Locatable, Interactable, Render
      * @see Scene#getCollisionFlags()
      */
     public int getCollisionFlag() {
-        SceneOffset offset = getOffset();
+        SceneOffset offset = getSceneOffset();
         if (!offset.isValid()) {
             return -1;
         }
@@ -233,7 +233,7 @@ public class Coordinate implements Serializable, Locatable, Interactable, Render
      * @return an int value representing height, or -1 if the coordinate isn't loaded.
      */
     public int getHeight() {
-        Coordinate.SceneOffset offset = getOffset();
+        Coordinate.SceneOffset offset = getSceneOffset();
         if (!offset.isValid()) {
             return -1;
         }
@@ -246,7 +246,7 @@ public class Coordinate implements Serializable, Locatable, Interactable, Render
      * @return an int value representing the render flag, or -1 if the coordinate isn't loaded.
      */
     public int getRenderFlag() {
-        Coordinate.SceneOffset offset = getOffset();
+        Coordinate.SceneOffset offset = getSceneOffset();
         if (!offset.isValid()) {
             return -1;
         }
@@ -386,12 +386,12 @@ public class Coordinate implements Serializable, Locatable, Interactable, Render
 
     public boolean isLoaded() {
         int plane = getPlane();
-        return getOffset().isValid() && plane >= 0 && plane < Scene.FLOORS;
+        return getSceneOffset().isValid() && plane >= 0 && plane < Scene.FLOORS;
     }
 
     public boolean isLoaded(Coordinate base) {
         int plane = getPlane();
-        return getOffset(base).isValid() && plane >= 0 && plane < Scene.FLOORS;
+        return offsetFrom(base).isValid() && plane >= 0 && plane < Scene.FLOORS;
     }
 
     /**
@@ -535,20 +535,21 @@ public class Coordinate implements Serializable, Locatable, Interactable, Render
         return bounds != null && bounds.contains(point);
     }
 
-    public SceneOffset getOffset() {
-        return getOffset(Scene.getBase(0));
+    @Override
+    public SceneOffset getSceneOffset() {
+        return offsetFrom(Scene.getBase(0));
     }
 
-    public SceneOffset getOffset(Coordinate base) {
+    public SceneOffset offsetFrom(Coordinate base) {
         return new SceneOffset(base);
     }
 
-    public SceneOffset getOffset(int baseX, int baseY) {
+    public SceneOffset offsetFrom(int baseX, int baseY) {
         return new SceneOffset(baseX, baseY);
     }
 
     /**
-     * @deprecated use {@link #getOffset()}
+     * @deprecated use {@link #getSceneOffset()}
      */
     @Deprecated
     public RegionOffset offset() {
@@ -556,7 +557,7 @@ public class Coordinate implements Serializable, Locatable, Interactable, Render
     }
 
     /**
-     * @deprecated use {@link #getOffset(Coordinate)}
+     * @deprecated use {@link #offsetFrom(Coordinate)}
      */
     @Deprecated
     public RegionOffset offset(Coordinate base) {
@@ -564,7 +565,7 @@ public class Coordinate implements Serializable, Locatable, Interactable, Render
     }
 
     /**
-     * @deprecated use {@link #getOffset(int, int)}
+     * @deprecated use {@link #offsetFrom(int, int)}
      */
     @Deprecated
     public RegionOffset offset(int baseX, int baseY) {
@@ -763,8 +764,8 @@ public class Coordinate implements Serializable, Locatable, Interactable, Render
             if (center == null) {
                 return false;
             }
-            final int xOff = ((getOffset(region.getBottomLeft()).getX() - center.getOffset(region.getBottomLeft()).getX()) << 2) + 2;
-            final int yOff = ((getOffset(region.getBottomLeft()).getY() - center.getOffset(region.getBottomLeft()).getY()) << 2) + 2;
+            final int xOff = ((offsetFrom(region.getBottomLeft()).getX() - center.offsetFrom(region.getBottomLeft()).getX()) << 2) + 2;
+            final int yOff = ((offsetFrom(region.getBottomLeft()).getY() - center.offsetFrom(region.getBottomLeft()).getY()) << 2) + 2;
             if ((xOff * xOff) + (yOff * yOff) <= (58 * 58)) {
                 Varbit dataOrbsVarbit = Varbits.load(DATA_ORBS_VARBIT);
                 if (dataOrbsVarbit == null) {
@@ -950,7 +951,7 @@ public class Coordinate implements Serializable, Locatable, Interactable, Render
         }
 
         public SceneOffset derive(int x, int y) {
-            return Coordinate.this.derive(x, y).getOffset(this.baseX, this.baseY);
+            return Coordinate.this.derive(x, y).offsetFrom(this.baseX, this.baseY);
         }
 
         public HighPrecision getHighPrecision() {

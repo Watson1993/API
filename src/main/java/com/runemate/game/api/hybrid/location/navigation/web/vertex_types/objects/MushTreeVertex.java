@@ -1,5 +1,6 @@
 package com.runemate.game.api.hybrid.location.navigation.web.vertex_types.objects;
 
+import com.runemate.game.api.hybrid.*;
 import com.runemate.game.api.hybrid.entities.*;
 import com.runemate.game.api.hybrid.local.*;
 import com.runemate.game.api.hybrid.local.hud.interfaces.*;

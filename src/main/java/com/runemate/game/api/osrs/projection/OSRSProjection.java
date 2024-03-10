@@ -4,6 +4,7 @@ import static com.runemate.game.api.hybrid.region.Region.RenderFlags.*;
 
 import com.runemate.client.framework.open.*;
 import com.runemate.client.game.open.*;
+import com.runemate.game.api.hybrid.*;
 import com.runemate.game.api.hybrid.entities.*;
 import com.runemate.game.api.hybrid.local.*;
 import com.runemate.game.api.hybrid.local.hud.*;
@@ -53,8 +54,8 @@ public final class OSRSProjection {
         final Rectangle minimapBounds = (Rectangle) cache.get("MinimapBounds");
         Coordinate regionBase = Scene.getBase();
         final Coordinate localPosition = (Coordinate) cache.get("LocalPosition");
-        final int xOffset = ((coordinate.getOffset(regionBase).getX() - localPosition.getOffset(regionBase).getX()) << 2);
-        final int yOffset = ((coordinate.getOffset(regionBase).getY() - localPosition.getOffset(regionBase).getY()) << 2);
+        final int xOffset = ((coordinate.offsetFrom(regionBase).getX() - localPosition.offsetFrom(regionBase).getX()) << 2);
+        final int yOffset = ((coordinate.offsetFrom(regionBase).getY() - localPosition.offsetFrom(regionBase).getY()) << 2);
         return new InteractablePoint(
             (yOffset * sin + xOffset * cos >> 16) + minimapBounds.x + (minimapBounds.width >> 1),
             -(yOffset * cos - xOffset * sin >> 16) + minimapBounds.y + (minimapBounds.height >> 1)

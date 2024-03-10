@@ -1,10 +1,10 @@
 package com.runemate.game.api.osrs.region;
 
 import com.runemate.client.game.open.*;
+import com.runemate.game.api.hybrid.*;
 import com.runemate.game.api.hybrid.entities.*;
 import com.runemate.game.api.hybrid.location.*;
 import com.runemate.game.api.hybrid.queries.results.*;
-import com.runemate.game.api.hybrid.region.*;
 import com.runemate.game.api.osrs.entities.*;
 import java.util.*;
 import java.util.function.*;
@@ -66,7 +66,7 @@ public final class OSRSGroundItems {
         long loadedGroundItemsUid,
         final Predicate<? super GroundItem> filter
     ) {
-        final Coordinate.SceneOffset offset = position.getOffset();
+        final Coordinate.SceneOffset offset = position.getSceneOffset();
         final long[] uids = OpenItemNode.getLoadedOn(loadedGroundItemsUid, offset.getX(), offset.getY(), position.getPlane());
         if (uids == null) {
             return new LocatableEntityQueryResults<>(Collections.emptyList());
@@ -92,7 +92,7 @@ public final class OSRSGroundItems {
         if (!coordinates.isEmpty()) {
             final long loadedGroundItemsUid = OpenClient.getLoadedGroundItemsUid();
             for (final Coordinate coordinate : coordinates) {
-                final Coordinate.SceneOffset offset = coordinate.getOffset(base);
+                final Coordinate.SceneOffset offset = coordinate.offsetFrom(base);
                 final long[] uids = OpenItemNode.getLoadedOn(loadedGroundItemsUid, offset.getX(), offset.getY(), coordinate.getPlane());
                 for (long uid : uids) {
                     final GroundItem item = new OSRSGroundItem(uid, coordinate);

@@ -1,12 +1,12 @@
 package com.runemate.game.api.osrs.entities;
 
+import com.runemate.game.api.hybrid.*;
 import com.runemate.game.api.hybrid.entities.*;
 import com.runemate.game.api.hybrid.entities.details.*;
 import com.runemate.game.api.hybrid.input.*;
 import com.runemate.game.api.hybrid.local.hud.Menu;
 import com.runemate.game.api.hybrid.local.hud.*;
 import com.runemate.game.api.hybrid.location.*;
-import com.runemate.game.api.hybrid.region.*;
 import java.awt.*;
 import java.util.regex.*;
 import org.jetbrains.annotations.*;

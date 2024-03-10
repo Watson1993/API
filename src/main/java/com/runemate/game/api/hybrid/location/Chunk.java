@@ -1,5 +1,6 @@
 package com.runemate.game.api.hybrid.location;
 
+import com.runemate.game.api.hybrid.*;
 import com.runemate.game.api.hybrid.entities.details.*;
 import com.runemate.game.api.hybrid.region.*;
 import lombok.*;
@@ -61,7 +62,7 @@ public final class Chunk {
             return null;
         }
 
-        Coordinate.SceneOffset offset = position.getOffset();
+        Coordinate.SceneOffset offset = position.getSceneOffset();
         if (offset == null || !offset.isValid()) {
             return null;
         }
@@ -108,7 +109,7 @@ public final class Chunk {
             return null;
         }
 
-        Coordinate.SceneOffset offset = position.getOffset();
+        Coordinate.SceneOffset offset = position.getSceneOffset();
         if (!offset.isValid()) {
             return null;
         }

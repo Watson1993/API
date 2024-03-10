@@ -1,6 +1,7 @@
 package com.runemate.game.api.hybrid.region;
 
 import com.runemate.client.game.open.*;
+import com.runemate.game.api.hybrid.*;
 import com.runemate.game.api.hybrid.entities.*;
 import com.runemate.game.api.hybrid.entities.details.*;
 import com.runemate.game.api.hybrid.location.*;
@@ -22,6 +23,7 @@ public final class Region {
      * Derives the ID of the 64x64 region containing the local player.
      * <p>
      * NOTE: This does not currently account for instances.
+     *
      * @see #getRegionId(Locatable)
      */
     public int getCurrentRegionId() {
@@ -261,11 +263,19 @@ public final class Region {
         if (!isInstanced()) {
             return null;
         }
-        Coordinate.SceneOffset offset = loaded.getOffset();
+        Coordinate.SceneOffset offset = loaded.getSceneOffset();
         if (!offset.isValid()) {
             return null;
         }
         return getTemplate(offset.getX(), offset.getY(), loaded.getPlane());
+    }
+
+    /**
+     * @deprecated does nothing anymore
+     */
+    @Deprecated
+    public static void cacheCollisionFlags(boolean enable) {
+
     }
 
     private static int rotateTemplateX(int chunkX, int chunkY, int rotation) {
@@ -299,6 +309,7 @@ public final class Region {
     }
 
     public interface CollisionFlags {
+
         //Legacy
         int NORTH_WEST_BOUNDARY_OBJECT = 0b1;
         int NORTH_BOUNDARY_OBJECT = 0x2;
@@ -335,11 +346,13 @@ public final class Region {
         int PADDING = 0b11111111111111111111111111111111;
 
         interface HelperFlags {
+
             int BLOCKED_OFF = OBJECT_TILE | BLOCKED_TILE | BLOCKING_FLOOR_OBJECT;
         }
     }
 
     public interface RenderFlags {
+
         //Such as "air" (ex: area around lumbridge castle, planes 1+) and water
         int CLIPPED = 0x1;
         //Not the proper name but I need it available here and haven't found time to debug it properly
@@ -360,6 +373,7 @@ public final class Region {
     @ToString
     @Deprecated
     public static class Template {
+
         /**
          * For reference, a chunk is an 8x8 map sub-region
          */
@@ -388,7 +402,7 @@ public final class Region {
         }
 
         public Coordinate fromGlobalCoordinate(Coordinate loaded) {
-            Coordinate.SceneOffset offset = loaded.getOffset();
+            Coordinate.SceneOffset offset = loaded.getSceneOffset();
             if (!offset.isValid()) {
                 return null;
             }

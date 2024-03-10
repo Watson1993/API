@@ -2,10 +2,10 @@ package com.runemate.game.api.osrs.region;
 
 import com.runemate.client.game.open.*;
 import com.runemate.commons.internal.scene.locations.*;
+import com.runemate.game.api.hybrid.*;
 import com.runemate.game.api.hybrid.entities.*;
 import com.runemate.game.api.hybrid.location.*;
 import com.runemate.game.api.hybrid.queries.results.*;
-import com.runemate.game.api.hybrid.region.*;
 import com.runemate.game.api.hybrid.util.*;
 import com.runemate.game.api.osrs.entities.*;
 import java.io.*;

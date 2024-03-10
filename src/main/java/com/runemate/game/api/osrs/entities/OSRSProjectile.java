@@ -1,6 +1,7 @@
 package com.runemate.game.api.osrs.entities;
 
 import com.runemate.client.game.open.*;
+import com.runemate.game.api.hybrid.*;
 import com.runemate.game.api.hybrid.cache.configs.*;
 import com.runemate.game.api.hybrid.cache.elements.*;
 import com.runemate.game.api.hybrid.entities.*;

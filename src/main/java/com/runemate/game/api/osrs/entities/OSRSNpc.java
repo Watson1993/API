@@ -1,13 +1,13 @@
 package com.runemate.game.api.osrs.entities;
 
 import com.runemate.client.game.open.*;
+import com.runemate.game.api.hybrid.*;
 import com.runemate.game.api.hybrid.cache.elements.*;
 import com.runemate.game.api.hybrid.entities.*;
 import com.runemate.game.api.hybrid.entities.definitions.*;
 import com.runemate.game.api.hybrid.entities.status.*;
 import com.runemate.game.api.hybrid.local.hud.*;
 import com.runemate.game.api.hybrid.location.*;
-import com.runemate.game.api.hybrid.region.*;
 import java.util.*;
 import lombok.*;
 import javax.annotation.Nullable;

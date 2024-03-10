@@ -39,7 +39,7 @@ public interface Locatable {
     @Nullable
     default Coordinate.SceneOffset getSceneOffset() {
         final var position = getPosition();
-        return position != null ? position.getOffset() : null;
+        return position != null ? position.getSceneOffset() : null;
     }
 
     /**

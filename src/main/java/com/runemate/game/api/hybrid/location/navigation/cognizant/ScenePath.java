@@ -1,5 +1,6 @@
 package com.runemate.game.api.hybrid.location.navigation.cognizant;
 
+import com.runemate.game.api.hybrid.*;
 import com.runemate.game.api.hybrid.entities.details.*;
 import com.runemate.game.api.hybrid.location.*;
 import com.runemate.game.api.hybrid.location.navigation.basic.*;
