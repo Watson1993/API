@@ -11,6 +11,7 @@ import com.runemate.ui.converter.*;
 import com.runemate.ui.setting.annotation.open.*;
 import com.runemate.ui.setting.open.*;
 import java.lang.reflect.*;
+import java.time.Duration;
 import java.util.concurrent.*;
 import javafx.beans.binding.*;
 import javafx.beans.property.*;
@@ -52,6 +53,10 @@ public class Controls {
 
         if (type == Coordinate.class) {
             return forCoordinate(bot.getPlatform(), manager, setting);
+        }
+
+        if (type == Duration.class) {
+            return forDuration(manager, setting);
         }
 
         if (((Class<?>) type).isEnum()) {
@@ -217,6 +222,17 @@ public class Controls {
         Bindings.bindBidirectional(setting.settingProperty(), property, mapper(setting, converter));
         property.addListener(new SettingChangeListener<>(setting, converter));
         return button;
+    }
+
+    private static Control forDuration(SettingsManager manager, Settings.Setting setting) {
+        var spinner = new DurationSpinner();
+        var control = defaults(manager, setting, spinner);
+        var factory = spinner.getValueFactory();
+
+        var converter = manager.getConverter(setting.setting());
+        Bindings.bindBidirectional(setting.settingProperty(), factory.valueProperty(), mapper(setting, converter));
+        factory.valueProperty().addListener(new SettingChangeListener<>(setting, converter));
+        return control;
     }
 
     @RequiredArgsConstructor
