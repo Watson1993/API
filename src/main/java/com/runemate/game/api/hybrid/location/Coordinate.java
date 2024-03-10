@@ -558,7 +558,7 @@ public class Coordinate implements Serializable, Locatable, Interactable, Render
     }
 
     /**
-     * @deprecated use {@link #getSceneOffset(Coordinate)}
+     * @deprecated use {@link #getSceneOffset()}
      */
     @Deprecated
     public RegionOffset offset(Coordinate base) {
@@ -566,7 +566,7 @@ public class Coordinate implements Serializable, Locatable, Interactable, Render
     }
 
     /**
-     * @deprecated use {@link #getSceneOffset(int, int)}
+     * @deprecated use {@link #getSceneOffset()}
      */
     @Deprecated
     public RegionOffset offset(int baseX, int baseY) {
