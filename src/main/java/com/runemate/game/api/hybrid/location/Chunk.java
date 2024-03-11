@@ -111,7 +111,11 @@ public final class Chunk {
 
         Coordinate.SceneOffset offset = position.getSceneOffset();
         if (!offset.isValid()) {
-            return null;
+            //If the offset isn't valid then we could be attempting to map a non-instanced position to an instance one, so we can do a deeper search
+            return Scene.getLoadedChunks().stream()
+                .filter(chunk -> chunk.contains(position))
+                .findFirst()
+                .orElse(null);
         }
 
         return containing(offset.getX(), offset.getY(), position.getPlane());
