@@ -367,6 +367,7 @@ public class EventDispatcherImpl extends EventDispatcher {
         final Coordinate previous = (Coordinate) bot.getCache().get("RegionBase");
         final Coordinate base = new Coordinate(x, y, 0);
         bot.getCache().put("RegionBase", base);
+        dispatchLater(new SceneUpdatedEvent(previous, base));
         dispatchLater(new RegionLoadedEvent(previous, base));
 
         //Force the pathfinder to download the current subregion by building a path to our current position
