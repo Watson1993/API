@@ -156,4 +156,9 @@ public abstract class CoordinatePath extends Path {
 
     @Override
     public abstract List<Coordinate> getVertices();
+
+    @Override
+    public int getLength() {
+        return getVertices().size();
+    }
 }

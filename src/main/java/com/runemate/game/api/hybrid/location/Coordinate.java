@@ -268,9 +268,11 @@ public class Coordinate implements Serializable, Locatable, Interactable, Render
             return null;
         }
 
-        return Optional.ofNullable(Chunk.containing(coordinate))
-            .map(template -> template.instance(coordinate))
-            .orElse(coordinate);
+        return Scene.getLoadedChunks().stream()
+            .filter(chunk -> chunk.contains(coordinate))
+            .findFirst()
+            .map(chunk -> chunk.instance(coordinate))
+            .orElse(null);
     }
 
     @NonNull
