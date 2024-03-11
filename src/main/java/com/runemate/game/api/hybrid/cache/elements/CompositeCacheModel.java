@@ -1,11 +1,11 @@
 package com.runemate.game.api.hybrid.cache.elements;
 
 import com.google.common.hash.*;
+import com.runemate.game.api.hybrid.*;
 import com.runemate.game.api.hybrid.entities.*;
 import com.runemate.game.api.hybrid.local.hud.*;
 import com.runemate.game.api.hybrid.location.*;
 import com.runemate.game.api.hybrid.projection.*;
-import com.runemate.game.api.hybrid.region.*;
 import com.runemate.game.api.hybrid.util.shapes.*;
 import com.runemate.game.api.osrs.projection.*;
 import com.runemate.game.incubating.cache.animation.*;
@@ -112,7 +112,7 @@ public class CompositeCacheModel extends Model {
     @Override
     public final List<Triangle> projectTrianglesWithin(Shape viewport) {
         final List<Triangle> triangles = new ArrayList<>(100);
-        final Coordinate region_base = Region.getBase();
+        final Coordinate region_base = Scene.getBase();
         final Coordinate.HighPrecision current_hp = getHighPrecisionPosition(region_base);
         if (current_hp != null && region_base != null) {
             int orientation = getHighPrecisionOrientation();
@@ -249,7 +249,7 @@ public class CompositeCacheModel extends Model {
 
     @Override
     public final boolean isVisible() {
-        final Coordinate region_base = Region.getBase();
+        final Coordinate region_base = Scene.getBase();
         final Coordinate.HighPrecision current_hp = getHighPrecisionPosition(region_base);
         if (current_hp != null && region_base != null) {
             final int orientation = getHighPrecisionOrientation();

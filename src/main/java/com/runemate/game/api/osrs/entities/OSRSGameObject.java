@@ -213,7 +213,7 @@ public final class OSRSGameObject extends OSRSEntity implements GameObject {
                 hpRegionY = 0;
             }
             if (regionBase == null) {
-                regionBase = OSRSRegion.getBase(0);
+                regionBase = OSRSScene.getBase(0);
             }
             int xInset = 0;
             int yInset = 0;

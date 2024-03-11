@@ -1,10 +1,10 @@
 package com.runemate.game.api.osrs.region;
 
 import com.runemate.client.game.open.*;
+import com.runemate.game.api.hybrid.*;
 import com.runemate.game.api.hybrid.entities.*;
 import com.runemate.game.api.hybrid.location.*;
 import com.runemate.game.api.hybrid.queries.results.*;
-import com.runemate.game.api.hybrid.region.*;
 import com.runemate.game.api.osrs.entities.*;
 import java.util.*;
 import java.util.function.*;
@@ -14,13 +14,10 @@ public final class OSRSGroundItems {
     private OSRSGroundItems() {
     }
 
-
-    public static LocatableEntityQueryResults<GroundItem> getLoaded(
-        final Predicate<? super GroundItem> filter
-    ) {
+    public static LocatableEntityQueryResults<GroundItem> getLoaded(final Predicate<? super GroundItem> filter) {
         final List<GroundItem> ground_items = new ArrayList<>();
-        final int plane = Region.getCurrentPlane();
-        final Coordinate base = Region.getBase(0);
+        final int plane = Scene.getCurrentPlane();
+        final Coordinate base = Scene.getBase(0);
         final long[] rowx = OpenItemNode.getColumnX(plane);
         if (rowx == null) {
             return new LocatableEntityQueryResults<>(Collections.emptyList());
@@ -69,11 +66,8 @@ public final class OSRSGroundItems {
         long loadedGroundItemsUid,
         final Predicate<? super GroundItem> filter
     ) {
-        final Coordinate.RegionOffset offset = position.offset();
-        final long[] uids =
-            OpenItemNode.getLoadedOn(loadedGroundItemsUid, offset.getX(), offset.getY(),
-                position.getPlane()
-            );
+        final Coordinate.SceneOffset offset = position.getSceneOffset();
+        final long[] uids = OpenItemNode.getLoadedOn(loadedGroundItemsUid, offset.getX(), offset.getY(), position.getPlane());
         if (uids == null) {
             return new LocatableEntityQueryResults<>(Collections.emptyList());
         }
@@ -94,15 +88,14 @@ public final class OSRSGroundItems {
     ) {
         List<GroundItem> items = new ArrayList<>();
         List<Coordinate> coordinates = area.getCoordinates();
-        final Coordinate base = Region.getBase(0);
         if (!coordinates.isEmpty()) {
             final long loadedGroundItemsUid = OpenClient.getLoadedGroundItemsUid();
             for (final Coordinate coordinate : coordinates) {
-                final Coordinate.RegionOffset offset = coordinate.offset(base);
-                final long[] uids =
-                    OpenItemNode.getLoadedOn(loadedGroundItemsUid, offset.getX(), offset.getY(),
-                        coordinate.getPlane()
-                    );
+                final Coordinate.SceneOffset offset = coordinate.getSceneOffset();
+                if (offset == null) {
+                    continue;
+                }
+                final long[] uids = OpenItemNode.getLoadedOn(loadedGroundItemsUid, offset.getX(), offset.getY(), coordinate.getPlane());
                 for (long uid : uids) {
                     final GroundItem item = new OSRSGroundItem(uid, coordinate);
                     if (filter == null || filter.test(item)) {

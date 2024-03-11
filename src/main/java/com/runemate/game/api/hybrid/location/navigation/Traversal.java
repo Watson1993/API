@@ -2,6 +2,7 @@ package com.runemate.game.api.hybrid.location.navigation;
 
 import com.runemate.client.boot.*;
 import com.runemate.client.game.open.*;
+import com.runemate.game.api.hybrid.*;
 import com.runemate.game.api.hybrid.entities.*;
 import com.runemate.game.api.hybrid.local.*;
 import com.runemate.game.api.hybrid.local.hud.interfaces.*;
@@ -51,10 +52,8 @@ public final class Traversal {
     public static Coordinate getDestination() {
         final int destX = OpenClient.getDestinationX(), destY = OpenClient.getDestinationY();
         if (destX > 0 && destY > 0) {
-            final Coordinate base = Region.getBase();
-            if (base != null) {
-                return base.derive(destX, destY);
-            }
+            final Coordinate base = Scene.getBase();
+            return base.derive(destX, destY);
         }
         return null;
     }

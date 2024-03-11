@@ -1,17 +1,17 @@
 package com.runemate.game.api.hybrid.location.navigation.cognizant;
 
-import com.google.common.collect.*;
+import com.runemate.game.api.hybrid.*;
 import com.runemate.game.api.hybrid.entities.*;
 import com.runemate.game.api.hybrid.entities.details.*;
 import com.runemate.game.api.hybrid.location.*;
 import com.runemate.game.api.hybrid.location.navigation.*;
+import com.runemate.game.api.hybrid.location.navigation.basic.*;
 import com.runemate.game.api.hybrid.player_sense.*;
-import com.runemate.game.api.hybrid.region.*;
+import com.google.common.collect.*;
 import java.util.*;
-import javax.annotation.Nullable;
+import javax.annotation.*;
 import lombok.*;
 import lombok.extern.log4j.*;
-import org.jetbrains.annotations.*;
 
 /**
  * A predefined list of coordinates to use as waypoints to traverse through while doing long-distance navigation.
@@ -20,6 +20,7 @@ import org.jetbrains.annotations.*;
  */
 @Log4j2
 public class WaypointPath extends Path {
+
     private final List<Locatable> path;
 
     private WaypointPath(final Locatable... path) {
@@ -45,8 +46,7 @@ public class WaypointPath extends Path {
 
     @Override
     public boolean step(@NonNull TraversalOption... options) {
-        boolean toggleRunBeforeStepping =
-            PlayerSense.getAsBoolean(PlayerSense.Key.TOGGLE_RUN_BEFORE_TRAVERSING);
+        boolean toggleRunBeforeStepping = PlayerSense.getAsBoolean(PlayerSense.Key.TOGGLE_RUN_BEFORE_TRAVERSING);
         if (toggleRunBeforeStepping && !triggerRun(options)) {
             return false;
         }
@@ -75,35 +75,33 @@ public class WaypointPath extends Path {
 
     @Override
     public final Locatable getNext(boolean preferViewportTraversal) {
-        List<Locatable> backwards_path = Lists.reverse(getVertices());
-        if (!backwards_path.isEmpty()) {
-            Area.Rectangular region = Region.getArea();
-            if (region != null) {
-                List<Locatable> furthest_waypoints = new ArrayList<>();
-                for (final Locatable waypoint : backwards_path) {
-                    if (region.contains(waypoint)) {
-                        furthest_waypoints.add(waypoint);
-                    }
+        List<Locatable> reversed = Lists.reverse(getVertices());
+        if (!reversed.isEmpty()) {
+            Area.Rectangular region = Scene.getArea();
+            List<Locatable> furthest = new ArrayList<>();
+            for (final Locatable waypoint : reversed) {
+                if (region.contains(waypoint)) {
+                    furthest.add(waypoint);
                 }
-                for (final Locatable waypoint : furthest_waypoints) {
-                    RegionPath path = null;
-                    if (waypoint instanceof Coordinate) {
-                        path = RegionPath.buildTo(waypoint);
-                    } else if (waypoint instanceof Area) {
-                        path = RegionPath.buildTo(((Area) waypoint).getCoordinates());
-                    } else if (waypoint instanceof PredefinedEntity) {
-                        LocatableEntity resolved = ((PredefinedEntity) waypoint).resolve();
-                        Area waypoint_entity =
-                            resolved != null ? resolved.getArea() : waypoint.getArea();
-                        if (waypoint_entity != null) {
-                            path = RegionPath.buildTo(waypoint_entity.getCoordinates());
-                        }
-                    } else {
-                        log.warn("WaypointPath doesn't know how to handle the waypoint {}", waypoint);
+            }
+            for (final Locatable waypoint : furthest) {
+                CoordinatePath path = null;
+                if (waypoint instanceof Coordinate) {
+                    path = ScenePath.buildTo(waypoint);
+                } else if (waypoint instanceof Area) {
+                    path = ScenePath.buildTo(((Area) waypoint).getCoordinates().toArray(new Coordinate[0]));
+                } else if (waypoint instanceof PredefinedEntity) {
+                    LocatableEntity resolved = ((PredefinedEntity) waypoint).resolve();
+                    Area waypoint_entity =
+                        resolved != null ? resolved.getArea() : waypoint.getArea();
+                    if (waypoint_entity != null) {
+                        path = ScenePath.buildTo(waypoint_entity.getCoordinates());
                     }
-                    if (path != null) {
-                        return path.getNext(preferViewportTraversal);
-                    }
+                } else {
+                    log.warn("WaypointPath doesn't know how to handle the waypoint {}", waypoint);
+                }
+                if (path != null) {
+                    return path.getNext(preferViewportTraversal);
                 }
             }
         }

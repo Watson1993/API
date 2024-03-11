@@ -1,5 +1,6 @@
 package com.runemate.game.api.hybrid.location.navigation.cognizant;
 
+import com.runemate.game.api.hybrid.*;
 import com.runemate.game.api.hybrid.entities.details.*;
 import com.runemate.game.api.hybrid.location.*;
 import com.runemate.game.api.hybrid.location.navigation.basic.*;
@@ -8,6 +9,7 @@ import java.util.*;
 import java.util.stream.*;
 import lombok.*;
 
+@Getter
 @RequiredArgsConstructor(access = AccessLevel.PRIVATE)
 public class ScenePath extends CoordinatePath {
 
@@ -22,7 +24,6 @@ public class ScenePath extends CoordinatePath {
         int SOUTH_WEST = 19136992;
     }
 
-    @Getter
     private final List<Coordinate> vertices;
 
     private static class Builder implements BlockedFlags {
@@ -55,8 +56,8 @@ public class ScenePath extends CoordinatePath {
             this.start = start;
             this.destinations = destinations;
             this.plane = start == null ? 0 : start.getPlane();
-            this.collisionFlags = Region.getCollisionFlags(plane);
-            this.sceneBase = Region.getBase(plane);
+            this.collisionFlags = Scene.getCollisionFlags(plane);
+            this.sceneBase = Scene.getBase(plane);
         }
 
         public Builder(Coordinate start, Collection<Coordinate> destinations, int[][] collisionFlags, Coordinate sceneBase) {
@@ -194,10 +195,12 @@ public class ScenePath extends CoordinatePath {
 
     }
 
-    public static ScenePath buildBetween(Locatable start, Collection<Locatable> destinations) {
+    public static ScenePath buildBetween(Locatable start, Collection<? extends Locatable> destinations) {
         Coordinate startCoord = Optional.ofNullable(start).map(Locatable::getPosition).orElse(null);
-        Collection<Coordinate> destCoords = destinations.stream().map(Locatable::getPosition)
-            .filter(Objects::nonNull).collect(Collectors.toList());
+        Collection<Coordinate> destCoords = destinations.stream()
+            .map(Locatable::getPosition)
+            .filter(Objects::nonNull)
+            .toList();
         return buildBetween(startCoord, destCoords);
     }
 
@@ -215,5 +218,9 @@ public class ScenePath extends CoordinatePath {
 
     public static ScenePath buildTo(Locatable... destinations) {
         return buildBetween(Players.getLocal(), List.of(destinations));
+    }
+
+    public static ScenePath buildTo(Collection<? extends Locatable> destinations) {
+        return buildTo(destinations.toArray(new Locatable[0]));
     }
 }
