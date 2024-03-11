@@ -9,11 +9,8 @@ import com.runemate.game.api.hybrid.util.calculations.*;
 import java.util.*;
 import javax.annotation.Nullable;
 import lombok.*;
-import org.jetbrains.annotations.*;
 
-/**
- * TODO deprecate
- */
+@Deprecated
 public class CameraAdjustingPath extends Path {
     private final Path wrapped;
 

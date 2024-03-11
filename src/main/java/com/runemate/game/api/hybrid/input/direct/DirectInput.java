@@ -1,12 +1,12 @@
 package com.runemate.game.api.hybrid.input.direct;
 
 import com.runemate.client.game.open.*;
+import com.runemate.game.api.hybrid.*;
 import com.runemate.game.api.hybrid.entities.*;
 import com.runemate.game.api.hybrid.entities.details.*;
 import com.runemate.game.api.hybrid.local.*;
 import com.runemate.game.api.hybrid.local.hud.interfaces.*;
 import com.runemate.game.api.hybrid.location.*;
-import com.runemate.game.api.hybrid.region.*;
 import lombok.*;
 import lombok.experimental.*;
 
@@ -76,10 +76,22 @@ public class DirectInput {
             return;
         }
 
-        sendMovement(locatable.getLocalPosition());
+        sendMovement(locatable.getSceneOffset());
     }
 
+    /**
+     * @deprecated use {@link #sendMovement(Coordinate.SceneOffset)}
+     */
+    @Deprecated
     public void sendMovement(Coordinate.RegionOffset offset) {
+        if (offset == null) {
+            return;
+        }
+
+        sendMovement(offset.getX(), offset.getY());
+    }
+
+    public void sendMovement(Coordinate.SceneOffset offset) {
         if (offset == null) {
             return;
         }
@@ -93,7 +105,7 @@ public class DirectInput {
      * <p>
      * It is almost certainly a better option to use {@link #sendMovement(Locatable)} and allowing the API to do the offset calculations.
      *
-     * @see Region#getBase()
+     * @see Scene#getBase()
      */
     public void sendMovement(int localX, int localY) {
         OpenClient.setDestination(localX, localY);

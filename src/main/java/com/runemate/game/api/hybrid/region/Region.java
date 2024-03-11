@@ -1,33 +1,65 @@
 package com.runemate.game.api.hybrid.region;
 
 import com.runemate.client.game.open.*;
+import com.runemate.game.api.hybrid.*;
 import com.runemate.game.api.hybrid.entities.*;
+import com.runemate.game.api.hybrid.entities.details.*;
 import com.runemate.game.api.hybrid.location.*;
 import com.runemate.game.api.osrs.region.*;
-import com.runemate.game.api.script.annotations.*;
 import java.util.*;
+import lombok.*;
+import lombok.experimental.*;
 import lombok.extern.log4j.*;
 import org.jetbrains.annotations.*;
 
 @Log4j2
+@UtilityClass
 public final class Region {
-    private Region() {
+
+    public static final int WIDTH = 64;
+    public static final int HEIGHT = 64;
+
+    /**
+     * Derives the ID of the 64x64 region containing the local player.
+     * <p>
+     * NOTE: This does not currently account for instances.
+     *
+     * @see #getRegionId(Locatable)
+     */
+    public int getCurrentRegionId() {
+        return Optional.ofNullable(Players.getLocal())
+            .map(Region::getRegionId)
+            .orElse(0);
     }
 
     /**
-     * Previously offered a passive mechanism to cache collision flags on RS3 which had very high overhead for building collision flags.
-     * Now that it's a sub 100ms calculation (and dropping more), this functionality is no longer needed and attempting to determine whether or not to invalidate the cache takes longer than building a new one.
-     *
-     * @see Region#getCollisionFlags()
+     * Derives the ID of the 64x64 region containing the target coordinate using the following formula: {@code y / 64 | ((x / 64) << 8)}.
      */
-    @Deprecated
-    public static void cacheCollisionFlags(boolean enable) {
+    public static int getRegionId(@NonNull Locatable locatable) {
+        Coordinate position = locatable.getPosition();
+        if (position == null) {
+            return 0;
+        }
+
+        Coordinate mapped = Coordinate.uninstance(position);
+        if (mapped != null) {
+            position = mapped;
+        }
+
+        return position.getContainingRegionId();
     }
 
+    public static boolean isInstanced() {
+        return OpenRegion.isInstanced();
+    }
 
+    /**
+     * @deprecated replaced by {@link Scene#getArea()}.
+     */
+    @Deprecated
     public static Area.Rectangular getArea() {
         final Coordinate base = getBase();
-        return new Area.Rectangular(base, base.derive(getWidth() - 1, getHeight() - 1));
+        return new Area.Rectangular(base, base.derive(WIDTH - 1, HEIGHT - 1));
     }
 
     /**
@@ -35,9 +67,11 @@ public final class Region {
      * Otherwise, uses {@link #getCurrentBase()}.
      *
      * @return the base of the current loaded map (plane = local player's plane).
+     * @deprecated replaced by {@link Scene#getBase()}.
      */
+    @Deprecated
     public static Coordinate getBase() {
-        return OSRSRegion.getBase();
+        return OSRSScene.getBase();
     }
 
     /**
@@ -45,48 +79,53 @@ public final class Region {
      * if necessary.
      *
      * @return the base of the current loaded map (plane = local player's plane).
+     * @deprecated replaced by {@link Scene#getCurrentBase()}.
      */
+    @Deprecated
     public static Coordinate getCurrentBase() {
-        var base = OSRSRegion.getCurrentBase();
+        var base = OSRSScene.getCurrentBase();
 
         //Base can get sometimes get desynced on teleport/death/other (cause unknown), causing functionality that relies on it to fail.
         if (!Objects.equals(base, getBase())) {
             log.debug("Current base differs from cached base, updating it.");
-            OSRSRegion.setStoredBase(base);
+            OSRSScene.setStoredBase(base);
         }
         return base;
     }
 
 
+    /**
+     * @deprecated replaced by {@link Scene#getCollisionFlags()}.
+     */
     @Nullable
+    @Deprecated
     public static int[][][] getCollisionFlags() {
-        return getCollisionFlagsFromHook();
-    }
-
-
-    @Nullable
-    public static int[][] getCollisionFlags(int plane) {
-        return getCollisionFlagsFromHook(plane);
-    }
-
-
-    private static int[][] getCollisionFlagsFromHook(int plane) {
-        return OpenRegion.getFlags(plane);
-    }
-
-
-    private static int[][][] getCollisionFlagsFromHook() {
         return OpenRegion.getFlags();
     }
 
+
+    /**
+     * @deprecated replaced by {@link Scene#getCollisionFlags(int)}.
+     */
+    @Nullable
+    @Deprecated
+    public static int[][] getCollisionFlags(int plane) {
+        return OpenRegion.getFlags(plane);
+    }
+
+    /**
+     * @deprecated replaced by {@link Scene#getCurrentPlane()}.
+     */
+    @Deprecated
     public static int getCurrentPlane() {
-        return OSRSRegion.getCurrentPlane();
+        return OSRSScene.getCurrentPlane();
     }
 
     /**
      * Gets the depth (quantity of planes)
      *
      * @see Region#getFloors
+     * @deprecated replaced by {@link Scene#FLOORS}
      */
     @Deprecated
     public static int getDepth() {
@@ -94,19 +133,17 @@ public final class Region {
     }
 
     /**
-     * Gets the amount of floors available starting at 0.
+     * @deprecated replaced by {@link Scene#FLOORS}.
      */
+    @Deprecated
     public static int getFloors() {
         return 4;
     }
 
     /**
-     * Gets the height (y size)
+     * @deprecated replaced by {@link Scene#getHighPrecisionBase()}.
      */
-    public static int getHeight() {
-        return 104;
-    }
-
+    @Deprecated
     public static Coordinate.HighPrecision getHighPrecisionBase() {
         final Coordinate base = getBase();
         if (base != null) {
@@ -119,40 +156,28 @@ public final class Region {
         }
     }
 
+    /**
+     * @deprecated replaced by {@link Scene#getLoadedRegionIds()}.
+     */
+    @Deprecated
     public static int[] getLoadedRegionIds() {
         return OpenRegion.getLoadedRegionIds();
     }
 
     /**
-     * Gets with width (x size)
+     * @deprecated replaced by {@link Scene#HEIGHT}.
      */
-    public static int getWidth() {
+    @Deprecated
+    public static int getHeight() {
         return 104;
     }
 
     /**
-     * Gets if the current bot is using cached collision flags
+     * @deprecated replaced by {@link Scene#WIDTH}.
      */
     @Deprecated
-    public static boolean isCachingCollisionFlags() {
-        return false;
-    }
-
-    /**
-     * @deprecated Region#isInstanced()
-     */
-    @Deprecated
-    public static boolean isUnique() {
-        return isInstanced();
-    }
-
-    public static boolean isInstanced() {
-        return OpenRegion.isInstanced();
-    }
-
-    @RS3Only
-    public static boolean isShardedInstance() {
-        return false;
+    public static int getWidth() {
+        return 104;
     }
 
     /**
@@ -160,11 +185,49 @@ public final class Region {
      *
      * @see Template
      * @see #getTemplates()
+     * @deprecated replaced by {@link Scene#getLoadedChunkIds()}.
      */
+    @Deprecated
     public static int[][][] getInstanceTemplateChunks() {
         return OpenRegion.getInstanceTemplateChunks();
     }
 
+    /**
+     * @deprecated replaced by {@link Scene#getRenderFlags()}.
+     */
+    @Deprecated
+    public static byte[][][] getRenderFlags() {
+        return OpenRegion.getLandscapeData();
+    }
+
+    /**
+     * @deprecated replaced by {@link Scene#getTileHeights()}.
+     */
+    @Deprecated
+    public static int[][][] getHeights() {
+        return OpenRegion.getTileHeights();
+    }
+
+    /**
+     * @deprecated replaced by {@link Scene#getBase(int)}.
+     */
+    @Deprecated
+    public static Coordinate getBase(int plane) {
+        return OSRSScene.getBase(plane);
+    }
+
+    /**
+     * @deprecated replaced by {@link Scene#getHoveredEntities()}.
+     */
+    @Deprecated
+    public static List<Entity> getHoveredEntities() {
+        return OSRSScene.getHoveredEntities();
+    }
+
+    /**
+     * @deprecated replaced by {@link Scene#getLoadedChunks()}
+     */
+    @Deprecated
     public static List<Template> getTemplates() {
         List<Template> templates = new ArrayList<>();
         int[][][] chunks3d = getInstanceTemplateChunks();
@@ -180,23 +243,39 @@ public final class Region {
         return templates;
     }
 
+    /**
+     * @deprecated replaced by {@link Chunk#containing(int, int, int)}
+     */
+    @Deprecated
     public static Template getTemplate(int localX, int localY, int plane) {
-        if (!Region.isInstanced()) {
+        if (!isInstanced()) {
             return null;
         }
         var templates = getInstanceTemplateChunks();
         return new Template(templates[plane][localX / 8][localY / 8]);
     }
 
+    /**
+     * @deprecated replaced by {@link Chunk#containing(Locatable)}
+     */
+    @Deprecated
     public static Template getTemplate(Coordinate loaded) {
         if (!isInstanced()) {
             return null;
         }
-        Coordinate.RegionOffset offset = loaded.offset();
+        Coordinate.SceneOffset offset = loaded.getSceneOffset();
         if (!offset.isValid()) {
             return null;
         }
         return getTemplate(offset.getX(), offset.getY(), loaded.getPlane());
+    }
+
+    /**
+     * @deprecated does nothing anymore
+     */
+    @Deprecated
+    public static void cacheCollisionFlags(boolean enable) {
+
     }
 
     private static int rotateTemplateX(int chunkX, int chunkY, int rotation) {
@@ -229,24 +308,8 @@ public final class Region {
             "Cannot rotate because the templates orientation is outside the bounds of [0,3]");
     }
 
-    public static byte[][][] getRenderFlags() {
-        return OpenRegion.getLandscapeData();
-    }
-
-    public static int[][][] getHeights() {
-        return OpenRegion.getTileHeights();
-    }
-
-    @Nullable
-    public static Coordinate getBase(int plane) {
-        return OSRSRegion.getBase(plane);
-    }
-
-    public static List<Entity> getHoveredEntities() {
-        return OSRSRegion.getHoveredEntities();
-    }
-
     public interface CollisionFlags {
+
         //Legacy
         int NORTH_WEST_BOUNDARY_OBJECT = 0b1;
         int NORTH_BOUNDARY_OBJECT = 0x2;
@@ -283,11 +346,13 @@ public final class Region {
         int PADDING = 0b11111111111111111111111111111111;
 
         interface HelperFlags {
+
             int BLOCKED_OFF = OBJECT_TILE | BLOCKED_TILE | BLOCKING_FLOOR_OBJECT;
         }
     }
 
     public interface RenderFlags {
+
         //Such as "air" (ex: area around lumbridge castle, planes 1+) and water
         int CLIPPED = 0x1;
         //Not the proper name but I need it available here and haven't found time to debug it properly
@@ -299,32 +364,16 @@ public final class Region {
         //int FORCE_RENDER_PLANE_0 = 0x8;
         //int RENDER_ABOVE_PLANE= 0x8 according to runelites instance minimap code....
         //Possibly don't add objects
-
-        /*
-        static boolean canAddObjects(int y, int player_plane, int object_plane, int x) {
-            if ((RenderFlags.LOWER_OBJECTS_TO_OVERRIDE_CLIPPING & renderFlags[0][x][y]) != 0) {
-                return true;
-            }
-            if ((RenderFlags.ROOF & renderFlags[object_plane][x][y]) != 0) {
-                return false;
-            }
-            return getPlaneToRenderOn(object_plane, x, y) == player_plane;
-        }
-
-        static int getPlaneToRenderOn(int plane, int x, int y) {
-            if ((renderFlags[plane][x][y] & TheorizedFlags.FORCE_RENDER_PLANE_0) != 0) {
-                return 0;
-            }
-            if (plane > 0 && (TheorizedFlags.LOWER_OBJECTS_TO_OVERRIDE_CLIPPING & renderFlags[1][x][y]) != 0) {
-                return plane - 1;
-            } else {
-                return plane;
-            }
-        }
-        */
     }
 
+    /**
+     * @deprecated replaced by {@link Chunk}
+     */
+    @Getter
+    @ToString
+    @Deprecated
     public static class Template {
+
         /**
          * For reference, a chunk is an 8x8 map sub-region
          */
@@ -336,14 +385,6 @@ public final class Region {
             y = (templateId >> 3 & 0x7FF) * 8;
             x = (templateId >> 14 & 0x3FF) * 8;
             plane = templateId >> 24 & 0x3;
-        }
-
-        public int getOrientation() {
-            return orientation;
-        }
-
-        public int getId() {
-            return id;
         }
 
         public Coordinate getBase() {
@@ -361,16 +402,14 @@ public final class Region {
         }
 
         public Coordinate fromGlobalCoordinate(Coordinate loaded) {
-            Coordinate.RegionOffset offset = loaded.offset();
+            Coordinate.SceneOffset offset = loaded.getSceneOffset();
             if (!offset.isValid()) {
                 return null;
             }
             int chunkX = offset.getX() & (8 - 1);
             int chunkY = offset.getY() & (8 - 1);
             int rotation = (4 - orientation) % 4;
-            return new Coordinate(x + rotateTemplateX(chunkX, chunkY, rotation),
-                y + rotateTemplateY(chunkX, chunkY, rotation), plane
-            );
+            return new Coordinate(x + rotateTemplateX(chunkX, chunkY, rotation), y + rotateTemplateY(chunkX, chunkY, rotation), plane);
         }
 
         @Override
@@ -381,14 +420,6 @@ public final class Region {
         @Override
         public boolean equals(Object obj) {
             return obj instanceof Template && ((Template) obj).id == id;
-        }
-
-        @Override
-        public String toString() {
-            return "Template[x=" + x
-                + ", y=" + y
-                + ", plane=" + plane
-                + ", orientation=" + orientation + "]";
         }
     }
 }

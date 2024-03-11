@@ -1,10 +1,10 @@
 package com.runemate.game.api.hybrid.local.hud;
 
 import com.google.common.hash.*;
+import com.runemate.game.api.hybrid.*;
 import com.runemate.game.api.hybrid.entities.*;
 import com.runemate.game.api.hybrid.location.*;
 import com.runemate.game.api.hybrid.projection.*;
-import com.runemate.game.api.hybrid.region.*;
 import com.runemate.game.api.hybrid.util.*;
 import com.runemate.game.api.hybrid.util.collections.*;
 import com.runemate.game.api.hybrid.util.shapes.*;
@@ -83,7 +83,7 @@ public final class BoundingModel extends Model {
         }
         shift = 7;
         final Coordinate.HighPrecision highPrecision = getHighPrecisionPosition();
-        final Coordinate base = Region.getBase();
+        final Coordinate base = Scene.getBase();
         List<Triangle> triangles = new ArrayList<>(10);
         if (highPrecision != null && base != null) {
             int x = highPrecision.getX() - (base.getX() << shift);

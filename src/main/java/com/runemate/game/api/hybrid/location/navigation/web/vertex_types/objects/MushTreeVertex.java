@@ -1,5 +1,6 @@
 package com.runemate.game.api.hybrid.location.navigation.web.vertex_types.objects;
 
+import com.runemate.game.api.hybrid.*;
 import com.runemate.game.api.hybrid.entities.*;
 import com.runemate.game.api.hybrid.local.*;
 import com.runemate.game.api.hybrid.local.hud.interfaces.*;
@@ -97,10 +98,10 @@ public class MushTreeVertex extends ObjectVertex implements SerializableVertex {
             }
         }
         if (component != null) {
-            int plane = Region.getCurrentPlane();
-            Coordinate base = Region.getBase(plane);
-            if (base != null && (component.interact("Continue") || component.click())) {
-                return Execution.delayWhile(() -> base.equals(Region.getBase(plane)), 4200, 6000);
+            int plane = Scene.getCurrentPlane();
+            Coordinate base = Scene.getBase(plane);
+            if (component.interact("Continue") || component.click()) {
+                return Execution.delayWhile(() -> base.equals(Scene.getBase(plane)), 4200, 6000);
             }
         }
         return false;

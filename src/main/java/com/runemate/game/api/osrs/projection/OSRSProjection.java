@@ -4,6 +4,7 @@ import static com.runemate.game.api.hybrid.region.Region.RenderFlags.*;
 
 import com.runemate.client.framework.open.*;
 import com.runemate.client.game.open.*;
+import com.runemate.game.api.hybrid.*;
 import com.runemate.game.api.hybrid.entities.*;
 import com.runemate.game.api.hybrid.local.*;
 import com.runemate.game.api.hybrid.local.hud.*;
@@ -14,7 +15,6 @@ import com.runemate.game.api.osrs.local.hud.interfaces.*;
 import java.awt.*;
 import java.awt.geom.Area;
 import java.util.*;
-import java.util.List;
 import java.util.concurrent.*;
 import lombok.*;
 import lombok.extern.log4j.*;
@@ -42,9 +42,7 @@ public final class OSRSProjection {
     private OSRSProjection() {
     }
 
-    public static InteractablePoint coordinateToMinimap(
-        final Coordinate coordinate, Map<String, Object> cache
-    ) {
+    public static InteractablePoint coordinateToMinimap(final Coordinate coordinate, Map<String, Object> cache) {
         if (!prepareCache(cache)) {
             return null;
         }
@@ -52,10 +50,11 @@ public final class OSRSProjection {
         int sin = (int) ((SIN_TABLE[offset] << 8) / (double) 256);
         int cos = (int) ((COS_TABLE[offset] << 8) / (double) 256);
         final Rectangle minimapBounds = (Rectangle) cache.get("MinimapBounds");
-        Coordinate regionBase = Region.getBase();
         final Coordinate localPosition = (Coordinate) cache.get("LocalPosition");
-        final int xOffset = ((coordinate.offset(regionBase).getX() - localPosition.offset(regionBase).getX()) << 2);
-        final int yOffset = ((coordinate.offset(regionBase).getY() - localPosition.offset(regionBase).getY()) << 2);
+        Coordinate.SceneOffset coordOffset = coordinate.getSceneOffset();
+        Coordinate.SceneOffset localOffset = localPosition.getSceneOffset();
+        final int xOffset = ((coordOffset.getX() - localOffset.getX()) << 2);
+        final int yOffset = ((coordOffset.getY() - localOffset.getY()) << 2);
         return new InteractablePoint(
             (yOffset * sin + xOffset * cos >> 16) + minimapBounds.x + (minimapBounds.width >> 1),
             -(yOffset * cos - xOffset * sin >> 16) + minimapBounds.y + (minimapBounds.height >> 1)
