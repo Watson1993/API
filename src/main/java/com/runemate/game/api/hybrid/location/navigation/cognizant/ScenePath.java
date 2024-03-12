@@ -76,8 +76,9 @@ public class ScenePath extends CoordinatePath {
             this.height = collisionFlags[0].length;
             this.parents = new int[width*height];
             this.frontier = new int[4096];
+            Area scene = Area.rectangular(sceneBase, sceneBase.derive(width, height));
             int sceneStart = index(toScene(start));
-            Set<Integer> sceneDestinations = destinations.stream().filter(c -> c != null && c.getPlane() == plane)
+            Set<Integer> sceneDestinations = destinations.stream().filter(c -> c != null && c.getPlane() == plane && scene.contains(c))
                 .map(this::index)
                 .map(this::toScene).collect(Collectors.toCollection(LinkedHashSet::new));
             if (sceneDestinations.isEmpty()) {
