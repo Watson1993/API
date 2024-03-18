@@ -9,7 +9,6 @@ import com.runemate.game.api.hybrid.util.collections.*;
 import java.io.*;
 import java.util.*;
 import lombok.*;
-import org.jetbrains.annotations.*;
 
 public abstract class NpcVertex extends WebVertex implements FilterableVertex<Npc> {
 
@@ -57,7 +56,7 @@ public abstract class NpcVertex extends WebVertex implements FilterableVertex<Np
         }
         final Npc npc = getNpc();
         if (npc != null) {
-            final Area.Rectangular region = (Area.Rectangular) args.get(REGION);
+            final Area.Rectangular region = (Area.Rectangular) args.get(SCENE);
             if (npc.isVisible()) {
                 return new Pair<>(this, WebPath.VertexSearchAction.STOP);
             }

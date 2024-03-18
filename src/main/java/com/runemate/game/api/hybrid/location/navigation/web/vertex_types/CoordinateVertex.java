@@ -8,7 +8,6 @@ import com.runemate.game.api.hybrid.util.collections.*;
 import java.io.*;
 import java.util.*;
 import lombok.*;
-import org.jetbrains.annotations.*;
 
 public class CoordinateVertex extends WebVertex implements SerializableVertex {
     public CoordinateVertex(int x, int y, int plane, Collection<WebRequirement> requirements) {
@@ -44,7 +43,7 @@ public class CoordinateVertex extends WebVertex implements SerializableVertex {
         final Coordinate pos = getPosition();
         final boolean prefersViewport = (boolean) args.get(PREFERS_VIEWPORT);
         final Set<Coordinate> reachable = (Set<Coordinate>) args.get(REACHABLE);
-        final Area.Rectangular region = (Area.Rectangular) args.get(REGION);
+        final Area.Rectangular region = (Area.Rectangular) args.get(SCENE);
         if (pos != null
             && Distance.between(pos, (Coordinate) args.get(WebVertex.AVATAR_POS)) > 0
             && region.contains(pos)

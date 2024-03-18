@@ -13,7 +13,6 @@ import java.io.*;
 import java.util.*;
 import java.util.regex.*;
 import lombok.*;
-import org.jetbrains.annotations.*;
 import lombok.extern.log4j.*;
 
 @Log4j2
@@ -155,7 +154,7 @@ public abstract class ObjectVertex extends WebVertex {
     public Pair<WebVertex, WebPath.VertexSearchAction> getStep(Map<String, Object> args) {
         final WebVertex previousVertex = (WebVertex) args.get(PREVIOUS);
         final Coordinate vertexPosition = getPosition();
-        final Area.Rectangular region = (Area.Rectangular) args.get(REGION);
+        final Area.Rectangular region = (Area.Rectangular) args.get(SCENE);
         final Set<Coordinate> reachable = (Set<Coordinate>) args.get(REACHABLE);
         if (region.contains(vertexPosition)) {
             final GameObject object = getObject();
