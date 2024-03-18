@@ -7,6 +7,7 @@ import com.runemate.game.api.hybrid.location.navigation.web.vertex_types.*;
 import com.runemate.game.api.hybrid.util.*;
 import com.runemate.game.api.hybrid.util.calculations.*;
 import com.runemate.game.api.hybrid.util.collections.*;
+import com.runemate.game.internal.*;
 import java.io.*;
 import java.util.*;
 import java.util.concurrent.*;
@@ -18,6 +19,7 @@ import lombok.*;
  */
 public abstract class WebVertex implements SerializableVertex, Locatable, Usable {
 
+    @InternalAPI
     public final static String PREVIOUS = "Previous",
         STEPS = "Steps",
         AVATAR = "LocalPlayer",
