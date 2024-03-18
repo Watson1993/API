@@ -1,5 +1,6 @@
 package com.runemate.game.api.hybrid.location;
 
+import com.runemate.game.api.hybrid.*;
 import com.runemate.game.api.hybrid.entities.*;
 import com.runemate.game.api.hybrid.entities.details.*;
 import com.runemate.game.api.hybrid.local.hud.*;
@@ -191,7 +192,7 @@ public abstract class Area implements Locatable, Interactable, Renderable, Seria
     public boolean isLoaded() {
         List<Coordinate> coordinates = getCoordinates();
         if (!coordinates.isEmpty()) {
-            Coordinate region_base = Region.getBase();
+            Coordinate region_base = Scene.getBase();
             for (Coordinate c : coordinates) {
                 if (c.isLoaded(region_base)) {
                     return true;
@@ -202,8 +203,7 @@ public abstract class Area implements Locatable, Interactable, Renderable, Seria
     }
 
     public boolean isReachable() {
-        List<Coordinate> coordinates =
-            getCoordinates().stream().filter(Coordinate::isLoaded).collect(Collectors.toList());
+        List<Coordinate> coordinates = getCoordinates().stream().filter(Coordinate::isLoaded).toList();
         if (!coordinates.isEmpty()) {
             Player local = Players.getLocal();
             if (local == null) {

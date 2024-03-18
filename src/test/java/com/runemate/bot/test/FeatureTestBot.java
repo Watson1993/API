@@ -1,8 +1,12 @@
 package com.runemate.bot.test;
 
+import com.runemate.game.api.hybrid.entities.*;
+import com.runemate.game.api.hybrid.location.*;
+import com.runemate.game.api.hybrid.region.*;
 import com.runemate.game.api.script.framework.*;
 import com.runemate.game.api.script.framework.listeners.*;
 import com.runemate.game.api.script.framework.listeners.events.*;
+import com.runemate.ui.setting.annotation.open.*;
 import com.runemate.ui.setting.descriptor.open.*;
 import com.runemate.ui.setting.open.*;
 import java.lang.reflect.*;
@@ -23,17 +27,37 @@ import lombok.extern.log4j.*;
 @Log4j2
 public class FeatureTestBot extends LoopingBot implements SettingsListener, NpcListener {
 
-    //    @SettingsProvider(updatable = true)
+    @SettingsProvider(updatable = true)
     private ExampleSettings settings;
 
     @Override
     public void onStart(final String... arguments) {
-
+        setLoopDelay(1000);
     }
 
     @Override
     public void onLoop() {
+        Player local = Players.getLocal();
+        if (local == null) {
+            return;
+        }
 
+        Coordinate pos = local.getPosition();
+        Coordinate uninstanced = Coordinate.uninstance(pos);
+        if (pos != null && uninstanced != null) {
+//            log.info("Player: {}", pos);
+//            log.info("Uninstanced: {}", uninstanced);
+
+            Coordinate instanced = Coordinate.instance(uninstanced);
+            log.info("Instanced: {}", instanced);
+
+
+            Chunk chunk = Chunk.containing(pos);
+            if (chunk != null) {
+//                log.info("Chunk: {}", chunk);
+                log.info("Chunk instanced: {}", chunk.instance(uninstanced));
+            }
+        }
     }
 
     @Override

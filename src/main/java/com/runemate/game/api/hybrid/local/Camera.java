@@ -570,7 +570,7 @@ public final class Camera {
     }
 
     private static boolean isSceneTileDrawnRuneLite(int floor, int tileX, int tileZ, Map<String, Object> cache) {
-        Coordinate base = (Coordinate) cache.computeIfAbsent("region_base", t -> Region.getBase());
+        Coordinate base = (Coordinate) cache.computeIfAbsent("region_base", t -> Scene.getBase());
         if (base.getPlane() != floor) {
             return false;
         }

@@ -62,8 +62,8 @@ public class WebPath extends Path {
             return null;
         }
 
-        final var region = Region.getArea();
-        final var player = Players.getLocal();
+        Area.Rectangular region = Scene.getArea();
+        Player player = Players.getLocal();
         final Coordinate playerPos;
         if (player == null || (playerPos = player.getServerPosition()) == null) {
             return null;
@@ -74,7 +74,7 @@ public class WebPath extends Path {
             return null;
         }
 
-        final int[][] flags = Region.getCollisionFlags(region.getPosition().getPlane());
+        final int[][] flags = Scene.getCollisionFlags(region.getPosition().getPlane());
         if (flags == null) {
             log.warn("Failed to find next step since the region flags could not be resolved");
             return null;

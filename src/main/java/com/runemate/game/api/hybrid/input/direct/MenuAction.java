@@ -148,7 +148,7 @@ public class MenuAction {
             return null;
         }
         final var position = area.getBottomLeft();
-        final var offset = position.offset();
+        final var offset = position.getSceneOffset();
         return MenuAction.builder()
             .identifier(obj.getId())
             .opcode(opcode.getId())
@@ -182,7 +182,7 @@ public class MenuAction {
         if (position == null) {
             return null;
         }
-        final var offset = position.offset();
+        final var offset = position.getSceneOffset();
         return MenuAction.builder()
             .identifier(item.getId())
             .opcode(opcode.getId())

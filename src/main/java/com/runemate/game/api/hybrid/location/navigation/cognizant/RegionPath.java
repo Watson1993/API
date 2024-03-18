@@ -2,6 +2,7 @@ package com.runemate.game.api.hybrid.location.navigation.cognizant;
 
 import static com.runemate.game.api.hybrid.player_sense.PlayerSense.Key.*;
 
+import com.runemate.game.api.hybrid.*;
 import com.runemate.game.api.hybrid.entities.details.*;
 import com.runemate.game.api.hybrid.location.*;
 import com.runemate.game.api.hybrid.location.navigation.basic.*;
@@ -18,7 +19,10 @@ import org.jetbrains.annotations.*;
  * A path generated using clipping data regarding the local player's current region.
  * Can generate perfect paths assuming the entire path exists in the current region
  * and there aren't any obstacles that the path would need to traverse.
+ *
+ * @deprecated use {@link ScenePath}
  */
+@Deprecated
 public final class RegionPath extends CoordinatePath {
 
     private final List<Coordinate> path;
@@ -123,7 +127,7 @@ public final class RegionPath extends CoordinatePath {
             steps = Dijkstra.findPath(spos, dposs, flags2d, regionBase);
         } else {
             Area.Rectangular pathingRegion =
-                new Area.Rectangular(regionBase, regionBase.derive(Region.getWidth() - 1, Region.getHeight() - 1));
+                new Area.Rectangular(regionBase, regionBase.derive(Scene.WIDTH - 1, Scene.HEIGHT - 1));
             if (!pathingRegion.contains(spos)) {
                 return null;
             }
@@ -131,7 +135,7 @@ public final class RegionPath extends CoordinatePath {
             if (dposs.isEmpty()) {
                 return null;
             }
-            steps = Dijkstra.findPath(spos, dposs, Region.getCollisionFlags(spos.getPlane()), regionBase);
+            steps = Dijkstra.findPath(spos, dposs, Scene.getCollisionFlags(spos.getPlane()), regionBase);
         }
         if (steps == null) {
             return null;
@@ -140,10 +144,8 @@ public final class RegionPath extends CoordinatePath {
     }
 
     @Nullable
-    public static RegionPath buildBetween(
-        final Locatable start, final Collection<? extends Locatable> destinations, final int[][][] collision_flags
-    ) {
-        return buildBetween(start, destinations, collision_flags, Region.getBase());
+    public static RegionPath buildBetween(Locatable start, Collection<? extends Locatable> destinations, int[][][] flags) {
+        return buildBetween(start, destinations, flags, Scene.getBase());
     }
 
     /**
