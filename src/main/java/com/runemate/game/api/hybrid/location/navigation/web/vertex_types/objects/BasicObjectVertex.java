@@ -1,5 +1,6 @@
 package com.runemate.game.api.hybrid.location.navigation.web.vertex_types.objects;
 
+import com.runemate.game.api.hybrid.*;
 import com.runemate.game.api.hybrid.entities.*;
 import com.runemate.game.api.hybrid.local.*;
 import com.runemate.game.api.hybrid.local.hud.interfaces.*;
@@ -160,14 +161,16 @@ public class BasicObjectVertex extends ObjectVertex implements SerializableVerte
             boolean reclick = visible && !object.interact(action, target);
             if (visible && (!reclick || Camera.turnTo(object) && object.interact(action, target))) {
                 final Player avatar = Players.getLocal();
-                final Coordinate start_base = Region.getBase();
+                if (avatar == null) {
+                    return false;
+                }
+                final Coordinate start_base = Scene.getBase();
                 final Coordinate start_position = avatar.getPosition(start_base);
                 if (behavior() == Behavior.UNDEFINED) {
                     log.debug("No behavior is defined for {}", this);
                     return start_position != null && Execution.delayWhile(() -> {
                         if (object.isValid() || avatar.isMoving()) {
-                            Coordinate position = avatar.getPosition();
-                            return position.equals(start_position)
+                            return Objects.equals(avatar.getPosition(), start_position)
                                 || start_position.isLoaded(start_base)
                                 //TODO performance...
                                 && position.getReachableCoordinates().contains(start_position);

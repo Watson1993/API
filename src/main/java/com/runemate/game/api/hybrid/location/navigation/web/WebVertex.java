@@ -12,7 +12,6 @@ import java.util.*;
 import java.util.concurrent.*;
 import java.util.stream.*;
 import lombok.*;
-import org.jetbrains.annotations.*;
 
 /**
  * A vertex for use in a Web
@@ -22,9 +21,9 @@ public abstract class WebVertex implements SerializableVertex, Locatable, Usable
     public final static String PREVIOUS = "Previous",
         STEPS = "Steps",
         AVATAR = "LocalPlayer",
-        REGION = "Region",
+        SCENE = "Scene",
         REACHABLE = "Reachable",
-        REGION_BASE = "RegionBase",
+        SCENE_BASE = "SceneBase",
         AVATAR_POS = "LocalPosition",
         INDEX_IN_STEPS = "IndexInSteps",
         NPC_CACHE = "NpcCache",
