@@ -9,6 +9,8 @@ import java.util.*;
 import java.util.stream.*;
 import lombok.*;
 
+import org.jetbrains.annotations.*;
+
 @Getter
 @RequiredArgsConstructor(access = AccessLevel.PRIVATE)
 public class ScenePath extends CoordinatePath {
@@ -68,6 +70,7 @@ public class ScenePath extends CoordinatePath {
             this.sceneBase = sceneBase;
         }
 
+        @Nullable
         public ScenePath build() {
             if (start == null || collisionFlags == null || sceneBase == null) {
                 return null;
@@ -196,6 +199,7 @@ public class ScenePath extends CoordinatePath {
 
     }
 
+    @Nullable
     public static ScenePath buildBetween(Locatable start, Collection<? extends Locatable> destinations) {
         Coordinate startCoord = Optional.ofNullable(start).map(Locatable::getPosition).orElse(null);
         Collection<Coordinate> destCoords = destinations.stream()
@@ -205,22 +209,27 @@ public class ScenePath extends CoordinatePath {
         return buildBetween(startCoord, destCoords);
     }
 
+    @Nullable
     public static ScenePath buildBetween(Coordinate start, Collection<Coordinate> destinations) {
         return new Builder(start, destinations).build();
     }
 
+    @Nullable
     public static ScenePath buildBetween(Coordinate start, Collection<Coordinate> destinations, int[][] collisionFlags, Coordinate sceneBase) {
         return new Builder(start, destinations, collisionFlags, sceneBase).build();
     }
 
+    @Nullable
     public static ScenePath buildBetween(Locatable start, Locatable destination) {
         return buildBetween(start, List.of(destination));
     }
-
+    
+    @Nullable
     public static ScenePath buildTo(Locatable... destinations) {
         return buildBetween(Players.getLocal(), List.of(destinations));
     }
 
+    @Nullable
     public static ScenePath buildTo(Collection<? extends Locatable> destinations) {
         return buildTo(destinations.toArray(new Locatable[0]));
     }

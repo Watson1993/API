@@ -246,7 +246,11 @@ public interface Quest {
 
         /* Miniquests */
         ALFRED_GRIMHANDS_BARCRAWL(4, 23, "Alfred Grimhand's Barcrawl", 2, VarpID.QUEST_ALFRED_GRIMHANDS_BARCRAWL),
-        ARCHITECTURAL_ALLIANCE(2, 137, "Architectural Alliance", 3, VarbitID.QUEST_ARCHITECTURAL_ALLIANCE),
+        /**
+         * @deprecated removed as part of the 10th Jan 2024 update <a href="https://oldschool.runescape.wiki/w/Update:Children_of_the_Sun#Kourend_Changes">OSRS update</a>.
+         */
+        @Deprecated
+        ARCHITECTURAL_ALLIANCE(-1, 137, "Architectural Alliance", 3, VarbitID.QUEST_ARCHITECTURAL_ALLIANCE),
         BEAR_YOUR_SOUL(5, 138, "Bear Your Soul", 3, VarbitID.QUEST_BEAR_YOUR_SOUL),
         CURSE_OF_THE_EMPTY_LORD(20, 89, "Curse of the Empty Lord", 6, VarbitID.QUEST_CURSE_OF_THE_EMPTY_LORD),
         DADDYS_HOME(21, 159, "Daddy's Home", 13, VarbitID.QUEST_DADDYS_HOME),
@@ -378,6 +382,10 @@ public interface Quest {
 
         @Override
         public QuestDefinition getDefinition() {
+            if (getCacheId() == -1) {
+                return null;
+            }
+
             return QuestDefinitions.loadByCacheId(cacheRowId);
         }
 

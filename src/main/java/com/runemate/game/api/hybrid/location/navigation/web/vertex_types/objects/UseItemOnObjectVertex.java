@@ -1,6 +1,8 @@
 package com.runemate.game.api.hybrid.location.navigation.web.vertex_types.objects;
 
+import com.runemate.game.api.hybrid.*;
 import com.runemate.game.api.hybrid.entities.*;
+import com.runemate.game.api.hybrid.entities.definitions.*;
 import com.runemate.game.api.hybrid.local.*;
 import com.runemate.game.api.hybrid.local.hud.interfaces.*;
 import com.runemate.game.api.hybrid.location.*;
@@ -18,6 +20,7 @@ import org.apache.commons.lang3.builder.*;
 /**
  * A vertex for using an inventory item on an object
  */
+@Getter
 public class UseItemOnObjectVertex extends ObjectVertex implements SerializableVertex {
     private String item;
 
@@ -45,16 +48,12 @@ public class UseItemOnObjectVertex extends ObjectVertex implements SerializableV
         super(position, requirements, forbiddingRequirements, protocol, stream);
     }
 
-    public String getItem() {
-        return item;
-    }
-
     @Override
     public boolean step() {
         final GameObject object = getObject();
         if (object != null && (object.isVisible() || Camera.turnTo(object))) {
             SpriteItem item = Inventory.getSelectedItem();
-            if (item != null && !item.getDefinition().getName().equals(getItem()) && item.click()) {
+            if (item != null && !Objects.equals(Optional.ofNullable(item.getDefinition()).map(ItemDefinition::getName).orElse(null), getItem()) && item.click()) {
                 Execution.delayWhile(() -> Inventory.getSelectedItem() != null, 1500, 2500);
                 item = Inventory.getSelectedItem();
             }
@@ -67,19 +66,20 @@ public class UseItemOnObjectVertex extends ObjectVertex implements SerializableV
             if (item != null && item.equals(Inventory.getSelectedItem()) &&
                 object.interact(getActionPattern(), getTargetPattern())) {
                 final Player avatar = Players.getLocal();
-                final Coordinate start_base = Region.getBase();
+                if (avatar == null) {
+                    return false;
+                }
+                final Coordinate start_base = Scene.getBase();
                 final Coordinate start_position = avatar.getPosition(start_base);
                 return start_position != null && Execution.delayWhile(() -> {
                     if (object.isValid()) {
                         Coordinate position = avatar.getPosition();
-                        if (position.equals(start_position)) {
+                        if (Objects.equals(position, start_position)) {
                             return true;
                         } else if (!start_position.isLoaded(start_base)) {
                             return false;
                         } else {
-                            Collection<Coordinate> currently_reachable =
-                                position.getReachableCoordinates();
-                            return currently_reachable.contains(start_position);
+                            return position != null && position.getReachableCoordinates().contains(start_position);
                         }
                     }
                     return false;

@@ -1,5 +1,6 @@
 package com.runemate.game.api.hybrid.location.navigation.web;
 
+import com.runemate.game.api.hybrid.*;
 import com.runemate.game.api.hybrid.entities.*;
 import com.runemate.game.api.hybrid.entities.details.*;
 import com.runemate.game.api.hybrid.local.hud.interfaces.*;
@@ -22,10 +23,9 @@ import com.beust.jcommander.*;
 import java.util.*;
 import java.util.function.*;
 import java.util.stream.*;
-import javax.annotation.Nullable;
+import javax.annotation.*;
 import lombok.*;
 import lombok.extern.log4j.*;
-import org.jetbrains.annotations.*;
 
 /**
  * A path that is generated from a Web instance.
@@ -34,6 +34,7 @@ import org.jetbrains.annotations.*;
 public class WebPath extends Path {
 
     private final List<WebVertex> steps;
+    @Getter
     private final double traversalCost;
     private Set<WebRequirement> requirements, blockingConditions;
     private WebVertex current = null;
@@ -103,10 +104,6 @@ public class WebPath extends Path {
         return !steps.isEmpty() ? steps.get(0) : null;
     }
 
-    public double getTraversalCost() {
-        return traversalCost;
-    }
-
     @Override
     public boolean step(@NonNull TraversalOption... options) {
         boolean toggleRunBeforeStepping =
@@ -171,15 +168,12 @@ public class WebPath extends Path {
         if (avatar == null) {
             return null;
         }
-        final Area.Rectangular region = Region.getArea();
-        if (region == null) {
-            return null;
-        }
-        final Coordinate avatarPosition = avatar.getPosition(region.getBottomLeft());
+        final Area.Rectangular scene = Scene.getArea();
+        final Coordinate avatarPosition = avatar.getPosition(scene.getBottomLeft());
         if (avatarPosition == null) {
             return null;
         }
-        final int[][] flags = Region.getCollisionFlags(region.getPosition().getPlane());
+        final int[][] flags = Scene.getCollisionFlags(scene.getPosition().getPlane());
         if (flags == null) {
             return null;
         }
@@ -214,8 +208,8 @@ public class WebPath extends Path {
         final HashMap<String, Object> cache = new HashMap<>();
         cache.put(WebVertex.AVATAR, avatar);
         cache.put(WebVertex.AVATAR_POS, avatarPosition);
-        cache.put(WebVertex.REGION, region);
-        cache.put(WebVertex.REGION_BASE, region.getBottomLeft());
+        cache.put(WebVertex.SCENE, scene);
+        cache.put(WebVertex.SCENE_BASE, scene.getBottomLeft());
         cache.put(WebVertex.STEPS, steps);
         cache.put(WebVertex.REACHABLE, reachable);
 
@@ -231,10 +225,6 @@ public class WebPath extends Path {
             cache.put(WebVertex.PREVIOUS, previous);
             cache.put(WebVertex.INDEX_IN_STEPS, i);
             final Pair<WebVertex, VertexSearchAction> step = current.getStep(cache);
-            if (step == null) {
-                log.warn("Failed to get the potential step of " + current.getClass().getSimpleName());
-                return null;
-            }
             final WebVertex suggested = step.getLeft();
             if (suggested != null) {
                 if (suggested instanceof TeleportVertex) {

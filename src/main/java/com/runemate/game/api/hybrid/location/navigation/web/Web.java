@@ -1,5 +1,6 @@
 package com.runemate.game.api.hybrid.location.navigation.web;
 
+import com.runemate.game.api.hybrid.*;
 import com.runemate.game.api.hybrid.entities.*;
 import com.runemate.game.api.hybrid.entities.details.*;
 import com.runemate.game.api.hybrid.local.hud.*;
@@ -22,8 +23,8 @@ import java.util.function.*;
 import java.util.stream.*;
 import javafx.scene.canvas.*;
 import lombok.*;
-import org.jetbrains.annotations.*;
 import lombok.extern.log4j.*;
+import org.jetbrains.annotations.*;
 
 /**
  * A graph of nodes and vertices used to build WebPaths for complex navigation.
@@ -537,8 +538,11 @@ public class Web implements Renderable, IWeb {
             return;
         }
         Coordinate localPosition = local.getPosition();
+        if (localPosition == null) {
+            return;
+        }
         Shape viewport = /*Projection.getViewport();*/null;
-        Coordinate base = Region.getBase();
+        Coordinate base = Scene.getBase();
         Map<Coordinate, Polygon> reusable = new HashMap<>();
         Map<String, Object> renderPerformanceCache = new HashMap<>();
         for (WebVertex vertex : getVerticesWithin(
@@ -609,8 +613,11 @@ public class Web implements Renderable, IWeb {
             return;
         }
         Coordinate localPosition = local.getPosition();
+        if (localPosition == null) {
+            return;
+        }
         Shape viewport = /*Projection.getViewport();*/null;
-        Coordinate base = Region.getBase();
+        Coordinate base = Scene.getBase();
         Map<Coordinate, Polygon> reusable = new HashMap<>();
         Map<String, Object> renderPerformanceCache = new HashMap<>();
         for (WebVertex vertex : getVerticesWithin(

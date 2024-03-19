@@ -7,24 +7,25 @@ import com.runemate.game.api.hybrid.location.navigation.web.vertex_types.*;
 import com.runemate.game.api.hybrid.util.*;
 import com.runemate.game.api.hybrid.util.calculations.*;
 import com.runemate.game.api.hybrid.util.collections.*;
+import com.runemate.game.internal.*;
 import java.io.*;
 import java.util.*;
 import java.util.concurrent.*;
 import java.util.stream.*;
 import lombok.*;
-import org.jetbrains.annotations.*;
 
 /**
  * A vertex for use in a Web
  */
 public abstract class WebVertex implements SerializableVertex, Locatable, Usable {
 
+    @InternalAPI
     public final static String PREVIOUS = "Previous",
         STEPS = "Steps",
         AVATAR = "LocalPlayer",
-        REGION = "Region",
+        SCENE = "Scene",
         REACHABLE = "Reachable",
-        REGION_BASE = "RegionBase",
+        SCENE_BASE = "SceneBase",
         AVATAR_POS = "LocalPosition",
         INDEX_IN_STEPS = "IndexInSteps",
         NPC_CACHE = "NpcCache",
