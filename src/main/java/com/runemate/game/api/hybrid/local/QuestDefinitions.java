@@ -64,7 +64,7 @@ public class QuestDefinitions {
             def.decode(row);
             return def;
         } catch (Exception e) {
-            log.warn("Error occurred when decoding QuestDefinition for row {}", row.getId(), e);
+            log.warn("Error occurred when decoding QuestDefinition for row {} {}", row.getId(), row, e);
         }
         return null;
     }
