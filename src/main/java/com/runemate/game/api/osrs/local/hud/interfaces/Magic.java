@@ -8,150 +8,120 @@ import lombok.extern.log4j.*;
 
 @Log4j2
 public enum Magic implements Spell {
-    LUMBRIDGE_HOME_TELEPORT(406),
-    WIND_STRIKE(65, 1),
-    CONFUSE(66),
-    ENCHANT_CROSSBOW_BOLT(408),
-    WATER_STRIKE(67, 2),
-    LVL_1_ENCHANT(68) {
-        @Override
-        public boolean activate() {
-            return activate(true);
-        }
-    },
-    EARTH_STRIKE(69, 3),
-    WEAKEN(70),
-    FIRE_STRIKE(71, 4),
-    BONES_TO_BANANAS(72),
-    WIND_BOLT(73, 5),
-    CURSE(74),
-    BIND(369),
-    LOW_LEVEL_ALCHEMY(75),
-    WATER_BOLT(76, 6),
-    VARROCK_TELEPORT(77),
-    GRAND_EXCHANGE_TELEPORT(77) {
-        @Override
-        public boolean activate() {
-            return activate("Grand Exchange");
-        }
-    },
-    LVL_2_ENCHANT(78) {
-        @Override
-        public boolean activate() {
-            return activate(true);
-        }
-    },
-    EARTH_BOLT(79, 7),
-    LUMBRIDGE_TELEPORT(80),
-    TELEKINETIC_GRAB(81),
-    FIRE_BOLT(82, 8),
-    FALADOR_TELEPORT(83),
-    CRUMBLE_UNDEAD(84, 17),
-    TELEPORT_TO_HOUSE(405),
-    TELEPORT_OUTSIDE_HOUSE(405) {
-        @Override
-        public boolean activate() {
-            return activate("Outside");
-        }
-    },
-    WIND_BLAST(85, 9),
-    SUPERHEAT_ITEM(86),
-    CAMELOT_TELEPORT(87),
-    SEERS_TELEPORT(87) {
-        @Override
-        public boolean activate() {
-            return activate("Seers'");
-        }
-    },
-    WATER_BLAST(88, 10),
-    LVL_3_ENCHANT(89) {
-        @Override
-        public boolean activate() {
-            return activate(true);
-        }
-    },
-    IBAN_BLAST(103, 47),
-    SNARE(370),
-    MAGIC_DART(374, 18),
-    ARDOUGNE_TELEPORT(104),
-    EARTH_BLAST(90, 11),
-    HIGH_LEVEL_ALCHEMY(91),
-    CHARGE_WATER_ORB(92),
-    LVL_4_ENCHANT(93) {
-        @Override
-        public boolean activate() {
-            return activate(true);
-        }
-    },
-    WATCHTOWER_TELEPORT(105),
-    YANILLE_TELEPORT(105) {
-        @Override
-        public boolean activate() {
-            return activate("Yanille");
-        }
-    },
-    FIRE_BLAST(94, 12),
-    CHARGE_EARTH_ORB(95),
-    BONES_TO_PEACHES(404),
-    SARADOMIN_STRIKE(111, 52),
-    CLAWS_OF_GUTHIX(110, 19),
-    FLAMES_OF_ZAMORAK(109, 20),
-    TROLLHEIM_TELEPORT(373),
-    WIND_WAVE(96, 13),
-    CHARGE_FIRE_ORB(97),
-    TELEPORT_TO_APE_ATOLL(407),
-    WATER_WAVE(98, 14),
-    CHARGE_AIR_ORB(99),
-    VULNERABILITY(106),
-    LVL_5_ENCHANT(100) {
-        @Override
-        public boolean activate() {
-            return activate(true);
-        }
-    },
-    KOUREND_CASTLE_TELEPORT(410),
-    EARTH_WAVE(101, 15),
-    ENFEEBLE(107),
-    TELEOTHER_LUMBRIDGE(399),
-    FIRE_WAVE(102, 16),
-    ENTANGLE(371),
-    STUN(108),
-    CHARGE(372),
-    WIND_SURGE(412, 48),
-    TELEOTHER_FALADOR(400),
-    WATER_SURGE(413, 49),
-    TELE_BLOCK(402),
-    TELEPORT_TO_BOUNTY_TARGET(409),
-    LVL_6_ENCHANT(403) {
-        @Override
-        public boolean activate() {
-            return activate(true);
-        }
-    },
-    TELEOTHER_CAMELOT(401),
-    EARTH_SURGE(414, 50),
-    LEVEL_7_ENCHANT(411) {
-        @Override
-        public boolean activate() {
-            return activate(true);
-        }
-    },
-    FIRE_SURGE(415, 51);
-    private static final int CONTAINER = 218;
-    private static final int JEWELLERY_ENCHANTMENTS_VIEW = 366;
-    private static final int JEWELLERY_ENCHANTMENTS_BACK = 5592;
-    private final int disabledSpriteId;
-    private final int enabledSpriteId;
-    private final int autocastingValue;
+    LUMBRIDGE_HOME_TELEPORT("Lumbridge Home Teleport"),
+    WIND_STRIKE("Wind Strike", 1),
+    CONFUSE("Confuse"),
+    ENCHANT_CROSSBOW_BOLT("Crossbow Bolt Enchantments"),
+    WATER_STRIKE("Water Strike", 2),
+    LVL_1_ENCHANT("Lvl-1 Enchant", true),
+    EARTH_STRIKE("Earth Strike", 3),
+    WEAKEN("Weaken"),
+    FIRE_STRIKE("Fire Strike", 4),
+    BONES_TO_BANANAS("Bones to Bananas"),
+    WIND_BOLT("Wind Bolt", 5),
+    CURSE("Curse"),
+    BIND("Bind"),
+    LOW_LEVEL_ALCHEMY("Low Level Alchemy"),
+    WATER_BOLT("Water Bolt", 6),
+    VARROCK_TELEPORT("Varrock Teleport"),
+    GRAND_EXCHANGE_TELEPORT("Varrock Teleport", "Grand Exchange"),
+    LVL_2_ENCHANT("Lvl-2 Enchant", true),
+    EARTH_BOLT("Earth Bolt", 7),
+    LUMBRIDGE_TELEPORT("Lumbridge Teleport"),
+    TELEKINETIC_GRAB("Telekinetic Grab"),
+    FIRE_BOLT("Fire Bolt", 8),
+    FALADOR_TELEPORT("Falador Teleport"),
+    CRUMBLE_UNDEAD("Crumble Undead", 17),
+    TELEPORT_TO_HOUSE("Teleport to House"),
+    TELEPORT_OUTSIDE_HOUSE("Teleport to House", "Outside"),
+    WIND_BLAST("Wind Blast", 9),
+    SUPERHEAT_ITEM("Superheat Item"),
+    CAMELOT_TELEPORT("Camelot Teleport"),
+    SEERS_TELEPORT("Camelot Teleport", "Seers"),
+    WATER_BLAST("Water Blast", 10),
+    LVL_3_ENCHANT("Lvl-3 Enchant", true),
+    KOUREND_CASTLE_TELEPORT("Kourend Castle Teleport"),
+    IBAN_BLAST("Iban Blast", 47),
+    SNARE("Snare"),
+    MAGIC_DART("Magic Dart", 18),
+    ARDOUGNE_TELEPORT("Ardougne Teleport"),
+    EARTH_BLAST("Earth Blast", 11),
+    CIVITAS_ILLA_FORTIS_TELEPORT("Civitas illa Fortis Teleport"),
+    HIGH_LEVEL_ALCHEMY("High Level Alchemy"),
+    CHARGE_WATER_ORB("Charge Water Orb"),
+    LVL_4_ENCHANT("Lvl-4 Enchant", true),
+    WATCHTOWER_TELEPORT("Watchtower Teleport"),
+    YANILLE_TELEPORT("Watchtower Teleport", "Yanille"),
+    FIRE_BLAST("Fire Blast", 12),
+    CHARGE_EARTH_ORB("Charge Earth Orb"),
+    BONES_TO_PEACHES("Bones to Peaches"),
+    SARADOMIN_STRIKE("Saradomin Strike", 52),
+    CLAWS_OF_GUTHIX("Claws of Guthix", 19),
+    FLAMES_OF_ZAMORAK("Flames of Zamorak", 20),
+    TROLLHEIM_TELEPORT("Trollheim Teleport"),
+    WIND_WAVE("Wind Wave", 13),
+    CHARGE_FIRE_ORB("Charge Fire Orb"),
+    @Deprecated
+    TELEPORT_TO_APE_ATOLL("Ape Atoll Teleport"),
+    APE_ATOLL_TELEPORT("Ape Atoll Teleport"),
+    WATER_WAVE("Water Wave", 14),
+    CHARGE_AIR_ORB("Charge Air Orb"),
+    VULNERABILITY("Vulnerability"),
+    LVL_5_ENCHANT("Lvl-5 Enchant", true),
+    EARTH_WAVE("Earth Wave", 15),
+    ENFEEBLE("Enfeeble"),
+    TELEOTHER_LUMBRIDGE("Teleother Lumbridge"),
+    FIRE_WAVE("Fire Wave", 16),
+    ENTANGLE("Entangle"),
+    STUN("Stun"),
+    CHARGE("Charge"),
+    WIND_SURGE("Wind Surge", 48),
+    TELEOTHER_FALADOR("Teleother Falador"),
+    WATER_SURGE("Water Surge", 49),
+    TELE_BLOCK("Tele Block"),
+    @Deprecated
+    TELEPORT_TO_BOUNTY_TARGET("Teleport to Target"),
+    TELEPORT_TO_TARGET("Teleport to Target"),
+    LVL_6_ENCHANT("Lvl-6 Enchant", true),
+    TELEOTHER_CAMELOT("Teleother Camelot"),
+    EARTH_SURGE("Earth Surge", 50),
+    LEVEL_7_ENCHANT("Lvl-7 Enchant", true),
+    FIRE_SURGE("Fire Surge", 51);
 
-    Magic(int disabledSpriteId) {
-        this(disabledSpriteId, -1);
+    private static final int CONTAINER = 218;
+    private static final String JEWELLERY_ENCHANTMENTS_VIEW_NAME = "Jewellery Enchantments";
+    private static final String JEWELLERY_ENCHANTMENTS_BACK_ACTION = "Back";
+
+    private final String name;
+    private final int autocastVarbitValue;
+    private final String action;
+    private final boolean jewelleryEnchantment;
+
+    Magic(String name) {
+        this(name, "Cast");
     }
 
-    Magic(int disabledSpriteId, int autocastingVarbitValue) {
-        this.disabledSpriteId = disabledSpriteId;
-        this.enabledSpriteId = disabledSpriteId - 50;
-        this.autocastingValue = autocastingVarbitValue;
+    Magic(String name, int autocastVarbitValue) {
+        this(name, autocastVarbitValue, "Cast");
+    }
+
+    Magic(String name, String action) {
+        this(name, -1, action);
+    }
+
+    Magic(String name, boolean jewelleryEnchantment) {
+        this(name, -1, "Cast", jewelleryEnchantment);
+    }
+
+    Magic(String name, int autocastVarbitValue, String action) {
+        this(name, autocastVarbitValue, action, false);
+    }
+
+    Magic(String name, int autocastVarbitValue, String action, boolean jewelleryEnchantment) {
+        this.name = name;
+        this.autocastVarbitValue = autocastVarbitValue;
+        this.action = action;
+        this.jewelleryEnchantment = jewelleryEnchantment;
     }
 
     /**
@@ -160,10 +130,10 @@ public enum Magic implements Spell {
     public static Magic getSelected() {
         InterfaceComponent selected = Interfaces.getSelected();
         if (selected != null) {
-            int spriteId = selected.getSpriteId();
-            if (spriteId != -1) {
+            String name = selected.getName();
+            if (name != null) {
                 for (Magic magic : values()) {
-                    if (magic.disabledSpriteId == spriteId || magic.enabledSpriteId == spriteId) {
+                    if (magic.name.equals(name)) {
                         return magic;
                     }
                 }
@@ -205,7 +175,7 @@ public enum Magic implements Spell {
             return true;
         }
 
-        final InterfaceComponent button = getComponent(JEWELLERY_ENCHANTMENTS_VIEW);
+        final InterfaceComponent button = getComponent(JEWELLERY_ENCHANTMENTS_VIEW_NAME);
         return button != null
             && button.isVisible()
             && button.interact("View");
@@ -216,7 +186,12 @@ public enum Magic implements Spell {
             return true;
         }
 
-        final InterfaceComponent button = getComponent(JEWELLERY_ENCHANTMENTS_BACK);
+        final InterfaceComponent button = Interfaces.newQuery()
+            .containers(CONTAINER)
+            .grandchildren(false)
+            .types(InterfaceComponent.Type.SPRITE)
+            .actions(JEWELLERY_ENCHANTMENTS_BACK_ACTION)
+            .results().first();
         return button != null
             && button.isVisible()
             && button.interact("Back");
@@ -229,7 +204,7 @@ public enum Magic implements Spell {
      */
     @Deprecated
     public int getSpriteIdWhenAvailable() {
-        return enabledSpriteId;
+        return -1;
     }
 
     /**
@@ -239,10 +214,18 @@ public enum Magic implements Spell {
      */
     @Deprecated
     public int getSpriteIdWhenUnavailable() {
-        return disabledSpriteId;
+        return -1;
     }
 
-    public boolean activate(final String action, final boolean jewelleryEnchantment) {
+    /**
+     * Passes a custom string to Magic#activate() to allow for interaction with spells with more than one action. For example,
+     * Camelot Teleport and Varrock Teleport have more than one action upon completion of Achievement Diaries.
+     * <p>
+     *
+     * @param action The action to perform. eg. "Cast" or "Camelot"
+     * @return true the spell was successfully interacted with using the String provided.
+     */
+    public boolean activate(final String action) {
         final InterfaceComponent button;
         log.info("Activating {} with action {}", this, action);
         return (ControlPanelTab.MAGIC.isOpen() || ControlPanelTab.MAGIC.open())
@@ -253,41 +236,13 @@ public enum Magic implements Spell {
     }
 
     /**
-     * Allows for spells to be treated as a jewellery enchantment,
-     * which requires an extra step in the form of opening an additional menu.
-     * <p>
-     * This defaults to false if #active() or #active(action) is called (without the jewelleryEnchantment parameter).
-     *
-     * @param jewelleryEnchantment Whether the spell should be treated as a jewellery enchantment or not
-     * @return true the spell was successfully interacted with.
-     */
-    public boolean activate(final boolean jewelleryEnchantment) {
-        return activate("Cast", jewelleryEnchantment);
-    }
-
-
-    /**
-     * Passes a custom string to Magic#active() to allow for interaction with spells with more than one action. For example,
-     * Camelot Teleport and Varrock Teleport have more than one action upon completion of Achievement Diaries.
-     * <p>
-     * This defaults to cast if #active() or #active(jewelleryEnchantment) is called (without the custom action string).
-     *
-     * @param action The action to perform. eg. "Cast" or "Camelot"
-     * @return true the spell was successfully interacted with using the String provided.
-     */
-    public boolean activate(final String action) {
-        return activate(action, false);
-    }
-
-
-    /**
-     * Activates the given spell using the action "Cast", without treating it as a jewellery enchantment.
+     * Activates the given spell.
      *
      * @return true if the spell was successfully interacted with
      * @see #activate(String)
      */
     public boolean activate() {
-        return activate("Cast", false);
+        return activate(action);
     }
 
 
@@ -315,15 +270,15 @@ public enum Magic implements Spell {
      * @return the {@code InterfaceComponent} used to interact with the spell
      */
     public InterfaceComponent getComponent() {
-        return getComponent(disabledSpriteId, enabledSpriteId);
+        return getComponent(name);
     }
 
-    private static InterfaceComponent getComponent(final int... spriteIds) {
+    private static InterfaceComponent getComponent(final String name) {
         return Interfaces.newQuery()
             .containers(CONTAINER)
             .grandchildren(false)
             .types(InterfaceComponent.Type.SPRITE)
-            .sprites(spriteIds)
+            .names(name)
             .results().first();
     }
 
@@ -339,9 +294,9 @@ public enum Magic implements Spell {
     }
 
     public boolean isAutocasting() {
-        if (autocastingValue != -1) {
+        if (autocastVarbitValue != -1) {
             Varbit varbit = Varbits.load(276);
-            return varbit != null && varbit.getValue() == autocastingValue;
+            return varbit != null && varbit.getValue() == autocastVarbitValue;
         }
         return false;
     }
@@ -352,56 +307,55 @@ public enum Magic implements Spell {
     }
 
     public enum Ancient implements Spell {
-        EDGEVILLE_HOME_TELEPORT(406),
-        SMOKE_RUSH(379, 31),
-        SHADOW_RUSH(387, 32),
-        PADDEWWA_TELEPORT(391),
-        BLOOD_RUSH(383, 33),
-        ICE_RUSH(375, 34),
-        SENNTISTEN_TELEPORT(392),
-        SMOKE_BURST(380, 35),
-        SHADOW_BURST(388, 36),
-        KHARYRLL_TELEPORT(393),
-        BLOOD_BURST(384, 37),
-        ICE_BURST(376, 38),
-        LASSAR_TELEPORT(394),
-        SMOKE_BLITZ(381, 39),
-        SHADOW_BLITZ(389, 40),
-        DAREEYAK_TELEPORT(395),
-        BLOOD_BLITZ(385, 41),
-        ICE_BLITZ(377, 42),
-        CARRALLANGAR_TELEPORT(396),
-        TELEPORT_TO_BOUNTY_TARGET(409),
-        SMOKE_BARRAGE(382, 43),
-        SHADOW_BARRAGE(390, 44),
-        ANNAKARL_TELEPORT(397),
-        BLOOD_BARRAGE(386, 45),
-        ICE_BARRAGE(378, 46),
-        GHORROCK_TELEPORT(398);
-        private static final int CONTAINER = 218;
-        private final int disabledSpriteId;
-        private final int enabledSpriteId;
-        private final int autocastingValue;
+        EDGEVILLE_HOME_TELEPORT("Edgeville Home Teleport"),
+        SMOKE_RUSH("Smoke Rush", 31),
+        SHADOW_RUSH("Shadow Rush", 32),
+        PADDEWWA_TELEPORT("Paddewwa Teleport"),
+        BLOOD_RUSH("Blood Rush", 33),
+        ICE_RUSH("Ice Rush", 34),
+        SENNTISTEN_TELEPORT("Senntisten Teleport"),
+        SMOKE_BURST("Smoke Burst", 35),
+        SHADOW_BURST("Shadow Burst", 36),
+        KHARYRLL_TELEPORT("Kharyrll Teleport"),
+        BLOOD_BURST("Blood Burst", 37),
+        ICE_BURST("Ice Burst", 38),
+        LASSAR_TELEPORT("Lassar Teleport"),
+        SMOKE_BLITZ("Smoke Blitz", 39),
+        SHADOW_BLITZ("Shadow Blitz", 40),
+        DAREEYAK_TELEPORT("Dareeyak Teleport"),
+        BLOOD_BLITZ("Blood Blitz", 41),
+        ICE_BLITZ("Ice Blitz", 42),
+        CARRALLANGAR_TELEPORT("Carrallanger Teleport"),
+        TELEPORT_TO_BOUNTY_TARGET("Teleport to Target"),
+        SMOKE_BARRAGE("Smoke Barrage", 43),
+        SHADOW_BARRAGE("Shadow Barrage", 44),
+        ANNAKARL_TELEPORT("Annakarl Teleport"),
+        BLOOD_BARRAGE("Blood Barrage", 45),
+        ICE_BARRAGE("Ice Barrage", 46),
+        GHORROCK_TELEPORT("Ghorrock Teleport");
 
-        Ancient(int disabledSpriteId) {
-            this(disabledSpriteId, -1);
+        private static final int CONTAINER = 218;
+
+        private final String name;
+        private final int autocastVarbitValue;
+
+        Ancient(String name) {
+            this(name, -1);
         }
 
-        Ancient(int disabledSpriteId, int autocastingVarbitValue) {
-            this.disabledSpriteId = disabledSpriteId;
-            this.enabledSpriteId = disabledSpriteId - 50;
-            this.autocastingValue = autocastingVarbitValue;
+        Ancient(String name, int autocastingVarbitValue) {
+            this.name = name;
+            this.autocastVarbitValue = autocastingVarbitValue;
         }
 
 
         public static Ancient getSelected() {
             InterfaceComponent selected = Interfaces.getSelected();
             if (selected != null) {
-                int spriteId = selected.getSpriteId();
-                if (spriteId != -1) {
+                String name = selected.getName();
+                if (name != null) {
                     for (Ancient magic : values()) {
-                        if (magic.disabledSpriteId == spriteId ||
-                            magic.enabledSpriteId == spriteId) {
+                        if (magic.name.equals(name)) {
                             return magic;
                         }
                     }
@@ -410,12 +364,14 @@ public enum Magic implements Spell {
             return null;
         }
 
+        @Deprecated
         public int getSpriteIdWhenAvailable() {
-            return enabledSpriteId;
+            return -1;
         }
 
+        @Deprecated
         public int getSpriteIdWhenUnavailable() {
-            return disabledSpriteId;
+            return -1;
         }
 
         /**
@@ -457,9 +413,16 @@ public enum Magic implements Spell {
          * @see Magic#getComponent()
          */
         public InterfaceComponent getComponent() {
-            return Interfaces.newQuery().grandchildren(false).containers(CONTAINER)
+            return getComponent(name);
+        }
+
+        private static InterfaceComponent getComponent(final String name) {
+            return Interfaces.newQuery()
+                .containers(CONTAINER)
+                .grandchildren(false)
                 .types(InterfaceComponent.Type.SPRITE)
-                .sprites(disabledSpriteId, enabledSpriteId).results().first();
+                .names(name)
+                .results().first();
         }
 
         /**
@@ -471,9 +434,9 @@ public enum Magic implements Spell {
         }
 
         public boolean isAutocasting() {
-            if (autocastingValue != -1) {
+            if (autocastVarbitValue != -1) {
                 Varbit varbit = Varbits.load(276);
-                return varbit != null && varbit.getValue() == autocastingValue;
+                return varbit != null && varbit.getValue() == autocastVarbitValue;
             }
             return false;
         }
@@ -485,108 +448,106 @@ public enum Magic implements Spell {
     }
 
     public enum Arceuus implements Spell {
-        @Deprecated REANIMATE_GOBLIN(-1, -1, "Reanimate"),
-        @Deprecated LUMBRIDGE_GRAVEYARD_TELEPORT(-1, -1),
-        @Deprecated REANIMATE_MONKEY(-1, -1, "Reanimate"),
-        @Deprecated REANIMATE_IMP(-1, -1, "Reanimate"),
-        @Deprecated REANIMATE_MINOTAUR(-1, -1, "Reanimate"),
-        @Deprecated REANIMATE_SCORPION(-1, -1, "Reanimate"),
-        @Deprecated REANIMATE_BEAR(-1, -1, "Reanimate"),
-        @Deprecated REANIMATE_UNICORN(-1, -1, "Reanimate"),
-        @Deprecated REANIMATE_DOG(-1, -1, "Reanimate"),
-        @Deprecated REANIMATE_CHAOS_DRUID(-1, -1, "Reanimate"),
-        @Deprecated REANIMATE_GIANT(-1, -1, "Reanimate"),
-        @Deprecated REANIMATE_OGRE(-1, -1, "Reanimate"),
-        @Deprecated REANIMATE_ELF(-1, -1, "Reanimate"),
-        @Deprecated REANIMATE_TROLL(-1, -1, "Reanimate"),
-        @Deprecated REANIMATE_HORROR(-1, -1, "Reanimate"),
-        @Deprecated REANIMATE_KALPHITE(-1, -1, "Reanimate"),
-        @Deprecated REANIMATE_DAGANNOTH(-1, -1, "Reanimate"),
-        @Deprecated REANIMATE_BLOODVELD(-1, -1, "Reanimate"),
-        @Deprecated REANIMATE_TZHAAR(-1, -1, "Reanimate"),
-        @Deprecated REANIMATE_DEMON(-1, -1, "Reanimate"),
-        @Deprecated REANIMATE_AVIANSIE(-1, -1, "Reanimate"),
-        @Deprecated REANIMATE_ABYSSAL_CREATURE(-1, -1, "Reanimate"),
-        @Deprecated REANIMATE_DRAGON(-1, -1, "Reanimate"),
+        @Deprecated REANIMATE_GOBLIN("_", -1, "Reanimate"),
+        @Deprecated LUMBRIDGE_GRAVEYARD_TELEPORT("_", -1),
+        @Deprecated REANIMATE_MONKEY("_", -1, "Reanimate"),
+        @Deprecated REANIMATE_IMP("_", -1, "Reanimate"),
+        @Deprecated REANIMATE_MINOTAUR("_", -1, "Reanimate"),
+        @Deprecated REANIMATE_SCORPION("_", -1, "Reanimate"),
+        @Deprecated REANIMATE_BEAR("_", -1, "Reanimate"),
+        @Deprecated REANIMATE_UNICORN("_", -1, "Reanimate"),
+        @Deprecated REANIMATE_DOG("_", -1, "Reanimate"),
+        @Deprecated REANIMATE_CHAOS_DRUID("_", -1, "Reanimate"),
+        @Deprecated REANIMATE_GIANT("_", -1, "Reanimate"),
+        @Deprecated REANIMATE_OGRE("_", -1, "Reanimate"),
+        @Deprecated REANIMATE_ELF("_", -1, "Reanimate"),
+        @Deprecated REANIMATE_TROLL("_", -1, "Reanimate"),
+        @Deprecated REANIMATE_HORROR("_", -1, "Reanimate"),
+        @Deprecated REANIMATE_KALPHITE("_", -1, "Reanimate"),
+        @Deprecated REANIMATE_DAGANNOTH("_", -1, "Reanimate"),
+        @Deprecated REANIMATE_BLOODVELD("_", -1, "Reanimate"),
+        @Deprecated REANIMATE_TZHAAR("_", -1, "Reanimate"),
+        @Deprecated REANIMATE_DEMON("_", -1, "Reanimate"),
+        @Deprecated REANIMATE_AVIANSIE("_", -1, "Reanimate"),
+        @Deprecated REANIMATE_ABYSSAL_CREATURE("_", -1, "Reanimate"),
+        @Deprecated REANIMATE_DRAGON("_", -1, "Reanimate"),
 
-
-        ARCEUUS_HOME_TELEPORT(1276, 1251),
-        ARCEUUS_LIBRARY_TELEPORT(1277, 1252),
-        BASIC_REANIMATION(1272, 1247, "Reanimate"),
-        DRAYNOR_MANOR_TELEPORT(1278, 1253),
-        BATTLEFRONT_TELEPORT(1280, 1255),
-        MIND_ALTAR_TELEPORT(1281, 1256),
-        RESPAWN_TELEPORT(1282, 1257),
-        GHOSTLY_GRASP(1292, 1267, 56),
-        RESURRECT_LESSER_GHOST(1295, 1270),
-        RESURRECT_LESSER_SKELETON(1296, 1271),
-        RESURRECT_LESSER_ZOMBIE(1319, 1300),
-        SALVE_GRAVEYARD_TELEPORT(1283, 1258),
-        ADEPT_REANIMATION(1273, 1248, "Reanimate"),
-        INFERIOR_DEMONBANE(1321, 1302, 53),
-        SHADOW_VEIL(1334, 1315),
-        FENKENSTRAINS_CASTLE_TELEPORT(1284, 1259),
-        DARK_LURE(1335, 1316),
-        SKELETAL_GRASP(1293, 1268, 57),
-        RESURRECT_SUPERIOR_GHOST(2985, 2979),
-        RESURRECT_SUPERIOR_SKELETON(2987, 2981),
-        RESURRECT_SUPERIOR_ZOMBIE(2989, 2983),
-        MARK_OF_DARKNESS(1324, 1305),
-        WEST_ARDOUGNE_TELEPORT(1285, 1260),
-        SUPERIOR_DEMONBANE(1322, 1303, 54),
-        LESSER_CORRUPTION(1326, 1307),
-        HARMONY_ISLAND_TELEPORT(1286, 1261),
-        VILE_VIGOUR(1336, 1317),
-        DEGRIME(1337, 1318),
-        CEMETERY_TELEPORT(1289, 1264),
-        EXPERT_REANIMATION(1274, 1249, "Reanimate"),
-        WARD_OF_ARCEUUS(1325, 1306),
-        RESURRECT_GREATER_GHOST(2986, 2980),
-        RESURRECT_GREATER_SKELETON(2988, 2982),
-        RESURRECT_GREATER_ZOMBIE(2990, 2984),
-        RESURRECT_CROPS(1291, 1266),
-        UNDEAD_GRASP(1294, 1269, 58),
-        DEATH_CHARGE(1329, 1310),
-        DARK_DEMONBANE(1323, 1304, 55),
-        BARROWS_TELEPORT(1287, 1262),
-        DEMONIC_OFFERING(1330, 1311),
-        GREATER_CORRUPTION(1327, 1308),
-        MASTER_REANIMATION(1275, 1250, "Reanimate"),
-        APE_ATOLL_TELEPORT(1288, 1263),
-        SINISTER_OFFERING(1331, 1312);
+        ARCEUUS_HOME_TELEPORT("Arceuus Home Teleport"),
+        ARCEUUS_LIBRARY_TELEPORT("Arceuus Library Teleport"),
+        BASIC_REANIMATION("Basic Reanimation", "Reanimate"),
+        DRAYNOR_MANOR_TELEPORT("Draynor Manor Teleport"),
+        BATTLEFRONT_TELEPORT("Battlefront Teleport"),
+        MIND_ALTAR_TELEPORT("Mind Altar Teleport"),
+        RESPAWN_TELEPORT("Respawn Teleport"),
+        GHOSTLY_GRASP("Ghostly Grasp", 56),
+        RESURRECT_LESSER_GHOST("Resurrect Lesser Ghost"),
+        RESURRECT_LESSER_SKELETON("Resurrect Lesser Skeleton"),
+        RESURRECT_LESSER_ZOMBIE("Resurrect Lesser Zombie"),
+        SALVE_GRAVEYARD_TELEPORT("Salve Graveyard Teleport"),
+        ADEPT_REANIMATION("Adept Reanimation", "Reanimate"),
+        INFERIOR_DEMONBANE("Inferior Demonbane", 53),
+        SHADOW_VEIL("Shadow Veil"),
+        FENKENSTRAINS_CASTLE_TELEPORT("Fenkenstrain's Castle Teleport"),
+        DARK_LURE("Dark Lure"),
+        SKELETAL_GRASP("Skeletal Grasp", 57),
+        RESURRECT_SUPERIOR_GHOST("Resurrect Superior Ghost"),
+        RESURRECT_SUPERIOR_SKELETON("Resurrect Superior Skeleton"),
+        RESURRECT_SUPERIOR_ZOMBIE("Resurrect Superior Zombie"),
+        MARK_OF_DARKNESS("Mark of Darkness"),
+        WEST_ARDOUGNE_TELEPORT("West Ardougne Teleport"),
+        SUPERIOR_DEMONBANE("Superior Demonbane", 54),
+        LESSER_CORRUPTION("Lesser Corruption"),
+        HARMONY_ISLAND_TELEPORT("Harmony Island Teleport"),
+        VILE_VIGOUR("Vile Vigour"),
+        DEGRIME("Degrime"),
+        CEMETERY_TELEPORT("Cemetery Teleport"),
+        EXPERT_REANIMATION("Expert Reanimation", "Reanimate"),
+        WARD_OF_ARCEUUS("Ward of Arceuus"),
+        RESURRECT_GREATER_GHOST("Resurrect Greater Ghost"),
+        RESURRECT_GREATER_SKELETON("Resurrect Greater Skeleton"),
+        RESURRECT_GREATER_ZOMBIE("Resurrect Greater Zombie"),
+        RESURRECT_CROPS("Resurrect Crops"),
+        UNDEAD_GRASP("Undead Grasp", 58),
+        DEATH_CHARGE("Death Charge"),
+        DARK_DEMONBANE("Dark Demonbane", 55),
+        BARROWS_TELEPORT("Barrows Teleport"),
+        DEMONIC_OFFERING("Demonic Offering"),
+        GREATER_CORRUPTION("Greater Corruption"),
+        MASTER_REANIMATION("Master Reanimation", "Reanimate"),
+        APE_ATOLL_TELEPORT("Ape Atoll Teleport"),
+        SINISTER_OFFERING("Sinister Offering");
 
         private static final int CONTAINER = 218;
-        private final int disabledSpriteId;
-        private final int enabledSpriteId;
-        private final int autocastVarbitState;
+
+        private final String name;
+        private final int autocastVarbitValue;
         private final String action;
 
-        Arceuus(int disabledSpriteId, int enabledSpriteId) {
-            this(disabledSpriteId, enabledSpriteId, "Cast");
+        Arceuus(String name) {
+            this(name, "Cast");
         }
 
-        Arceuus(int disabledSpriteId, int enabledSpriteId, String action) {
-            this.disabledSpriteId = disabledSpriteId;
-            this.enabledSpriteId = enabledSpriteId;
+        Arceuus(String name, int autocastVarbitValue) {
+            this(name, autocastVarbitValue, "Cast");
+        }
+
+        Arceuus(String name, String action) {
+            this(name, -1, action);
+        }
+
+        Arceuus(String name, int autocastVarbitValue, String action) {
+            this.name = name;
+            this.autocastVarbitValue = autocastVarbitValue;
             this.action = action;
-            this.autocastVarbitState = -1;
-        }
-
-        Arceuus(int disabledSpriteId, int enabledSpriteId, int autocastVarbitState) {
-            this.disabledSpriteId = disabledSpriteId;
-            this.enabledSpriteId = enabledSpriteId;
-            this.autocastVarbitState = autocastVarbitState;
-            this.action = "Cast";
         }
 
         public static Arceuus getSelected() {
             InterfaceComponent selected = Interfaces.getSelected();
             if (selected != null) {
-                int spriteId = selected.getSpriteId();
-                if (spriteId != -1) {
+                String name = selected.getName();
+                if (name != null) {
                     for (Arceuus magic : values()) {
-                        if (magic.disabledSpriteId == spriteId ||
-                            magic.enabledSpriteId == spriteId) {
+                        if (magic.name.equals(name)) {
                             return magic;
                         }
                     }
@@ -595,12 +556,14 @@ public enum Magic implements Spell {
             return null;
         }
 
+        @Deprecated
         public int getSpriteIdWhenAvailable() {
-            return enabledSpriteId;
+            return -1;
         }
 
+        @Deprecated
         public int getSpriteIdWhenUnavailable() {
-            return disabledSpriteId;
+            return -1;
         }
 
         /**
@@ -641,9 +604,16 @@ public enum Magic implements Spell {
          * @see Magic#getComponent()
          */
         public InterfaceComponent getComponent() {
-            return Interfaces.newQuery().grandchildren(false).containers(CONTAINER)
+            return getComponent(name);
+        }
+
+        private static InterfaceComponent getComponent(final String name) {
+            return Interfaces.newQuery()
+                .containers(CONTAINER)
+                .grandchildren(false)
                 .types(InterfaceComponent.Type.SPRITE)
-                .sprites(disabledSpriteId, enabledSpriteId).results().first();
+                .names(name)
+                .results().first();
         }
 
         /**
@@ -656,9 +626,9 @@ public enum Magic implements Spell {
 
         @Override
         public boolean isAutocasting() {
-            if (autocastVarbitState != -1) {
+            if (autocastVarbitValue != -1) {
                 Varbit varbit = Varbits.load(276);
-                return varbit != null && varbit.getValue() == autocastVarbitState;
+                return varbit != null && varbit.getValue() == autocastVarbitValue;
             }
             return false;
         }
@@ -670,67 +640,66 @@ public enum Magic implements Spell {
     }
 
     public enum Lunar implements Spell {
-        LUNAR_HOME_TELEPORT(406),
-        BAKE_PIE(593),
-        GEOMANCY(613),
-        CURE_PLANT(617),
-        MONSTER_EXAMINE(627),
-        NPC_CONTACT(618),
-        CURE_OTHER(609),
-        HUMIDIFY(628),
-        MOONCLAN_TELEPORT(594),
-        OURANIA_TELEPORT(636),
-        TELE_GROUP_MOONCLAN(619),
-        CURE_ME(612),
-        HUNTER_KIT(629),
-        WATERBIRTH_TELEPORT(595),
-        TELE_GROUP_WATERBIRTH(620),
-        CURE_GROUP(615),
-        STAT_SPY(626),
-        BARBARIAN_TELEPORT(597),
-        TELE_GROUP_BARBARIAN(621),
-        SUPERGLASS_MAKE(598),
-        KHAZARD_TELEPORT(599),
-        TELE_GROUP_KHAZARD(622),
-        DREAM(630),
-        STRING_JEWELLERY(600),
-        SPIN_FLAX(585),
-        STAT_RESTORE_POT_SHARE(604),
-        MAGIC_IMBUE(602),
-        FERTILE_SOIL(603),
-        BOOST_POTION_SHARE(601),
-        FISHING_GUILD_TELEPORT(605),
-        TELE_GROUP_FISHING_GUILD(623),
-        PLANK_MAKE(631),
-        CATHERBY_TELEPORT(606),
-        TELE_GROUP_CATHERBY(624),
-        RECHARGE_DRAGONSTONE(634),
-        ICE_PLATEAU_TELEPORT(607),
-        TELE_GROUP_ICE_PLATEAU(625),
-        ENERGY_TRANSFER(608),
-        HEAL_OTHER(610),
-        VENGEANCE_OTHER(611),
-        VENGEANCE(614),
-        HEAL_GROUP(616),
-        SPELLBOOK_SWAP(632),
-        TAN_LEATHER(633);
-        private static final int CONTAINER = 218;
-        private final int disabledSpriteId;
-        private final int enabledSpriteId;
+        LUNAR_HOME_TELEPORT("Lunar Home Teleport"),
+        BAKE_PIE("Bake Pie"),
+        GEOMANCY("Geomancy"),
+        CURE_PLANT("Cure Plant"),
+        MONSTER_EXAMINE("Monster Examine"),
+        NPC_CONTACT("NPC Contact"),
+        CURE_OTHER("Cure Other"),
+        HUMIDIFY("Humidify"),
+        MOONCLAN_TELEPORT("Moonclan Teleport"),
+        OURANIA_TELEPORT("Ourania Teleport"),
+        TELE_GROUP_MOONCLAN("Tele Group Moonclan"),
+        CURE_ME("Cure Me"),
+        HUNTER_KIT("Hunter Kit"),
+        WATERBIRTH_TELEPORT("Waterbirth Teleport"),
+        TELE_GROUP_WATERBIRTH("Tele Group Waterbirth"),
+        CURE_GROUP("Cure Group"),
+        STAT_SPY("Stat Spy"),
+        BARBARIAN_TELEPORT("Barbarian Teleport"),
+        TELE_GROUP_BARBARIAN("Tele Group Barbarian"),
+        SUPERGLASS_MAKE("Superglass Make"),
+        KHAZARD_TELEPORT("Khazard Teleport"),
+        TELE_GROUP_KHAZARD("Tele Group Khazard"),
+        DREAM("Dream"),
+        STRING_JEWELLERY("String Jewellery"),
+        SPIN_FLAX("Spin Flax"),
+        STAT_RESTORE_POT_SHARE("Stat Restore Pot Share"),
+        MAGIC_IMBUE("Magic Imbue"),
+        FERTILE_SOIL("Fertile Soil"),
+        BOOST_POTION_SHARE("Boost Potion Share"),
+        FISHING_GUILD_TELEPORT("Fishing Guild Teleport"),
+        TELE_GROUP_FISHING_GUILD("Tele Group Fishing Guild"),
+        PLANK_MAKE("Plank Make"),
+        CATHERBY_TELEPORT("Catherby Teleport"),
+        TELE_GROUP_CATHERBY("Tele Group Catherby"),
+        RECHARGE_DRAGONSTONE("Recharge Dragonstone"),
+        ICE_PLATEAU_TELEPORT("Ice Plateau Teleport"),
+        TELE_GROUP_ICE_PLATEAU("Tele Group Ice Plateau"),
+        ENERGY_TRANSFER("Energy Transfer"),
+        HEAL_OTHER("Heal Other"),
+        VENGEANCE_OTHER("Vengeance Other"),
+        VENGEANCE("Vengeance"),
+        HEAL_GROUP("Heal Group"),
+        SPELLBOOK_SWAP("Spellbook Swap"),
+        TAN_LEATHER("Tan Leather");
 
-        Lunar(int disabledSpriteId) {
-            this.disabledSpriteId = disabledSpriteId;
-            this.enabledSpriteId = disabledSpriteId - 50;
+        private static final int CONTAINER = 218;
+
+        private final String name;
+
+        Lunar(String name) {
+            this.name = name;
         }
 
         public static Lunar getSelected() {
             InterfaceComponent selected = Interfaces.getSelected();
             if (selected != null) {
-                int spriteId = selected.getSpriteId();
-                if (spriteId != -1) {
+                String name = selected.getName();
+                if (name != null) {
                     for (Lunar magic : values()) {
-                        if (magic.disabledSpriteId == spriteId ||
-                            magic.enabledSpriteId == spriteId) {
+                        if (magic.name.equals(name)) {
                             return magic;
                         }
                     }
@@ -739,12 +708,14 @@ public enum Magic implements Spell {
             return null;
         }
 
+        @Deprecated
         public int getSpriteIdWhenAvailable() {
-            return enabledSpriteId;
+            return -1;
         }
 
+        @Deprecated
         public int getSpriteIdWhenUnavailable() {
-            return disabledSpriteId;
+            return -1;
         }
 
         /**
@@ -786,13 +757,16 @@ public enum Magic implements Spell {
          * @see Magic#getComponent()
          */
         public InterfaceComponent getComponent() {
+            return getComponent(name);
+        }
+
+        private static InterfaceComponent getComponent(final String name) {
             return Interfaces.newQuery()
                 .containers(CONTAINER)
                 .grandchildren(false)
                 .types(InterfaceComponent.Type.SPRITE)
-                .sprites(disabledSpriteId, enabledSpriteId)
-                .results()
-                .first();
+                .names(name)
+                .results().first();
         }
 
         /**
@@ -824,18 +798,13 @@ public enum Magic implements Spell {
          * @return the currently activated spell-book from the enumeration
          */
         public static Book getCurrent() {
-            switch (Varps.getAt(439).getValue() & 0b11) {
-                case 0:
-                    return STANDARD;
-                case 1:
-                    return ANCIENT;
-                case 2:
-                    return LUNAR;
-                case 0x3:
-                    return ARCEUUS;
-                default:
-                    return null;
-            }
+            return switch (Varps.getAt(439).getValue() & 0b11) {
+                case 0 -> STANDARD;
+                case 1 -> ANCIENT;
+                case 2 -> LUNAR;
+                case 0x3 -> ARCEUUS;
+                default -> null;
+            };
         }
 
         public static Book get(int id) {
