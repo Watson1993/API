@@ -13,7 +13,12 @@ public enum Magic implements Spell {
     CONFUSE(66),
     ENCHANT_CROSSBOW_BOLT(408),
     WATER_STRIKE(67, 2),
-    LVL_1_ENCHANT(68),
+    LVL_1_ENCHANT(68) {
+        @Override
+        public boolean activate() {
+            return activate(true);
+        }
+    },
     EARTH_STRIKE(69, 3),
     WEAKEN(70),
     FIRE_STRIKE(71, 4),
@@ -30,7 +35,12 @@ public enum Magic implements Spell {
             return activate("Grand Exchange");
         }
     },
-    LVL_2_ENCHANT(78),
+    LVL_2_ENCHANT(78) {
+        @Override
+        public boolean activate() {
+            return activate(true);
+        }
+    },
     EARTH_BOLT(79, 7),
     LUMBRIDGE_TELEPORT(80),
     TELEKINETIC_GRAB(81),
@@ -54,7 +64,12 @@ public enum Magic implements Spell {
         }
     },
     WATER_BLAST(88, 10),
-    LVL_3_ENCHANT(89),
+    LVL_3_ENCHANT(89) {
+        @Override
+        public boolean activate() {
+            return activate(true);
+        }
+    },
     IBAN_BLAST(103, 47),
     SNARE(370),
     MAGIC_DART(374, 18),
@@ -62,7 +77,12 @@ public enum Magic implements Spell {
     EARTH_BLAST(90, 11),
     HIGH_LEVEL_ALCHEMY(91),
     CHARGE_WATER_ORB(92),
-    LVL_4_ENCHANT(93),
+    LVL_4_ENCHANT(93) {
+        @Override
+        public boolean activate() {
+            return activate(true);
+        }
+    },
     WATCHTOWER_TELEPORT(105),
     YANILLE_TELEPORT(105) {
         @Override
@@ -83,7 +103,12 @@ public enum Magic implements Spell {
     WATER_WAVE(98, 14),
     CHARGE_AIR_ORB(99),
     VULNERABILITY(106),
-    LVL_5_ENCHANT(100),
+    LVL_5_ENCHANT(100) {
+        @Override
+        public boolean activate() {
+            return activate(true);
+        }
+    },
     KOUREND_CASTLE_TELEPORT(410),
     EARTH_WAVE(101, 15),
     ENFEEBLE(107),
@@ -97,12 +122,24 @@ public enum Magic implements Spell {
     WATER_SURGE(413, 49),
     TELE_BLOCK(402),
     TELEPORT_TO_BOUNTY_TARGET(409),
-    LVL_6_ENCHANT(403),
+    LVL_6_ENCHANT(403) {
+        @Override
+        public boolean activate() {
+            return activate(true);
+        }
+    },
     TELEOTHER_CAMELOT(401),
     EARTH_SURGE(414, 50),
-    LEVEL_7_ENCHANT(411),
+    LEVEL_7_ENCHANT(411) {
+        @Override
+        public boolean activate() {
+            return activate(true);
+        }
+    },
     FIRE_SURGE(415, 51);
     private static final int CONTAINER = 218;
+    private static final int JEWELLERY_ENCHANTMENTS_VIEW = 366;
+    private static final int JEWELLERY_ENCHANTMENTS_BACK = 5592;
     private final int disabledSpriteId;
     private final int enabledSpriteId;
     private final int autocastingValue;
@@ -159,6 +196,32 @@ public enum Magic implements Spell {
         return null;
     }
 
+    private static boolean isJewelleryEnchantmentMenuOpen() {
+        return VarbitID.JEWELLERY_ENCHANTMENT_MENU.getValue() == 1;
+    }
+
+    private static boolean openJewelleryEnchantments() {
+        if (isJewelleryEnchantmentMenuOpen()) {
+            return true;
+        }
+
+        final InterfaceComponent button = getComponent(JEWELLERY_ENCHANTMENTS_VIEW);
+        return button != null
+            && button.isVisible()
+            && button.interact("View");
+    }
+
+    private static boolean closeJewelleryEnchantments() {
+        if (!isJewelleryEnchantmentMenuOpen()) {
+            return true;
+        }
+
+        final InterfaceComponent button = getComponent(JEWELLERY_ENCHANTMENTS_BACK);
+        return button != null
+            && button.isVisible()
+            && button.interact("Back");
+    }
+
     /**
      * Implementation detail so no longer exposed.
      *
@@ -179,34 +242,52 @@ public enum Magic implements Spell {
         return disabledSpriteId;
     }
 
-
-    /**
-     * Passes a custom string to Magic#active() to allow for interaction with spells with more than one action. For example,
-     * Camelot Teleport and Varrock Teleport have more than one action upon completion of Achievement Diaries.
-     * <p>
-     * This defaults to cast if #active() is called (without the custom action string).
-     *
-     * @param action The action to perform. eg. "Cast" or "Camelot"
-     * @return true the spell was successfully interacted with using the String provided.
-     */
-    public boolean activate(final String action) {
+    public boolean activate(final String action, final boolean jewelleryEnchantment) {
         final InterfaceComponent button;
         log.info("Activating {} with action {}", this, action);
         return (ControlPanelTab.MAGIC.isOpen() || ControlPanelTab.MAGIC.open())
+            && (jewelleryEnchantment ? openJewelleryEnchantments() : closeJewelleryEnchantments())
             && (button = getComponent()) != null
             && button.isVisible()
             && button.interact(action);
     }
 
+    /**
+     * Allows for spells to be treated as a jewellery enchantment,
+     * which requires an extra step in the form of opening an additional menu.
+     * <p>
+     * This defaults to false if #active() or #active(action) is called (without the jewelleryEnchantment parameter).
+     *
+     * @param jewelleryEnchantment Whether the spell should be treated as a jewellery enchantment or not
+     * @return true the spell was successfully interacted with.
+     */
+    public boolean activate(final boolean jewelleryEnchantment) {
+        return activate("Cast", jewelleryEnchantment);
+    }
+
 
     /**
-     * Activates the given spell using the action "Cast".
+     * Passes a custom string to Magic#active() to allow for interaction with spells with more than one action. For example,
+     * Camelot Teleport and Varrock Teleport have more than one action upon completion of Achievement Diaries.
+     * <p>
+     * This defaults to cast if #active() or #active(jewelleryEnchantment) is called (without the custom action string).
+     *
+     * @param action The action to perform. eg. "Cast" or "Camelot"
+     * @return true the spell was successfully interacted with using the String provided.
+     */
+    public boolean activate(final String action) {
+        return activate(action, false);
+    }
+
+
+    /**
+     * Activates the given spell using the action "Cast", without treating it as a jewellery enchantment.
      *
      * @return true if the spell was successfully interacted with
      * @see #activate(String)
      */
     public boolean activate() {
-        return activate("Cast");
+        return activate("Cast", false);
     }
 
 
@@ -234,11 +315,15 @@ public enum Magic implements Spell {
      * @return the {@code InterfaceComponent} used to interact with the spell
      */
     public InterfaceComponent getComponent() {
+        return getComponent(disabledSpriteId, enabledSpriteId);
+    }
+
+    private static InterfaceComponent getComponent(final int... spriteIds) {
         return Interfaces.newQuery()
             .containers(CONTAINER)
             .grandchildren(false)
             .types(InterfaceComponent.Type.SPRITE)
-            .sprites(disabledSpriteId, enabledSpriteId)
+            .sprites(spriteIds)
             .results().first();
     }
 
