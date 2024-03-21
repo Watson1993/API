@@ -75,18 +75,18 @@ java {
     sourceCompatibility = JavaVersion.VERSION_17
     targetCompatibility = JavaVersion.VERSION_17
     withSourcesJar()
-
-    //TODO investigate why this crashes gradle 8.2.1
-//    withJavadocJar()
+    withJavadocJar()
 }
 
 tasks.withType<Javadoc> {
     exclude("**/README.md")
     title = "RuneMate Game API $version"
+    source = sourceSets.main.orNull?.allJava
 
     options {
         showFromPublic()
         encoding = "UTF-8"
+        (this as CoreJavadocOptions).addStringOption("Xdoclint:none", "-quiet")
     }
 }
 
