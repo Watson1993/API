@@ -81,7 +81,7 @@ java {
 tasks.withType<Javadoc> {
     exclude("**/README.md")
     title = "RuneMate Game API $version"
-    source = sourceSets.main.orNull?.allJava
+    source = sourceSets.main.get().allJava
 
     options {
         showFromPublic()
@@ -111,7 +111,7 @@ tasks.register("testJar", Jar::class) {
 
 publishing {
     publications {
-        register("mavenJava", MavenPublication::class) {
+        register<MavenPublication>("maven") {
             from(components["java"])
         }
     }
