@@ -148,7 +148,7 @@ public class Controls {
             control = new PasswordField();
         } else if (setting.setting().getProperty(Multiline.class) != null) {
             control = new TextArea();
-            control.setPrefHeight(60);
+            ((TextArea) control).prefRowCountProperty().bind(control.textProperty().orElse("-").map(text -> Math.min(6, Math.max(2, text.lines().count()))));
         } else {
             control = new TextField();
         }
