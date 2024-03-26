@@ -11,7 +11,7 @@ public enum Magic implements Spell {
     LUMBRIDGE_HOME_TELEPORT("Lumbridge Home Teleport"),
     WIND_STRIKE("Wind Strike", 1),
     CONFUSE("Confuse"),
-    ENCHANT_CROSSBOW_BOLT("Crossbow Bolt Enchantments"),
+    ENCHANT_CROSSBOW_BOLT("Crossbow Bolt Enchantments", "View"),
     WATER_STRIKE("Water Strike", 2),
     LVL_1_ENCHANT("Lvl-1 Enchant", true),
     EARTH_STRIKE("Earth Strike", 3),
