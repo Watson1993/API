@@ -97,6 +97,7 @@ public class CacheItemDefinition extends IncrementallyDecodedItem {
     private int womanwearxoff = 0;
     private int womanwearyoff = 0;
     private int womanwearzoff = 0;
+    public String examine;
 
     public CacheItemDefinition(int id) {
         this.id = id;
@@ -114,6 +115,8 @@ public class CacheItemDefinition extends IncrementallyDecodedItem {
                 osrs ? stream.readUnsignedShort() : stream.readDefaultableUnsignedSmart();
         } else if (opcode == 2) {
             this.name = JagTags.remove(stream.readCStyleLatin1String());
+        } else if (opcode == 3) {
+            this.name = stream.readCStyleLatin1String();
         } else if (opcode == 4) {
             this.zoom2D = stream.readUnsignedShort();
         } else if (opcode == 5) {
