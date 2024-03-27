@@ -8,6 +8,7 @@ import lombok.extern.log4j.*;
 
 @Getter
 @Log4j2
+@ToString
 public enum AttackStyle {
     ACCURATE("Accurate", Skill.ATTACK),
     AGGRESSIVE("Aggressive", Skill.STRENGTH),
