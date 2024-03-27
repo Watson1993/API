@@ -20,8 +20,8 @@ public enum AttackStyle {
     DEFENSIVE_CASTING("Defensive Casting", Skill.MAGIC, Skill.DEFENCE),
     OTHER("Other");
 
-    private static final int WEAPON_STYLES = 3908;
-    private static final int ATTACK_STYLE_NAME = 1407;
+    private static final int WEAPON_STYLES_INDEX_ENUM_ID = 3908;
+    private static final int ATTACK_STYLE_NAME_PARAM_ID = 1407;
 
     private final String name;
     private final Skill[] skills;
@@ -42,7 +42,7 @@ public enum AttackStyle {
     }
 
     public static AttackStyle[] get(int weaponType) {
-        final EnumDefinition weaponStylesIndex = EnumDefinitions.load(WEAPON_STYLES);
+        final EnumDefinition weaponStylesIndex = EnumDefinitions.load(WEAPON_STYLES_INDEX_ENUM_ID);
         if (weaponStylesIndex == null) {
             log.error("Failed to load weapon styles index enum definition");
             return new AttackStyle[6];
@@ -66,7 +66,7 @@ public enum AttackStyle {
                 continue;
             }
 
-            final String styleName = (String) struct.getParams().get(ATTACK_STYLE_NAME);
+            final String styleName = (String) struct.getParams().get(ATTACK_STYLE_NAME_PARAM_ID);
 
             AttackStyle style = AttackStyle.valueOf(styleName.toUpperCase());
             if (style == OTHER) {
