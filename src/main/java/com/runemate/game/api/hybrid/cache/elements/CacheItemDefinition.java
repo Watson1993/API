@@ -116,7 +116,7 @@ public class CacheItemDefinition extends IncrementallyDecodedItem {
         } else if (opcode == 2) {
             this.name = JagTags.remove(stream.readCStyleLatin1String());
         } else if (opcode == 3) {
-            this.name = stream.readCStyleLatin1String();
+            this.examine = stream.readCStyleLatin1String();
         } else if (opcode == 4) {
             this.zoom2D = stream.readUnsignedShort();
         } else if (opcode == 5) {
