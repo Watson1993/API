@@ -80,6 +80,9 @@ public class ScenePath extends CoordinatePath {
             this.parents = new int[width*height];
             this.frontier = new int[4096];
             Area scene = Area.rectangular(sceneBase, sceneBase.derive(width, height));
+            if (!scene.contains(start)) {
+                return null;
+            }
             int sceneStart = index(toScene(start));
             Set<Integer> sceneDestinations = destinations.stream().filter(c -> c != null && c.getPlane() == plane && scene.contains(c))
                 .map(this::index)
