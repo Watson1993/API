@@ -35,7 +35,7 @@ public enum AttackStyle {
     @Nullable
     public static AttackStyle getCurrent() {
         final AttackStyle[] available = getAvailable();
-        // Casting styles are always index 4, but the defensive casting attack style is on index 5 in the definitions
+        // Casting styles are always at index 4, but the defensive casting attack style is at index 5 in the definitions
         final int attackStyle = VarpID.ATTACK_STYLE.getValue() + VarbitID.DEFENSIVE_CASTING_MODE.getValue();
         if (attackStyle > -1 && attackStyle < available.length) {
             return available[attackStyle];
