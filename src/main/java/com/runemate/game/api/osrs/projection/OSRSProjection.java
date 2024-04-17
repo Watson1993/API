@@ -322,10 +322,8 @@ public final class OSRSProjection {
 
         //For paneled mode, exclude last 5 (minimap, chat, leftMenuButtons, rightMenuButtons, menu
         //Otherwise exclude last 3 (minimap, chat, menu)
-        Optional.ofNullable(InterfaceContainers.getAt(paneled ? 164 : 161))
-            .map(InterfaceContainer::getComponents)
+        Interfaces.newQuery().containers(paneled ? 164 : 161).grandchildren(false).results()
             .stream()
-            .flatMap(Collection::stream)
             .sorted(Comparator.comparingInt(InterfaceComponent::getIndex).reversed())
             .limit(paneled ? 5 : 3)
             .forEach(r -> {

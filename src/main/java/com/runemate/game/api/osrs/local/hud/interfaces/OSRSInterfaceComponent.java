@@ -1,81 +1,54 @@
 package com.runemate.game.api.osrs.local.hud.interfaces;
 
+import com.runemate.client.game.open.*;
 import com.runemate.game.api.hybrid.local.hud.interfaces.*;
 import com.runemate.game.api.script.exceptions.*;
 import com.runemate.rmi.*;
 import java.util.*;
 import java.util.function.*;
+import java.util.stream.*;
 
 public final class OSRSInterfaceComponent extends InterfaceComponent {
-    public OSRSInterfaceComponent(InterfaceContainer container, long uid, int index) {
-        super(container, uid, index, false);
-    }
 
-    public OSRSInterfaceComponent(
-        InterfaceContainer container, InterfaceComponent parent, long uid,
-        int index
-    ) {
-        super(container, parent, uid, index, false);
+    public OSRSInterfaceComponent(final OpenInterfaceComponent component) {
+        super(component);
     }
 
     @Override
     public InterfaceComponent getChild(int index) {
-        if (getParentComponent() == null && Type.CONTAINER.equals(getType())) {
-            long[] children = component().getChildUids();
-            if (children != null && index < children.length) {
-                long component_uid = children[index];
-                if (BridgeUtil.getFieldInstance(component_uid) != 0) {
-                    return new OSRSInterfaceComponent(container, this, component_uid, index);
-                }
-            }
+        if (isChildComponent() || Type.CONTAINER != getType()) {
+            return null;
         }
-        return null;
+        return Interfaces.getAt(getId() >> 16, getId() & 0xFFF, index);
     }
 
     @Override
     public InterfaceComponent getChild(Predicate<InterfaceComponent> predicate) {
-        if (getParentComponent() == null && Type.CONTAINER.equals(getType())) {
-            long[] children = component().getChildUids();
-            if (children != null) {
-                for (int index = 0, length = children.length; index < length; ++index) {
-                    long component_uid = children[index];
-                    if (BridgeUtil.getFieldInstance(component_uid) != 0) {
-                        OSRSInterfaceComponent component =
-                            new OSRSInterfaceComponent(container, this, component_uid, index);
-                        if (predicate == null || predicate.test(component)) {
-                            return component;
-                        }
-                    }
-                }
-            }
+        if (isChildComponent() || Type.CONTAINER != getType()) {
+            return null;
         }
-        return null;
+        if (predicate == null) {
+            return getChildren().stream().findFirst().orElse(null);
+        }
+        return getChildren().stream().filter(predicate).findFirst().orElse(null);
     }
 
     @Override
     public List<InterfaceComponent> getChildren() {
-        if (getParentComponent() == null && Type.CONTAINER.equals(getType())) {
-            long[] children = component().getChildUids();
-            if (children != null) {
-                List<InterfaceComponent> components = new ArrayList<>(children.length);
-                for (int index = 0, length = children.length; index < length; ++index) {
-                    long component_uid = children[index];
-                    if (BridgeUtil.getFieldInstance(component_uid) != 0) {
-                        components.add(
-                            new OSRSInterfaceComponent(container, this, component_uid, index));
-                    }
-                }
-                return components;
-            }
+        if (isChildComponent() || Type.CONTAINER != getType()) {
+            return Collections.emptyList();
         }
-        return Collections.emptyList();
+
+        return OpenInterfaceComponentManager.getChildComponents(getId() >> 16, getId() & 0xFFF)
+            .stream()
+            .map(o -> (InterfaceComponent) new OSRSInterfaceComponent(o))
+            .toList();
     }
 
     @Override
     public int getContainedItemQuantity() {
         return component().getItemQuantity();
     }
-
 
     @Override
     public int getProjectedEntityAnimationId() {

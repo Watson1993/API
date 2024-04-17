@@ -10,6 +10,7 @@ import com.runemate.game.api.hybrid.local.hud.interfaces.*;
 import com.runemate.game.api.hybrid.location.*;
 import com.runemate.game.api.hybrid.util.*;
 import com.runemate.game.api.osrs.local.hud.interfaces.*;
+import com.runemate.game.api.script.framework.core.*;
 import com.runemate.rmi.*;
 import java.util.*;
 import java.util.regex.*;
@@ -149,7 +150,7 @@ public final class OSRSGroundItem extends OSRSCacheModelEntity implements Ground
     @Override
     public String toString() {
         String wip = null;
-        if (BotControl.isBotThread()) {
+        if (BotPlatform.isBotThread()) {
             ItemDefinition def = getDefinition();
             if (def != null) {
                 wip = def.getName();

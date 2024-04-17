@@ -10,7 +10,7 @@ plugins {
 }
 
 group = "com.runemate"
-version = "1.19.17-SNAPSHOT"
+version = "1.20.0-SNAPSHOT"
 
 repositories {
     maven("https://gitlab.com/api/v4/projects/10471880/packages/maven")
@@ -32,7 +32,7 @@ val runemate by configurations.creating {
 
 dependencies {
     //Provided transitively at runtime
-    runemate("com.runemate:runemate-client:3.14.15.0")
+    runemate("com.runemate:runemate-client:4.0.0.0-SNAPSHOT")
     runemate("com.google.code.gson:gson:2.8.9")
     runemate("org.jetbrains:annotations:22.0.0")
     runemate("com.google.guava:guava:31.0.1-jre")
@@ -40,10 +40,16 @@ dependencies {
     runemate("org.apache.commons:commons-math3:3.6.1")
     runemate("org.apache.commons:commons-text:1.10.0")
     runemate("commons-io:commons-io:2.11.0")
+    runemate(platform("com.fasterxml.jackson:jackson-bom:2.17.0"))
+    runemate("com.fasterxml.jackson.module:jackson-module-kotlin")
+    runemate("com.fasterxml.jackson.datatype:jackson-datatype-jsr310")
+    runemate("com.fasterxml.jackson.datatype:jackson-datatype-jdk8")
 
     runemate(platform("org.apache.logging.log4j:log4j-bom:2.18.0"))
     runemate("org.apache.logging.log4j:log4j-api")
     runemate("org.apache.logging.log4j:log4j-core")
+    runemate("org.keycloak:keycloak-installed-adapter:22.0.4")
+    runemate("com.fifesoft:autocomplete:3.3.1")
 
     implementation("org.json:json:20211205")
     implementation("org.jblas:jblas:1.2.5")

@@ -9,6 +9,7 @@ import com.runemate.game.api.hybrid.player_sense.*;
 import com.runemate.game.api.hybrid.queries.*;
 import com.runemate.game.api.hybrid.queries.results.*;
 import com.runemate.game.api.hybrid.util.calculations.Random;
+import com.runemate.game.api.osrs.local.hud.interfaces.*;
 import com.runemate.game.api.script.*;
 import java.awt.*;
 import java.util.List;
@@ -18,6 +19,7 @@ import java.util.function.*;
 import org.jetbrains.annotations.*;
 
 public final class Interfaces {
+
     private Interfaces() {
     }
 
@@ -27,9 +29,7 @@ public final class Interfaces {
      * @param acceptedActions the powers that are valid (case-sensitive)
      * @return a Predicate
      */
-    public static Predicate<InterfaceComponent> getActionPredicate(
-        final String... acceptedActions
-    ) {
+    public static Predicate<InterfaceComponent> getActionPredicate(final String... acceptedActions) {
         return interfaceComponent -> {
             for (final String action : interfaceComponent.getActions()) {
                 for (final String acceptedAction : acceptedActions) {
@@ -47,26 +47,19 @@ public final class Interfaces {
      */
     @Nullable
     public static InterfaceComponent getAt(final int containerIndex, final int componentIndex) {
-        InterfaceContainer iface = InterfaceContainers.getAt(containerIndex);
-        if (iface != null) {
-            return iface.getComponent(componentIndex);
-        }
-        return null;
+        return Optional.ofNullable(OpenInterfaceComponentManager.getLoadedComponent(containerIndex, componentIndex))
+            .map(OSRSInterfaceComponent::new)
+            .orElse(null);
     }
 
     /**
      * Gets the component at the specified index. This is not recommended and queries should be used instead in almost every situation.
      */
     @Nullable
-    public static InterfaceComponent getAt(
-        final int containerIndex, final int componentIndex,
-        final int subComponentIndex
-    ) {
-        final InterfaceComponent component = getAt(containerIndex, componentIndex);
-        if (component != null) {
-            return component.getChild(subComponentIndex);
-        }
-        return null;
+    public static InterfaceComponent getAt(int containerIndex, int componentIndex, int subComponentIndex) {
+        return Optional.ofNullable(OpenInterfaceComponentManager.getLoadedComponent(containerIndex, componentIndex, subComponentIndex))
+            .map(OSRSInterfaceComponent::new)
+            .orElse(null);
     }
 
 
@@ -74,16 +67,11 @@ public final class Interfaces {
         return interfaceComponent -> interfaceComponent.getHeight() == height;
     }
 
-    public static InterfaceComponentQueryResults getLoaded(
-        Predicate<InterfaceComponent> predicate
-    ) {
-        final List<InterfaceComponent> components = new ArrayList<>(4096);
-        for (InterfaceContainer container : InterfaceContainers.getLoaded()) {
-            for (InterfaceComponent component : container.getComponents()) {
-                components.add(component);
-                components.addAll(component.getChildren());
-            }
-        }
+    public static InterfaceComponentQueryResults getLoaded(Predicate<InterfaceComponent> predicate) {
+        final List<InterfaceComponent> components = OpenInterfaceComponentManager.getLoadedComponents()
+            .stream()
+            .map(ic -> (InterfaceComponent) new OSRSInterfaceComponent(ic))
+            .toList();
         return Interfaces.newQuery().provider(() -> components).filter(predicate).results();
     }
 
@@ -111,9 +99,7 @@ public final class Interfaces {
         };
     }
 
-    public static Predicate<InterfaceComponent> getProjectedBufferPredicate(
-        final int... acceptedBufferIds
-    ) {
+    public static Predicate<InterfaceComponent> getProjectedBufferPredicate(final int... acceptedBufferIds) {
         return interfaceComponent -> {
             final int bufferId = interfaceComponent.getProjectedBufferId();
             for (final int accepted : acceptedBufferIds) {
@@ -125,27 +111,21 @@ public final class Interfaces {
         };
     }
 
-    public static Predicate<InterfaceComponent> getProjectedItemPredicate(
-        final Predicate<ItemDefinition> itemPredicate
-    ) {
+    public static Predicate<InterfaceComponent> getProjectedItemPredicate(final Predicate<ItemDefinition> itemPredicate) {
         return interfaceComponent -> {
             final ItemDefinition def = interfaceComponent.getProjectedItem();
             return def != null && itemPredicate.test(def);
         };
     }
 
-    public static Predicate<InterfaceComponent> getProjectedNpcPredicate(
-        final Predicate<NpcDefinition> npcPredicate
-    ) {
+    public static Predicate<InterfaceComponent> getProjectedNpcPredicate(final Predicate<NpcDefinition> npcPredicate) {
         return interfaceComponent -> {
             final NpcDefinition def = interfaceComponent.getProjectedNpc();
             return def != null && npcPredicate.test(def);
         };
     }
 
-    public static Predicate<InterfaceComponent> getProjectedPlayerPredicate(
-        final Predicate<Player> playerPredicate
-    ) {
+    public static Predicate<InterfaceComponent> getProjectedPlayerPredicate(final Predicate<Player> playerPredicate) {
         return interfaceComponent -> {
             final Player player = interfaceComponent.getProjectedPlayer();
             return player != null && playerPredicate.test(player);
@@ -173,17 +153,11 @@ public final class Interfaces {
         return OpenClient.isInterfaceSelected();
     }
 
-    public static Predicate<InterfaceComponent> getSizePredicate(
-        final int width,
-        final int height
-    ) {
-        return interfaceComponent -> interfaceComponent.getWidth() == width
-            && interfaceComponent.getHeight() == height;
+    public static Predicate<InterfaceComponent> getSizePredicate(final int width, final int height) {
+        return interfaceComponent -> interfaceComponent.getWidth() == width && interfaceComponent.getHeight() == height;
     }
 
-    public static Predicate<InterfaceComponent> getTextColorPredicate(
-        final Color... acceptedColors
-    ) {
+    public static Predicate<InterfaceComponent> getTextColorPredicate(final Color... acceptedColors) {
         return interfaceComponent -> {
             final Color color = interfaceComponent.getTextColor();
             for (final Color accepted : acceptedColors) {
@@ -201,9 +175,7 @@ public final class Interfaces {
      * @param acceptedText the text that is accepted by the Predicate (case-sensitive)
      * @return a Predicate
      */
-    public static Predicate<InterfaceComponent> getTextContainsPredicate(
-        final String... acceptedText
-    ) {
+    public static Predicate<InterfaceComponent> getTextContainsPredicate(final String... acceptedText) {
         return getTextContainsPredicate(true, acceptedText);
     }
 
@@ -214,9 +186,7 @@ public final class Interfaces {
      * @param acceptedText  the text that is valid
      * @return a Predicate
      */
-    public static Predicate<InterfaceComponent> getTextContainsPredicate(
-        final boolean caseSensitive, final String... acceptedText
-    ) {
+    public static Predicate<InterfaceComponent> getTextContainsPredicate(final boolean caseSensitive, final String... acceptedText) {
         return component -> {
             String text = component.getText();
             if (text == null) {
@@ -248,9 +218,7 @@ public final class Interfaces {
      * @param acceptedText the text that is valid (case-sensitive)
      * @return a Predicate
      */
-    public static Predicate<InterfaceComponent> getTextEqualsPredicate(
-        final String... acceptedText
-    ) {
+    public static Predicate<InterfaceComponent> getTextEqualsPredicate(final String... acceptedText) {
         return getTextEqualsPredicate(true, acceptedText);
     }
 
@@ -261,10 +229,7 @@ public final class Interfaces {
      * @param acceptedText  the text that is accepted by the Predicate
      * @return a Predicate
      */
-    public static Predicate<InterfaceComponent> getTextEqualsPredicate(
-        final boolean caseSensitive,
-        final String... acceptedText
-    ) {
+    public static Predicate<InterfaceComponent> getTextEqualsPredicate(final boolean caseSensitive, final String... acceptedText) {
         return interfaceComponent -> {
             String text = interfaceComponent.getText();
             if (text != null) {
@@ -309,9 +274,7 @@ public final class Interfaces {
      * @return a Predicate
      */
     @Deprecated
-    public static Predicate<InterfaceComponent> getTexturePredicate(
-        final int... acceptedTextureIds
-    ) {
+    public static Predicate<InterfaceComponent> getTexturePredicate(final int... acceptedTextureIds) {
         return interfaceComponent -> {
             final int id = interfaceComponent.getSpriteId();
             for (final int accepted : acceptedTextureIds) {
@@ -343,8 +306,7 @@ public final class Interfaces {
      * @return true if the component is visible, else false
      */
     public static boolean scrollTo(InterfaceComponent component, InterfaceComponent viewport) {
-        return component != null && viewport != null &&
-            scrollTo(component::getBounds, viewport.getBounds());
+        return component != null && viewport != null && scrollTo(component::getBounds, viewport.getBounds());
     }
 
     /**
@@ -365,9 +327,9 @@ public final class Interfaces {
      * Distance that we need to scroll for the item to be 100% visible
      */
     private static double distanceToScroll(final Rectangle child, final Rectangle viewport) {
-        return child == null || viewport == null ? -1
-            : child.y < viewport.y ? viewport.y - child.y :
-                child.getMaxY() > viewport.getMaxY() ? viewport.getMaxY() - child.getMaxY() : 0;
+        return child == null || viewport == null
+            ? -1
+            : child.y < viewport.y ? viewport.y - child.y : child.getMaxY() > viewport.getMaxY() ? viewport.getMaxY() - child.getMaxY() : 0;
     }
 
     /**
@@ -379,14 +341,10 @@ public final class Interfaces {
      */
     //Open to naming suggestions
     public static boolean isVisibleInScrollpane(final Rectangle child, final Rectangle viewport) {
-        return getVisibility(child, viewport) >
-            PlayerSense.getAsDouble(PlayerSense.Key.ACCEPTABLE_INTERFACE_VISIBILITY);
+        return getVisibility(child, viewport) > PlayerSense.getAsDouble(PlayerSense.Key.ACCEPTABLE_INTERFACE_VISIBILITY);
     }
 
-    public static boolean scrollTo(
-        final Callable<Rectangle> viewableCall,
-        final InteractableRectangle viewport
-    ) {
+    public static boolean scrollTo(final Callable<Rectangle> viewableCall, final InteractableRectangle viewport) {
         final double acceptable_visibility = PlayerSense.getAsDouble(PlayerSense.Key.ACCEPTABLE_INTERFACE_VISIBILITY);
         return Execution.delayUntil(() -> {
             Rectangle child;
@@ -439,10 +397,7 @@ public final class Interfaces {
 
             if (Mouse.move(new InteractablePoint(x, y))) {
                 for (int i = 0; i < (scrollCount < totalScrolls ? scrollCount : totalScrolls); i++) {
-                    Mouse.scroll(
-                        dist < 0,
-                        (int) Random.nextGaussian(baseDelay * 0.8, baseDelay * 1.2)
-                    );
+                    Mouse.scroll(dist < 0, (int) Random.nextGaussian(baseDelay * 0.8, baseDelay * 1.2));
                 }
                 Execution.delay((int) Random.nextGaussian(postScrollDelay * 0.8D, postScrollDelay * 1.2D));
             }

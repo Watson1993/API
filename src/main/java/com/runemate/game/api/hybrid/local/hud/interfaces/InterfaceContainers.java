@@ -45,15 +45,18 @@ public final class InterfaceContainers {
         return false;
     }
 
+    @Deprecated
     @Nullable
     public static InterfaceContainer getAt(int index) {
         return OSRSInterfaces.getAt(index);
     }
 
+    @Deprecated
     public static List<InterfaceContainer> getLoaded() {
         return OSRSInterfaces.getLoaded(null);
     }
 
+    @Deprecated
     public static List<InterfaceContainer> getLoaded(int... indices) {
         return OSRSInterfaces.getLoaded(getIndicesPredicate(indices));
     }

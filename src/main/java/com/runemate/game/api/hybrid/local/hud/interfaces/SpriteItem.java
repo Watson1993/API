@@ -1,7 +1,5 @@
 package com.runemate.game.api.hybrid.local.hud.interfaces;
 
-import com.google.common.cache.*;
-import com.runemate.client.framework.open.*;
 import com.runemate.client.game.open.*;
 import com.runemate.game.api.hybrid.entities.*;
 import com.runemate.game.api.hybrid.entities.definitions.*;
@@ -11,14 +9,16 @@ import com.runemate.game.api.hybrid.local.hud.Menu;
 import com.runemate.game.api.hybrid.local.hud.*;
 import com.runemate.game.api.hybrid.util.*;
 import com.runemate.game.api.osrs.local.hud.interfaces.*;
+import com.runemate.game.api.script.framework.core.*;
+import com.google.common.cache.*;
 import java.awt.*;
 import java.awt.image.*;
 import java.time.*;
 import java.util.regex.*;
 import javafx.scene.canvas.*;
-import org.jetbrains.annotations.*;
 import lombok.*;
 import lombok.extern.log4j.*;
+import org.jetbrains.annotations.*;
 
 /**
  * An item represented by a Sprite, typically on a InterfaceComponent
@@ -119,7 +119,7 @@ public class SpriteItem implements Item, Interactable, Validatable, Renderable {
 
     @Override
     public String toString() {
-        if (BotControl.isBotThread()) {
+        if (BotPlatform.isBotThread()) {
             ItemDefinition def = getDefinition();
             return "SpriteItem(name:" + (def != null ? def.getName() : "N/A (" + id + ")") +
                 ", quantity: " + quantity + ", index: " + index + ",  origin: " + origin + ")";
@@ -130,25 +130,19 @@ public class SpriteItem implements Item, Interactable, Validatable, Renderable {
 
     @Override
     public boolean isValid() {
-        switch (origin) {
-            case BANK:
-                return equals(Bank.getItemIn(index));
-            case EQUIPMENT:
-                return equals(Equipment.getItemIn(Equipment.Slot.resolve(index)));
-            case INVENTORY:
-                return equals(Inventory.getItemIn(index));
-            case SHOP:
-                return equals(Shop.getItemIn(index));
-            case SEED_VAULT:
-                return equals(SeedVault.getItemIn(index));
-            case OUTGOING_TRADE_OFFER:
-                return equals(Trade.Outgoing.getItemIn(index));
-            case INCOMING_TRADE_OFFER:
-                return equals(Trade.Incoming.getItemIn(index));
-            default:
+        return switch (origin) {
+            case BANK -> equals(Bank.getItemIn(index));
+            case EQUIPMENT -> equals(Equipment.getItemIn(Equipment.Slot.resolve(index)));
+            case INVENTORY -> equals(Inventory.getItemIn(index));
+            case SHOP -> equals(Shop.getItemIn(index));
+            case SEED_VAULT -> equals(SeedVault.getItemIn(index));
+            case OUTGOING_TRADE_OFFER -> equals(Trade.Outgoing.getItemIn(index));
+            case INCOMING_TRADE_OFFER -> equals(Trade.Incoming.getItemIn(index));
+            default -> {
                 log.warn("isValid() not possible - unsupported origin {}", origin);
-                return false;
-        }
+                yield false;
+            }
+        };
     }
 
     @Override
@@ -350,6 +344,7 @@ public class SpriteItem implements Item, Interactable, Validatable, Renderable {
 
         @Value
         private static class Key {
+
             int id;
             int quantity;
             boolean stackable;
