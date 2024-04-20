@@ -215,8 +215,9 @@ public class EventDispatcherImpl extends EventDispatcher {
             forEach(SettingsListener.class, l -> l.onSettingChanged(e));
         } else if (event instanceof SettingsConfirmedEvent) {
             forEach(SettingsListener.class, SettingsListener::onSettingsConfirmed);
-
-            //TODO Handled by EntityEvent branch - remove this at a later date
+        } else if (event instanceof TrialEndedEvent) {
+            forEach(TrialListener.class, TrialListener::onTrialEnded);
+            // TODO Handled by EntityEvent branch - remove this at a later date
         } else if (event instanceof ProjectileLaunchEvent) {
             forEach(ProjectileLaunchListener.class, l -> l.onProjectileLaunched((ProjectileLaunchEvent) event));
         } else if (event instanceof HitsplatEvent) {
