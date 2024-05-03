@@ -576,7 +576,7 @@ public abstract class InterfaceComponent implements Validatable, Identifiable, I
 
     public InterfaceComponentQueryBuilder newQuery() {
         //Only container InterfaceComponents have children, and children may not have sub-children
-        if (getIndex() != -1 || !Type.CONTAINER.equals(getType())) {
+        if (isChildComponent() || !Type.CONTAINER.equals(getType())) {
             return new InterfaceComponentQueryBuilder().provider(Collections::emptyList);
         }
         return new InterfaceComponentQueryBuilder().provider(this::getChildren);
