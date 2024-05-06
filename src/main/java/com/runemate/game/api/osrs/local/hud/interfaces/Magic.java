@@ -37,7 +37,7 @@ public enum Magic implements Spell {
     WIND_BLAST("Wind Blast", 9),
     SUPERHEAT_ITEM("Superheat Item"),
     CAMELOT_TELEPORT("Camelot Teleport"),
-    SEERS_TELEPORT("Camelot Teleport", "Seers"),
+    SEERS_TELEPORT("Camelot Teleport", "Seers'"),
     WATER_BLAST("Water Blast", 10),
     LVL_3_ENCHANT("Lvl-3 Enchant", true),
     KOUREND_CASTLE_TELEPORT("Kourend Castle Teleport"),
