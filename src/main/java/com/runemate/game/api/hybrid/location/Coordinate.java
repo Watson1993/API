@@ -779,12 +779,13 @@ public class Coordinate implements Serializable, Locatable, Interactable, Render
                 .types(InterfaceComponent.Type.SPRITE, InterfaceComponent.Type.LABEL, InterfaceComponent.Type.CONTAINER)
                 .results()
                 .asList();
-            InterfaceComponentQueryResults orbs = Interfaces.newQuery()
+            List<InterfaceComponent> orbs = new ArrayList<>();
+            orbs.addAll(Interfaces.newQuery()
                 .provider(() -> provider)
                 .containers(160, InterfaceContainers.getRootIndex())
                 .types(InterfaceComponent.Type.SPRITE, InterfaceComponent.Type.LABEL)
                 .actions("Floating", "Look North")
-                .results();
+                .results());
             orbs.addAll(Interfaces.newQuery()
                 .provider(() -> provider)
                 .containers(160)
