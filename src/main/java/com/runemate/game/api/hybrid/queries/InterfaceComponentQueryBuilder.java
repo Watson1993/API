@@ -44,7 +44,7 @@ public class InterfaceComponentQueryBuilder extends
         boolean condition;
         if (containers != null) {
             condition = false;
-            final int container = argument.getContainer().getIndex();
+            final int container = argument.getId() >> 16;
             for (final int value : containers) {
                 if (container == value) {
                     condition = true;
@@ -542,7 +542,7 @@ public class InterfaceComponentQueryBuilder extends
         return () -> {
             List<OpenInterfaceComponent> loaded;
 
-            if (containers == null) {
+            if (containers == null || containers.isEmpty()) {
                 loaded = OpenInterfaceComponentManager.getLoadedComponents(scanGrandchildren);
             } else {
                 loaded = OpenInterfaceComponentManager.getLoadedComponents(

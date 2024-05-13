@@ -1,6 +1,8 @@
 package com.runemate.game.api.osrs.region;
 
 import com.runemate.client.game.open.*;
+import com.runemate.commons.internal.scene.entities.objects.*;
+import com.runemate.commons.internal.scene.locations.*;
 import com.runemate.game.api.hybrid.*;
 import com.runemate.game.api.hybrid.entities.*;
 import com.runemate.game.api.hybrid.location.*;
@@ -9,101 +11,64 @@ import com.runemate.game.api.osrs.entities.*;
 import java.util.*;
 import java.util.function.*;
 import lombok.*;
+import org.apache.commons.lang3.*;
 
 public final class OSRSGroundItems {
     private OSRSGroundItems() {
     }
 
-    public static LocatableEntityQueryResults<GroundItem> getLoaded(final Predicate<? super GroundItem> filter) {
-        final List<GroundItem> ground_items = new ArrayList<>();
-        final int plane = Scene.getCurrentPlane();
-        final Coordinate base = Scene.getBase(0);
-        final long[] rowx = OpenItemNode.getColumnX(plane);
-        if (rowx == null) {
-            return new LocatableEntityQueryResults<>(Collections.emptyList());
-        }
-        for (int x = 0; x < rowx.length; ++x) {
-            final long[] column = OpenItemNode.getColumnY(rowx[x]);
-            if (column == null) {
-                continue;
-            }
-            for (int y = 0; y < column.length; ++y) {
-                final long deque = column[y];
-                if (deque != 0L) {
-                    final long[] uids = OpenItemNode.getItemsAt(deque);
-                    if (uids == null) {
-                        continue;
-                    }
-                    for (long uid : uids) {
-                        final GroundItem item = new OSRSGroundItem(
-                            uid,
-                            new Coordinate(base.getX() + x, base.getY() + y, plane)
-                        );
-                        if (filter == null || filter.test(item)) {
-                            ground_items.add(item);
-                        }
-                    }
-                }
-            }
-        }
-        return new LocatableEntityQueryResults<>(ground_items);
+    public static LocatableEntityQueryResults<GroundItem> getLoaded(Predicate<? super GroundItem> filter) {
+        int plane = Scene.getCurrentPlane();
+        Coordinate base = Scene.getBase(0);
+        Collection<OpenItemNode> results = OpenItemNode.getLoaded();
+        Collection<GroundItem> items = results.stream()
+            .map(node -> (GroundItem) new OSRSGroundItem(node, new Coordinate(node.getX() + base.getX(), node.getY() + base.getY(), plane)))
+            .filter(x -> filter == null || filter.test(x))
+            .toList();
+
+        return new LocatableEntityQueryResults<>(items);
     }
 
 
-    public static LocatableEntityQueryResults<GroundItem> getLoadedOn(
-        final Coordinate position,
-        final Predicate<? super GroundItem> filter
-    ) {
-        final long loadedGroundItemsUid = OpenClient.getLoadedGroundItemsUid();
-        return (loadedGroundItemsUid == 0L)
-            ? new LocatableEntityQueryResults<>(Collections.emptyList())
-            : getLoadedOn(position, loadedGroundItemsUid, filter);
+    public static LocatableEntityQueryResults<GroundItem> getLoadedOn(Coordinate position, Predicate<? super GroundItem> filter) {
+        Coordinate.SceneOffset offset = position.getSceneOffset();
+        TileArea containment = new TileArea(new Tile(offset.getX(), offset.getY(), position.getPlane()));
+
+        int plane = Scene.getCurrentPlane();
+        Coordinate base = Scene.getBase(0);
+        Collection<OpenItemNode> results = OpenItemNode.getLoadedWithin(containment);
+        Collection<GroundItem> items = results.stream()
+            .map(node -> (GroundItem) new OSRSGroundItem(node, new Coordinate(node.getX() + base.getX(), node.getY() + base.getY(), plane)))
+            .filter(x -> filter == null || filter.test(x))
+            .toList();
+
+        return new LocatableEntityQueryResults<>(items);
+    }
+
+    public static LocatableEntityQueryResults<GroundItem> getLoadedWithin(Area area, Predicate<? super GroundItem> filter) {
+        Area.Rectangular rect = area.toRectangular();
+        Coordinate.SceneOffset offset = rect.getBottomLeft().getSceneOffset();
+        Coordinate base = Scene.getBase(0);
+        int plane = Scene.getCurrentPlane();
+
+        TileArea containment = new TileArea(offset.getX(), offset.getY(), rect.getWidth(), rect.getHeight(), plane);
+        Collection<OpenItemNode> results = OpenItemNode.getLoadedWithin(containment);
+        Collection<GroundItem> items = results.stream()
+            .map(node -> (GroundItem) new OSRSGroundItem(node, new Coordinate(node.getX() + base.getX(), node.getY() + base.getY(), plane)))
+            .filter(x -> filter == null || filter.test(x))
+            .toList();
+
+        return new LocatableEntityQueryResults<>(items);
     }
 
     @SneakyThrows
+    @Deprecated
     public static LocatableEntityQueryResults<GroundItem> getLoadedOn(
         final Coordinate position,
         long loadedGroundItemsUid,
         final Predicate<? super GroundItem> filter
     ) {
-        final Coordinate.SceneOffset offset = position.getSceneOffset();
-        final long[] uids = OpenItemNode.getLoadedOn(loadedGroundItemsUid, offset.getX(), offset.getY(), position.getPlane());
-        if (uids == null) {
-            return new LocatableEntityQueryResults<>(Collections.emptyList());
-        }
-        List<GroundItem> items = new ArrayList<>();
-        for (long uid : uids) {
-            final GroundItem item = new OSRSGroundItem(uid, position);
-            if (filter == null || filter.test(item)) {
-                items.add(item);
-            }
-        }
-        return new LocatableEntityQueryResults<>(items);
+        return getLoadedOn(position, filter);
     }
 
-
-    public static LocatableEntityQueryResults<GroundItem> getLoadedWithin(
-        Area area,
-        Predicate<? super GroundItem> filter
-    ) {
-        List<GroundItem> items = new ArrayList<>();
-        List<Coordinate> coordinates = area.getCoordinates();
-        if (!coordinates.isEmpty()) {
-            final long loadedGroundItemsUid = OpenClient.getLoadedGroundItemsUid();
-            for (final Coordinate coordinate : coordinates) {
-                final Coordinate.SceneOffset offset = coordinate.getSceneOffset();
-                if (offset == null) {
-                    continue;
-                }
-                final long[] uids = OpenItemNode.getLoadedOn(loadedGroundItemsUid, offset.getX(), offset.getY(), coordinate.getPlane());
-                for (long uid : uids) {
-                    final GroundItem item = new OSRSGroundItem(uid, coordinate);
-                    if (filter == null || filter.test(item)) {
-                        items.add(item);
-                    }
-                }
-            }
-        }
-        return new LocatableEntityQueryResults<>(items, null);
-    }
 }
