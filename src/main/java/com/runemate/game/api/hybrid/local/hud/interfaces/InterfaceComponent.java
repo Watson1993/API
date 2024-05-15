@@ -26,48 +26,23 @@ import lombok.*;
 import lombok.extern.log4j.*;
 
 @Log4j2
-public abstract class InterfaceComponent
-    implements Validatable, Identifiable, Interactable, Renderable, Onymous {
-    public final InterfaceContainer container;
-    protected final long uid;
-    private final int index;
-    private final InterfaceComponent parent;
-    private int cachedId = -1;
-    private Optional<InterfaceComponent> cachedLayer;
-    //private Integer cachedLayerId;
+@RequiredArgsConstructor
+public abstract class InterfaceComponent implements Validatable, Identifiable, Interactable, Renderable, Onymous {
+
+    private final OpenInterfaceComponent component;
+    private InterfaceComponent cachedLayer;
     private Type cachedType;
-    private OpenInterfaceComponent component;
-
-    public InterfaceComponent(final InterfaceContainer container, final long uid, final int index, boolean rs3) {
-        this(container, null, uid, index, rs3);
-    }
-
-    public InterfaceComponent(
-        final InterfaceContainer container,
-        final InterfaceComponent parent,
-        final long uid,
-        final int index,
-        boolean rs3
-    ) {
-        this.container = container;
-        this.parent = parent;
-        this.uid = uid;
-        this.index = index;
-    }
 
     protected OpenInterfaceComponent component() {
-        if (component == null) {
-            component = OpenInterfaceComponent.create(uid, index);
-        }
         return component;
     }
 
     public List<String> getActions() {
-        return component().getActions();
+        return component.getActions();
     }
 
     public String[] getRawActions() {
-        return component().getRawActions();
+        return component.getRawActions();
     }
 
     @Deprecated
@@ -77,7 +52,7 @@ public abstract class InterfaceComponent
 
     @Nullable
     public final String getSpellActionName() {
-        return component().getSpellActionName();
+        return component.getSpellActionName();
     }
 
     @Nullable
@@ -115,7 +90,7 @@ public abstract class InterfaceComponent
 
 
     public final int getChildQuantity() {
-        return component().getChildCount();
+        return component.getChildCount();
     }
 
     @Deprecated
@@ -145,9 +120,7 @@ public abstract class InterfaceComponent
 
     public abstract List<InterfaceComponent> getChildren();
 
-    public final List<InterfaceComponent> getChildren(
-        final Predicate<InterfaceComponent> predicate
-    ) {
+    public final List<InterfaceComponent> getChildren(final Predicate<InterfaceComponent> predicate) {
         if (predicate == null) {
             return getChildren();
         }
@@ -155,9 +128,7 @@ public abstract class InterfaceComponent
     }
 
     @Deprecated
-    public final List<InterfaceComponent> getComponents(
-        final Predicate<InterfaceComponent> predicate
-    ) {
+    public final List<InterfaceComponent> getComponents(final Predicate<InterfaceComponent> predicate) {
         return getChildren(predicate);
     }
 
@@ -169,25 +140,36 @@ public abstract class InterfaceComponent
 
 
     public final int getContainedItemId() {
-        return component().getItemId();
+        return component.getItemId();
     }
 
+    /**
+     * @deprecated {@link InterfaceContainer} API deprecated
+     */
+    @Deprecated
     public InterfaceContainer getContainer() {
-        return container;
+        return InterfaceContainers.getAt(component().getId() >> 16);
     }
 
+    @Nullable
+    public InterfaceComponent getParentComponent() {
+        if (!isChildComponent()) {
+            return null;
+        }
+        return Interfaces.getAt(component.getId() >> 16, component.getId() & 0xFFFF);
+    }
 
     public final int getSpecializationIndicator() {
         //1337 = "peakhole"/viewport
         //1338 = minimap
         //1354 = magic spell container? 161,66
         //AKA clientcode
-        return component().getContentType();
+        return component.getContentType();
     }
 
 
     public final int getFontId() {
-        return component().getFontId();
+        return component.getFontId();
     }
 
     /*
@@ -201,36 +183,56 @@ public abstract class InterfaceComponent
 
 
     public final int getHeight() {
-        return component().getHeight();
+        return component.getHeight();
     }
 
-
+    /**
+     * The ID of this component (or the component parent for children) as a product of the indices that locate this component within
+     * the underlying component manager:
+     * <p>
+     * <code>id = containerIndex &lt;&lt; 16 | parentIndex</code>
+     * </p>
+     * <b>Important:</b> child components have the same ID as their parent component.
+     * @see #isChildComponent()
+     * @see #getIndex()
+     */
     public final int getId() {
-        if (cachedId != -1) {
-            return cachedId;
-        }
-        return cachedId = component().getId();
+        return component.getId();
     }
 
+    /**
+     * Returns the index of this component within the containing component array. For grandchildren, this will be the index of this component within the
+     * parent components array of children, otherwise, this will be the index within the so-called "container".
+     */
     public final int getIndex() {
-        return index;
+        if (isChildComponent()) {
+            return component.getIndex();
+        }
+        return component.getId() & 0xFFFF;
+    }
+
+    /**
+     * @return true if this component is the child of another component
+     */
+    public boolean isChildComponent() {
+        return component.getIndex() != -1;
     }
 
     public InterfaceComponent getLayer() {
         //Confirmed by line child.layer = (child.id = parent.id);
+        InterfaceComponent parent = getParentComponent();
         if (parent != null) {
             return parent;
         }
-        if (cachedLayer != null) {
-            return cachedLayer.orElse(null);
+        if (cachedLayer == null) {
+            int layerId = getLayerId();
+            if (layerId != -1) {
+                cachedLayer = Interfaces.getAt(layerId >>> 16, layerId & 0xFFFF);
+            } else {
+                cachedLayer = null;
+            }
         }
-        int layerId = getLayerId();
-        if (layerId != -1) {
-            cachedLayer = Optional.ofNullable(Interfaces.getAt(layerId >>> 16, layerId & 0xFFFF));
-        } else {
-            cachedLayer = Optional.empty();
-        }
-        return cachedLayer.orElse(null);
+        return cachedLayer;
     }
 
 
@@ -239,7 +241,7 @@ public abstract class InterfaceComponent
         if (layerId != -1) {
             return layerId;
         }
-        return component().getLayerId(container.getIndex());
+        return component.getLayerId(component.getId() >> 16);
     }
 
     public int getLayerDepth() {
@@ -259,11 +261,6 @@ public abstract class InterfaceComponent
     public final String getName() {
         String name = component().getName();
         return name == null || name.isEmpty() ? null : name;
-    }
-
-    @Nullable
-    public InterfaceComponent getParentComponent() {
-        return parent;
     }
 
     public final int getProjectedBufferId() {
@@ -373,7 +370,7 @@ public abstract class InterfaceComponent
         if (!Type.SPRITE.equals(getType())) {
             return 0;
         }
-        return component().getBorderThickness();
+        return component.getBorderThickness();
     }
 
 
@@ -390,7 +387,7 @@ public abstract class InterfaceComponent
         if (!Type.SPRITE.equals(getType())) {
             return -1;
         }
-        return component().getSpriteId();
+        return component.getSpriteId();
     }
 
 
@@ -398,7 +395,7 @@ public abstract class InterfaceComponent
         if (!Type.SPRITE.equals(getType())) {
             return 0;
         }
-        return component().getSpriteRotation();
+        return component.getSpriteRotation();
     }
 
     /**
@@ -438,7 +435,7 @@ public abstract class InterfaceComponent
 
     public final Type getType() {
         if (cachedType == null) {
-            int typeId = component().getType();
+            int typeId = component.getType();
             cachedType = Type.resolve(typeId);
             if (typeId != -1 && Type.UNDOCUMENTED.equals(cachedType) && Environment.isDevMode()) {
                 log.warn("{} has an undocumented type opcode of {}, please alert the RuneMate team!", this, typeId);
@@ -449,7 +446,7 @@ public abstract class InterfaceComponent
 
 
     public final int getWidth() {
-        return component().getWidth();
+        return component.getWidth();
     }
 
     @RS3Only
@@ -472,47 +469,38 @@ public abstract class InterfaceComponent
 
     @Override
     public int hashCode() {
-        int result = container.getIndex();
-        result = 31 * result + (parent != null ? parent.index : 0);
-        result = 31 * result + index;
-        return result;
+        int res = component.getId() >> 16;
+        res = 31 * res + (component.getId() & 0xFFFF);
+        if (component.getIndex() != -1) {
+            res = (31 * res) + component.getIndex();
+        }
+        return res;
     }
 
     @Override
     public boolean equals(final Object o) {
-        if (o instanceof InterfaceComponent) {
-            InterfaceComponent casted = (InterfaceComponent) o;
-            if (container.getIndex() == casted.container.getIndex()
-                && index == casted.index) {
-                InterfaceComponent parentA = parent;
-                InterfaceComponent parentB = casted.parent;
-                if (parentA == null) {
-                    return parentB == null;
-                } else if (parentB == null) {
-                    return false;
-                } else {
-                    return parentA.index == parentB.index;
-                }
-            }
+        if (o instanceof InterfaceComponent casted) {
+            return getId() == casted.getId()
+                && component().getIndex() == casted.component().getIndex();
         }
         return false;
     }
 
     @Override
     public String toString() {
-        String s = "InterfaceComponent [" + container.getIndex() + ", ";
-        InterfaceComponent parent = this.parent;
-        if (parent != null) {
-            s += parent.index + ", ";
+        StringJoiner joiner = new StringJoiner(", ", "InterfaceComponent[", "]");
+        joiner.add(String.valueOf(getId() >> 16));
+        joiner.add(String.valueOf(getId() & 0xFFFF));
+        if (isChildComponent()) {
+            joiner.add(String.valueOf(getIndex()));
         }
-        s += index + "]";
-        return s;
+        return joiner.toString();
     }
 
 
     @Override
     public final boolean isValid() {
-        return OpenClient.validate(uid);
+        return OpenClient.validate(component.getUid());
     }
 
 
@@ -524,7 +512,7 @@ public abstract class InterfaceComponent
         if (hidden()) {
             return false;
         }
-        return component().getRenderCycle() + 20 >= RuneScape.getCurrentCycle();
+        return component.getRenderCycle() + 20 >= RuneScape.getCurrentCycle();
     }
 
     @Override
@@ -587,7 +575,8 @@ public abstract class InterfaceComponent
     }
 
     public InterfaceComponentQueryBuilder newQuery() {
-        if (parent != null || !Type.CONTAINER.equals(getType())) {
+        //Only container InterfaceComponents have children, and children may not have sub-children
+        if (isChildComponent() || !Type.CONTAINER.equals(getType())) {
             return new InterfaceComponentQueryBuilder().provider(Collections::emptyList);
         }
         return new InterfaceComponentQueryBuilder().provider(this::getChildren);
@@ -595,7 +584,7 @@ public abstract class InterfaceComponent
 
 
     private int getProjectedEntityType() {
-        return component().getEntityType();
+        return component.getEntityType();
     }
 
     /**
@@ -605,7 +594,7 @@ public abstract class InterfaceComponent
      */
 
     private int getProjectedEntityId() {
-        return component().getEntityId();
+        return component.getEntityId();
     }
 
     private InteractableRectangle getRootBounds() {
@@ -622,14 +611,15 @@ public abstract class InterfaceComponent
         //However, if we have a parent the layer is always equal to the parent
         //The root index is only used by us when the layer is null
         //So if the parent exists, the root index shouldn't ever be needed
-        return component().getArrayIndex();
+        return component.getArrayIndex();
     }
 
     @SneakyThrows
     private boolean hidden() {
-        return component().getHidden();
+        return component.getHidden();
     }
 
+    @Getter
     public enum Type {
         /**
          * Also known as a layer
@@ -675,8 +665,5 @@ public abstract class InterfaceComponent
             return UNDOCUMENTED;
         }
 
-        public int getId() {
-            return id;
-        }
     }
 }

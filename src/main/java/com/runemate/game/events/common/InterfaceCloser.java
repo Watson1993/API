@@ -98,39 +98,17 @@ public abstract class InterfaceCloser extends GameEventHandler {
     }
 
     protected UnwantedInterface getPriorityInterface() {
-        final AbstractBot bot = Environment.getBot();
-        Set<Integer> loadedContainers =
-            InterfaceContainers.getLoaded().stream().map(InterfaceContainer::getIndex)
-                .collect(Collectors.toSet());
-        for (final UnwantedInterface widget : getUnwantedInterfaces()) {
+        AbstractBot bot = Environment.getBot();
+        Set<Integer> loadedContainers = InterfaceContainers.getLoaded().stream()
+            .map(InterfaceContainer::getIndex)
+            .collect(Collectors.toSet());
+
+        for (UnwantedInterface widget : getUnwantedInterfaces()) {
             if (!widget.isEnabled(bot)) {
                 continue;
             }
-            InterfaceComponent c = widget.getComponent(loadedContainers);
-            if (c != null) {
-                if (!BotControl.isRunningFromSource() && (
-                    widget.query == null
-                        || widget.query.types == null
-                )) {
-                    log.info(
-                        "[Owner Debug] Interface Closer \"" + widget.comment + "\": " + c
-                            + " should declare a type of " + c.getType()
-                            + " in it's query.\n\r[Owner Debug] Additional Data: Text: "
-                            + c.getText() + ", Sprite: " + c.getSpriteId() + ", Width: "
-                            + c.getWidth() + ", Height: " + c.getHeight() + ", Name: " + c.getName()
-                            + ", Actions: " + Arrays.toString(c.getActions().toArray()));
-                }
-                if (!BotControl.isRunningFromSource() && (
-                    widget.query == null
-                        || widget.query.scanGrandchildren
-                ) && c.getParentComponent() == null) {
-                    log.info(
-                        "[Owner Debug] Interface Closer \"" + widget.comment + "\": " + c
-                            + " should include grandchildren(false) in it's query.\n\r[Owner Debug] Additional Data: Text: "
-                            + c.getText() + ", Sprite: " + c.getSpriteId() + ", Width: "
-                            + c.getWidth() + ", Height: " + c.getHeight() + ", Name: " + c.getName()
-                            + ", Actions: " + Arrays.toString(c.getActions().toArray()));
-                }
+            InterfaceComponent component = widget.getComponent(loadedContainers);
+            if (component != null) {
                 return widget;
             }
         }
@@ -194,8 +172,7 @@ public abstract class InterfaceCloser extends GameEventHandler {
         public InterfaceComponent getComponent(Collection<Integer> loadedContainers) {
             InterfaceComponentQueryResults components;
             if (query != null) {
-                if (loadedContainers != null && query.containers != null && Collections.disjoint(
-                    query.containers, loadedContainers)) {
+                if (loadedContainers != null && query.containers != null && Collections.disjoint(query.containers, loadedContainers)) {
                     return null;
                 }
                 components = query.results();

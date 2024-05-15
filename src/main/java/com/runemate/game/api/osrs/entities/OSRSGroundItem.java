@@ -1,6 +1,5 @@
 package com.runemate.game.api.osrs.entities;
 
-import com.runemate.client.framework.open.*;
 import com.runemate.client.game.open.*;
 import com.runemate.game.api.hybrid.cache.elements.*;
 import com.runemate.game.api.hybrid.entities.*;
@@ -10,6 +9,7 @@ import com.runemate.game.api.hybrid.local.hud.interfaces.*;
 import com.runemate.game.api.hybrid.location.*;
 import com.runemate.game.api.hybrid.util.*;
 import com.runemate.game.api.osrs.local.hud.interfaces.*;
+import com.runemate.game.api.script.framework.core.*;
 import com.runemate.rmi.*;
 import java.util.*;
 import java.util.regex.*;
@@ -18,37 +18,23 @@ import org.jetbrains.annotations.*;
 public final class OSRSGroundItem extends OSRSCacheModelEntity implements GroundItem {
 
     private final Coordinate position;
-    private Integer cachedId, cachedQuantity;
     private boolean modelLoaded;
-    private OpenItemNode itemNode;
+    private final OpenItemNode node;
 
-    public OSRSGroundItem(long item_node_uid, final Coordinate position) {
-        super(item_node_uid);
+    public OSRSGroundItem(OpenItemNode node, Coordinate position) {
+        super(node.getUid());
+        this.node = node;
         this.position = position;
-    }
-
-    private OpenItemNode itemNode() {
-        if (itemNode == null) {
-            final Coordinate.SceneOffset offset = position.getSceneOffset();
-            itemNode = OpenItemNode.create(uid, offset.getX(), offset.getY(), position.getPlane());
-        }
-        return itemNode;
     }
 
     @Override
     public int getId() {
-        if (cachedId != null) {
-            return cachedId;
-        }
-        return cachedId = itemNode().getId();
+        return node.getId();
     }
 
     @Override
     public int getQuantity() {
-        if (cachedQuantity != null) {
-            return cachedQuantity;
-        }
-        return cachedQuantity = itemNode().getStackSize();
+        return node.getStackSize();
     }
 
     @Override
@@ -76,6 +62,11 @@ public final class OSRSGroundItem extends OSRSCacheModelEntity implements Ground
     }
 
     @Override
+    public Ownership getOwnership() {
+        return Ownership.of(node.getOwnership());
+    }
+
+    @Override
     public Model getModel() {
         if (forcedModel != null) {
             return forcedModel;
@@ -87,7 +78,7 @@ public final class OSRSGroundItem extends OSRSCacheModelEntity implements Ground
             modelLoaded = true;
             CacheItemDefinition.Extended def = (CacheItemDefinition.Extended) getDefinition();
             if (def != null) {
-                int heightOffset = -itemNode().getItemPileElevation();
+                int heightOffset = -node.getItemPileElevation();
                 int modelId = def.getGroundModelId();
                 int quantity = getQuantity();
                 if (quantity > 1) {
@@ -131,7 +122,7 @@ public final class OSRSGroundItem extends OSRSCacheModelEntity implements Ground
 
     @Override
     public boolean isValid() {
-        return itemNode().getNext() != 0;
+        return node.getNext() != 0;
     }
 
     @Override
@@ -149,7 +140,7 @@ public final class OSRSGroundItem extends OSRSCacheModelEntity implements Ground
     @Override
     public String toString() {
         String wip = null;
-        if (BotControl.isBotThread()) {
+        if (BotPlatform.isBotThread()) {
             ItemDefinition def = getDefinition();
             if (def != null) {
                 wip = def.getName();

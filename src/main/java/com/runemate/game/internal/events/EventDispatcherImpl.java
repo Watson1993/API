@@ -215,8 +215,9 @@ public class EventDispatcherImpl extends EventDispatcher {
             forEach(SettingsListener.class, l -> l.onSettingChanged(e));
         } else if (event instanceof SettingsConfirmedEvent) {
             forEach(SettingsListener.class, SettingsListener::onSettingsConfirmed);
-
-            //TODO Handled by EntityEvent branch - remove this at a later date
+        } else if (event instanceof TrialEndedEvent) {
+            forEach(TrialListener.class, TrialListener::onTrialEnded);
+            // TODO Handled by EntityEvent branch - remove this at a later date
         } else if (event instanceof ProjectileLaunchEvent) {
             forEach(ProjectileLaunchListener.class, l -> l.onProjectileLaunched((ProjectileLaunchEvent) event));
         } else if (event instanceof HitsplatEvent) {
@@ -480,9 +481,9 @@ public class EventDispatcherImpl extends EventDispatcher {
     }
 
     @Override
-    public void createGroundItemEvent(int x, int y, int plane, long uid) {
-        final var c = new Coordinate(x, y, plane);
-        final var item = new OSRSGroundItem(uid, c);
+    public void createGroundItemEvent(OpenItemNode node) {
+        final var c = new Coordinate(node.getX(), node.getY(), node.getPlane());
+        final var item = new OSRSGroundItem(node, c);
         dispatchLater(new GroundItemSpawnedEvent(item, c));
     }
 
