@@ -8,7 +8,8 @@ import java.awt.*;
 import java.util.function.*;
 import javafx.scene.canvas.*;
 
-public abstract class InterfaceContainer implements Validatable, Renderable {
+@Deprecated
+public class InterfaceContainer implements Validatable, Renderable {
     protected final long uid;
     private final int index;
 
@@ -21,9 +22,13 @@ public abstract class InterfaceContainer implements Validatable, Renderable {
         return getComponents(null);
     }
 
-    public abstract InterfaceComponentQueryResults getComponents(
-        final Predicate<InterfaceComponent> predicate
-    );
+    public InterfaceComponent getComponent(int index) {
+        return Interfaces.getAt(getIndex(), index);
+    }
+
+    public InterfaceComponentQueryResults getComponents(Predicate<InterfaceComponent> predicate) {
+        return Interfaces.newQuery().containers(getIndex()).filter(predicate).results();
+    }
 
     public final int getIndex() {
         return index;
@@ -49,6 +54,4 @@ public abstract class InterfaceContainer implements Validatable, Renderable {
     public String toString() {
         return "InterfaceContainer " + index;
     }
-
-    public abstract InterfaceComponent getComponent(final int index);
 }

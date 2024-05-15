@@ -1,12 +1,14 @@
 package com.runemate.game.api.hybrid.queries;
 
-import com.google.common.primitives.*;
+import com.runemate.client.game.open.*;
 import com.runemate.game.api.hybrid.entities.*;
 import com.runemate.game.api.hybrid.entities.definitions.*;
 import com.runemate.game.api.hybrid.local.hud.interfaces.*;
 import com.runemate.game.api.hybrid.queries.results.*;
 import com.runemate.game.api.hybrid.util.*;
+import com.runemate.game.api.osrs.local.hud.interfaces.*;
 import com.runemate.game.api.script.annotations.*;
+import com.google.common.primitives.*;
 import java.awt.*;
 import java.util.List;
 import java.util.*;
@@ -16,6 +18,7 @@ import java.util.regex.*;
 
 public class InterfaceComponentQueryBuilder extends
     InteractableQueryBuilder<InterfaceComponent, InterfaceComponentQueryBuilder, InterfaceComponentQueryResults> {
+
     public boolean scanGrandchildren = true;
     public Collection<Integer> containers;
     public Collection<InterfaceComponent.Type> types;
@@ -41,7 +44,7 @@ public class InterfaceComponentQueryBuilder extends
         boolean condition;
         if (containers != null) {
             condition = false;
-            final int container = argument.getContainer().getIndex();
+            final int container = argument.getId() >> 16;
             for (final int value : containers) {
                 if (container == value) {
                     condition = true;
@@ -537,28 +540,18 @@ public class InterfaceComponentQueryBuilder extends
     @Override
     public Callable<List<? extends InterfaceComponent>> getDefaultProvider() {
         return () -> {
-            List<InterfaceContainer> loaded;
-            if (containers == null) {
-                loaded = InterfaceContainers.getLoaded();
-            } else if (containers.isEmpty()) {
-                loaded = Collections.emptyList();
-            } else if (containers.size() == 1) {
-                InterfaceContainer ic = InterfaceContainers.getAt(containers.iterator().next());
-                loaded = ic != null ? Collections.singletonList(ic) : Collections.emptyList();
+            List<OpenInterfaceComponent> loaded;
+
+            if (containers == null || containers.isEmpty()) {
+                loaded = OpenInterfaceComponentManager.getLoadedComponents(scanGrandchildren);
             } else {
-                loaded = InterfaceContainers.getLoaded(Ints.toArray(containers));
+                loaded = OpenInterfaceComponentManager.getLoadedComponents(
+                    scanGrandchildren,
+                    containers.stream().mapToInt(i -> i).toArray()
+                );
             }
-            final ArrayList<InterfaceComponent> components = new ArrayList<>(loaded.size() * 50);
-            for (InterfaceContainer container : loaded) {
-                for (InterfaceComponent component : container.getComponents()) {
-                    components.add(component);
-                    if (scanGrandchildren &&
-                        InterfaceComponent.Type.CONTAINER.equals(component.getType())) {
-                        components.addAll(component.getChildren());
-                    }
-                }
-            }
-            return components;
+
+            return loaded.stream().map(OSRSInterfaceComponent::new).toList();
         };
     }
 
@@ -568,9 +561,7 @@ public class InterfaceComponentQueryBuilder extends
     }
 
     @Override
-    protected InterfaceComponentQueryResults results(
-        Collection<? extends InterfaceComponent> entries, ConcurrentMap<String, Object> cache
-    ) {
+    protected InterfaceComponentQueryResults results(Collection<? extends InterfaceComponent> entries, ConcurrentMap<String, Object> cache) {
         return new InterfaceComponentQueryResults(entries, cache);
     }
 }

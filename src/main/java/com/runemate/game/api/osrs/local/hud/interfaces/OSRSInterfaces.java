@@ -9,51 +9,44 @@ import java.awt.*;
 import java.util.List;
 import java.util.*;
 import java.util.function.*;
+import org.jetbrains.annotations.*;
 
 public final class OSRSInterfaces {
     private OSRSInterfaces() {
     }
 
-    public static List<InterfaceContainer> getLoaded(
-        final Predicate<InterfaceContainer> predicate
-    ) {
+    @Deprecated
+    public static List<InterfaceContainer> getLoaded(final Predicate<InterfaceContainer> predicate) {
         final long[] interface_uids = OpenInterfaceContainer.getLoaded();
         final ArrayList<InterfaceContainer> containers = new ArrayList<>(interface_uids.length);
         for (int index = 0; index < interface_uids.length; ++index) {
             final long interface_uid = interface_uids[index];
             if (interface_uid != 0) {
-                containers.add(new OSRSInterfaceContainer(interface_uid, index));
+                containers.add(new InterfaceContainer(interface_uid, index));
             }
         }
         containers.trimToSize();
         return Parallelize.collectToList(containers, predicate);
     }
 
-    public static InterfaceComponent getAt(final int containerIndex, final int componentIndex) {
-        InterfaceContainer iface = getAt(containerIndex);
-        if (iface != null) {
-            return iface.getComponent(componentIndex);
-        }
-        return null;
+    public static InterfaceComponent getAt(int containerIndex, int componentIndex) {
+        return getAt(containerIndex, componentIndex, -1);
     }
 
-    public static InterfaceComponent getAt(
-        final int containerIndex, final int componentIndex,
-        final int subComponentIndex
-    ) {
-        final InterfaceComponent component = getAt(containerIndex, componentIndex);
-        if (component != null) {
-            return component.getChild(subComponentIndex);
-        }
-        return null;
+    @Nullable
+    public static InterfaceComponent getAt(int containerIndex, int componentIndex, int subComponentIndex) {
+        return Optional.ofNullable(OpenInterfaceComponentManager.getLoadedComponent(containerIndex, componentIndex, subComponentIndex))
+            .map(OSRSInterfaceComponent::new)
+            .orElse(null);
     }
 
-    public static OSRSInterfaceContainer getAt(final int index) {
+    @Deprecated
+    public static InterfaceContainer getAt(final int index) {
         final long internal = OpenInterfaceContainer.getAt(index);
         if (BridgeUtil.getFieldInstance(internal) == 0) {
             return null;
         }
-        return new OSRSInterfaceContainer(internal, index);
+        return new InterfaceContainer(internal, index);
     }
 
     public static InteractableRectangle getRootBounds(final int arrayIndex) {

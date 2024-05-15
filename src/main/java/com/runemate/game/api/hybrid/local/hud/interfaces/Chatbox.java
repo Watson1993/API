@@ -15,8 +15,8 @@ import java.util.List;
 import java.util.*;
 import java.util.regex.*;
 import java.util.stream.*;
+import javax.annotation.*;
 import lombok.*;
-import javax.annotation.Nullable;
 import lombok.extern.log4j.*;
 import org.apache.logging.log4j.*;
 import org.json.*;
@@ -72,20 +72,20 @@ public final class Chatbox {
         GUEST_CLAN("Guest Clan", "Guest Clan Chat", null) {
             @Override
             public State getState() {
-                return State.UNAVALIABLE;
+                return State.UNAVAILABLE;
             }
         },
         GROUP("Group", "Group Chat", null) {
             @Override
             public State getState() {
-                return State.UNAVALIABLE;
+                return State.UNAVAILABLE;
             }
         },
         TRADE("Trade", "Trade Requests", "Trade"),
         ASSIST(null, "Assist Requests", null) {
             @Override
             public State getState() {
-                return State.UNAVALIABLE;
+                return State.UNAVAILABLE;
             }
         },
         PROFANITY("Profanity Filter", "Profanity Filter", null) {
@@ -138,7 +138,7 @@ public final class Chatbox {
         }
 
         public static List<Filter> getAvailableFilters() {
-            return Arrays.stream(values()).filter(v -> v.getState() != State.UNAVALIABLE)
+            return Arrays.stream(values()).filter(v -> v.getState() != State.UNAVAILABLE)
                 .collect(Collectors.toList());
         }
 
@@ -150,90 +150,51 @@ public final class Chatbox {
         }
 
         public boolean changeState(State desiredState) {
-            boolean rs3 = false;
-            InterfaceComponent component = getInteractionComponent(rs3);
+            InterfaceComponent component = getInteractionComponent();
             State initialState = getState();
             if (initialState == desiredState) {
                 return true;
             } else if (component != null) {
-                if (rs3) {
-                    //define clicks needed
-                    //on -> friends -> off
-                    if (InterfaceMode.LEGACY.isCurrent()) {
-                        String action;
-                        switch (desiredState) {
-                            case ALL:
-                            case ON:
-                                action = "On";
-                                break;
-                            case OFF:
-                                action = "Off";
-                                break;
-                            case FRIENDS:
-                                action = "Friends";
-                                break;
-                            case TEAM:
-                                action = "Team";
-                                break;
-                            case AUTOCHAT:
-                            case UNAVALIABLE:
-                                return false;
-                            default:
-                                return false;
-                        }
-                        if (component.interact(action)) {
-                            Execution.delayUntil(() -> desiredState == getState(), 600, 2400);
-                        }
-                    } else {
-                        for (int i = 0; i < 3 && getState() != desiredState; i++) {
-                            State currentState = getState();
-                            if (component.click()) {
-                                Execution.delayUntil(() -> currentState != getState(), 600, 2400);
-                            }
-                        }
-                    }
+                //click the selected thing
+                String action = getName(false, false) + ": ";
+                if (this == GAME) {
+                    action += "Filter";
                 } else {
-                    //click the selected thing
-                    String action = getName(false, false) + ": ";
-                    if (this == GAME) {
-                        action += "Filter";
-                    } else {
-                        switch (desiredState) {
-                            case AUTOCHAT:
-                                action += "Show autochat";
-                                break;
-                            case ALL:
-                            case ON:
-                                switch (this) {
-                                    case PUBLIC:
-                                        action += "Show standard";
-                                        break;
-                                    case FRIENDS_CHAT:
-                                    case GUEST_CLAN:
-                                    case GROUP:
-                                    case ASSIST:
-                                    case PROFANITY:
-                                    case BROADCAST:
-                                        return false;
-                                    default:
-                                        action += "Show all";
-                                }
-                                break;
-                            case OFF:
-                                action += "Off";
-                                break;
-                            case FRIENDS:
-                                action += "Show friends";
-                                break;
-                            case UNAVALIABLE:
-                                return false;
-                            case TEAM:
-                                //TODO Slashnhax you never implemented this branch
-                        }
+                    switch (desiredState) {
+                        case AUTOCHAT:
+                            action += "Show autochat";
+                            break;
+                        case ALL:
+                        case ON:
+                            switch (this) {
+                                case PUBLIC:
+                                    action += "Show standard";
+                                    break;
+                                case FRIENDS_CHAT:
+                                case GUEST_CLAN:
+                                case GROUP:
+                                case ASSIST:
+                                case PROFANITY:
+                                case BROADCAST:
+                                    return false;
+                                default:
+                                    action += "Show all";
+                            }
+                            break;
+                        case OFF:
+                            action += "Off";
+                            break;
+                        case FRIENDS:
+                            action += "Show friends";
+                            break;
+                        case UNAVAILABLE:
+                            return false;
+                        case TEAM:
+                            //TODO Slashnhax you never implemented this branch
                     }
-                    if (component.interact(action)) {
-                        Execution.delayUntil(() -> getState() == desiredState, 600, 2400);
-                    }
+                }
+                if (component.interact(action)) {
+                    Execution.delayUntil(() -> getState() == desiredState, 600, 2400);
                 }
             }
             return getState() == desiredState;
@@ -241,71 +202,83 @@ public final class Chatbox {
 
         @Nullable
         public InterfaceComponent getInteractionComponent() {
-            return getInteractionComponent(false);
+            InterfaceComponent named = getNamedComponent();
+            if (named != null) {
+                return Interfaces.getAt(named.getId() >> 16, named.getIndex() - 1);
+            }
+
+            return null;
         }
 
+        /**
+         * @deprecated use {@link #getInteractionComponent()}
+         */
         @Nullable
+        @Deprecated
         public InterfaceComponent getInteractionComponent(boolean rs3) {
-            InterfaceComponent named = getNamedComponent(rs3);
-            if (rs3) {
-                return named;
-            } else if (named != null) {
-                return named.getContainer().getComponent(named.getIndex() - 1);
-            }
-            return null;
+            return getInteractionComponent();
         }
 
         @Nullable
         public String getName() {
-            return getName(false);
+            return osrsName;
         }
 
+        /**
+         * @deprecated use {@link #getName()}
+         */
+        @Deprecated
         @Nullable
         public String getName(boolean rs3) {
-            return getName(rs3, rs3 && InterfaceMode.LEGACY.isCurrent());
+            return getName();
         }
 
+        /**
+         * @deprecated use {@link #getName()}
+         */
+        @Deprecated
         @Nullable
         public String getName(boolean rs3, boolean legacy) {
-            if (rs3) {
-                if (legacy) {
-                    return rs3LegacyName;
-                }
-                return rs3ModernName;
-            } else {
-                return osrsName;
-            }
+            return getName();
         }
 
         @Nullable
         public InterfaceComponent getNamedComponent() {
-            return getNamedComponent(false);
-        }
-
-        @Nullable
-        public InterfaceComponent getNamedComponent(boolean rs3) {
-            return getNamedComponent(rs3, rs3 && InterfaceMode.LEGACY.isCurrent());
-        }
-
-        @Nullable
-        public InterfaceComponent getNamedComponent(boolean rs3, boolean legacy) {
             if (osrsName == null) {
                 return null;
             }
-            InterfaceComponentQueryBuilder builder =
-                Interfaces.newQuery().containers(OSRS_CONTAINERS);
-            builder.texts(getName(false, false));
-            builder.types(InterfaceComponent.Type.LABEL);
-            return builder.visible().grandchildren(false).results().first();
+            return Interfaces.newQuery()
+                .containers(OSRS_CONTAINERS)
+                .texts(getName(false, false))
+                .types(InterfaceComponent.Type.LABEL)
+                .visible()
+                .grandchildren(false)
+                .results()
+                .first();
+        }
+
+        /**
+         * @deprecated use {@link #getNamedComponent()}
+         */
+        @Nullable
+        public InterfaceComponent getNamedComponent(boolean rs3) {
+            return getNamedComponent();
+        }
+
+        /**
+         * @deprecated use {@link #getNamedComponent()}
+         */
+        @Nullable
+        public InterfaceComponent getNamedComponent(boolean rs3, boolean legacy) {
+            return getNamedComponent();
         }
 
         public State getState() {
             InterfaceComponent component = getNamedComponent(false);
             if (component == null) {
-                return State.UNAVALIABLE;
+                return State.UNAVAILABLE;
             }
-            InterfaceComponent stateComp =
-                component.getContainer().getComponent(component.getIndex() + 1);
+            InterfaceComponent stateComp = Interfaces.getAt(component.getId() >> 16, component.getIndex() + 1);
             if (stateComp != null) {
                 String stateText = stateComp.getText();
                 if (stateText != null) {
@@ -321,7 +294,7 @@ public final class Chatbox {
                     }
                 }
             }
-            return State.UNAVALIABLE;
+            return State.UNAVAILABLE;
         }
 
         @Override
@@ -337,7 +310,9 @@ public final class Chatbox {
             OFF,
             FRIENDS,
             TEAM,
-            UNAVALIABLE
+            @Deprecated
+            UNAVALIABLE,
+            UNAVAILABLE
         }
     }
 

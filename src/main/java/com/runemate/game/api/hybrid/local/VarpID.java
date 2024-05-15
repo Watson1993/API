@@ -237,6 +237,10 @@ public enum VarpID {
     ;
     private final int id;
 
+    public int getValue() {
+        return Varps.getAt(id).getValue();
+    }
+
     public static VarpID byId(int id) {
         for (final var value : values()) {
             if (value.id == id) {
