@@ -8,7 +8,9 @@ import java.net.*;
 
 /**
  * Used for looking up item price information from the OSBuddy Exchange.
+ * @deprecated no longer available
  */
+@Deprecated
 public final class OSBuddyExchange {
     private static final String API_URL_BASE =
         "https://storage.googleapis.com/osbuddy-exchange/item/%s.json";

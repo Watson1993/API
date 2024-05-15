@@ -153,7 +153,7 @@ public abstract class InterfaceComponent implements Validatable, Identifiable, I
 
     @Nullable
     public InterfaceComponent getParentComponent() {
-        if (component.getIndex() == -1) {
+        if (!isChildComponent()) {
             return null;
         }
         return Interfaces.getAt(component.getId() >> 16, component.getId() & 0xFFFF);
@@ -201,7 +201,7 @@ public abstract class InterfaceComponent implements Validatable, Identifiable, I
     }
 
     /**
-     * Returns the index of this component within the containing component array. For sub-children, this will be the index of this component within the
+     * Returns the index of this component within the containing component array. For grandchildren, this will be the index of this component within the
      * parent components array of children, otherwise, this will be the index within the so-called "container".
      */
     public final int getIndex() {
