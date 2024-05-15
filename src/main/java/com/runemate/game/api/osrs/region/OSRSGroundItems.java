@@ -10,6 +10,7 @@ import com.runemate.game.api.hybrid.queries.results.*;
 import com.runemate.game.api.osrs.entities.*;
 import java.util.*;
 import java.util.function.*;
+import java.util.stream.*;
 import lombok.*;
 import org.apache.commons.lang3.*;
 
@@ -24,7 +25,7 @@ public final class OSRSGroundItems {
         Collection<GroundItem> items = results.stream()
             .map(node -> (GroundItem) new OSRSGroundItem(node, new Coordinate(node.getX() + base.getX(), node.getY() + base.getY(), plane)))
             .filter(x -> filter == null || filter.test(x))
-            .toList();
+            .collect(Collectors.toList());
 
         return new LocatableEntityQueryResults<>(items);
     }
@@ -40,7 +41,7 @@ public final class OSRSGroundItems {
         Collection<GroundItem> items = results.stream()
             .map(node -> (GroundItem) new OSRSGroundItem(node, new Coordinate(node.getX() + base.getX(), node.getY() + base.getY(), plane)))
             .filter(x -> filter == null || filter.test(x))
-            .toList();
+            .collect(Collectors.toList());
 
         return new LocatableEntityQueryResults<>(items);
     }
@@ -56,7 +57,7 @@ public final class OSRSGroundItems {
         Collection<GroundItem> items = results.stream()
             .map(node -> (GroundItem) new OSRSGroundItem(node, new Coordinate(node.getX() + base.getX(), node.getY() + base.getY(), plane)))
             .filter(x -> filter == null || filter.test(x))
-            .toList();
+            .collect(Collectors.toList());
 
         return new LocatableEntityQueryResults<>(items);
     }
