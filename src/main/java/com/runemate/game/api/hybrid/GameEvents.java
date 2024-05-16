@@ -242,29 +242,37 @@ public final class GameEvents {
 
         static final FailedLoginHandler DEFAULT_FAILED_LOGIN_HANDLER = new FailedLoginHandler() {
             @Override
-            public void handle(Fail fail, int occurrencesThusFar) {
+            public void handle(Fail fail, int occurrence) {
                 AbstractBot bot = Environment.getBot();
+                if (bot == null) {
+                    return;
+                }
+
                 if (fail == null) {
                     ClientUI.showAlert("A login handler failure occurred but was classified as 'null'");
                     bot.stop("Login failed");
                     return;
                 }
-                if (fail == Fail.AUTHENTICATOR) {
-                    ClientUI.showAlert("Please enter your 6 digit authenticator code " + "to continue the login process.");
-                    bot.pause("You need to ever your 6 digit authenticator code " + "to continue the login process.");
-                    return;
-                }
-                if (fail == Fail.SESSION_ENDED || fail == Fail.RUNESCAPE_UPDATED) {
-                    Environment.restart();
-                } else if (occurrencesThusFar < fail.getAllowedRetries() && (fail == Fail.LOGIN_LIMIT_EXCEEDED
-                    || fail == Fail.ALREADY_LOGGED_IN
-                    || fail == Fail.CONNECTION_ERROR)) {
-                    int secondsUntilRetry = (int) Random.nextGaussian(15, 90, 40);
-                    ClientUI.sendTrayNotification(fail.getDescription() + " - trying again in " + secondsUntilRetry + " seconds.");
-                    Execution.delay(TimeUnit.SECONDS.toMillis(secondsUntilRetry));
-                } else if (occurrencesThusFar >= fail.getAllowedRetries()) {
-                    ClientUI.showAlert(fail.getDescription());
-                    bot.stop(fail.getDescription());
+
+                switch (fail) {
+                    case AUTHENTICATOR -> {
+                        ClientUI.showAlert("Please enter your 6 digit authenticator code " + "to continue the login process.");
+                        bot.pause("You need to ever your 6 digit authenticator code " + "to continue the login process.");
+                    }
+                    case SESSION_ENDED, RUNESCAPE_UPDATED -> {
+                        ClientUI.showAlert("Login failed: " + fail.description);
+                        bot.stop("Login failed: " + fail.description);
+                    }
+                    default -> {
+                        if (occurrence < fail.getAllowedRetries()) {
+                            int secondsUntilRetry = (int) Random.nextGaussian(15, 90, 40);
+                            ClientUI.sendTrayNotification(fail.getDescription() + " - trying again in " + secondsUntilRetry + " seconds.");
+                            Execution.delay(TimeUnit.SECONDS.toMillis(secondsUntilRetry));
+                        } else {
+                            ClientUI.showAlert(fail.getDescription());
+                            bot.stop(fail.getDescription());
+                        }
+                    }
                 }
             }
         };
@@ -293,6 +301,7 @@ public final class GameEvents {
             }
         }
 
+        @Getter
         public enum Fail {
             JAG_BLOCKED("Login blocked: Blocked by JAG"),
             AUTHENTICATOR("Login blocked: Authenticator required"),
@@ -320,13 +329,6 @@ public final class GameEvents {
                 this(description, 0);
             }
 
-            public String getDescription() {
-                return description;
-            }
-
-            public int getAllowedRetries() {
-                return allowedRetries;
-            }
         }
     }
 }
