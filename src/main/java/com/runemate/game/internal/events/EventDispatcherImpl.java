@@ -422,15 +422,18 @@ public class EventDispatcherImpl extends EventDispatcher {
     @Override
     @SneakyThrows({ ExecutionException.class, InterruptedException.class })
     public void createVarpEvent(final int index, final int old, final int value) {
-        var varp = bot.getPlatform().invokeAndWait(() -> Varps.getAt(index));
-        dispatchLater(new VarpEvent(varp, old, value));
-
-        var varbits = bot.getPlatform().invokeAndWait(() -> Varbits.forVarp(index));
-        varbits.stream().filter(Objects::nonNull).forEach(varbit -> {
-            final var oldValue = varbit.getValue(old);
-            final var newValue = varbit.getValue(value);
-            if (oldValue != newValue) {
-                dispatchLater(new VarbitEvent(varbit, oldValue, newValue));
+        bot.getPlatform().invokeAndWait(() -> {
+            Varp varp = Varps.getAt(index);
+            dispatchLater(new VarpEvent(varp, old, value));
+            List<Varbit> varbits = Varbits.forVarp(index);
+            if (varbits != null) {
+                varbits.stream().filter(Objects::nonNull).forEach(varbit -> {
+                    int oldValue = varbit.getValue(old);
+                    int newValue = varbit.getValue(value);
+                    if (oldValue != newValue) {
+                        dispatchLater(new VarbitEvent(varbit, oldValue, newValue));
+                    }
+                });
             }
         });
     }
