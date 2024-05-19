@@ -1,0 +1,8 @@
+mainClass: com.runemate.bot.test.FeatureTestBot
+name: !RuneMate Test
+tagline: Bot skeleton for testing API changes.
+description: Bot skeleton for testing API changes.
+version: 0.1
+internalId: runemate-test
+categories:
+  - OTHER
