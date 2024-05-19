@@ -18,17 +18,16 @@ import java.util.*;
 import lombok.*;
 import javax.annotation.Nullable;
 
+@Getter
 public class CacheItemDefinition extends IncrementallyDecodedItem {
 
-    private static final String[] DEFAULT_GROUND_ACTIONS_OSRS =
-        new String[] { null, null, "Take", null, null };
-    private static final String[] DEFAULT_GROUND_ITEMS_RS3 =
-        new String[] { null, null, null, null, "Examine" };
+    private static final String[] DEFAULT_GROUND_ACTIONS_OSRS = new String[] { null, null, "Take", null, null };
+    private static final String[] DEFAULT_GROUND_ITEMS_RS3 = new String[] { null, null, null, null, "Examine" };
     private final boolean osrs;
-    public HashMap<Long, Attribute> attributes;
-    public String[] groundActions;
-    public int id;
-    public String name = "null";
+    private HashMap<Long, Attribute> attributes;
+    private String[] groundActions;
+    private int id;
+    private String name = "null";
     private int modelId = 0;
     private boolean membersOnly = false;
     private boolean stockMarket = false;
@@ -47,9 +46,9 @@ public class CacheItemDefinition extends IncrementallyDecodedItem {
     private int shardCount = 0;
     private int dummyItem = 0;
     //seems to for canBe/isDummyItem(where a value of 0 means true and one need false)
-    private int primaryEquipmentSlot = 0;
-    private int secondaryEquipmentSlot = 0;
-    private int tertiaryEquipmentSlot = 0;
+    private int primaryEquipmentSlot = -1;
+    private int secondaryEquipmentSlot = -1;
+    private int tertiaryEquipmentSlot = -1;
     private String[] inventoryActions = { null, null, null, null, "Drop" };
     private short[] originalColors, replacementColors;
     private short[] originalMaterialIds, replacementMaterialIds;
@@ -827,19 +826,19 @@ public class CacheItemDefinition extends IncrementallyDecodedItem {
         @Override
         @Nullable
         public Equipment.Slot getPrimaryEquipmentSlot() {
-            return Equipment.Slot.resolveFromDefinition(primaryEquipmentSlot);
+            return Equipment.Slot.resolve(primaryEquipmentSlot);
         }
 
         @Override
         @Nullable
         public Equipment.Slot getSecondaryEquipmentSlot() {
-            return Equipment.Slot.resolveFromDefinition(secondaryEquipmentSlot);
+            return Equipment.Slot.resolve(secondaryEquipmentSlot);
         }
 
         @Override
         @Nullable
         public Equipment.Slot getTertiaryEquipmentSlot() {
-            return Equipment.Slot.resolveFromDefinition(tertiaryEquipmentSlot);
+            return Equipment.Slot.resolve(tertiaryEquipmentSlot);
         }
 
         @Override
