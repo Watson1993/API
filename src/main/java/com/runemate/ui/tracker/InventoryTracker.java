@@ -4,6 +4,7 @@ import com.runemate.game.api.hybrid.entities.definitions.*;
 import com.runemate.game.api.hybrid.local.hud.interfaces.*;
 import com.runemate.game.api.hybrid.net.*;
 import com.runemate.game.api.script.framework.*;
+import com.runemate.game.api.script.framework.core.*;
 import com.runemate.game.api.script.framework.listeners.*;
 import com.runemate.game.api.script.framework.listeners.events.*;
 import java.util.*;
@@ -76,44 +77,49 @@ public class InventoryTracker implements InventoryListener, EquipmentListener, E
     @Override
     public synchronized void onItemEquipped(final ItemEvent event) {
         //Inverse of inventory operations, so we don't have -1 when we equip an item
-        final var item = getTracker(event.getItem().getId());
-        if (item != null && accept(event)) {
-            Platform.runLater(() -> {
-                update(item.quantity, event.getQuantityChange());
-                update(profit, item.value * event.getQuantityChange());
-            });
+        if (accept(event)) {
+            processItemEvent(event);
         }
     }
 
     @Override
     public synchronized void onItemUnequipped(final ItemEvent event) {
         //Inverse of inventory operations, so we don't have +1 when we un-equip an item
-        final var item = getTracker(event.getItem().getId());
-        if (item != null && accept(event)) {
-            Platform.runLater(() -> {
-                update(item.quantity, -event.getQuantityChange());
-                update(profit, item.value * -event.getQuantityChange());
-            });
+        if (accept(event)) {
+            processItemEvent(event);
         }
     }
 
     @Override
     public synchronized void onItemAdded(final ItemEvent event) {
-        final var item = getTracker(event.getItem().getId());
-        if (item != null && accept(event)) {
-            Platform.runLater(() -> {
-                update(item.quantity, event.getQuantityChange());
-                update(profit, item.value * event.getQuantityChange());
-            });
+        if (accept(event)) {
+            processItemEvent(event);
         }
     }
 
     @Override
     public synchronized void onItemRemoved(final ItemEvent event) {
-        final var item = getTracker(event.getItem().getId());
-        if (item != null && accept(event)) {
-            update(item.quantity, -event.getQuantityChange());
-            update(profit, item.value * -event.getQuantityChange());
+        if (accept(event)) {
+            processItemEvent(event);
+        }
+    }
+
+    public synchronized void processItemEvent(final ItemEvent event) {
+        final int quantityChange = switch (event.getType()) {
+            case ADDITION -> event.getQuantityChange();
+            case REMOVAL -> -event.getQuantityChange();
+            case UNKNOWN -> 0;
+        };
+        update(event.getItem().getId(), quantityChange);
+    }
+
+    public synchronized void update(final int itemId, final int quantityChange) {
+        final var item = getTracker(itemId);
+        if (item != null) {
+            Platform.runLater(() -> {
+                update(item.quantity, quantityChange);
+                update(profit, item.value * quantityChange);
+            });
         }
     }
 
@@ -137,6 +143,16 @@ public class InventoryTracker implements InventoryListener, EquipmentListener, E
 
     public void setItemEventFilter(final ItemEventFilter filter) {
         this.itemEventFilter = filter;
+    }
+
+    public void setItemEventListening(boolean enabled) {
+        final EventDispatcher dispatcher = bot.getEventDispatcher();
+        final List<EventListener> listeners = dispatcher.getListeners();
+        if (enabled && !listeners.contains(this)) {
+            dispatcher.addListener(this);
+        } else if (!enabled && listeners.contains(this)) {
+            dispatcher.removeListener(this);
+        }
     }
 
     private boolean accept(@NonNull ItemEvent event) {

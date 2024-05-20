@@ -1,5 +1,6 @@
 package com.runemate.ui.control;
 
+import com.runemate.game.api.script.framework.listeners.events.*;
 import com.runemate.game.internal.*;
 import com.runemate.ui.*;
 import com.runemate.ui.tracker.*;
@@ -60,6 +61,14 @@ public class LootPane extends TitledPane {
 
     public void setItemEventFilter(final ItemEventFilter filter) {
         tracker.setItemEventFilter(filter);
+    }
+
+    public void setItemEventListening(boolean enabled) {
+        tracker.setItemEventListening(enabled);
+    }
+
+    public synchronized void submitItemEvent(final ItemEvent event) {
+        tracker.processItemEvent(event);
     }
 
     private synchronized void addTracker(@NonNull InventoryTracker.ItemTracker tracker) {

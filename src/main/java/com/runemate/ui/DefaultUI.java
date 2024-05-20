@@ -4,9 +4,9 @@ import com.runemate.game.api.client.embeddable.*;
 import com.runemate.game.api.hybrid.*;
 import com.runemate.game.api.hybrid.util.*;
 import com.runemate.game.api.script.framework.*;
+import com.runemate.game.api.script.framework.listeners.events.*;
 import com.runemate.game.internal.*;
 import com.runemate.ui.control.*;
-import com.runemate.ui.control.setting.*;
 import com.runemate.ui.tracker.*;
 import java.util.*;
 import javafx.animation.*;
@@ -18,6 +18,7 @@ import javafx.util.*;
 import lombok.*;
 import lombok.experimental.*;
 import lombok.extern.log4j.*;
+import org.jetbrains.annotations.*;
 
 @Log4j2(topic = "RuneMate")
 @Accessors(fluent = true)
@@ -124,11 +125,32 @@ public class DefaultUI implements EmbeddableUI {
         bot.getConfiguration().put("bot.status", status);
     }
 
+    private static @Nullable ControlPanel getControlPanel(@NonNull AbstractBot bot) {
+        final var embeddable = bot.getEmbeddableUI();
+        if (embeddable instanceof DefaultUI ui) {
+            return ui.controlPanel.get();
+        }
+        return null;
+    }
+
     public static void setItemEventFilter(@NonNull AbstractBot bot, @NonNull ItemEventFilter filter) {
-        final var ui = bot.getEmbeddableUI();
-        if (ui instanceof DefaultUI) {
-            final var cp = ((DefaultUI) ui).controlPanel.get();
-            cp.getLootPane().setItemEventFilter(filter);
+        final var panel = getControlPanel(bot);
+        if (panel != null) {
+            panel.getLootPane().setItemEventFilter(filter);
+        }
+    }
+
+    public static void setItemEventListening(@NonNull AbstractBot bot, boolean enabled) {
+        final var panel = getControlPanel(bot);
+        if (panel != null) {
+            panel.getLootPane().setItemEventListening(enabled);
+        }
+    }
+
+    public static void submitItemEvent(@NonNull AbstractBot bot, final ItemEvent event) {
+        final var panel = getControlPanel(bot);
+        if (panel != null) {
+            panel.getLootPane().submitItemEvent(event);
         }
     }
 
