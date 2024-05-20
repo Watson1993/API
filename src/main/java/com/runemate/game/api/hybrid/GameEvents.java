@@ -257,7 +257,7 @@ public final class GameEvents {
                 switch (fail) {
                     case AUTHENTICATOR -> {
                         ClientUI.showAlert("Please enter your 6 digit authenticator code " + "to continue the login process.");
-                        bot.pause("You need to ever your 6 digit authenticator code " + "to continue the login process.");
+                        bot.pause("You need to enter your 6 digit authenticator code " + "to continue the login process.");
                     }
                     case SESSION_ENDED, RUNESCAPE_UPDATED -> {
                         ClientUI.showAlert("Login failed: " + fail.description);
