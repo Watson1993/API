@@ -10,7 +10,7 @@ plugins {
 }
 
 group = "com.runemate"
-version = "1.20.3"
+version = "1.20.4"
 
 repositories {
     maven("https://gitlab.com/api/v4/projects/10471880/packages/maven")
