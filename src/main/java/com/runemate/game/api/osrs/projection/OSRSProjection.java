@@ -2,6 +2,7 @@ package com.runemate.game.api.osrs.projection;
 
 import static com.runemate.game.api.hybrid.region.Region.RenderFlags.*;
 
+import com.runemate.client.bind.*;
 import com.runemate.client.framework.open.*;
 import com.runemate.client.game.open.*;
 import com.runemate.game.api.hybrid.*;
@@ -137,9 +138,18 @@ public final class OSRSProjection {
         final OpenWorldView world = OpenWorldView.getTopLevelWorldView();
         final OpenRegion scene = world.getScene();
 
-        final int cameraX = (Integer) computeIfAbsent(cache, "Client.cameraX", scene::getCameraX);
-        final int cameraY = (Integer) computeIfAbsent(cache, "Client.cameraY", scene::getCameraZ); //TODO review potential swaps of these
-        final int cameraZ = (Integer) computeIfAbsent(cache, "Client.cameraZ", scene::getCameraY); //TODO review potential swaps of these
+        final int cameraX;
+        final int cameraY; //TODO review potential inversions
+        final int cameraZ; //TODO review potential inversions
+        if (Environment.getClientType() == ClientType.RUNELITE) {
+            cameraX = (Integer) computeIfAbsent(cache, "Client.cameraX", OpenCamera::getLegacyCameraX);
+            cameraY = (Integer) computeIfAbsent(cache, "Client.cameraY", OpenCamera::getLegacyCameraY); //intentional inversion
+            cameraZ = (Integer) computeIfAbsent(cache, "Client.cameraZ", OpenCamera::getLegacyCameraZ); //intentional inversion
+        } else {
+            cameraX = (Integer) computeIfAbsent(cache, "Client.cameraX", scene::getCameraX);
+            cameraY = (Integer) computeIfAbsent(cache, "Client.cameraY", scene::getCameraZ); //intentional inversion
+            cameraZ = (Integer) computeIfAbsent(cache, "Client.cameraZ", scene::getCameraY); //intentional inversion
+        }
         final int yaw = (Integer) computeIfAbsent(cache, "Client.cameraYaw", OpenCamera::getJagYaw);
         final int pitch = (Integer) computeIfAbsent(cache, "Client.cameraPitch", OpenCamera::getJagPitch);
         final int viewportScale = (Integer) computeIfAbsent(cache, "Client.viewportScale", OpenCamera::getJagZoom);
