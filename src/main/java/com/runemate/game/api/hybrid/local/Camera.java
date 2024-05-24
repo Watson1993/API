@@ -25,6 +25,7 @@ import com.google.common.util.concurrent.*;
 import java.awt.*;
 import java.awt.event.*;
 import java.util.*;
+import java.util.List;
 import java.util.concurrent.*;
 import lombok.extern.log4j.*;
 
@@ -75,6 +76,9 @@ public final class Camera {
      */
     @OSRSOnly
     public static int getX() {
+        if (Environment.getClientType() == ClientType.RUNELITE) {
+            return OpenCamera.getLegacyCameraX();
+        }
         return OpenWorldView.getTopLevelWorldView().getScene().getCameraX();
     }
 
@@ -85,6 +89,9 @@ public final class Camera {
      */
     @OSRSOnly
     public static int getY() {
+        if (Environment.getClientType() == ClientType.RUNELITE) {
+            return OpenCamera.getLegacyCameraY();
+        }
         return OpenWorldView.getTopLevelWorldView().getScene().getCameraY();
     }
 
@@ -95,6 +102,9 @@ public final class Camera {
      */
     @OSRSOnly
     public static int getZ() {
+        if (Environment.getClientType() == ClientType.RUNELITE) {
+            return OpenCamera.getLegacyCameraZ();
+        }
         return OpenWorldView.getTopLevelWorldView().getScene().getCameraZ();
     }
 
@@ -553,7 +563,7 @@ public final class Camera {
         int cameraTileX = getCameraTileX();
         int cameraTileZ = getCameraTileY();
 
-        int drawDistance = OpenWorldView.getTopLevelWorldView().getScene().getDrawDistance();
+        int drawDistance = getDrawDistance(false);
         int minTileX = Math.max(0, cameraTileX - drawDistance);
         int minTileZ = Math.max(0, cameraTileZ - drawDistance);
         int maxTileX = Math.min(103, cameraTileX + drawDistance);
@@ -575,12 +585,12 @@ public final class Camera {
         }
 
         boolean gpu = (boolean) cache.computeIfAbsent("RuneLite.gpu", t -> isGpu());
-        int offset = gpu ? OpenWorldView.getTopLevelWorldView().getScene().getDrawDistance() : 25;
-        int cameraTileX = (int) cache.computeIfAbsent("Camera.cameraTileX", t -> getCameraTileX());
-        int cameraTileZ = (int) cache.computeIfAbsent("Camera.cameraTileY", t -> getCameraTileY());
+        int offset = getDrawDistance(gpu);
+        int cameraTileX = (int) cache.computeIfAbsent("Camera.cameraTileX", t -> OpenCamera.getLegacyCameraX() >> 7);
+        int cameraTileZ = (int) cache.computeIfAbsent("Camera.cameraTileY", t -> OpenCamera.getLegacyCameraY() >> 7); //intentional inversion
 
-        tileX += 40;
-        tileZ += 40;
+//        tileX += 40;
+//        tileZ += 40;
 
         int minTileX = cameraTileX - offset;
         if (minTileX < 0) {
@@ -599,7 +609,12 @@ public final class Camera {
     }
 
     private static boolean isGpu() {
-        return Environment.getActiveRuneLitePlugins().contains("GPU");
+        List<String> plugins = Environment.getActiveRuneLitePlugins();
+        return plugins.contains("GPU") || plugins.contains("117 HD");
+    }
+
+    private static int getDrawDistance(boolean gpu) {
+        return gpu ? OpenRegion.getDrawDistanceRuneLite() : OpenWorldView.getTopLevelWorldView().getScene().getDrawDistance();
     }
 
     public static int getSceneOffset() {
