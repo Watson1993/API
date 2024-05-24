@@ -75,7 +75,7 @@ public final class Camera {
      */
     @OSRSOnly
     public static int getX() {
-        return OpenCamera.getX();
+        return OpenWorldView.getTopLevelWorldView().getScene().getCameraX();
     }
 
     /**
@@ -85,7 +85,7 @@ public final class Camera {
      */
     @OSRSOnly
     public static int getY() {
-        return OpenCamera.getY();
+        return OpenWorldView.getTopLevelWorldView().getScene().getCameraY();
     }
 
     /**
@@ -95,7 +95,7 @@ public final class Camera {
      */
     @OSRSOnly
     public static int getZ() {
-        return OpenCamera.getZ();
+        return OpenWorldView.getTopLevelWorldView().getScene().getCameraZ();
     }
 
     @OSRSOnly
@@ -553,7 +553,7 @@ public final class Camera {
         int cameraTileX = getCameraTileX();
         int cameraTileZ = getCameraTileY();
 
-        int drawDistance = OpenRegion.getDrawDistance();
+        int drawDistance = OpenWorldView.getTopLevelWorldView().getScene().getDrawDistance();
         int minTileX = Math.max(0, cameraTileX - drawDistance);
         int minTileZ = Math.max(0, cameraTileZ - drawDistance);
         int maxTileX = Math.min(103, cameraTileX + drawDistance);
@@ -575,7 +575,7 @@ public final class Camera {
         }
 
         boolean gpu = (boolean) cache.computeIfAbsent("RuneLite.gpu", t -> isGpu());
-        int offset = gpu ? OpenCamera.getDrawDistance() : 25;
+        int offset = gpu ? OpenWorldView.getTopLevelWorldView().getScene().getDrawDistance() : 25;
         int cameraTileX = (int) cache.computeIfAbsent("Camera.cameraTileX", t -> getCameraTileX());
         int cameraTileZ = (int) cache.computeIfAbsent("Camera.cameraTileY", t -> getCameraTileY());
 
@@ -610,15 +610,11 @@ public final class Camera {
         return Scene.getTileHeights()[floor];
     }
 
-    private static boolean[][] getTileVisibilityGrid() {
-        return OpenCamera.getTileVisibilityGrid();
-    }
-
     private static int getCameraTileX() {
-        return OpenCamera.getTileX();
+        return OpenWorldView.getTopLevelWorldView().getScene().getCameraTileX();
     }
 
     private static int getCameraTileY() {
-        return OpenCamera.getTileY();
+        return OpenWorldView.getTopLevelWorldView().getScene().getCameraTileY();
     }
 }

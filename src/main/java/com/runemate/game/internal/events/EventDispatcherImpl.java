@@ -486,10 +486,14 @@ public class EventDispatcherImpl extends EventDispatcher {
     }
 
     @Override
+    @SneakyThrows
     public void createGroundItemEvent(OpenItemNode node) {
-        final var c = new Coordinate(node.getX(), node.getY(), node.getPlane());
-        final var item = new OSRSGroundItem(node, c);
-        dispatchLater(new GroundItemSpawnedEvent(item, c));
+        bot.getPlatform().invokeAndWait(() -> {
+            Coordinate base = Scene.getBase(node.getPlane());
+            Coordinate pos = base.derive(node.getX(), node.getY());
+            GroundItem item = new OSRSGroundItem(node, pos);
+            dispatchLater(new GroundItemSpawnedEvent(item, pos));
+        });
     }
 
     @Override

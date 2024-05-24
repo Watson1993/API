@@ -1,5 +1,6 @@
 package com.runemate.game.api.hybrid.local.hud;
 
+import com.runemate.game.api.hybrid.entities.*;
 import com.runemate.game.api.hybrid.util.calculations.Random;
 import com.runemate.game.api.hybrid.util.shapes.*;
 import com.runemate.game.api.osrs.entities.*;
@@ -16,7 +17,7 @@ public class RemoteModel extends Model {
 
     private final Shape shape;
 
-    public RemoteModel(final OSRSEntity owner, final Shape shape) {
+    public RemoteModel(final LocatableEntity owner, final Shape shape) {
         super(owner);
         this.shape = shape;
     }

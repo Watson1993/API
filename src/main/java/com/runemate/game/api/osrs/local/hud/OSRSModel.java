@@ -73,8 +73,7 @@ public final class OSRSModel extends RSModel {
             Map<String, Object> cache = new HashMap<>();
             //Cache here because we already have it
             cache.put("RegionBase", region_base);
-            int verticeLengths =
-                Math.min(zVertices.length, Math.min(xVertices.length, yVertices.length));
+            int verticeLengths = Math.min(zVertices.length, Math.min(xVertices.length, yVertices.length));
             for (int index = 0; index < aIndices.length; ++index) {
                 int aIndex = aIndices[index];
                 int bIndex = bIndices[index];
@@ -103,11 +102,7 @@ public final class OSRSModel extends RSModel {
                     Point a = points[0];
                     Point b = points[1];
                     Point c = points[2];
-                    if (a != null && b != null && c != null
-                        && (
-                        viewport == null ||
-                            viewport.contains(a) && viewport.contains(b) && viewport.contains(c)
-                    )) {
+                    if (a != null && b != null && c != null && (viewport == null || viewport.contains(a) && viewport.contains(b) && viewport.contains(c))) {
                         polygons.add(new Triangle(a, b, c));
                     }
                 }
