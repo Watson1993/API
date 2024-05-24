@@ -7,6 +7,7 @@ import com.runemate.game.api.hybrid.location.*;
 import com.runemate.game.api.hybrid.region.*;
 import com.runemate.game.api.script.framework.*;
 import com.runemate.game.internal.*;
+import java.rmi.*;
 import java.util.*;
 
 @InternalAPI
@@ -52,15 +53,25 @@ public final class OSRSScene {
      * Retrieves the current region base from the game client, rather than the (potentially) cached base from {@link #getBase()}
      */
     public static Coordinate getCurrentBase() {
-        return new Coordinate(OpenRegion.getBaseX(), OpenRegion.getBaseY(), OpenRegion.getPlane());
+        try {
+            OpenWorldView view = OpenWorldView.getTopLevelWorldView();
+            return new Coordinate(view.getBaseX(), view.getBaseY(), view.getPlane());
+        } catch (RemoteException e) {
+            return null;
+        }
     }
 
     public static int getCurrentPlane() {
-        final AbstractBot bot = Environment.getBot();
+        AbstractBot bot = Environment.getBot();
         Integer plane = (Integer) bot.getCache().get("CurrentPlane");
         if (plane == null) {
-            plane = OpenRegion.getPlane();
-            bot.getCache().put("CurrentPlane", plane);
+            try {
+                OpenWorldView view = OpenWorldView.getTopLevelWorldView();
+                plane = view.getPlane();
+                bot.getCache().put("CurrentPlane", plane);
+            } catch (RemoteException e) {
+                //ignored
+            }
         }
         return plane;
     }
@@ -76,19 +87,16 @@ public final class OSRSScene {
                 xBase = base.getX();
                 yBase = base.getY();
             } else {
-                xBase = OpenRegion.getBaseX();
-                yBase = OpenRegion.getBaseY();
+                base = getCurrentBase();
+                xBase = base.getX();
+                yBase = base.getY();
                 bot.getCache().put("RegionBase", new Coordinate(xBase, yBase, 0));
             }
             return new Coordinate(xBase, yBase, plane);
         }
-        //Where did this instance of client come from? If not the bot,
-        // then can it be safely trusted for our cached base?
-        return new Coordinate(
-            OpenRegion.getBaseX(),
-            OpenRegion.getBaseY(),
-            plane
-        );
+
+        Coordinate base = getCurrentBase();
+        return new Coordinate(base.getX(), base.getY(), plane);
     }
 
     public static List<Entity> getHoveredEntities() {

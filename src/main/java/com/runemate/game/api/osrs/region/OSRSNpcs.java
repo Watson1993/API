@@ -25,7 +25,7 @@ public final class OSRSNpcs {
 
     public static OSRSNpc getByIndex(final int index) {
         //The arrays size is 32768
-        final long npc_uid = OpenNpc.getNpcByIndex(index);
+        final long npc_uid = OpenNpc.atIndex(index);
         return npc_uid != 0 ? new OSRSNpc(npc_uid) : null;
     }
 

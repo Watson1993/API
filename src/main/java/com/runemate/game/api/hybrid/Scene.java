@@ -4,6 +4,7 @@ import com.runemate.client.game.open.*;
 import com.runemate.game.api.hybrid.entities.*;
 import com.runemate.game.api.hybrid.location.*;
 import com.runemate.game.api.osrs.region.*;
+import java.rmi.*;
 import java.util.*;
 import lombok.*;
 import lombok.experimental.*;
@@ -33,6 +34,7 @@ public class Scene {
         return new Area.Rectangular(base, base.derive(WIDTH - 1, HEIGHT - 1));
     }
 
+    //TODO this uses a cached value if one is available, should update to match naming/impl of getBase()
     public static int getCurrentPlane() {
         return OSRSScene.getCurrentPlane();
     }
@@ -82,7 +84,7 @@ public class Scene {
     }
 
     public static int[][][] getLoadedChunkIds() {
-        return OpenRegion.getInstanceTemplateChunks();
+        return OpenRegion.getInstanceChunkTemplates();
     }
 
     public static List<Chunk> getLoadedChunks() {
@@ -111,19 +113,39 @@ public class Scene {
     }
 
     public int[][][] getCollisionFlags() {
-        return OpenRegion.getFlags();
+        OpenWorldView view = OpenWorldView.getTopLevelWorldView();
+        try {
+            return view.getCollisionFlags();
+        } catch (RemoteException e) {
+            return null;
+        }
     }
 
     public int[][] getCollisionFlags(int plane) {
-        return OpenRegion.getFlags(plane);
+        OpenWorldView view = OpenWorldView.getTopLevelWorldView();
+        try {
+            return view.getCollisionFlags(plane);
+        } catch (RemoteException e) {
+            return null;
+        }
     }
 
     public static byte[][][] getRenderFlags() {
-        return OpenRegion.getLandscapeData();
+        OpenWorldView view = OpenWorldView.getTopLevelWorldView();
+        try {
+            return view.getTileSettings();
+        } catch (RemoteException e) {
+            return null;
+        }
     }
 
     public static int[][][] getTileHeights() {
-        return OpenRegion.getTileHeights();
+        OpenWorldView view = OpenWorldView.getTopLevelWorldView();
+        try {
+            return view.getTileHeights();
+        } catch (RemoteException e) {
+            return null;
+        }
     }
 
     public static Set<Integer> getLoadedRegionIds() {

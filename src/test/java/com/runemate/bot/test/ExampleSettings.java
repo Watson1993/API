@@ -81,10 +81,4 @@ public interface ExampleSettings extends Settings {
         return true;
     }
 
-    @Setting(key = "testUUID", title = "UUID", converter = FeatureTestBot.UUIDConverter.class)
-    @ControlProducer(FeatureTestBot.TestNodeProducer.class)
-    default UUID testUUID() {
-        return UUID.randomUUID();
-    }
-
 }

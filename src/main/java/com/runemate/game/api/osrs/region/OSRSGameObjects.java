@@ -20,9 +20,7 @@ public final class OSRSGameObjects {
     }
 
 
-    public static LocatableEntityQueryResults<GameObject> getLoaded(
-        final Predicate<GameObject> filter
-    ) {
+    public static LocatableEntityQueryResults<GameObject> getLoaded(Predicate<GameObject> filter) {
         Object[] objectData = (Object[]) OpenRegion.getObjectsLoaded();
         if (objectData != null) {
             Set<GameObject> objects;
@@ -37,10 +35,7 @@ public final class OSRSGameObjects {
     }
 
 
-    public static LocatableEntityQueryResults<GameObject> getLoadedOn(
-        final Coordinate c,
-        final Predicate<GameObject> filter
-    ) {
+    public static LocatableEntityQueryResults<GameObject> getLoadedOn(Coordinate c, Predicate<GameObject> filter) {
         Coordinate base = Scene.getBase();
         Object[] objectData = (Object[]) OpenRegion.getObjectsLoadedOn(
             new Serializable[] {
