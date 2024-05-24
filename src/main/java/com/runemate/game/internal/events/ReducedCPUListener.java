@@ -11,18 +11,18 @@ public class ReducedCPUListener implements EngineListener {
 
     @Override
     public void onCycleStart() {
-        setLowDetail(getLowDetailClientSetting());
-        setRenderPolygons(getRenderPolygonsClientSetting());
-        setAnimateEntities(getAnimateEntitiesClientSetting());
+//        setLowDetail(getLowDetailClientSetting());
+//        setRenderPolygons(getRenderPolygonsClientSetting());
+//        setAnimateEntities(getAnimateEntitiesClientSetting());
         if (getLowDetailClientSetting()) {
-            setHidingRoofs(true);
+//            setHidingRoofs(true);
             int currentPlane = Scene.getCurrentPlane();
             if (currentPlane != lowestRenderedPlane) {
-                setLowestRenderedPlane(currentPlane);
+//                setLowestRenderedPlane(currentPlane);
                 lowestRenderedPlane = currentPlane;
             }
         } else if (lowestRenderedPlane > 0) {
-            setLowestRenderedPlane(0);
+//            setLowestRenderedPlane(0);
             lowestRenderedPlane = 0;
         }
     }
