@@ -103,9 +103,7 @@ public final class OSRSProjection {
         return dynamicViewport();
     }
 
-    public static Point[] multiAbsoluteToScreen(
-        int height, int[] xs, int[] ys, int[] zs, Map<String, Object> cache
-    ) {
+    public static Point[] multiAbsoluteToScreen(int height, int[] xs, int[] ys, int[] zs, Map<String, Object> cache) {
         int viewportInset = (Integer) cache.computeIfAbsent(
             "ViewportInset",
             key -> OptionsTab.CanvasMode.FIXED.equals(OptionsTab.getCanvasMode()) ? 4 : 0
@@ -114,7 +112,13 @@ public final class OSRSProjection {
     }
 
     public static Point[] multiAbsoluteToScreen(
-        int viewportXOffset, int viewportYOffset, int elevate, int[] xs, int[] ys, int[] zs, Map<String, Object> cache
+        int viewportXOffset,
+        int viewportYOffset,
+        int elevate,
+        int[] xs,
+        int[] ys,
+        int[] zs,
+        Map<String, Object> cache
     ) {
         if (xs.length != ys.length || ys.length != zs.length) {
             throw new IllegalArgumentException("[Projection] All three arrays of points must be the same size (currently "
@@ -130,9 +134,12 @@ public final class OSRSProjection {
             return projected;
         }
 
-        final int cameraX = (Integer) computeIfAbsent(cache, "Client.cameraX", OpenCamera::getX);
-        final int cameraY = (Integer) computeIfAbsent(cache, "Client.cameraZ", OpenCamera::getY); //TODO review potential swaps of these
-        final int cameraZ = (Integer) computeIfAbsent(cache, "Client.cameraY", OpenCamera::getZ); //TODO review potential swaps of these
+        final OpenWorldView world = OpenWorldView.getTopLevelWorldView();
+        final OpenRegion scene = world.getScene();
+
+        final int cameraX = (Integer) computeIfAbsent(cache, "Client.cameraX", scene::getCameraX);
+        final int cameraY = (Integer) computeIfAbsent(cache, "Client.cameraY", scene::getCameraZ); //TODO review potential swaps of these
+        final int cameraZ = (Integer) computeIfAbsent(cache, "Client.cameraZ", scene::getCameraY); //TODO review potential swaps of these
         final int yaw = (Integer) computeIfAbsent(cache, "Client.cameraYaw", OpenCamera::getJagYaw);
         final int pitch = (Integer) computeIfAbsent(cache, "Client.cameraPitch", OpenCamera::getJagPitch);
         final int viewportScale = (Integer) computeIfAbsent(cache, "Client.viewportScale", OpenCamera::getJagZoom);

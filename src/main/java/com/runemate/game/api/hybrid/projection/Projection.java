@@ -22,7 +22,11 @@ public final class Projection {
      * Projects an absolute point in 3d space to it's screen point.
      */
     public static Point[] multiAbsoluteToScreen(
-        int height, final int[] xs, final int[] ys, final int[] zs, final Map<String, Object> cache
+        int height,
+        int[] xs,
+        int[] ys,
+        int[] zs,
+        Map<String, Object> cache
     ) {
         return OSRSProjection.multiAbsoluteToScreen(height, xs, ys, zs, cache);
     }

@@ -11,6 +11,7 @@ import com.runemate.game.api.hybrid.util.*;
 import com.runemate.game.api.osrs.local.hud.interfaces.*;
 import com.runemate.game.api.script.framework.core.*;
 import com.runemate.rmi.*;
+import java.awt.*;
 import java.util.*;
 import java.util.regex.*;
 import org.jetbrains.annotations.*;
@@ -66,6 +67,16 @@ public final class OSRSGroundItem extends OSRSCacheModelEntity implements Ground
         return Ownership.of(node.getOwnership());
     }
 
+    @Nullable
+    private Model getRemoteModel() {
+        final var shape = getShape();
+        return shape != null ? new RemoteModel(this, shape) : null;
+    }
+
+    private Shape getShape() {
+        return OpenHull.lookup(uid, node.getX(), node.getY());
+    }
+
     @Override
     public Model getModel() {
         if (forcedModel != null) {
@@ -74,6 +85,10 @@ public final class OSRSGroundItem extends OSRSCacheModelEntity implements Ground
         if (cacheModel != null) {
             return cacheModel;
         }
+//        Model remote = getRemoteModel();
+//        if (remote != null) {
+//            return remote;
+//        }
         if (!modelLoaded) {
             modelLoaded = true;
             CacheItemDefinition.Extended def = (CacheItemDefinition.Extended) getDefinition();
