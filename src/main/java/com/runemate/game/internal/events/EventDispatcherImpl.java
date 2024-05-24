@@ -460,8 +460,10 @@ public class EventDispatcherImpl extends EventDispatcher {
         }
         if (targetIndex < 0x10000) {
             return OSRSNpcs.getByIndex(targetIndex);
-        } else {
+        } else if (targetIndex < (0x10000 + 2048)) {
             return OSRSPlayers.getAt(targetIndex - 0x10000);
+        } else {
+            return null;
         }
     }
 

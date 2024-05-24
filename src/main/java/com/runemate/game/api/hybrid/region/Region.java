@@ -100,7 +100,7 @@ public final class Region {
     @Nullable
     @Deprecated
     public static int[][][] getCollisionFlags() {
-        return OpenRegion.getFlags();
+        return Scene.getCollisionFlags();
     }
 
 
@@ -110,7 +110,7 @@ public final class Region {
     @Nullable
     @Deprecated
     public static int[][] getCollisionFlags(int plane) {
-        return OpenRegion.getFlags(plane);
+        return Scene.getCollisionFlags(plane);
     }
 
     /**
@@ -189,7 +189,7 @@ public final class Region {
      */
     @Deprecated
     public static int[][][] getInstanceTemplateChunks() {
-        return OpenRegion.getInstanceTemplateChunks();
+        return Scene.getLoadedChunkIds();
     }
 
     /**
@@ -197,7 +197,7 @@ public final class Region {
      */
     @Deprecated
     public static byte[][][] getRenderFlags() {
-        return OpenRegion.getLandscapeData();
+        return Scene.getRenderFlags();
     }
 
     /**
@@ -205,7 +205,7 @@ public final class Region {
      */
     @Deprecated
     public static int[][][] getHeights() {
-        return OpenRegion.getTileHeights();
+        return Scene.getTileHeights();
     }
 
     /**

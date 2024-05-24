@@ -20,6 +20,11 @@ public final class OSRSNpc extends OSRSActor implements Npc {
         super(uid);
     }
 
+    public OSRSNpc(OpenNpc npc) {
+        super(npc.getUid());
+        this.npc = npc;
+    }
+
     @Override
     protected OpenNpc actor() {
         if (npc == null) {

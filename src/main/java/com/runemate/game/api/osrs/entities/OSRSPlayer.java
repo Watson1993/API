@@ -24,6 +24,11 @@ public final class OSRSPlayer extends OSRSActor implements Player {
         super(uid);
     }
 
+    public OSRSPlayer(OpenPlayer player) {
+        super(player.getUid());
+        this.player = player;
+    }
+
     @Override
     public OpenPlayer actor() {
         if (player == null) {
