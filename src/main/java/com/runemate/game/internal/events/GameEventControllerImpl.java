@@ -6,6 +6,7 @@ import com.runemate.client.game.open.*;
 import com.runemate.game.api.client.*;
 import com.runemate.game.api.hybrid.*;
 import com.runemate.game.api.hybrid.local.hud.interfaces.*;
+import com.runemate.game.api.script.framework.*;
 import com.runemate.game.api.script.framework.listeners.*;
 import com.runemate.game.api.script.framework.listeners.events.*;
 import com.runemate.game.api.script.framework.task.*;
@@ -20,11 +21,14 @@ import lombok.extern.log4j.*;
 import org.jetbrains.annotations.*;
 
 @Log4j2
+@RequiredArgsConstructor
 public final class GameEventControllerImpl extends Task implements GameEventController {
     private List<GameEventHandler> events;
     private GameEventHandler executing;
     private long executingStartTime;
     private EventListener listener;
+
+    private final AbstractBot bot;
 
     public static void displayTrayNotification(
         final GameEventHandler solver, final String message,
@@ -38,7 +42,7 @@ public final class GameEventControllerImpl extends Task implements GameEventCont
     @Override
     public boolean validate() {
         for (final GameEventHandler event : getEvents()) {
-            if (event.getAPIEventInstance().isEnabled() && event.isValid()) {
+            if (event.getAPIEventInstance().isEnabled(bot) && event.isValid()) {
                 return true;
             }
         }

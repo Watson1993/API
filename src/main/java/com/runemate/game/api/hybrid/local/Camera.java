@@ -551,22 +551,21 @@ public final class Camera {
 
     private static boolean isSceneTileDrawnVanilla(int floor, int tileX, int tileZ) {
         int cameraTileX = getCameraTileX();
-        int cameraTileZ = getCameraTileZ();
+        int cameraTileZ = getCameraTileY();
 
-        int minTileX = Math.max(0, cameraTileX - 25);
-        int minTileZ = Math.max(0, cameraTileZ - 25);
-        int maxTileX = Math.min(103, cameraTileX + 25);
-        int maxTileZ = Math.min(103, cameraTileZ + 25);
+        int drawDistance = OpenRegion.getDrawDistance();
+        int minTileX = Math.max(0, cameraTileX - drawDistance);
+        int minTileZ = Math.max(0, cameraTileZ - drawDistance);
+        int maxTileX = Math.min(103, cameraTileX + drawDistance);
+        int maxTileZ = Math.min(103, cameraTileZ + drawDistance);
 
-        if (tileX < minTileX || tileX >= maxTileX || tileZ < minTileZ || tileZ >= maxTileZ) {
-            return false;
-        }
-        boolean[][] tileVisibilityGrid = getTileVisibilityGrid();
-        if (tileVisibilityGrid[tileX - cameraTileX + 25][tileZ - cameraTileZ + 25]) {
+        if (tileX >= minTileX && tileX < maxTileX && tileZ >= minTileZ && tileZ < maxTileZ) {
+            //TODO temporarily return true while we fix the rendering logic
+//            int[][] heightmap = getHeightmap(floor);
+//            return heightmap[tileX][tileZ] - getY() >= 2000;
             return true;
         }
-        int[][] heightmap = getHeightmap(floor);
-        return heightmap[tileX][tileZ] - getY() >= 2000;
+        return false;
     }
 
     private static boolean isSceneTileDrawnRuneLite(int floor, int tileX, int tileZ, Map<String, Object> cache) {
@@ -578,7 +577,7 @@ public final class Camera {
         boolean gpu = (boolean) cache.computeIfAbsent("RuneLite.gpu", t -> isGpu());
         int offset = gpu ? OpenCamera.getDrawDistance() : 25;
         int cameraTileX = (int) cache.computeIfAbsent("Camera.cameraTileX", t -> getCameraTileX());
-        int cameraTileZ = (int) cache.computeIfAbsent("Camera.cameraTileZ", t -> getCameraTileZ());
+        int cameraTileZ = (int) cache.computeIfAbsent("Camera.cameraTileY", t -> getCameraTileY());
 
         tileX += 40;
         tileZ += 40;
@@ -608,11 +607,7 @@ public final class Camera {
     }
 
     private static int[][] getHeightmap(int floor) {
-        return OpenRegion.getTileHeights(floor);
-    }
-
-    private static boolean[][][][] getSceneVisibilityGrid() {
-        return OpenCamera.getSceneVisibilityGrid();
+        return Scene.getTileHeights()[floor];
     }
 
     private static boolean[][] getTileVisibilityGrid() {
@@ -623,7 +618,7 @@ public final class Camera {
         return OpenCamera.getTileX();
     }
 
-    private static int getCameraTileZ() {
-        return OpenCamera.getTileZ();
+    private static int getCameraTileY() {
+        return OpenCamera.getTileY();
     }
 }

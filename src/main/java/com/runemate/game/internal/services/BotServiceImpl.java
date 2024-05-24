@@ -30,7 +30,7 @@ public class BotServiceImpl implements BotService {
     public BotServiceImpl(AbstractBot bot) {
         this.bot = bot;
 
-        this.gameEventController = new GameEventControllerImpl();
+        this.gameEventController = new GameEventControllerImpl(bot);
         this.eventDispatcher = new EventDispatcherImpl(bot);
         this.framerateRegulator = new OSRSFramerateRegulator();
         this.inputManager = new BotInputServiceImpl();

@@ -1,14 +1,6 @@
 package com.runemate.bot.test;
 
 import com.runemate.game.api.script.framework.*;
-import com.runemate.game.api.script.framework.listeners.*;
-import com.runemate.game.api.script.framework.listeners.events.*;
-import com.runemate.ui.setting.descriptor.open.*;
-import com.runemate.ui.setting.open.*;
-import java.lang.reflect.*;
-import java.util.*;
-import javafx.beans.property.*;
-import javafx.scene.control.*;
 import lombok.extern.log4j.*;
 
 /**
@@ -21,7 +13,7 @@ import lombok.extern.log4j.*;
  * testJar launch --args="--dev"
  */
 @Log4j2
-public class FeatureTestBot extends LoopingBot implements SettingsListener {
+public class FeatureTestBot extends LoopingBot {
 
     @Override
     public void onStart(final String... arguments) {
@@ -30,56 +22,6 @@ public class FeatureTestBot extends LoopingBot implements SettingsListener {
 
     @Override
     public void onLoop() {
-
-    }
-
-    public static class TestNodeProducer implements CustomSettingControlProducer<UUID, TestNode> {
-
-        @Override
-        public TestNode produce(AbstractBot bot, SettingsManager manager, SettingDescriptor desc) {
-            return new TestNode();
-        }
-    }
-
-    public static class TestNode extends Button implements CustomSettingControl<UUID> {
-
-        private final ObjectProperty<UUID> uuid = new SimpleObjectProperty<>(UUID.randomUUID());
-
-        public TestNode() {
-            textProperty().bind(uuid.asString());
-            uuid.addListener((o, o1, n) -> log.info("New UUID {}", n));
-            setOnAction(e -> uuid.set(UUID.randomUUID()));
-        }
-
-        @Override
-        public Property<UUID> valueProperty() {
-            return uuid;
-        }
-    }
-
-    public static class UUIDConverter implements SettingConverter {
-
-        @Override
-        public Object fromString(final String s, final Type type) throws Exception {
-            if (type.equals(UUID.class)) {
-                return UUID.fromString(s);
-            }
-            return null;
-        }
-
-        @Override
-        public String toString(final Object o) {
-            return o.toString();
-        }
-    }
-
-    @Override
-    public void onSettingChanged(final SettingChangedEvent e) {
-        log.info("{}.{} -> {}", e.getGroup(), e.getKey(), e.getValue());
-    }
-
-    @Override
-    public void onSettingsConfirmed() {
 
     }
 }

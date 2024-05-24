@@ -17,6 +17,11 @@ public class OSRSSpotAnimation extends OSRSCacheModelEntity implements SpotAnima
         super(uid);
     }
 
+    public OSRSSpotAnimation(OpenSpotAnimation spotAnimation) {
+        super(spotAnimation.getUid());
+        this.spotAnimation = spotAnimation;
+    }
+
     private OpenSpotAnimation spotAnimation() {
         if (spotAnimation == null) {
             spotAnimation = OpenSpotAnimation.create(uid);

@@ -131,15 +131,15 @@ public final class OSRSProjection {
         }
 
         final int cameraX = (Integer) computeIfAbsent(cache, "Client.cameraX", OpenCamera::getX);
-        final int cameraY = (Integer) computeIfAbsent(cache, "Client.cameraY", OpenCamera::getY);
-        final int cameraZ = (Integer) computeIfAbsent(cache, "Client.cameraZ", OpenCamera::getZ);
+        final int cameraY = (Integer) computeIfAbsent(cache, "Client.cameraZ", OpenCamera::getY); //TODO review potential swaps of these
+        final int cameraZ = (Integer) computeIfAbsent(cache, "Client.cameraY", OpenCamera::getZ); //TODO review potential swaps of these
         final int yaw = (Integer) computeIfAbsent(cache, "Client.cameraYaw", OpenCamera::getJagYaw);
         final int pitch = (Integer) computeIfAbsent(cache, "Client.cameraPitch", OpenCamera::getJagPitch);
         final int viewportScale = (Integer) computeIfAbsent(cache, "Client.viewportScale", OpenCamera::getJagZoom);
         final int viewportWidth = (Integer) computeIfAbsent(cache, "Client.viewportWidth", OpenClient::getViewportWidth);
         final int viewportHeight = (Integer) computeIfAbsent(cache, "Client.viewportHeight", OpenClient::getViewportHeight);
 
-        Coordinate regionBase = (Coordinate) computeIfAbsent(cache, "region_base", Region::getBase);
+        Coordinate regionBase = (Coordinate) computeIfAbsent(cache, "region_base", Scene::getBase);
         Coordinate playerPosition = (Coordinate) computeIfAbsent(cache, "player_position", () -> {
             Player player = Players.getLocal();
             return player != null ? player.getPosition(regionBase) : null;
@@ -208,15 +208,13 @@ public final class OSRSProjection {
     }
 
     //Logic by BrainFree
-    private static int getLinearInterpolatedHeight(
-        int hpX, int hpY, int plane, Map<String, Object> cache
-    ) {
+    private static int getLinearInterpolatedHeight(int hpX, int hpY, int plane, Map<String, Object> cache) {
         int x = hpX >> 7; //The macro local coordinate.
         int y = hpY >> 7;
         if (x < 0 || y < 0 || x >= 104 || y >= 104) {
             return 0; //Not within the local region
         }
-        byte[][][] renderFlags = (byte[][][]) computeIfAbsent(cache, "LandscapeData", OpenRegion::getLandscapeData);
+        byte[][][] renderFlags = (byte[][][]) computeIfAbsent(cache, "LandscapeData", Scene::getRenderFlags);
         int zidx;
         if (plane < 3 && ((renderFlags[1][x][y] & LOWER_OBJECTS_TO_OVERRIDE_CLIPPING)
             == LOWER_OBJECTS_TO_OVERRIDE_CLIPPING)) {
@@ -226,7 +224,7 @@ public final class OSRSProjection {
         } else {
             zidx = plane;
         }
-        int[][] heights = (int[][]) computeIfAbsent(cache, "GroundHeightsFor" + zidx, () -> OpenRegion.getTileHeights(zidx));
+        int[][] heights = (int[][]) computeIfAbsent(cache, "GroundHeightsFor" + zidx, () -> Scene.getTileHeights()[zidx]);
         int dx = hpX & 127;
         int dy = hpY & 127;
         int xOff = dx * heights[x + 1][y] + heights[x][y] * (128 - dx) >> 7;
@@ -234,22 +232,20 @@ public final class OSRSProjection {
         return dy * yOff + (128 - dy) * xOff >> 7;
     }
 
-    private static int getAverageCoordinateHeight(
-        int x, int y, int plane, Map<String, Object> cache
-    ) {
+    private static int getAverageCoordinateHeight(int x, int y, int plane, Map<String, Object> cache) {
         int localX = x >> 7; //The macro local coordinate.
         int localY = y >> 7;
         if (localX < 0 || localY < 0 || localX >= 104 || localY >= 104) {
             return 0; //Not within the local region
         }
-        byte[][][] landscapeBytes = (byte[][][]) computeIfAbsent(cache, "LandscapeData", () -> OpenRegion.getLandscapeData(1));
+        byte[][][] landscapeBytes = (byte[][][]) computeIfAbsent(cache, "LandscapeData", () -> Scene.getRenderFlags()[1]);
         int zidx;
         if (plane < 3 && ((landscapeBytes[1][localX][localY] & LOWER_OBJECTS_TO_OVERRIDE_CLIPPING) == LOWER_OBJECTS_TO_OVERRIDE_CLIPPING)) {
             zidx = plane + 1;
         } else {
             zidx = plane;
         }
-        int[][] planeHeights = (int[][]) computeIfAbsent(cache, "GroundHeightsFor" + zidx, () -> OpenRegion.getTileHeights(zidx));
+        int[][] planeHeights = (int[][]) computeIfAbsent(cache, "GroundHeightsFor" + zidx, () -> Scene.getTileHeights()[zidx]);
         double total = planeHeights[localX][localY] + planeHeights[localX + 1][localY] + planeHeights[localX][localY + 1] + planeHeights[
             localX
                 + 1][localY + 1];
@@ -262,7 +258,7 @@ public final class OSRSProjection {
         if (localX < 0 || localY < 0 || localX >= 104 || localY >= 104) {
             return 0; //Not within the local region
         }
-        byte[][][] landscapeBytes = (byte[][][]) computeIfAbsent(cache, "LandscapeData", () -> OpenRegion.getLandscapeData(1));
+        byte[][][] landscapeBytes = (byte[][][]) computeIfAbsent(cache, "LandscapeData", () -> Scene.getRenderFlags()[1]);
         int zidx;
         if (plane < 3 && ((landscapeBytes[1][localX][localY] & LOWER_OBJECTS_TO_OVERRIDE_CLIPPING)
             == LOWER_OBJECTS_TO_OVERRIDE_CLIPPING)) {
@@ -270,7 +266,7 @@ public final class OSRSProjection {
         } else {
             zidx = plane;
         }
-        int[][] planeHeights = (int[][]) computeIfAbsent(cache, "GroundHeightsFor" + zidx, () -> OpenRegion.getTileHeights(zidx));
+        int[][] planeHeights = (int[][]) computeIfAbsent(cache, "GroundHeightsFor" + zidx, () -> Scene.getTileHeights()[zidx]);
         return planeHeights[localX][localY];
     }
 
