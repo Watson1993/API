@@ -35,3 +35,12 @@ deploy:
       - .gradle
   rules:
     - if: '$CI_COMMIT_TAG =~ /^v(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)(?:-((?:0|[1-9]\d*|\d*[a-zA-Z-][0-9a-zA-Z-]*)(?:\.(?:0|[1-9]\d*|\d*[a-zA-Z-][0-9a-zA-Z-]*))*))?(?:\+([0-9a-zA-Z-]+(?:\.[0-9a-zA-Z-]+)*))?$/'
+
+
+pages:
+  stage: deploy
+  script: ./gradlew javadoc
+  artifacts:
+    paths:
+      - public
+  environment: production

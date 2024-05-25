@@ -88,6 +88,8 @@ tasks.withType<Javadoc> {
         encoding = "UTF-8"
         (this as CoreJavadocOptions).addStringOption("Xdoclint:none", "-quiet")
     }
+
+    setDestinationDir(layout.projectDirectory.dir("public").asFile)
 }
 
 val launch = task("launch", JavaExec::class) {
