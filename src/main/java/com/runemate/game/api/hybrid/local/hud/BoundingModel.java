@@ -165,11 +165,12 @@ public final class BoundingModel extends Model {
             }
         }
         if (viewport != null) {
-            triangles = Parallelize.collectToList(
-                triangles,
-                triangle -> viewport.contains(triangle.getA()) &&
-                    viewport.contains(triangle.getB()) && viewport.contains(triangle.getC())
-            );
+            List<Triangle> ts = triangles;
+            triangles = Environment.getBot().getPlatform()
+                .submit(() -> ts.stream().filter(triangle -> viewport.contains(triangle.getA())
+                        && viewport.contains(triangle.getB())
+                        && viewport.contains(triangle.getC())).toList())
+                .join();
         }
         return triangles;
     }

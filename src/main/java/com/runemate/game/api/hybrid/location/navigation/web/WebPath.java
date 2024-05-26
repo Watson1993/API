@@ -251,7 +251,11 @@ public class WebPath extends Path {
             CommonMath.round(Distance.between(avatar, current), 2),
             scanned
         );
-        Parallelize.collect(steps, FilterableVertex.class::isInstance).forEach(v -> ((FilterableVertex<?>) v).invalidateCache());
+        steps.forEach(step -> {
+            if (step instanceof FilterableVertex<?> fv) {
+                fv.invalidateCache();
+            }
+        });
         return recommended;
     }
 

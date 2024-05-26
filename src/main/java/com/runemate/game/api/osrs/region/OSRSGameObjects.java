@@ -11,6 +11,7 @@ import com.runemate.game.api.osrs.entities.*;
 import java.io.*;
 import java.util.*;
 import java.util.function.*;
+import java.util.stream.*;
 
 public final class OSRSGameObjects {
     private static final LocatableEntityQueryResults<GameObject> EMPTY =
@@ -25,7 +26,9 @@ public final class OSRSGameObjects {
         if (objectData != null) {
             Set<GameObject> objects;
             if (filter != null) {
-                objects = new HashSet<>(Parallelize.collect(convertToGameObjects(objectData, Scene.getBase()), filter));
+                objects = Environment.getBot().getPlatform()
+                    .submit(() -> convertToGameObjects(objectData, Scene.getBase()).stream().filter(filter).collect(Collectors.toSet()))
+                    .join();
             } else {
                 objects = new HashSet<>(convertToGameObjects(objectData, Scene.getBase()));
             }
@@ -44,8 +47,9 @@ public final class OSRSGameObjects {
         if (objectData != null) {
             Set<GameObject> objects;
             if (filter != null) {
-                objects = new HashSet<>(
-                    Parallelize.collect(convertToGameObjects(objectData, base), filter));
+                objects = Environment.getBot().getPlatform()
+                    .submit(() -> convertToGameObjects(objectData, Scene.getBase()).stream().filter(filter).collect(Collectors.toSet()))
+                    .join();
             } else {
                 objects = new HashSet<>(convertToGameObjects(objectData, base));
             }
@@ -72,8 +76,9 @@ public final class OSRSGameObjects {
         if (objectData != null) {
             Set<GameObject> objects;
             if (filter != null) {
-                objects = new HashSet<>(
-                    Parallelize.collect(convertToGameObjects(objectData, base), filter));
+                objects = Environment.getBot().getPlatform()
+                    .submit(() -> convertToGameObjects(objectData, Scene.getBase()).stream().filter(filter).collect(Collectors.toSet()))
+                    .join();
             } else {
                 objects = new HashSet<>(convertToGameObjects(objectData, base));
             }
@@ -88,8 +93,7 @@ public final class OSRSGameObjects {
             long objectUid = (long) response[index];
             String objectType = (String) response[index + 1];
             int objectId = (int) response[index + 2];
-            Coordinate objectPosition = new Coordinate((int) response[index + 3])
-                .derive(regionBase.getX(), regionBase.getY());
+            Coordinate objectPosition = new Coordinate((int) response[index + 3]).derive(regionBase.getX(), regionBase.getY());
             objects.add(new OSRSGameObject(objectUid, objectType, objectId, objectPosition));
         }
         return objects;
