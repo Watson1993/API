@@ -1,10 +1,12 @@
 package com.runemate.game.api.hybrid.queries;
 
+import com.runemate.game.api.hybrid.*;
 import com.runemate.game.api.hybrid.queries.results.*;
 import com.runemate.game.api.hybrid.util.*;
 import java.util.*;
 import java.util.concurrent.*;
 import java.util.function.*;
+import java.util.stream.*;
 import lombok.*;
 
 public abstract class QueryBuilder<T, QB extends QueryBuilder, QR extends QueryResults> implements Cloneable {
@@ -67,7 +69,10 @@ public abstract class QueryBuilder<T, QB extends QueryBuilder, QR extends QueryR
             getCache().clear();
             return results(provided);
         }
-        QR results = results(ordered ? Parallelize.collectToList(provided, this::accepts) : Parallelize.collect(provided, this::accepts));
+
+
+        Stream<? extends T> stream = provided.stream().filter(this::accepts);
+        QR results = results(ordered ? stream.collect(Collectors.toList()) : stream.collect(Collectors.toSet()));
         getCache().clear();
         return results;
     }

@@ -10,6 +10,7 @@ import javafx.scene.canvas.*;
 
 @Deprecated
 public class InterfaceContainer implements Validatable, Renderable {
+
     protected final long uid;
     private final int index;
 
@@ -42,12 +43,16 @@ public class InterfaceContainer implements Validatable, Renderable {
 
     @Override
     public void render(Graphics2D g2d) {
-        Parallelize.collect(getComponents(), InterfaceComponent::isVisible).forEach(ic -> ic.render(g2d));
+        getComponents().stream()
+            .filter(InterfaceComponent::isVisible)
+            .forEach(ic -> ic.render(g2d));
     }
 
     @Override
     public void render(GraphicsContext gc) {
-        Parallelize.collect(getComponents(), InterfaceComponent::isVisible).forEach(ic -> ic.render(gc));
+        getComponents().stream()
+            .filter(InterfaceComponent::isVisible)
+            .forEach(ic -> ic.render(gc));
     }
 
     @Override

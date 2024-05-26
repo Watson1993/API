@@ -62,21 +62,20 @@ public class Items {
     }
 
     public static <T extends Item> Predicate<T> getIdPredicate(final int... ids) {
-        return item -> Arrays.stream(ids).parallel().anyMatch(id -> id == item.getId());
+        return item -> Arrays.stream(ids).anyMatch(id -> id == item.getId());
     }
 
     public static <T extends Item> Predicate<T> getNamePredicate(final String... names) {
         return item -> {
             ItemDefinition def = item.getDefinition();
-            return def != null && Arrays.stream(names).parallel()
-                .anyMatch(name -> Objects.equals(name, def.getName()));
+            return def != null && Arrays.stream(names).anyMatch(name -> Objects.equals(name, def.getName()));
         };
     }
 
     public static <T extends Item> Predicate<T> getNamePredicate(final Pattern... names) {
         return item -> {
             ItemDefinition def = item.getDefinition();
-            return def != null && Arrays.stream(names).parallel().anyMatch(name -> {
+            return def != null && Arrays.stream(names).anyMatch(name -> {
                 String itemName = def.getName();
                 return name != null && name.matcher(itemName).find();
             });
@@ -88,8 +87,7 @@ public class Items {
             ItemDefinition def = item.getDefinition();
             return def != null && names.stream().anyMatch(name -> {
                 String itemName = def.getName();
-                return name == null && itemName == null ||
-                    name != null && name.matcher(itemName).find();
+                return name == null && itemName == null || name != null && name.matcher(itemName).find();
             });
         };
     }

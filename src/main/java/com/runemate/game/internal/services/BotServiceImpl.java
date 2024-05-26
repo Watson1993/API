@@ -76,10 +76,6 @@ public class BotServiceImpl implements BotService {
 
     @Override
     public void close() {
-        final ForkJoinPool fjp = Parallelize.BOT_FORK_JOIN_POOLS.remove(bot);
-        if (fjp != null) {
-            fjp.shutdownNow();
-        }
         final ExecutorService cameraExecutor = Camera.executorMap.remove(bot);
         if (cameraExecutor != null) {
             cameraExecutor.shutdownNow();
