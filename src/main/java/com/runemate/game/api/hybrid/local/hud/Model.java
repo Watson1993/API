@@ -1,5 +1,6 @@
 package com.runemate.game.api.hybrid.local.hud;
 
+import com.runemate.game.api.hybrid.*;
 import com.runemate.game.api.hybrid.entities.*;
 import com.runemate.game.api.hybrid.entities.details.*;
 import com.runemate.game.api.hybrid.input.*;
@@ -112,7 +113,7 @@ public abstract class Model implements LocatableEntity, Rotatable, Animable {
         triangles.sort(Comparator.comparingDouble(Triangle::getArea));
         if (triangles.get(triangles.size() - 1).getArea() == 0D) {
             //Remove the sides that have an invalid length
-            triangles = Parallelize.collectToList(triangles, t -> t.getLongestSidesLength() > 0);
+            triangles = triangles.stream().filter(t -> t.getLongestSidesLength() > 0).toList();
             //If all lines are of a length 0 we can't do anything
             if (triangles.isEmpty()) {
                 log.warn("No lines are available for point selection after filtering by longest side length on {}", owner);

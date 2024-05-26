@@ -32,6 +32,7 @@ import org.jetbrains.annotations.*;
  */
 @Log4j2
 public class Web implements Renderable, IWeb {
+
     private final List<TeleportVertex> teleports;
     private final Map<Integer, List<WebVertex>> vertex_map;
     private final List<WebVertex> vertices;
@@ -400,17 +401,16 @@ public class Web implements Renderable, IWeb {
     }
 
     public final int removeVertices(Predicate<WebVertex> removal_condition) {
-        Set<WebVertex> removable = Parallelize.collect(vertices, removal_condition);
+        Set<WebVertex> removable = vertices.stream().filter(removal_condition).collect(Collectors.toSet());
         removeVertices(removable);
         return removable.size();
     }
 
     public void removeVertices(Collection<WebVertex> vertices) {
-        HashSet<? extends WebVertex> set =
-            vertices instanceof HashSet ? (HashSet<? extends WebVertex>) vertices :
-                new HashSet<>(vertices);
-        List<Map.Entry<Integer, List<WebVertex>>> verticesList =
-            new ArrayList<>(this.vertex_map.entrySet());
+        HashSet<? extends WebVertex> set = vertices instanceof HashSet
+            ? (HashSet<? extends WebVertex>) vertices
+            : new HashSet<>(vertices);
+        List<Map.Entry<Integer, List<WebVertex>>> verticesList = new ArrayList<>(this.vertex_map.entrySet());
         for (Map.Entry<Integer, List<WebVertex>> vertex_map_entry : verticesList) {
             vertex_map_entry.getValue().removeAll(set);
             if (vertex_map_entry.getValue().isEmpty()) {

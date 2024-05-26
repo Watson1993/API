@@ -292,7 +292,7 @@ public final class OSRSBank {
             .results()
             .first();
         return container != null
-            ? Parallelize.mapAndCollectToList(container.getChildren(), InterfaceComponent::getBounds)
+            ? Environment.getBot().getPlatform().submit(() -> container.getChildren().parallelStream().map(InterfaceComponent::getBounds).toList()).join()
             : Collections.emptyList();
     }
 

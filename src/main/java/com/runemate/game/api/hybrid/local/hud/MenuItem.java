@@ -219,7 +219,9 @@ public final class MenuItem implements Interactable, Renderable {
                 if (Objects.equals(id, ((InterfaceComponent) actualTarget).getContainedItemId())) {
                     return true;
                 }
-                return Parallelize.anyMatch(((InterfaceComponent) actualTarget).getChildren(), ic -> ic.getContainedItemId() == id);
+                return Environment.getBot().getPlatform().submit(() ->
+                    ((InterfaceComponent) actualTarget).getChildren().stream().anyMatch(ic -> ic.getContainedItemId() == id)
+                ).join();
             } else {
                 log.debug("Desired target was {} but actual target was {}", desiredTarget, actualTarget);
             }

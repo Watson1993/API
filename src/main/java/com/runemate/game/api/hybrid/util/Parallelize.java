@@ -10,11 +10,22 @@ import lombok.*;
 import lombok.extern.log4j.*;
 import org.jetbrains.annotations.*;
 
+/**
+ * @deprecated The {@link com.runemate.game.api.script.framework.core.BotPlatform} is now an implementation of {@link ForkJoinPool}.
+ * @see AbstractBot#getPlatform()
+ */
 @Log4j2
+@Deprecated
 public class Parallelize {
 
     public static final int MAX_PARALLELISM = 16;
-    public static final ConcurrentMap<AbstractBot, ForkJoinPool> BOT_FORK_JOIN_POOLS = new ConcurrentHashMap<>();
+    @Deprecated
+    public static final ConcurrentMap<AbstractBot, ForkJoinPool> BOT_FORK_JOIN_POOLS = new ConcurrentHashMap<>() {
+        @Override
+        public ForkJoinPool get(final Object key) {
+            return Environment.getBot().getPlatform();
+        }
+    };
 
     @NonNull
     public static <T> List<T> collectToList(Collection<T> collection, Predicate<T> predicate) {
@@ -93,9 +104,6 @@ public class Parallelize {
     }
 
     private static ForkJoinPool getForkJoinPool(AbstractBot bot) {
-        return BOT_FORK_JOIN_POOLS.computeIfAbsent(
-            bot,
-            it -> new ForkJoinPool(Math.min(MAX_PARALLELISM, Runtime.getRuntime().availableProcessors()))
-        );
+        return bot.getPlatform();
     }
 }

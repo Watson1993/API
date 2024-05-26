@@ -36,7 +36,7 @@ public class EventDispatcherImpl extends EventDispatcher {
     private final AbstractBot bot;
 
     private final ScheduledExecutorService poller = Executors.newSingleThreadScheduledExecutor();
-    private ExecutorService executor = new DelegatingExecutorService();
+    private boolean sequential;
 
     public EventDispatcherImpl(AbstractBot bot) {
         super(bot);
@@ -48,7 +48,10 @@ public class EventDispatcherImpl extends EventDispatcher {
             for (final var listener : listeners) {
                 if (type.isAssignableFrom(listener.getClass())) {
                     //noinspection unchecked
-                    executor.submit(() -> consumer.accept((T) listener));
+                    ForkJoinTask<?> task = bot.getPlatform().submit(() -> consumer.accept((T) listener));
+                    if (sequential) {
+                        task.join();
+                    }
                 }
             }
 
@@ -325,8 +328,8 @@ public class EventDispatcherImpl extends EventDispatcher {
         {
             return;
         }
-        final Coordinate deathPos = bot.getPlatform().invokeAndWait(() -> actor.getPosition());
-        final Area.Rectangular deathArea = bot.getPlatform().invokeAndWait(() -> actor.getArea());
+        final Coordinate deathPos = bot.getPlatform().submit(() -> actor.getPosition()).join();
+        final Area.Rectangular deathArea = bot.getPlatform().submit(() -> actor.getArea()).join();
         dispatchLater(new DeathEvent(entityType, actor, deathPos, deathArea, gameCycle));
     }
 
@@ -372,11 +375,11 @@ public class EventDispatcherImpl extends EventDispatcher {
         dispatchLater(new RegionLoadedEvent(previous, base));
 
         //Force the pathfinder to download the current subregion by building a path to our current position
-        bot.getPlatform().invokeLater(() -> {
+        bot.getPlatform().submit(() -> {
             if (!Region.isInstanced() && !House.isInside()) {
                 WebPath.buildTo(Players.getLocal());
             }
-        });
+        }).join();
     }
 
     @Override
@@ -396,7 +399,7 @@ public class EventDispatcherImpl extends EventDispatcher {
         dispatchLater(new TargetEvent(
             entityType,
             createActor(entityType, actorUid),
-            bot.getPlatform().invokeAndWait(() -> getCharacterTarget(targetIndex))
+            bot.getPlatform().submit(() -> getCharacterTarget(targetIndex)).join()
         ));
     }
 
@@ -422,7 +425,7 @@ public class EventDispatcherImpl extends EventDispatcher {
     @Override
     @SneakyThrows({ ExecutionException.class, InterruptedException.class })
     public void createVarpEvent(final int index, final int old, final int value) {
-        bot.getPlatform().invokeAndWait(() -> {
+        bot.getPlatform().submit(() -> {
             Varp varp = Varps.getAt(index);
             dispatchLater(new VarpEvent(varp, old, value));
             List<Varbit> varbits = Varbits.forVarp(index);
@@ -435,7 +438,7 @@ public class EventDispatcherImpl extends EventDispatcher {
                     }
                 });
             }
-        });
+        }).join();
     }
 
     @Override
@@ -488,37 +491,23 @@ public class EventDispatcherImpl extends EventDispatcher {
     @Override
     @SneakyThrows
     public void createGroundItemEvent(OpenItemNode node) {
-        bot.getPlatform().invokeAndWait(() -> {
+        bot.getPlatform().submit(() -> {
             Coordinate base = Scene.getBase(node.getPlane());
             Coordinate pos = base.derive(node.getX(), node.getY());
             GroundItem item = new OSRSGroundItem(node, pos);
             dispatchLater(new GroundItemSpawnedEvent(item, pos));
-        });
+        }).join();
     }
 
     @Override
     @SneakyThrows({ ExecutionException.class, InterruptedException.class })
     public synchronized void forceSequentialDispatching(boolean enable) {
-        var previous = executor;
-        if (enable) {
-            if (executor instanceof DelegatingExecutorService) {
-                executor = bot.getPlatform().invokeAndWait(() -> Executors.newSingleThreadExecutor());
-            }
-        } else if (!(executor instanceof DelegatingExecutorService)) {
-            try {
-                executor = new DelegatingExecutorService();
-            } finally {
-                previous.shutdown();
-            }
-        }
+        sequential = enable;
     }
 
     @Override
     public void shutdown() {
         poller.shutdown();
-        if (!(executor instanceof DelegatingExecutorService)) {
-            executor.shutdown();
-        }
     }
 
     @Override
@@ -528,7 +517,7 @@ public class EventDispatcherImpl extends EventDispatcher {
             return;
         }
 
-        bot.getPlatform().invokeAndWait(() -> {
+        bot.getPlatform().submit(() -> {
             Npc npc = new OSRSNpc(uid);
             NpcDefinition previous = previousId != -1 ? NpcDefinition.get(previousId) : null;
             NpcDefinition current = nextId != -1 ? NpcDefinition.get(previousId) : null;
@@ -537,17 +526,17 @@ public class EventDispatcherImpl extends EventDispatcher {
             }
 
             dispatchLater(new NpcDefinitionChangedEvent(npc, previous, current));
-        });
+        }).join();
     }
 
     @Override
     @SneakyThrows({ ExecutionException.class, InterruptedException.class })
     public void createNpcDespawnEvent(long uid, int previousId, int x, int y) {
-        bot.getPlatform().invokeAndWait(() -> {
+        bot.getPlatform().submit(() -> {
             NpcDefinition definition = NpcDefinition.get(previousId);
             Coordinate coordinate = new Coordinate(x, y, Scene.getCurrentPlane());
             dispatchLater(new NpcDespawnedEvent(coordinate, definition));
-        });
+        }).join();
     }
 
     @Override
@@ -556,37 +545,4 @@ public class EventDispatcherImpl extends EventDispatcher {
         dispatchLater(new GameObjectDespawnEvent(new OSRSGameObject(uid, type, id, pos), pos));
     }
 
-    private class DelegatingExecutorService extends AbstractExecutorService {
-
-        @Override
-        public void execute(@NonNull final Runnable command) {
-            bot.getPlatform().invokeLater(command);
-        }
-
-        @Override
-        public void shutdown() {
-            bot.getPlatform().shutdown();
-        }
-
-        @NonNull
-        @Override
-        public List<Runnable> shutdownNow() {
-            return Collections.emptyList();
-        }
-
-        @Override
-        public boolean isShutdown() {
-            return false;
-        }
-
-        @Override
-        public boolean isTerminated() {
-            return false;
-        }
-
-        @Override
-        public boolean awaitTermination(final long timeout, @NonNull final TimeUnit unit) throws InterruptedException {
-            return false;
-        }
-    }
 }

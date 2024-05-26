@@ -1,6 +1,7 @@
 package com.runemate.game.api.osrs.local.hud.interfaces;
 
 import com.runemate.client.game.open.*;
+import com.runemate.game.api.hybrid.*;
 import com.runemate.game.api.hybrid.local.hud.*;
 import com.runemate.game.api.hybrid.local.hud.interfaces.*;
 import com.runemate.game.api.hybrid.util.*;
@@ -26,7 +27,7 @@ public final class OSRSInterfaces {
             }
         }
         containers.trimToSize();
-        return Parallelize.collectToList(containers, predicate);
+        return Environment.getBot().getPlatform().submit(() -> containers.stream().filter(predicate).toList()).join();
     }
 
     public static InterfaceComponent getAt(int containerIndex, int componentIndex) {
