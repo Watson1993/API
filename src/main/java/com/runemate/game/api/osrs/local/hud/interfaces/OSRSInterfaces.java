@@ -27,7 +27,10 @@ public final class OSRSInterfaces {
             }
         }
         containers.trimToSize();
-        return Environment.getBot().getPlatform().submit(() -> containers.stream().filter(predicate).toList()).join();
+        if (predicate == null) {
+            return containers;
+        }
+        return containers.stream().filter(predicate).toList();
     }
 
     public static InterfaceComponent getAt(int containerIndex, int componentIndex) {

@@ -71,7 +71,7 @@ public abstract class QueryBuilder<T, QB extends QueryBuilder, QR extends QueryR
         }
 
 
-        Stream<? extends T> stream = Environment.getBot().getPlatform().submit(() -> provided.stream().filter(this::accepts)).join();
+        Stream<? extends T> stream = provided.stream().filter(this::accepts);
         QR results = results(ordered ? stream.collect(Collectors.toList()) : stream.collect(Collectors.toSet()));
         getCache().clear();
         return results;

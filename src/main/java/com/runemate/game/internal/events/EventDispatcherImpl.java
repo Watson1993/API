@@ -320,7 +320,6 @@ public class EventDispatcherImpl extends EventDispatcher {
     }
 
     @Override
-    @SneakyThrows({ ExecutionException.class, InterruptedException.class })
     public void createDeathEvent(@NonNull String type, long actorUid, int gameCycle) {
         final var entityType = EntityEvent.resolveType(type);
         final Actor actor = createActor(entityType, actorUid);
@@ -393,7 +392,6 @@ public class EventDispatcherImpl extends EventDispatcher {
     }
 
     @Override
-    @SneakyThrows({ ExecutionException.class, InterruptedException.class })
     public void createTargetEvent(final @NonNull String type, long actorUid, int targetIndex) {
         final var entityType = EntityEvent.resolveType(type);
         dispatchLater(new TargetEvent(
@@ -423,7 +421,6 @@ public class EventDispatcherImpl extends EventDispatcher {
     }
 
     @Override
-    @SneakyThrows({ ExecutionException.class, InterruptedException.class })
     public void createVarpEvent(final int index, final int old, final int value) {
         bot.getPlatform().submit(() -> {
             Varp varp = Varps.getAt(index);
@@ -500,7 +497,6 @@ public class EventDispatcherImpl extends EventDispatcher {
     }
 
     @Override
-    @SneakyThrows({ ExecutionException.class, InterruptedException.class })
     public synchronized void forceSequentialDispatching(boolean enable) {
         sequential = enable;
     }
@@ -511,7 +507,6 @@ public class EventDispatcherImpl extends EventDispatcher {
     }
 
     @Override
-    @SneakyThrows({ ExecutionException.class, InterruptedException.class })
     public void createNpcDefinitionChangeEvent(long uid, int previousId, int nextId) {
         if (previousId == nextId) {
             return;
@@ -530,7 +525,6 @@ public class EventDispatcherImpl extends EventDispatcher {
     }
 
     @Override
-    @SneakyThrows({ ExecutionException.class, InterruptedException.class })
     public void createNpcDespawnEvent(long uid, int previousId, int x, int y) {
         bot.getPlatform().submit(() -> {
             NpcDefinition definition = NpcDefinition.get(previousId);
