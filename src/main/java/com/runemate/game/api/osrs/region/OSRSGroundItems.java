@@ -19,11 +19,10 @@ public final class OSRSGroundItems {
     }
 
     public static LocatableEntityQueryResults<GroundItem> getLoaded(Predicate<? super GroundItem> filter) {
-        int plane = Scene.getCurrentPlane();
         Coordinate base = Scene.getBase(0);
         Collection<OpenItemNode> results = OpenItemNode.getLoaded();
         Collection<GroundItem> items = results.stream()
-            .map(node -> (GroundItem) new OSRSGroundItem(node, new Coordinate(node.getX() + base.getX(), node.getY() + base.getY(), plane)))
+            .map(node -> (GroundItem) new OSRSGroundItem(node, new Coordinate(node.getX() + base.getX(), node.getY() + base.getY(), node.getPlane())))
             .filter(x -> filter == null || filter.test(x))
             .collect(Collectors.toList());
 
@@ -35,11 +34,10 @@ public final class OSRSGroundItems {
         Coordinate.SceneOffset offset = position.getSceneOffset();
         TileArea containment = new TileArea(new Tile(offset.getX(), offset.getY(), position.getPlane()));
 
-        int plane = Scene.getCurrentPlane();
         Coordinate base = Scene.getBase(0);
         Collection<OpenItemNode> results = OpenItemNode.getLoadedWithin(containment);
         Collection<GroundItem> items = results.stream()
-            .map(node -> (GroundItem) new OSRSGroundItem(node, new Coordinate(node.getX() + base.getX(), node.getY() + base.getY(), plane)))
+            .map(node -> (GroundItem) new OSRSGroundItem(node, new Coordinate(node.getX() + base.getX(), node.getY() + base.getY(), node.getPlane())))
             .filter(x -> filter == null || filter.test(x))
             .collect(Collectors.toList());
 
@@ -49,13 +47,13 @@ public final class OSRSGroundItems {
     public static LocatableEntityQueryResults<GroundItem> getLoadedWithin(Area area, Predicate<? super GroundItem> filter) {
         Area.Rectangular rect = area.toRectangular();
         Coordinate.SceneOffset offset = rect.getBottomLeft().getSceneOffset();
-        Coordinate base = Scene.getBase(0);
-        int plane = Scene.getCurrentPlane();
+        int plane = rect.getBottomLeft().getPlane();
+        Coordinate base = Scene.getBase();
 
         TileArea containment = new TileArea(offset.getX(), offset.getY(), rect.getWidth(), rect.getHeight(), plane);
         Collection<OpenItemNode> results = OpenItemNode.getLoadedWithin(containment);
         Collection<GroundItem> items = results.stream()
-            .map(node -> (GroundItem) new OSRSGroundItem(node, new Coordinate(node.getX() + base.getX(), node.getY() + base.getY(), plane)))
+            .map(node -> (GroundItem) new OSRSGroundItem(node, new Coordinate(node.getX() + base.getX(), node.getY() + base.getY(), node.getPlane())))
             .filter(x -> filter == null || filter.test(x))
             .collect(Collectors.toList());
 
