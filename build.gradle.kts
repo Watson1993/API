@@ -12,26 +12,23 @@ plugins {
 group = "com.runemate"
 version = "1.20.9-SNAPSHOT"
 
+val docs: Configuration by configurations.creating
+val runemate: Configuration by configurations.creating {
+    configurations["compileOnly"].extendsFrom(this)
+    configurations["testCompileOnly"].extendsFrom(this)
+    configurations["testImplementation"].extendsFrom(this)
+}
+
 repositories {
     maven("https://gitlab.com/api/v4/projects/10471880/packages/maven")
     mavenCentral()
     mavenLocal()
 }
 
-val bootClass by extra("com.runemate.client.boot.Boot")
-
-val externalRepositoryUrl: String by project
-val externalRepositoryCredentialsName: String? by project
-val externalRepositoryCredentialsValue: String? by project
-
-val runemate by configurations.creating {
-    configurations["compileOnly"].extendsFrom(this)
-    configurations["testCompileOnly"].extendsFrom(this)
-    configurations["testImplementation"].extendsFrom(this)
-}
-
 dependencies {
-    runemate(platform("com.runemate:runemate-client-bom:4.0.39.0-SNAPSHOT"))
+    val bom = platform("com.runemate:runemate-client-bom:4.0.39.0-SNAPSHOT")
+    runemate(bom)
+
     runemate("com.runemate:runemate-client")
     runemate("com.google.code.gson:gson")
     runemate("org.jetbrains:annotations")
@@ -44,31 +41,17 @@ dependencies {
     runemate("com.fasterxml.jackson.datatype:jackson-datatype-jsr310")
     runemate("com.fasterxml.jackson.datatype:jackson-datatype-jdk8")
 
+    docs(bom)
+    docs(group = "com.runemate", name = "runemate-client", classifier = "javadoc")
+
     implementation("org.json:json:20211205")
     implementation("org.jblas:jblas:1.2.5")
 }
 
-val javafxVersion = "20"
-val javafxModules = arrayOf(
-        "javafx.base", "javafx.fxml", "javafx.controls", "javafx.media", "javafx.web", "javafx.graphics", "javafx.swing"
-)
-
-val requiredOpens = arrayOf(
-        "java.base/java.lang.reflect",
-        "java.base/java.nio",
-        "java.base/sun.nio.ch",
-        "java.base/java.util.regex",
-        "java.base/java.util.concurrent",
-)
-
-tasks.withType<JavaCompile> {
-    options.encoding = "UTF-8"
-}
-
 javafx {
-    version = javafxVersion
+    version = "20"
     configuration = "runemate"
-    modules(*javafxModules)
+    modules("javafx.base", "javafx.fxml", "javafx.controls", "javafx.media", "javafx.web", "javafx.graphics", "javafx.swing")
 }
 
 java {
@@ -78,36 +61,67 @@ java {
     withJavadocJar()
 }
 
-tasks.withType<Javadoc> {
-    exclude("**/README.md")
-    title = "RuneMate Game API $version"
-    source = sourceSets.main.get().allJava
-
-    options {
-        showFromPublic()
-        encoding = "UTF-8"
-        (this as CoreJavadocOptions).addStringOption("Xdoclint:none", "-quiet")
-    }
-}
-
-val launch = task("launch", JavaExec::class) {
-    group = "runemate"
-    classpath = files(runemate, tasks.shadowJar)
-    mainClass.set(bootClass)
-    requiredOpens.forEach { jvmArgs("--add-opens=${it}=ALL-UNNAMED") }
-}
-
 gradle.taskGraph.whenReady {
     if (hasTask("launch")) {
         tasks.withType<Javadoc>().forEach { it.enabled = false }
     }
 }
 
-tasks.register("testJar", Jar::class) {
-    group = "build"
-    from(sourceSets.test.get().output)
-    archiveClassifier.set("test")
+tasks {
+    withType<JavaCompile> {
+        options.encoding = "UTF-8"
+    }
+
+    withType<Javadoc> {
+        exclude("**/README.md")
+        title = "RuneMate Game API $version"
+        source = sourceSets.main.get().allJava
+
+        options {
+            showFromPublic()
+            encoding = "UTF-8"
+            (this as CoreJavadocOptions).addStringOption("Xdoclint:none", "-quiet")
+        }
+    }
+
+    register<Jar>("testJar") {
+        group = "build"
+        from(sourceSets.test.get().output)
+        archiveClassifier.set("test")
+    }
+
+    register<Copy>("combinedJavadoc") {
+        dependsOn("javadoc")
+        from(layout.projectDirectory.file(".gitlab/index.html"))
+        from(zipTree(docs.singleFile)) {
+            into("runemate-game-api")
+        }
+        from(layout.buildDirectory.dir("docs")) {
+            into("runemate-client")
+        }
+        destinationDir = file("public")
+    }
+
+    register("launch", JavaExec::class) {
+        group = "runemate"
+        classpath = files(runemate, shadowJar)
+        mainClass.set("com.runemate.client.boot.Boot")
+
+        arrayOf(
+                "java.base/java.lang.reflect",
+                "java.base/java.nio",
+                "java.base/sun.nio.ch",
+                "java.base/java.util.regex",
+                "java.base/java.util.concurrent",
+        ).forEach {
+            jvmArgs("--add-opens=${it}=ALL-UNNAMED")
+        }
+    }
 }
+
+val externalRepositoryUrl: String by project
+val externalRepositoryCredentialsName: String? by project
+val externalRepositoryCredentialsValue: String? by project
 
 publishing {
     publications {
