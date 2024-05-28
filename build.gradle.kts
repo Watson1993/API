@@ -31,16 +31,15 @@ val runemate by configurations.creating {
 }
 
 dependencies {
-    //Provided transitively at runtime
-    runemate("com.runemate:runemate-client:4.0.36.0")
-    runemate("com.google.code.gson:gson:2.8.9")
-    runemate("org.jetbrains:annotations:22.0.0")
-    runemate("com.google.guava:guava:31.0.1-jre")
-    runemate("org.apache.commons:commons-lang3:3.12.0")
-    runemate("org.apache.commons:commons-math3:3.6.1")
-    runemate("org.apache.commons:commons-text:1.10.0")
-    runemate("commons-io:commons-io:2.11.0")
-    runemate(platform("com.fasterxml.jackson:jackson-bom:2.17.0"))
+    runemate(platform("com.runemate:runemate-client-bom:4.0.39.0-SNAPSHOT"))
+    runemate("com.runemate:runemate-client")
+    runemate("com.google.code.gson:gson")
+    runemate("org.jetbrains:annotations")
+    runemate("com.google.guava:guava")
+    runemate("org.apache.commons:commons-lang3")
+    runemate("org.apache.commons:commons-math3:")
+    runemate("org.apache.commons:commons-text")
+    runemate("commons-io:commons-io")
     runemate("com.fasterxml.jackson.module:jackson-module-kotlin")
     runemate("com.fasterxml.jackson.datatype:jackson-datatype-jsr310")
     runemate("com.fasterxml.jackson.datatype:jackson-datatype-jdk8")
@@ -58,7 +57,8 @@ val requiredOpens = arrayOf(
         "java.base/java.lang.reflect",
         "java.base/java.nio",
         "java.base/sun.nio.ch",
-        "java.base/java.util.regex"
+        "java.base/java.util.regex",
+        "java.base/java.util.concurrent",
 )
 
 tasks.withType<JavaCompile> {
