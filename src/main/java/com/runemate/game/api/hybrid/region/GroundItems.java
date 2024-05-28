@@ -44,9 +44,7 @@ public final class GroundItems {
     /**
      * Gets all loaded GroundItems that are accepted by the filter
      */
-    public static LocatableEntityQueryResults<GroundItem> getLoaded(
-        final Predicate<? super GroundItem> filter
-    ) {
+    public static LocatableEntityQueryResults<GroundItem> getLoaded(final Predicate<? super GroundItem> filter) {
         return OSRSGroundItems.getLoaded(filter);
     }
 

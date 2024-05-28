@@ -13,7 +13,6 @@ public final class OSRSNpcs {
     private OSRSNpcs() {
     }
 
-
     public static LocatableEntityQueryResults<Npc> getLoaded(final Predicate<? super Npc> filter) {
         return new LocatableEntityQueryResults<>(Arrays.stream(OpenNpc.getLoaded())
             .filter(it -> it > 0)
@@ -22,11 +21,10 @@ public final class OSRSNpcs {
             .collect(Collectors.toList()));
     }
 
-
     public static OSRSNpc getByIndex(final int index) {
         //The arrays size is 32768
-        final long npc_uid = OpenNpc.atIndex(index);
-        return npc_uid != 0 ? new OSRSNpc(npc_uid) : null;
+        final OpenNpc node = OpenNpc.atIndex(index);
+        return node != null ? new OSRSNpc(node) : null;
     }
 
 

@@ -4,7 +4,6 @@ import com.runemate.client.game.open.*;
 import com.runemate.game.api.hybrid.entities.*;
 import com.runemate.game.api.hybrid.location.*;
 import com.runemate.game.api.osrs.region.*;
-import java.rmi.*;
 import java.util.*;
 import lombok.*;
 import lombok.experimental.*;
@@ -114,38 +113,22 @@ public class Scene {
 
     public int[][][] getCollisionFlags() {
         OpenWorldView view = OpenWorldView.getTopLevelWorldView();
-        try {
-            return view.getCollisionFlags();
-        } catch (RemoteException e) {
-            return null;
-        }
+        return view.getCollisionFlags();
     }
 
     public int[][] getCollisionFlags(int plane) {
         OpenWorldView view = OpenWorldView.getTopLevelWorldView();
-        try {
-            return view.getCollisionFlags(plane);
-        } catch (RemoteException e) {
-            return null;
-        }
+        return view.getCollisionFlags(plane);
     }
 
     public static byte[][][] getRenderFlags() {
         OpenWorldView view = OpenWorldView.getTopLevelWorldView();
-        try {
-            return view.getTileSettings();
-        } catch (RemoteException e) {
-            return null;
-        }
+        return view.getTileSettings();
     }
 
     public static int[][][] getTileHeights() {
         OpenWorldView view = OpenWorldView.getTopLevelWorldView();
-        try {
-            return view.getTileHeights();
-        } catch (RemoteException e) {
-            return null;
-        }
+        return view.getTileHeights();
     }
 
     public static Set<Integer> getLoadedRegionIds() {
