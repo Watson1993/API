@@ -261,6 +261,7 @@ public final class Chatbox {
          * @deprecated use {@link #getNamedComponent()}
          */
         @Nullable
+        @Deprecated
         public InterfaceComponent getNamedComponent(boolean rs3) {
             return getNamedComponent();
         }
@@ -268,13 +269,14 @@ public final class Chatbox {
         /**
          * @deprecated use {@link #getNamedComponent()}
          */
+        @Deprecated
         @Nullable
         public InterfaceComponent getNamedComponent(boolean rs3, boolean legacy) {
             return getNamedComponent();
         }
 
         public State getState() {
-            InterfaceComponent component = getNamedComponent(false);
+            InterfaceComponent component = getNamedComponent();
             if (component == null) {
                 return State.UNAVAILABLE;
             }

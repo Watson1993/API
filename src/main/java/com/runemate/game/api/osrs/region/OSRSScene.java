@@ -53,25 +53,17 @@ public final class OSRSScene {
      * Retrieves the current region base from the game client, rather than the (potentially) cached base from {@link #getBase()}
      */
     public static Coordinate getCurrentBase() {
-        try {
-            OpenWorldView view = OpenWorldView.getTopLevelWorldView();
-            return new Coordinate(view.getBaseX(), view.getBaseY(), view.getPlane());
-        } catch (RemoteException e) {
-            return null;
-        }
+        OpenWorldView view = OpenWorldView.getTopLevelWorldView();
+        return new Coordinate(view.getBaseX(), view.getBaseY(), view.getPlane());
     }
 
     public static int getCurrentPlane() {
         AbstractBot bot = Environment.getBot();
         Integer plane = (Integer) bot.getCache().get("CurrentPlane");
         if (plane == null) {
-            try {
-                OpenWorldView view = OpenWorldView.getTopLevelWorldView();
-                plane = view.getPlane();
-                bot.getCache().put("CurrentPlane", plane);
-            } catch (RemoteException e) {
-                //ignored
-            }
+            OpenWorldView view = OpenWorldView.getTopLevelWorldView();
+            plane = view.getPlane();
+            bot.getCache().put("CurrentPlane", plane);
         }
         return plane;
     }
