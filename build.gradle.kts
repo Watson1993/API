@@ -10,7 +10,7 @@ plugins {
 }
 
 group = "com.runemate"
-version = "1.20.9"
+version = "1.20.10"
 
 val docs: Configuration by configurations.creating
 val runemate: Configuration by configurations.creating {
@@ -94,10 +94,10 @@ tasks {
         dependsOn("javadoc")
         from(layout.projectDirectory.file(".gitlab/index.html"))
         from(zipTree(docs.singleFile)) {
-            into("runemate-game-api")
-        }
-        from(layout.buildDirectory.dir("docs")) {
             into("runemate-client")
+        }
+        from(layout.buildDirectory.dir("docs/javadoc")) {
+            into("runemate-game-api")
         }
         destinationDir = file(layout.buildDirectory.dir("public"))
     }
