@@ -6,23 +6,18 @@ import com.runemate.game.api.hybrid.queries.results.*;
 import com.runemate.game.api.osrs.entities.*;
 import java.util.*;
 import java.util.function.*;
+import java.util.stream.*;
 
 public final class OSRSProjectiles {
     private OSRSProjectiles() {
     }
 
 
-    public static LocatableEntityQueryResults<Projectile> getLoaded(
-        final Predicate<? super Projectile> filter
-    ) {
-        List<Long> projectileUids = OpenProjectile.getLoaded();
-        List<Projectile> projectiles = new ArrayList<>(projectileUids.size());
-        for (final long projectile_uid : projectileUids) {
-            final Projectile projectile = new OSRSProjectile(projectile_uid);
-            if (filter == null || filter.test(projectile)) {
-                projectiles.add(projectile);
-            }
-        }
-        return new LocatableEntityQueryResults<>(projectiles);
+    public static LocatableEntityQueryResults<Projectile> getLoaded(final Predicate<? super Projectile> filter) {
+        List<OpenProjectile> projectiles = OpenWorldView.getTopLevelWorldView().getLoadedProjectiles();
+        return new LocatableEntityQueryResults<>(projectiles.stream()
+            .map(OSRSProjectile::new)
+            .filter(x -> filter == null || filter.test(x))
+            .collect(Collectors.toList()));
     }
 }

@@ -21,6 +21,11 @@ public final class OSRSProjectile extends OSRSCacheModelEntity implements Projec
         super(uid);
     }
 
+    public OSRSProjectile(OpenProjectile projectile) {
+        super(projectile.getUid());
+        this.projectile = projectile;
+    }
+
     private OpenProjectile rmi() {
         if (projectile == null) {
             projectile = OpenProjectile.create(uid);
