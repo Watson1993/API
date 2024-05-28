@@ -99,7 +99,7 @@ tasks {
         from(layout.buildDirectory.dir("docs")) {
             into("runemate-client")
         }
-        destinationDir = file("public")
+        destinationDir = file(layout.buildDirectory.dir("public"))
     }
 
     register("launch", JavaExec::class) {
