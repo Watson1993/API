@@ -113,7 +113,7 @@ public abstract class Model implements LocatableEntity, Rotatable, Animable {
         triangles.sort(Comparator.comparingDouble(Triangle::getArea));
         if (triangles.get(triangles.size() - 1).getArea() == 0D) {
             //Remove the sides that have an invalid length
-            triangles = triangles.stream().filter(t -> t.getLongestSidesLength() > 0).toList();
+            triangles = triangles.stream().filter(t -> t.getLongestSidesLength() > 0).collect(Collectors.toList());
             //If all lines are of a length 0 we can't do anything
             if (triangles.isEmpty()) {
                 log.warn("No lines are available for point selection after filtering by longest side length on {}", owner);
