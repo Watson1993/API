@@ -12,6 +12,7 @@ import com.runemate.game.api.osrs.projection.*;
 import java.awt.*;
 import java.util.List;
 import java.util.*;
+import java.util.stream.*;
 
 /**
  * A 3d cube-shaped model that can be used for accurate backup models.
@@ -169,7 +170,7 @@ public final class BoundingModel extends Model {
             triangles = Environment.getBot().getPlatform()
                 .submit(() -> ts.stream().filter(triangle -> viewport.contains(triangle.getA())
                         && viewport.contains(triangle.getB())
-                        && viewport.contains(triangle.getC())).toList())
+                        && viewport.contains(triangle.getC())).collect(Collectors.toList()))
                 .join();
         }
         return triangles;
