@@ -2,6 +2,7 @@ package com.runemate.game.api.hybrid.queries;
 
 import com.runemate.game.api.hybrid.entities.*;
 import com.runemate.game.api.hybrid.entities.definitions.*;
+import com.runemate.game.api.hybrid.local.*;
 import com.runemate.game.api.hybrid.region.*;
 import com.runemate.game.api.hybrid.util.*;
 import java.util.*;
@@ -23,11 +24,6 @@ public class GroundItemQueryBuilder
 
     public final GroundItemQueryBuilder names(final Pattern... names) {
         this.names = names;
-        return get();
-    }
-
-    public final GroundItemQueryBuilder ownership(GroundItem.Ownership... ownerships) {
-        this.ownerships = ownerships;
         return get();
     }
 
@@ -71,15 +67,42 @@ public class GroundItemQueryBuilder
         return get();
     }
 
+    /**
+     * Filters GroundItems such that {@link GroundItem#getQuantity()} >= minQuantity
+     */
     public GroundItemQueryBuilder quantity(int minQuantity) {
         this.minQuantity = minQuantity;
         return get();
     }
 
+    /**
+     * Filters GroundItems such that minQuantity <= {@link GroundItem#getQuantity()} <= maxQuantity
+     */
     public GroundItemQueryBuilder quantity(int minQuantity, int maxQuantity) {
         this.minQuantity = minQuantity;
         this.maxQuantity = maxQuantity;
         return get();
+    }
+
+    /**
+     * Filters GroundItems that have the provided {@link GroundItem#getOwnership()}.
+     */
+    public final GroundItemQueryBuilder ownership(GroundItem.Ownership... ownerships) {
+        this.ownerships = ownerships;
+        return get();
+    }
+
+    /**
+     * <ul>
+     *     <li>For main accounts, this is the same as {@code ownership(NONE, SELF, OTHER, GROUP)}</li>
+     *     <li>For iron accountss, this is the same as {@code ownership(NONE, SELF, GROUP)}</li>
+     * </ul>
+     */
+    public GroundItemQueryBuilder mine() {
+        if (AccountInfo.getType() != AccountInfo.AccountType.REGULAR) {
+            return ownership(GroundItem.Ownership.NONE, GroundItem.Ownership.SELF, GroundItem.Ownership.GROUP);
+        }
+        return ownership(GroundItem.Ownership.values());
     }
 
     @Override
