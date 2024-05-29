@@ -440,7 +440,11 @@ public final class MenuItem implements Interactable, Renderable {
         ),
         COORDINATE(new int[] { 59 }, (opcode, identifier, arg0, arg1) -> null),
         CANCEL(
-            new int[] { 1006 },
+            new int[] {
+                1006, //Cancel opcode,
+                998, 999, 1500, 1501, 1502, 1503, 1504, 1505, //RuneLite opcodes
+                2998, 2999, 3500, 3501, 3502, 3503, 3504, 3505 //RuneLite opcodes
+            },
             //No interactable for a type like this
             (opcode, identifier, arg0, arg1) -> null
         ),
