@@ -7,6 +7,7 @@ import com.runemate.game.api.hybrid.util.*;
 import java.util.*;
 import java.util.concurrent.*;
 import java.util.regex.*;
+import org.apache.commons.lang3.*;
 
 public class GroundItemQueryBuilder
     extends LocatableEntityQueryBuilder<GroundItem, GroundItemQueryBuilder> {
@@ -14,6 +15,7 @@ public class GroundItemQueryBuilder
     private Boolean noted, stacks;
     private Integer minQuantity, maxQuantity;
     private Pattern[] names, actions, inventoryActions;
+    private GroundItem.Ownership[] ownerships;
 
     public final GroundItemQueryBuilder names(final String... names) {
         return names(Regex.getPatternsForExactStrings(names).toArray(new Pattern[names.length]));
@@ -24,6 +26,10 @@ public class GroundItemQueryBuilder
         return get();
     }
 
+    public final GroundItemQueryBuilder ownership(GroundItem.Ownership... ownerships) {
+        this.ownerships = ownerships;
+        return get();
+    }
 
     public final GroundItemQueryBuilder noted() {
         this.noted = true;
@@ -123,6 +129,12 @@ public class GroundItemQueryBuilder
         if (minQuantity != null) {
             int quantity = argument.getQuantity();
             if (quantity < minQuantity || maxQuantity != null && quantity > maxQuantity) {
+                return false;
+            }
+        }
+        if (ownerships != null) {
+            GroundItem.Ownership ownership = argument.getOwnership();
+            if (!ArrayUtils.contains(ownerships, ownership)) {
                 return false;
             }
         }
