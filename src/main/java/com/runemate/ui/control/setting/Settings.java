@@ -78,14 +78,15 @@ public class Settings implements SettingsListener {
     @Override
     public void onSettingChanged(SettingChangedEvent event) {
         Platform.runLater(() -> {
-            //Synchronize UI elements
-            settings.keySet().stream()
-                .filter(setting -> setting.accepts(event))
-                .findFirst()
-                .ifPresent(entry -> entry.settingProperty().set((String) event.getValue()));
-
             //Check dependencies
-            settings.forEach((setting, control) -> control.setVisible(setting.shouldBeShown()));
+            settings.forEach((setting, control) -> {
+                // Don't want to re-publish user events
+                if (setting.accepts(event) && event.getSource() != SettingChangedEvent.Source.USER) {
+                    setting.setSettingValue((String) event.getValue(), event.getSource());
+                }
+
+                control.setVisible(setting.shouldBeShown());
+            });
         });
     }
 
@@ -115,13 +116,27 @@ public class Settings implements SettingsListener {
             for (var dependency : setting.dependencies()) {
                 dependencies.add(new Dependency(dependency));
             }
+
+            if (section != null) {
+                for (var dependency : section.dependencies()) {
+                    dependencies.add(new Dependency(dependency));
+                }
+            }
         }
 
-        public void setSettingValue(String value) {
-            if (Strings.isNullOrEmpty(value)) {
-                manager.remove(group, setting);
-            } else {
-                manager.set(group, setting, value);
+        public void setSettingValue(String value, SettingChangedEvent.Source source) {
+            log.trace("{} updated {}.{} to {}", source.name(), group.name(), setting.key(), value);
+            switch (source) {
+                //no need to update JavaFX components
+                case USER -> {
+                    if (Strings.isNullOrEmpty(value)) {
+                        manager.remove(group, setting, source);
+                    } else {
+                        manager.set(group, setting, value, source);
+                    }
+                }
+                //no need to update SettingsManager
+                case DEVELOPER, MANAGER -> settingProperty().setValue(value);
             }
         }
 
@@ -130,7 +145,7 @@ public class Settings implements SettingsListener {
         }
 
         public boolean accepts(SettingChangedEvent event) {
-            return Objects.equals(group.group().group(), event.getGroup()) && Objects.equals(setting.key(), event.getKey());
+            return Objects.equals(group.name(), event.getGroup()) && Objects.equals(setting.key(), event.getKey());
         }
 
         public boolean belongsTo(SettingsSectionDescriptor section) {
