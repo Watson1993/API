@@ -5,6 +5,7 @@ import com.runemate.game.api.hybrid.location.*;
 import com.runemate.game.api.hybrid.region.*;
 import com.runemate.game.api.script.framework.*;
 import com.runemate.game.api.script.framework.core.*;
+import com.runemate.game.api.script.framework.listeners.events.*;
 import com.runemate.game.internal.*;
 import com.runemate.ui.control.*;
 import com.runemate.ui.converter.*;
@@ -243,7 +244,7 @@ public class Controls {
 
         @Override
         public void changed(final ObservableValue<? extends T> observable, final T oldValue, final T newValue) {
-            setting.setSettingValue(converter.toString(newValue));
+            setting.setSettingValue(converter.toString(newValue), SettingChangedEvent.Source.USER);
         }
     }
 
