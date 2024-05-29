@@ -306,7 +306,7 @@ public class SpriteItemQueryBuilder
             if (definition != null) {
                 String name = definition.getName();
                 for (final Pattern value : this.names) {
-                    if (value.matcher(name).find()) {
+                    if (value != null && value.matcher(name).find()) {
                         condition = true;
                         break;
                     }
@@ -325,7 +325,7 @@ public class SpriteItemQueryBuilder
                 List<String> actions = definition.getInventoryActions();
                 for (final String string : actions) {
                     for (final Pattern pattern : this.actions) {
-                        if (pattern.matcher(string).find()) {
+                        if (pattern != null && pattern.matcher(string).find()) {
                             condition = true;
                             break;
                         }
