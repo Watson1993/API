@@ -20,8 +20,8 @@ public interface GroundItem extends Item, LocatableEntity, Modeled {
     @RequiredArgsConstructor
     enum Ownership {
         NONE(0),
-        OTHER(1),
-        SELF(2),
+        SELF(1),
+        OTHER(2),
         GROUP(3);
 
         private final int id;
