@@ -2,11 +2,13 @@ package com.runemate.game.api.hybrid.queries;
 
 import com.runemate.game.api.hybrid.entities.*;
 import com.runemate.game.api.hybrid.entities.definitions.*;
+import com.runemate.game.api.hybrid.local.*;
 import com.runemate.game.api.hybrid.region.*;
 import com.runemate.game.api.hybrid.util.*;
 import java.util.*;
 import java.util.concurrent.*;
 import java.util.regex.*;
+import org.apache.commons.lang3.*;
 
 public class GroundItemQueryBuilder
     extends LocatableEntityQueryBuilder<GroundItem, GroundItemQueryBuilder> {
@@ -14,6 +16,7 @@ public class GroundItemQueryBuilder
     private Boolean noted, stacks;
     private Integer minQuantity, maxQuantity;
     private Pattern[] names, actions, inventoryActions;
+    private GroundItem.Ownership[] ownerships;
 
     public final GroundItemQueryBuilder names(final String... names) {
         return names(Regex.getPatternsForExactStrings(names).toArray(new Pattern[names.length]));
@@ -23,7 +26,6 @@ public class GroundItemQueryBuilder
         this.names = names;
         return get();
     }
-
 
     public final GroundItemQueryBuilder noted() {
         this.noted = true;
@@ -65,15 +67,42 @@ public class GroundItemQueryBuilder
         return get();
     }
 
+    /**
+     * Filters GroundItems such that {@link GroundItem#getQuantity()} &gt;= minQuantity
+     */
     public GroundItemQueryBuilder quantity(int minQuantity) {
         this.minQuantity = minQuantity;
         return get();
     }
 
+    /**
+     * Filters GroundItems such that minQuantity &lt;= {@link GroundItem#getQuantity()} &lt;= maxQuantity
+     */
     public GroundItemQueryBuilder quantity(int minQuantity, int maxQuantity) {
         this.minQuantity = minQuantity;
         this.maxQuantity = maxQuantity;
         return get();
+    }
+
+    /**
+     * Filters GroundItems that have the provided {@link GroundItem#getOwnership()}.
+     */
+    public final GroundItemQueryBuilder ownership(GroundItem.Ownership... ownerships) {
+        this.ownerships = ownerships;
+        return get();
+    }
+
+    /**
+     * <ul>
+     *     <li>For main accounts, this is the same as {@code ownership(NONE, SELF, OTHER, GROUP)}</li>
+     *     <li>For iron accountss, this is the same as {@code ownership(NONE, SELF, GROUP)}</li>
+     * </ul>
+     */
+    public GroundItemQueryBuilder mine() {
+        if (AccountInfo.getType() != AccountInfo.AccountType.REGULAR) {
+            return ownership(GroundItem.Ownership.NONE, GroundItem.Ownership.SELF, GroundItem.Ownership.GROUP);
+        }
+        return ownership(GroundItem.Ownership.values());
     }
 
     @Override
@@ -123,6 +152,12 @@ public class GroundItemQueryBuilder
         if (minQuantity != null) {
             int quantity = argument.getQuantity();
             if (quantity < minQuantity || maxQuantity != null && quantity > maxQuantity) {
+                return false;
+            }
+        }
+        if (ownerships != null) {
+            GroundItem.Ownership ownership = argument.getOwnership();
+            if (!ArrayUtils.contains(ownerships, ownership)) {
                 return false;
             }
         }

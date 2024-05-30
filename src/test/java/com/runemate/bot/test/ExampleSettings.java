@@ -15,6 +15,7 @@ public interface ExampleSettings extends Settings {
     @SettingsSection(title = "Section title", description = "Section description", order = 0)
     String customSection = "customSection";
 
+    @DependsOn(group = "group1", key = "testCheckbox", value = "true")
     @SettingsSection(title = "Section title2", description = "Section description", order = 2)
     String customSection2 = "customSection2";
 
@@ -39,19 +40,18 @@ public interface ExampleSettings extends Settings {
     }
 
     @Setting(key = "testText", title = "Test TextField", section = customSection2)
-    @DependsOn(group = "group1", key = "testCheckbox", value = "true")
     @DependsOn(group = "group1", key = "testIntSpinner", value = "[2-4]")
     default String testText() {
         return "Default Text";
     }
 
-    @Setting(key = "testTextMultiline", title = "Test TextField", disabled = true)
+    @Setting(key = "testTextMultiline", title = "Test TextField", disabled = true, section = customSection2)
     @Multiline
     default String testTextMultiline() {
         return "Default Text";
     }
 
-    @Setting(key = "testPassword", title = "Test Password 1111111111111", secret = true)
+    @Setting(key = "testPassword", title = "Test Password 1111111111111", secret = true, section = customSection2)
     default String testPassword() {
         return "Default Text";
     }
@@ -79,6 +79,11 @@ public interface ExampleSettings extends Settings {
     @Setting(key = "testCheckbox2", title = "Test Checkbox")
     default boolean testCheckbox2() {
         return true;
+    }
+
+    @Setting(key = "coordinate", title = "My Coordinate", converter = CoordinateSettingConverter.class)
+    default Coordinate coordinateSetting() {
+        return null;
     }
 
 }

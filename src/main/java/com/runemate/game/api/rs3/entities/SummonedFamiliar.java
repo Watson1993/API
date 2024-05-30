@@ -103,6 +103,21 @@ public final class SummonedFamiliar implements Npc {
         return null;
     }
 
+    @Override
+    public int getPoseId() {
+        return 0;
+    }
+
+    @Override
+    public int getIdlePoseId() {
+        return 0;
+    }
+
+    @Override
+    public boolean isIdle() {
+        return false;
+    }
+
     @Nullable
     @Override
     public Coordinate getPosition(Coordinate regionBase) {
