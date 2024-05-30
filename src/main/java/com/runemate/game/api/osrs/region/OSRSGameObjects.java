@@ -23,18 +23,13 @@ public final class OSRSGameObjects {
 
     public static LocatableEntityQueryResults<GameObject> getLoaded(Predicate<GameObject> filter) {
         Object[] objectData = (Object[]) OpenRegion.getObjectsLoaded();
-        if (objectData != null) {
-            Set<GameObject> objects;
-            if (filter != null) {
-                objects = Environment.getBot().getPlatform()
-                    .submit(() -> convertToGameObjects(objectData, Scene.getBase()).stream().filter(filter).collect(Collectors.toSet()))
-                    .join();
-            } else {
-                objects = new HashSet<>(convertToGameObjects(objectData, Scene.getBase()));
-            }
-            return new LocatableEntityQueryResults<>(objects);
+        Set<GameObject> objects;
+        if (filter != null) {
+            objects = convertToGameObjects(objectData, Scene.getBase()).stream().filter(filter).collect(Collectors.toSet());
+        } else {
+            objects = new HashSet<>(convertToGameObjects(objectData, Scene.getBase()));
         }
-        return EMPTY;
+        return new LocatableEntityQueryResults<>(objects);
     }
 
 
@@ -44,25 +39,17 @@ public final class OSRSGameObjects {
             new Serializable[] {
                 new TileArea(new Tile(c.getX() - base.getX(), c.getY() - base.getY(), c.getPlane()))
             });
-        if (objectData != null) {
-            Set<GameObject> objects;
-            if (filter != null) {
-                objects = Environment.getBot().getPlatform()
-                    .submit(() -> convertToGameObjects(objectData, Scene.getBase()).stream().filter(filter).collect(Collectors.toSet()))
-                    .join();
-            } else {
-                objects = new HashSet<>(convertToGameObjects(objectData, base));
-            }
-            return new LocatableEntityQueryResults<>(objects);
+        Set<GameObject> objects;
+        if (filter != null) {
+            objects = convertToGameObjects(objectData, Scene.getBase()).stream().filter(filter).collect(Collectors.toSet());
+        } else {
+            objects = new HashSet<>(convertToGameObjects(objectData, base));
         }
-        return EMPTY;
+        return new LocatableEntityQueryResults<>(objects);
     }
 
 
-    public static LocatableEntityQueryResults<GameObject> getLoadedWithin(
-        final Area area,
-        final Predicate<GameObject> filter
-    ) {
+    public static LocatableEntityQueryResults<GameObject> getLoadedWithin(Area area, Predicate<GameObject> filter) {
         Area.Rectangular rectangular = area.toRectangular();
         Coordinate bl = rectangular.getBottomLeft();
         Coordinate tr = rectangular.getTopRight();
@@ -73,18 +60,13 @@ public final class OSRSGameObjects {
                 new Tile(tr.getX() - base.getX(), tr.getY() - base.getY(), tr.getPlane())
             )
         });
-        if (objectData != null) {
-            Set<GameObject> objects;
-            if (filter != null) {
-                objects = Environment.getBot().getPlatform()
-                    .submit(() -> convertToGameObjects(objectData, Scene.getBase()).stream().filter(filter).collect(Collectors.toSet()))
-                    .join();
-            } else {
-                objects = new HashSet<>(convertToGameObjects(objectData, base));
-            }
-            return new LocatableEntityQueryResults<>(objects);
+        Set<GameObject> objects;
+        if (filter != null) {
+            objects = convertToGameObjects(objectData, Scene.getBase()).stream().filter(filter).collect(Collectors.toSet());
+        } else {
+            objects = new HashSet<>(convertToGameObjects(objectData, base));
         }
-        return EMPTY;
+        return new LocatableEntityQueryResults<>(objects);
     }
 
     private static List<GameObject> convertToGameObjects(Object[] response, Coordinate regionBase) {

@@ -1,6 +1,7 @@
 package com.runemate.bot.test;
 
 import com.runemate.game.api.script.framework.*;
+import com.runemate.ui.setting.annotation.open.*;
 import lombok.extern.log4j.*;
 
 /**
@@ -14,6 +15,9 @@ import lombok.extern.log4j.*;
  */
 @Log4j2
 public class FeatureTestBot extends LoopingBot {
+
+    @SettingsProvider(updatable = true)
+    ExampleSettings settings;
 
     @Override
     public void onStart(final String... arguments) {

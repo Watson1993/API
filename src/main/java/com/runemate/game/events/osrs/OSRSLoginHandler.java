@@ -288,9 +288,7 @@ public final class OSRSLoginHandler extends GameEventHandler {
     public boolean isValid() {
         if (OpenAccountDetails.hasActiveAccount()) {
             var state = RuneScape.getEngineState();
-            return state == RuneScape.EngineState.SESSION_SETUP
-                || state == RuneScape.EngineState.AWAITING_TOTP
-                || RuneScape.isDisconnected();
+            return state.getValue() < RuneScape.EngineState.LOADING_REGION.getValue();
         }
         return false;
     }

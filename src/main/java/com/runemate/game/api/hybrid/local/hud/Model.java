@@ -110,7 +110,7 @@ public abstract class Model implements LocatableEntity, Rotatable, Animable {
             return null;
         }
         Triangle selected = null;
-        triangles.sort(Comparator.comparingDouble(Triangle::getArea));
+        triangles = triangles.stream().sorted(Comparator.comparingDouble(Triangle::getArea)).collect(Collectors.toList());
         if (triangles.get(triangles.size() - 1).getArea() == 0D) {
             //Remove the sides that have an invalid length
             triangles = triangles.stream().filter(t -> t.getLongestSidesLength() > 0).collect(Collectors.toList());
