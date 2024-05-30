@@ -38,7 +38,6 @@ abstract class OSRSActor extends OSRSEntity implements Actor {
 
 
     @Override
-    @Deprecated
     public int getStanceId() {
         return getPoseId();
     }

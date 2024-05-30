@@ -184,7 +184,7 @@ public abstract class ActorQueryBuilder<T extends Actor, Q extends QueryBuilder>
         }
         if (stances != null) {
             condition = false;
-            int stance = argument.getStanceId();
+            int stance = argument.getPoseId();
             for (final int a_stance : stances) {
                 if (stance == a_stance) {
                     condition = true;

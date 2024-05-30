@@ -32,7 +32,9 @@ public interface Actor extends LocatableEntity, Rotatable, Modeled, Animable, On
      * Gets the current stance animation id
      *
      * @return the current stance animation id, otherwise -1
+     * @deprecated use {@link #getPoseId()}
      */
+    @Deprecated
     int getStanceId();
 
     /**
