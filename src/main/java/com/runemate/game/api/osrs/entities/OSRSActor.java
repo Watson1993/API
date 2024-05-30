@@ -38,10 +38,28 @@ abstract class OSRSActor extends OSRSEntity implements Actor {
 
 
     @Override
+    @Deprecated
     public int getStanceId() {
-        return actor().getStanceId();
+        return getPoseId();
     }
 
+    @Override
+    public int getPoseId() {
+        return actor().getMovementSequence();
+    }
+
+    @Override
+    public int getIdlePoseId() {
+        return actor().getIdleSequence();
+    }
+
+    @Override
+    public boolean isIdle() {
+        Actor target;
+        CombatGauge gauge;
+        return (getPoseId() == getIdlePoseId() && getAnimationId() == -1)
+            && ((target = getTarget()) == null || ((gauge = target.getHealthGauge()) != null && gauge.getPercent() == 0));
+    }
 
     @Override
     public final int getStanceFrame() {

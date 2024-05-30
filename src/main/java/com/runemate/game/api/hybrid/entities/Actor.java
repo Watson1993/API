@@ -89,4 +89,10 @@ public interface Actor extends LocatableEntity, Rotatable, Modeled, Animable, On
 
     @NonNull
     List<Coordinate> getPath();
+
+    int getPoseId();
+
+    int getIdlePoseId();
+
+    boolean isIdle();
 }
