@@ -123,18 +123,13 @@ public final class Traversal {
     }
 
     @RS3Only
+    @Deprecated
     public static boolean isResting() {
-        //TODO use interface component sprite ids to detect this since cosmetic overrides can result in these changing.
-        Player local = Players.getLocal();
-        if (local != null) {
-            int stanceId = local.getStanceId();
-            return stanceId == 22641 || stanceId == 22640 || stanceId == 22637 ||
-                stanceId == 22635 || stanceId == 22634;
-        }
         return false;
     }
 
     @RS3Only
+    @Deprecated
     public boolean rest() {
         InterfaceComponent ic =
             Interfaces.newQuery().containers(1465).types(InterfaceComponent.Type.SPRITE)
