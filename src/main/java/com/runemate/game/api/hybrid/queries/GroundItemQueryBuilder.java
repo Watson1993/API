@@ -68,7 +68,7 @@ public class GroundItemQueryBuilder
     }
 
     /**
-     * Filters GroundItems such that {@link GroundItem#getQuantity()} >= minQuantity
+     * Filters GroundItems such that {@link GroundItem#getQuantity()} &gt;= minQuantity
      */
     public GroundItemQueryBuilder quantity(int minQuantity) {
         this.minQuantity = minQuantity;
@@ -76,7 +76,7 @@ public class GroundItemQueryBuilder
     }
 
     /**
-     * Filters GroundItems such that minQuantity <= {@link GroundItem#getQuantity()} <= maxQuantity
+     * Filters GroundItems such that minQuantity &lt;= {@link GroundItem#getQuantity()} &lt;= maxQuantity
      */
     public GroundItemQueryBuilder quantity(int minQuantity, int maxQuantity) {
         this.minQuantity = minQuantity;
