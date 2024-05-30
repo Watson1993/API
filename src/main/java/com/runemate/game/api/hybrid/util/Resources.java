@@ -10,63 +10,40 @@ import java.io.*;
 import java.net.*;
 import java.nio.charset.*;
 import java.util.*;
-import javafx.scene.*;
 import javax.imageio.*;
+import lombok.extern.log4j.*;
 
+@Log4j2
 public final class Resources {
 
-    @Deprecated
-    public static URL getAsURL(String name) {
-        AbstractBot script = Environment.getBot();
-        if (script == null) {
-            return null;
-        }
-        return script.getClass().getClassLoader().getResource(name);
-    }
-
-    /**
-     * Attaches the provided {@code resource} the {@code parent}.
-     * @param resource the resource path relative to the content root
-     * @param parent the {@link Parent} component to add the stylesheet to
-     * @param bot the running bot
-     * @see Parent#getStylesheets()
-     */
-    public static void attachStyleSheet(String resource, Parent parent, AbstractBot bot) {
+    public static URL getAsURL(String resource, AbstractBot bot) {
         if (bot == null || resource == null) {
-            return;
+            return null;
         }
 
         if (isNotDeclared(resource, bot)) {
-            throw new ResourceNotDeclaredException(String.format("Resource not declared in manifest: %s", resource));
+            throw new ResourceNotDeclaredException(resource);
         }
 
         ClassLoader loader = bot.getClass().getClassLoader();
-        URL url = loader.getResource(resource);
-        if (url == null) {
-            return;
-        }
-
-        parent.getStylesheets().add(url.toExternalForm());
+        return loader.getResource(resource);
     }
 
-    /**
-     * @see #attachStyleSheet(String, Parent, AbstractBot)
-     */
-    public static void attachStyleSheet(String name, Parent parent) {
-        attachStyleSheet(name, parent, Environment.getBot());
+    public static URL getAsURL(String resource) {
+        return getAsURL(resource, Environment.getBot());
     }
 
-    public static InputStream getAsStream(AbstractBot bot, String name) {
-        if (bot == null || name == null) {
+    public static InputStream getAsStream(AbstractBot bot, String resource) {
+        if (bot == null || resource == null) {
             return null;
         }
 
-        if (isNotDeclared(name, bot)) {
-            throw new ResourceNotDeclaredException(String.format("Resource not declared in manifest: %s", name));
+        if (isNotDeclared(resource, bot)) {
+            throw new ResourceNotDeclaredException(resource);
         }
 
         ClassLoader loader = bot.getClass().getClassLoader();
-        return loader.getResourceAsStream(name);
+        return loader.getResourceAsStream(resource);
     }
 
     public static InputStream getAsStream(String name) {
@@ -127,17 +104,20 @@ public final class Resources {
     }
 
     private static boolean isNotDeclared(String name, AbstractBot bot) {
-        if (!Environment.isDevMode()) { //Assume it is declared if we're running from the store
+        //Assume it is declared if we're running from the store
+        //The support URL check is required since the dev toolkit can be run in dev mode
+        if (!Environment.isDevMode() || bot.getMetadata().getSupportUrl() != null) {
             return false;
         }
 
+        log.info("Declared resources: {}", bot.getMetadata().getDeclaredResources());
         for (String declared : bot.getMetadata().getDeclaredResources()) {
             if (declared.equals(name)) {
                 return false;
             }
 
             String file = Arrays.stream(name.split("/")).reduce((f, s) -> s).orElse(name);
-            if (declared.endsWith("/") && (declared + file).equals(name)) { //is a folder
+            if (declared.endsWith("/")) { //declaration is a folder or declaration is explicit
                 return false;
             }
         }

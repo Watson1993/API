@@ -136,7 +136,7 @@ public class Settings implements SettingsListener {
                     }
                 }
                 //no need to update SettingsManager
-                case DEVELOPER, MANAGER -> settingProperty().setValue(value);
+                case DEVELOPER, SYSTEM -> settingProperty().setValue(value);
             }
         }
 
