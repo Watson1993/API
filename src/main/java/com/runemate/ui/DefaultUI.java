@@ -40,8 +40,7 @@ public class DefaultUI implements EmbeddableUI {
         this.runtime.start();
 
         timeline = new Timeline(new KeyFrame(Duration.millis(100)));
-        timeline.setCycleCount(Animation.INDEFINITE);
-        timeline.play();
+        controlPanel = new SimpleObjectProperty<>(new ControlPanel(this));
 
         //Update stopwatch task
         addRepeatTask(() -> {
@@ -54,12 +53,12 @@ public class DefaultUI implements EmbeddableUI {
         addRepeatTask(() -> {
             final var text = (String) bot.getConfiguration().get("bot.status");
             if (text != null) {
-                ControlPanel panel = botInterfaceProperty().get();
-                if (panel != null) {
-                    panel.setStatusText(text);
-                }
+                controlPanel.get().setStatusText(text);
             }
         });
+
+        timeline.setCycleCount(Animation.INDEFINITE);
+        timeline.play();
     }
 
     @InternalAPI
@@ -75,21 +74,13 @@ public class DefaultUI implements EmbeddableUI {
 
     @Override
     @InternalAPI
-    public synchronized ObjectProperty<ControlPanel> botInterfaceProperty() {
-        if (controlPanel == null) {
-            try {
-                FutureTask<ControlPanel> producer = new FutureTask<>(() -> new ControlPanel(this));
-                if (Platform.isFxApplicationThread()) {
-                    producer.run();
-                } else {
-                    Platform.runLater(producer);
-                }
-                controlPanel = new SimpleObjectProperty<>(producer.get());
-            } catch (InterruptedException | ExecutionException e) {
-                log.error("Failed to build DefaultUI panel", e);
-            }
-        }
+    public ObjectProperty<ControlPanel> botInterfaceProperty() {
         return controlPanel;
+    }
+
+    private static @Nullable ControlPanel getControlPanel(@NonNull AbstractBot bot) {
+        EmbeddableUI embeddable = bot.getEmbeddableUI();
+        return embeddable instanceof DefaultUI ui ? ui.botInterfaceProperty().get() : null;
     }
 
     public static void addPanel(@NonNull String title, @NonNull Node content) {
@@ -143,14 +134,6 @@ public class DefaultUI implements EmbeddableUI {
 
     public static void setStatus(@NonNull AbstractBot bot, @NonNull String status) {
         bot.getConfiguration().put("bot.status", status);
-    }
-
-    private static @Nullable ControlPanel getControlPanel(@NonNull AbstractBot bot) {
-        final var embeddable = bot.getEmbeddableUI();
-        if (embeddable instanceof DefaultUI ui) {
-            return ui.botInterfaceProperty().get();
-        }
-        return null;
     }
 
     public static void setItemEventFilter(@NonNull AbstractBot bot, @NonNull ItemEventFilter filter) {
