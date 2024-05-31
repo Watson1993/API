@@ -9,6 +9,7 @@ import com.runemate.game.internal.*;
 import com.runemate.ui.control.*;
 import com.runemate.ui.tracker.*;
 import java.util.*;
+import java.util.concurrent.*;
 import javafx.animation.*;
 import javafx.application.*;
 import javafx.beans.property.*;
@@ -22,15 +23,14 @@ import org.jetbrains.annotations.*;
 
 @Log4j2(topic = "RuneMate")
 @Accessors(fluent = true)
-@FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
 public class DefaultUI implements EmbeddableUI {
 
     @Getter
-    AbstractBot bot;
+    private final AbstractBot bot;
     @Getter
-    StopWatch runtime = new StopWatch();
+    private final StopWatch runtime = new StopWatch();
     @Getter
-    LongProperty runtimeProperty = new SimpleLongProperty(0);
+    private final LongProperty runtimeProperty = new SimpleLongProperty(0);
 
     ObjectProperty<ControlPanel> controlPanel;
     Timeline timeline;
@@ -43,7 +43,6 @@ public class DefaultUI implements EmbeddableUI {
         timeline.setCycleCount(Animation.INDEFINITE);
         timeline.play();
 
-        this.controlPanel = new SimpleObjectProperty<>(new ControlPanel(this));
         //Update stopwatch task
         addRepeatTask(() -> {
             runtimeProperty().set(runtime().getRuntime());
@@ -55,7 +54,10 @@ public class DefaultUI implements EmbeddableUI {
         addRepeatTask(() -> {
             final var text = (String) bot.getConfiguration().get("bot.status");
             if (text != null) {
-                controlPanel.get().setStatusText(text);
+                ControlPanel panel = botInterfaceProperty().get();
+                if (panel != null) {
+                    panel.setStatusText(text);
+                }
             }
         });
     }
@@ -73,7 +75,20 @@ public class DefaultUI implements EmbeddableUI {
 
     @Override
     @InternalAPI
-    public ObjectProperty<? extends Node> botInterfaceProperty() {
+    public synchronized ObjectProperty<ControlPanel> botInterfaceProperty() {
+        if (controlPanel == null) {
+            try {
+                FutureTask<ControlPanel> producer = new FutureTask<>(() -> new ControlPanel(this));
+                if (Platform.isFxApplicationThread()) {
+                    producer.run();
+                } else {
+                    Platform.runLater(producer);
+                }
+                controlPanel = new SimpleObjectProperty<>(producer.get());
+            } catch (InterruptedException | ExecutionException e) {
+                log.error("Failed to build DefaultUI panel", e);
+            }
+        }
         return controlPanel;
     }
 
@@ -101,17 +116,22 @@ public class DefaultUI implements EmbeddableUI {
     }
 
     public static void addPanel(int index, @NonNull AbstractBot bot, @NonNull String title, @NonNull Node content, boolean expanded) {
-        EmbeddableUI embedded = bot.getEmbeddableUI();
-        if (embedded instanceof DefaultUI ui) {
-            ControlPanel cp = ui.controlPanel.get();
-            Platform.runLater(() -> {
-                TitledPane pane = new TitledPane(title, content);
-                pane.setExpanded(expanded);
-
-                List<Node> children = cp.getContentContainer().getChildren();
-                children.add(index < 0 ? children.size() : index, pane);
-            });
+        ControlPanel cp = getControlPanel(bot);
+        if (cp == null) {
+            if (Environment.isDevMode()) {
+                throw new IllegalStateException("Unable to resolve DefaultUI ControlPanel, current thread: " + Thread.currentThread().getName());
+            } else {
+                log.warn("Unable to resolve DefaultUI Control Panel when adding {}", content);
+                return;
+            }
         }
+        Platform.runLater(() -> {
+            TitledPane pane = new TitledPane(title, content);
+            pane.setExpanded(expanded);
+
+            List<Node> children = cp.getContentContainer().getChildren();
+            children.add(index < 0 ? children.size() : index, pane);
+        });
     }
 
     public static void setStatus(@NonNull String status) {
@@ -128,7 +148,7 @@ public class DefaultUI implements EmbeddableUI {
     private static @Nullable ControlPanel getControlPanel(@NonNull AbstractBot bot) {
         final var embeddable = bot.getEmbeddableUI();
         if (embeddable instanceof DefaultUI ui) {
-            return ui.controlPanel.get();
+            return ui.botInterfaceProperty().get();
         }
         return null;
     }

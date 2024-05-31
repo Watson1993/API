@@ -2,6 +2,7 @@ package com.runemate.game.api.hybrid.util;
 
 import com.runemate.game.api.hybrid.location.*;
 import com.runemate.ui.setting.open.*;
+import com.google.common.base.*;
 import java.lang.reflect.*;
 
 public class CoordinateSettingConverter implements SettingConverter {
@@ -24,6 +25,9 @@ public class CoordinateSettingConverter implements SettingConverter {
     }
 
     public static Coordinate fromString(final String s) {
+        if (Strings.emptyToNull(s) == null) {
+            return null;
+        }
         final var split = s.split(":");
         int x = Integer.parseInt(split[0]);
         int y = Integer.parseInt(split[1]);
