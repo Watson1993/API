@@ -74,6 +74,7 @@ public class Controls {
 
             CustomSettingControl<?> custom = (CustomSettingControl<?>) control;
             SettingConverter converter = manager.getConverter(setting.setting());
+            setInitialValue(custom.valueProperty(), manager, setting, converter);
             Bindings.bindBidirectional(setting.settingProperty(), custom.valueProperty(), mapper(setting, converter));
             custom.valueProperty().addListener(new SettingChangeListener<>(setting, converter));
             return defaults(manager, setting, control);
@@ -101,6 +102,7 @@ public class Controls {
     private static Control forBoolean(SettingsManager manager, Settings.Setting setting) {
         var cb = defaults(manager, setting, new CheckBox());
         var converter = manager.getConverter(setting.setting());
+        setInitialValue(cb.selectedProperty(), manager, setting, converter);
         Bindings.bindBidirectional(setting.settingProperty(), cb.selectedProperty(), mapper(setting, converter));
         cb.selectedProperty().addListener(new SettingChangeListener<>(setting, converter));
         return cb;
@@ -126,6 +128,7 @@ public class Controls {
         spinner.setValueFactory(factory);
 
         var converter = manager.getConverter(setting.setting());
+        setInitialValue(factory.valueProperty(), manager, setting, converter);
         Bindings.bindBidirectional(setting.settingProperty(), factory.valueProperty(), mapper(setting, converter));
         factory.valueProperty().addListener(new SettingChangeListener<>(setting, converter));
         return spinner;
@@ -138,6 +141,7 @@ public class Controls {
         spinner.setEditable(true);
         spinner.setValueFactory(factory);
         var converter = manager.getConverter(setting.setting());
+        setInitialValue(factory.valueProperty(), manager, setting, converter);
         Bindings.bindBidirectional(setting.settingProperty(), factory.valueProperty(), mapper(setting, converter));
         factory.valueProperty().addListener(new SettingChangeListener<>(setting, converter));
         return spinner;
@@ -158,6 +162,7 @@ public class Controls {
         defaults(manager, setting, control);
         control.setPromptText(setting.setting().setting().description());
         var converter = manager.getConverter(setting.setting());
+        setInitialValue(control.textProperty(), manager, setting, converter);
         Bindings.bindBidirectional(setting.settingProperty(), control.textProperty(), mapper(setting, converter));
         control.textProperty().addListener(new SettingChangeListener<>(setting, converter));
         return control;
@@ -172,6 +177,7 @@ public class Controls {
         control.setConverter(new EnumConverter());
 
         var converter = manager.getConverter(setting.setting());
+        setInitialValue(control.valueProperty(), manager, setting, converter);
         Bindings.bindBidirectional(setting.settingProperty(), control.valueProperty(), mapper(setting, converter));
         control.valueProperty().addListener(new SettingChangeListener<>(setting, converter));
         return control;
@@ -190,6 +196,7 @@ public class Controls {
         });
 
         var converter = manager.getConverter(setting.setting());
+        setInitialValue(property, manager, setting, converter);
         Bindings.bindBidirectional(setting.settingProperty(), property, mapper(setting, converter));
         property.addListener(new SettingChangeListener<>(setting, converter));
         return button;
@@ -220,6 +227,7 @@ public class Controls {
         });
 
         var converter = manager.getConverter(setting.setting());
+        setInitialValue(property, manager, setting, converter);
         Bindings.bindBidirectional(setting.settingProperty(), property, mapper(setting, converter));
         property.addListener(new SettingChangeListener<>(setting, converter));
         return button;
@@ -231,9 +239,21 @@ public class Controls {
         var factory = spinner.getValueFactory();
 
         var converter = manager.getConverter(setting.setting());
+        setInitialValue(factory.valueProperty(), manager, setting, converter);
         Bindings.bindBidirectional(setting.settingProperty(), factory.valueProperty(), mapper(setting, converter));
         factory.valueProperty().addListener(new SettingChangeListener<>(setting, converter));
         return control;
+    }
+
+    @SuppressWarnings("unchecked")
+    private static <T> void setInitialValue(Property<T> property, SettingsManager manager, Settings.Setting setting, SettingConverter converter) {
+        try {
+            T value = (T) converter.fromString(manager.get(setting.group(), setting.setting()), setting.setting().type());
+            property.setValue(value);
+        } catch (Exception e) {
+            //suppressed
+            e.printStackTrace();
+        }
     }
 
     @RequiredArgsConstructor
