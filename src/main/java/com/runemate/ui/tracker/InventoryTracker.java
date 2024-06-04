@@ -45,7 +45,7 @@ public class InventoryTracker implements InventoryListener, EquipmentListener, E
 
     @Nullable
     private synchronized ItemTracker getTracker(int id) {
-        var def = ItemDefinition.get(id);
+        ItemDefinition def = ItemDefinition.get(id);
         if (def == null) {
             return null;
         }
@@ -56,9 +56,9 @@ public class InventoryTracker implements InventoryListener, EquipmentListener, E
                 return null;
             }
         }
-        var item = items.get(id);
+        ItemTracker item = items.get(id);
         if (item == null) {
-            for (final var entry : items.entrySet()) {
+            for (var entry : items.entrySet()) {
                 if (Objects.equals(entry.getValue().getName(), def.getName())) {
                     item = entry.getValue();
                     items.put(id, item);
@@ -67,7 +67,7 @@ public class InventoryTracker implements InventoryListener, EquipmentListener, E
             }
         }
         if (item == null) {
-            final var lookup = def.isTradeable() ? GrandExchange.lookup(id) : null;
+            GrandExchange.Item lookup = def.isTradeable() ? GrandExchange.lookup(id) : null;
             item = new ItemTracker(id, def.getName(), lookup == null ? def.getShopValue() : lookup.getPrice());
             items.put(id, item);
         }
@@ -110,11 +110,14 @@ public class InventoryTracker implements InventoryListener, EquipmentListener, E
             case REMOVAL -> -event.getQuantityChange();
             case UNKNOWN -> 0;
         };
-        update(event.getItem().getId(), quantityChange);
+        SpriteItem item = event.getItem();
+        if (item != null) {
+            update(item.getId(), quantityChange);
+        }
     }
 
     public synchronized void update(final int itemId, final int quantityChange) {
-        final var item = getTracker(itemId);
+        ItemTracker item = getTracker(itemId);
         if (item != null) {
             Platform.runLater(() -> {
                 update(item.quantity, quantityChange);

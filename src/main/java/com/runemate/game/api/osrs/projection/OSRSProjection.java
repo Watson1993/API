@@ -91,14 +91,9 @@ public final class OSRSProjection {
         return component;
     }
 
-    //
     public static Shape getViewport() {
         if (OptionsTab.getCanvasMode() == OptionsTab.CanvasMode.FIXED) {
-            //TODO find a query for this that works in the three states of hud
-            InterfaceComponent viewport = Interfaces.getAt(
-                InterfaceContainers.getRootIndex(),
-                RemoteConstants.getAsInt("ViewportIndexOSRS")
-            );
+            InterfaceComponent viewport = Interfaces.getAt(InterfaceContainers.getRootIndex(), 9);
             return viewport != null ? viewport.getBounds() : null;
         }
         return dynamicViewport();
