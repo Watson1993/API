@@ -315,6 +315,10 @@ public final class GameEvents {
             RUNESCAPE_UPDATED("Login blocked: RuneScape has updated"),
             INVALID_CREDENTIALS("Login blocked: Invalid credentials", 2),
             MISSING_DISPLAY_NAME("Login blocked: Missing display name"),
+            /**
+             * @deprecated not really a login failure, so no longer triggered
+             */
+            @Deprecated
             DISCONNECTED_FROM_SERVER("Disconnected from server", 5);
 
             private final String description;
