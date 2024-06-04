@@ -403,7 +403,6 @@ public final class OSRSLoginHandler extends GameEventHandler {
         }
 
         if (loginState == RuneScape.LoginState.DISCONNECTED) {
-            handler.handle(GameEvents.LoginManager.Fail.DISCONNECTED_FROM_SERVER);
             log.debug("You were disconnected from the server. Clicking ok and logging back in.");
             getDisconnectedFromTheServerButtonBounds().click();
             notify("You were disconnected from the server. Clicking ok and logging back in.");
