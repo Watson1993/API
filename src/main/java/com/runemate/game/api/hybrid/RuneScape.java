@@ -127,6 +127,13 @@ public final class RuneScape {
     }
 
     /**
+     * Gets the current server tick according to the game client.
+     */
+    public static int getServerTick() {
+        return OpenClient.getServerTick();
+    }
+
+    /**
      * Known Engine States.
      */
     public enum EngineState {
