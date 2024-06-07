@@ -55,6 +55,14 @@ public class AccountInfo {
         HARDCORE_IRONMAN,
         GROUP_IRONMAN,
         HARDCORE_GROUP_IRONMAN,
-        UNRANKED_GROUP_IRONMAN
+        UNRANKED_GROUP_IRONMAN;
+
+        public boolean isIronman() {
+            return this != REGULAR;
+        }
+
+        public boolean isGroupIronman() {
+            return this == GROUP_IRONMAN || this == HARDCORE_GROUP_IRONMAN || this == UNRANKED_GROUP_IRONMAN;
+        }
     }
 }

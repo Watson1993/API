@@ -4,6 +4,7 @@ import com.runemate.client.game.open.*;
 import com.runemate.game.api.hybrid.cache.elements.*;
 import com.runemate.game.api.hybrid.entities.*;
 import com.runemate.game.api.hybrid.entities.definitions.*;
+import com.runemate.game.api.hybrid.local.*;
 import com.runemate.game.api.hybrid.local.hud.*;
 import com.runemate.game.api.hybrid.local.hud.interfaces.*;
 import com.runemate.game.api.hybrid.location.*;
@@ -21,10 +22,12 @@ public final class OSRSGroundItem extends OSRSCacheModelEntity implements Ground
     private final Coordinate position;
     private boolean modelLoaded;
     private final OpenItemNode node;
+    private GroundItem.Ownership ownership;
 
     public OSRSGroundItem(OpenItemNode node, Coordinate position) {
         super(node.getUid());
         this.node = node;
+        this.ownership = Ownership.of(node.getOwnership());
         this.position = position;
     }
 
@@ -64,7 +67,13 @@ public final class OSRSGroundItem extends OSRSCacheModelEntity implements Ground
 
     @Override
     public Ownership getOwnership() {
-        return Ownership.of(node.getOwnership());
+        if (ownership == Ownership.GROUP) {
+            AccountInfo.AccountType type = AccountInfo.getType();
+            if (type != null && !type.isGroupIronman()) { //Non-GIMs see loot from other people as 'GROUP'
+                ownership = Ownership.OTHER;
+            }
+        }
+        return ownership;
     }
 
     @Nullable
