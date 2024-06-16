@@ -8,4 +8,8 @@ public interface SpotAnimation extends Identifiable, Animable, LocatableEntity {
 
     @Nullable
     SpotAnimationDefinition getDefinition();
+
+    int getStartCycle();
+
+    boolean isFinishedAnimating();
 }
