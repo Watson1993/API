@@ -200,9 +200,10 @@ public final class Inventories {
         GROUP_STORAGE(659, SpriteItem.Origin.BANK), //Bank screen, unsupported
         GROUP_STORAGE_INV(660, SpriteItem.Origin.INVENTORY), //Player inventory
         WILDERNESS_LOOT_CHEST(797, SpriteItem.Origin.REWARDS_CHEST), //unsupported
-        TOMBS_OF_AMASCUT_SHOP_LIFE(807, SpriteItem.Origin.REWARDS_CHEST), //unsupported
-        TOMBS_OF_AMASCUT_SHOP_CHAOS(808, SpriteItem.Origin.REWARDS_CHEST), //unsupported
-        TOMBS_OF_AMASCUT_SHOP_POWER(809, SpriteItem.Origin.REWARDS_CHEST), //unsupported
+        TOMBS_OF_AMASCUT_SHOP_LIFE(807, SpriteItem.Origin.TOA_RAID_SHOP), //unsupported
+        TOMBS_OF_AMASCUT_SHOP_CHAOS(808, SpriteItem.Origin.TOA_RAID_SHOP), //unsupported
+        TOMBS_OF_AMASCUT_SHOP_POWER(809, SpriteItem.Origin.TOA_RAID_SHOP), //unsupported
+        TOMBS_OF_AMASCUT_RAID_SUPPLIES(810, SpriteItem.Origin.TOA_RAID_SUPPLIES), //unsupported
         TOMBS_OF_AMASCUT_CHEST(811, SpriteItem.Origin.REWARDS_CHEST), //unsupported
         ;
 
