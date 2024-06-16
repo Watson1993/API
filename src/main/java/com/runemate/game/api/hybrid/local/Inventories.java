@@ -84,7 +84,7 @@ public final class Inventories {
 
     private static SpriteItem from(final Documented location, final int index, final Pair<Integer, Integer> item) {
         if (location == null) {
-            return new SpriteItem(item.getLeft(), item.getRight());
+            return new SpriteItem(item.getLeft(), item.getRight(), index, SpriteItem.Origin.UNKNOWN);
         }
         return new SpriteItem(item.getLeft(), item.getRight(), index, location.origin);
     }
