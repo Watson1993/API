@@ -3,6 +3,7 @@ package com.runemate.game.api.osrs.local;
 import static com.runemate.game.api.hybrid.local.VarbitID.*;
 
 import com.runemate.game.api.hybrid.local.*;
+import java.util.*;
 import lombok.*;
 import org.jetbrains.annotations.*;
 
@@ -30,17 +31,11 @@ public class RunePouch {
     }
 
     public static boolean isEmpty() {
-        return getEmptySlots() == 3;
+        return Arrays.stream(Slot.values()).allMatch(slot -> slot.getQuantity() == 0);
     }
 
     public static int getEmptySlots() {
-        int empty = 0;
-        for (final Slot slot : Slot.values()) {
-            if (slot.getQuantity() == 0) {
-                empty++;
-            }
-        }
-        return empty;
+        return (int) Arrays.stream(Slot.values()).filter(slot -> slot.getQuantity() == 0).count();
     }
 
     @AllArgsConstructor

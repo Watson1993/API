@@ -60,6 +60,16 @@ public class OSRSSpotAnimation extends OSRSCacheModelEntity implements SpotAnima
     }
 
     @Override
+    public int getStartCycle() {
+        return spotAnimation().getStartCycle();
+    }
+
+    @Override
+    public boolean isFinishedAnimating() {
+        return spotAnimation().getFinishedAnimating();
+    }
+
+    @Override
     public Model getModel() {
         if (forcedModel != null) {
             return forcedModel;
