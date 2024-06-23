@@ -29,10 +29,8 @@ public class AutoRetaliate {
             return true;
         }
         final InterfaceComponent component = getComponent();
-        if (component == null) {
-            return false;
-        }
-        return ControlPanelTab.COMBAT_OPTIONS.open()
+        return component != null
+            && ControlPanelTab.COMBAT_OPTIONS.open()
             && component.interact("Auto retaliate")
             && Execution.delayUntil(() -> isActivated() == activate, 800);
     }
