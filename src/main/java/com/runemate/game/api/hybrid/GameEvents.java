@@ -256,8 +256,11 @@ public final class GameEvents {
 
                 switch (fail) {
                     case AUTHENTICATOR -> {
-                        ClientUI.showAlert("Please enter your 6 digit authenticator code " + "to continue the login process.");
-                        bot.pause("You need to enter your 6 digit authenticator code " + "to continue the login process.");
+                        ClientUI.showAlert("Please enter your 6 digit authenticator code to continue the login process. The bot has been paused, and will stop after 5 minutes unless unpaused.");
+                        bot.pause("You need to enter your 6 digit authenticator code to continue the login process.");
+                        if (!Execution.delayWhile(bot::isPaused, (int) TimeUnit.MINUTES.toMillis(5))) {
+                            bot.stop("Login failed: Authenticator required");
+                        }
                     }
                     case SESSION_ENDED, RUNESCAPE_UPDATED -> {
                         ClientUI.showAlert("Login failed: " + fail.description);
