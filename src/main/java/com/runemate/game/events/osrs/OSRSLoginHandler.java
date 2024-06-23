@@ -7,6 +7,7 @@ import com.runemate.game.api.hybrid.local.*;
 import com.runemate.game.api.hybrid.local.hud.*;
 import com.runemate.game.api.hybrid.local.hud.interfaces.*;
 import com.runemate.game.api.hybrid.util.calculations.Random;
+import com.runemate.game.api.hybrid.util.handler.*;
 import com.runemate.game.api.osrs.*;
 import com.runemate.game.api.osrs.local.hud.interfaces.*;
 import com.runemate.game.api.script.*;
@@ -153,7 +154,7 @@ public final class OSRSLoginHandler extends GameEventHandler {
         return new InteractableRectangle(((screen.width - 765) / 2) + 315, 310, 138, 30);
     }
 
-    private void handleLoginResponse(){
+    private void handleLoginResponse() {
         final var handler = GameEvents.LoginManager.getFailedLoginHandler();
         log.debug("Logging in");
         if (Execution.delayUntil(() -> "Connecting to server...".equals(OSRSRunescape.getServerResponseMessage()), 2500)) {
@@ -300,7 +301,7 @@ public final class OSRSLoginHandler extends GameEventHandler {
 
     @Override
     public void run() {
-        final var handler = GameEvents.LoginManager.getFailedLoginHandler();
+        FailedLoginHandler handler = GameEvents.LoginManager.getFailedLoginHandler();
         int preferredWorld = Worlds.getPreferred();
         if (preferredWorld != -1 && !WorldSelect.isSelected(preferredWorld) && WorldSelect.isSelectable(preferredWorld)) {
             log.debug("Switching worlds to " + preferredWorld);
