@@ -10,8 +10,8 @@ import java.util.stream.*;
 import lombok.*;
 
 public enum Rune {
-    AIR(1, 556),  
-    WATER(2, 555),  
+    AIR(1, 556),
+    WATER(2, 555),
     EARTH(3, 557),
     FIRE(4, 554),
     MIND(5, 558),
@@ -23,7 +23,7 @@ public enum Rune {
     LAW(11, 563),
     BODY(12, 559),
     SOUL(13, 566),
-    ASTRAL(14,9075),
+    ASTRAL(14, 9075),
     MIST(15, 4695, AIR, WATER),
     MUD(16, 4698, EARTH, WATER),
     DUST(17, 4696, AIR, EARTH),
@@ -73,16 +73,16 @@ public enum Rune {
     /**
      * @return the item id of the rune instance
      */
-    public int getId(){
+    public int getItemId() {
         return itemId;
     }
-    
+
     /**
      * @param id an item id to retrieve the rune instance for
      * @return the rune instance or null if one is not found.
      */
-    public static Rune getFromId(int id){
-        return Arrays.stream(values()).filter(rune -> rune.getId() == id).findFirst().orElse(null);
+    public static Rune byItemId(int id) {
+        return Arrays.stream(values()).filter(rune -> rune.getItemId() == id).findFirst().orElse(null);
     }
 
     /**
