@@ -181,4 +181,6 @@ public abstract class NpcDefinition implements Onymous, Identifiable {
      */
     @Nullable
     public abstract Varbit getStateVarbit();
+
+    public abstract Map<Skill, Integer> getCombatStats();
 }

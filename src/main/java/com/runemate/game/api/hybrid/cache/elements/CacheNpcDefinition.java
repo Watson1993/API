@@ -59,6 +59,8 @@ public class CacheNpcDefinition extends IncrementallyDecodedItem {
     private int[] questIds;
     private boolean halfStep = true;
     private int category;
+    private int height;
+    private int[] stats = { 1, 1, 1, 1, 1, 1 };
 
     private int field1920;
     private int field1946;
@@ -141,23 +143,23 @@ public class CacheNpcDefinition extends IncrementallyDecodedItem {
                 }
             }
         } else if (opcode == 74) {
-            //stats[0]
-            stream.readUnsignedShort();
+            //attack
+            stats[0] = stream.readUnsignedShort();
         } else if (opcode == 75) {
-            //stats[1]
-            stream.readUnsignedShort();
+            //defence
+            stats[1] = stream.readUnsignedShort();
         } else if (opcode == 76) {
-            //stats[2]
-            stream.readUnsignedShort();
+            //strength
+            stats[2] = stream.readUnsignedShort();
         } else if (opcode == 77) {
-            //stats[3]
-            stream.readUnsignedShort();
+            //hitpoints
+            stats[3] = stream.readUnsignedShort();
         } else if (opcode == 78) {
-            //stats[4]
-            stream.readUnsignedShort();
+            //ranged
+            stats[4] = stream.readUnsignedShort();
         } else if (opcode == 79) {
-            //stats[5]
-            stream.readUnsignedShort();
+            //magic
+            stats[5] = stream.readUnsignedShort();
         } else if (opcode == 93) {
             showOnMinimap = false;
         } else if (opcode == 95) {
@@ -581,6 +583,18 @@ public class CacheNpcDefinition extends IncrementallyDecodedItem {
         @Override
         public Varbit getStateVarbit() {
             return varbitIndex != -1 ? Varbits.load(varbitIndex) : null;
+        }
+
+        @Override
+        public Map<Skill, Integer> getCombatStats() {
+            return Map.of(
+                Skill.ATTACK, stats[0],
+                Skill.DEFENCE, stats[1],
+                Skill.STRENGTH, stats[2],
+                Skill.CONSTITUTION, stats[3],
+                Skill.RANGED, stats[4],
+                Skill.MAGIC, stats[5]
+            );
         }
     }
 }
