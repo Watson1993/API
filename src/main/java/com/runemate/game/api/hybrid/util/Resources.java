@@ -110,7 +110,6 @@ public final class Resources {
             return false;
         }
 
-        log.info("Declared resources: {}", bot.getMetadata().getDeclaredResources());
         for (String declared : bot.getMetadata().getDeclaredResources()) {
             if (declared.equals(name)) {
                 return false;

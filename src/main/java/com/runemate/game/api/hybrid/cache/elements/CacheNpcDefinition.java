@@ -1,6 +1,5 @@
 package com.runemate.game.api.hybrid.cache.elements;
 
-import com.google.common.primitives.*;
 import com.runemate.client.game.open.*;
 import com.runemate.game.api.hybrid.cache.materials.*;
 import com.runemate.game.api.hybrid.entities.attributes.*;
@@ -11,12 +10,13 @@ import com.runemate.game.api.hybrid.util.*;
 import com.runemate.game.api.script.annotations.*;
 import com.runemate.game.cache.io.*;
 import com.runemate.game.cache.item.*;
+import com.google.common.primitives.*;
 import java.awt.*;
 import java.io.*;
 import java.util.List;
 import java.util.*;
+import javax.annotation.*;
 import lombok.*;
-import javax.annotation.Nullable;
 
 public class CacheNpcDefinition extends IncrementallyDecodedItem {
 
@@ -140,6 +140,24 @@ public class CacheNpcDefinition extends IncrementallyDecodedItem {
                     chatHeadModelIds[index] = stream.readUnsignedShort();
                 }
             }
+        } else if (opcode == 74) {
+            //stats[0]
+            stream.readUnsignedShort();
+        } else if (opcode == 75) {
+            //stats[1]
+            stream.readUnsignedShort();
+        } else if (opcode == 76) {
+            //stats[2]
+            stream.readUnsignedShort();
+        } else if (opcode == 77) {
+            //stats[3]
+            stream.readUnsignedShort();
+        } else if (opcode == 78) {
+            //stats[4]
+            stream.readUnsignedShort();
+        } else if (opcode == 79) {
+            //stats[5]
+            stream.readUnsignedShort();
         } else if (opcode == 93) {
             showOnMinimap = false;
         } else if (opcode == 95) {
@@ -247,6 +265,9 @@ public class CacheNpcDefinition extends IncrementallyDecodedItem {
             follower = true;
         } else if (opcode == 123) {
             lowPriorityFollowerOps = true;
+        } else if (opcode == 124) {
+            //height?
+            stream.readUnsignedShort();
         } else if (opcode == 125) {
             respawnDirection = stream.readByte();
         } else if (opcode == 127) {
