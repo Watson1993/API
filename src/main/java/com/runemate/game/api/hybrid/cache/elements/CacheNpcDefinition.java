@@ -586,7 +586,7 @@ public class CacheNpcDefinition extends IncrementallyDecodedItem {
         }
 
         @Override
-        public Map<Skill, Integer> getCombatStats() {
+        public Map<Skill, Integer> getCombatLevels() {
             return Map.of(
                 Skill.ATTACK, stats[0],
                 Skill.DEFENCE, stats[1],

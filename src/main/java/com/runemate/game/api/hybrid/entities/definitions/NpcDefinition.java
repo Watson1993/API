@@ -17,9 +17,7 @@ import java.util.*;
 import java.util.concurrent.*;
 import java.util.function.*;
 import lombok.*;
-import org.jetbrains.annotations.*;
 import javax.annotation.Nullable;
-import org.jetbrains.annotations.*;
 
 /**
  * The definition of an npc
@@ -182,5 +180,10 @@ public abstract class NpcDefinition implements Onymous, Identifiable {
     @Nullable
     public abstract Varbit getStateVarbit();
 
-    public abstract Map<Skill, Integer> getCombatStats();
+
+    /**
+     * The NPC base combat levels (attack, strength, defence, hit points, magic, ranged).
+     * @see Skill
+     */
+    public abstract Map<Skill, Integer> getCombatLevels();
 }
