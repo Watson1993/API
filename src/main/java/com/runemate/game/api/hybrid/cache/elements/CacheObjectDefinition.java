@@ -57,6 +57,8 @@ public class CacheObjectDefinition extends IncrementallyDecodedItem {
     private byte meshMergeType = 0;
     private boolean invertOneOfMapSceneOrFunction;
     private int accessibleMask = -1;
+    private boolean randomizeAnimationStart;
+    private boolean deferAnimationChange;
 
     public CacheObjectDefinition(int id) {
         this.rs3 = false;
@@ -278,7 +280,11 @@ public class CacheObjectDefinition extends IncrementallyDecodedItem {
             if (!rs3) {
                 mapFunctionSpriteIndex = stream.readUnsignedShort();
             }
-        } else if (opcode == 88 || opcode == 89) {
+        } else if (opcode == 88) {
+        } else if (opcode == 89) {
+            randomizeAnimationStart = true;
+        } else if (opcode == 90) {
+            deferAnimationChange = true;
         } else if (opcode == 91) {
             membersOnly = true;
         } else if (opcode == 93) {
