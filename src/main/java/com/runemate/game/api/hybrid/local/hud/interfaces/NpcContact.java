@@ -89,7 +89,7 @@ public final class NpcContact {
         VANNAKA("Vannaka"),
         CHAELDAR("Chaeldar"),
         NIEVE_STEVE("Nieve|Steve"),
-        DURADEL("Duradel"),
+        DURADEL_KURADAL("Duradel|Kuradal"),
         KRYSTILIA("Krystilia"),
         MURPHY("Murphy"),
         CYRISUS("Cyrisus"),
