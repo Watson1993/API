@@ -1,3 +1,5 @@
+import org.apache.tools.ant.filters.ReplaceTokens
+
 plugins {
     java
     idea
@@ -10,7 +12,7 @@ plugins {
 }
 
 group = "com.runemate"
-version = "1.20.13-SNAPSHOT"
+version = "1.23.3-SNAPSHOT"
 
 val docs: Configuration by configurations.creating
 val runemate: Configuration by configurations.creating {
@@ -26,7 +28,7 @@ repositories {
 }
 
 dependencies {
-    val bom = platform("com.runemate:runemate-client-bom:4.0.41.0")
+    val bom = platform("com.runemate:runemate-client-bom:4.1.2.0")
     runemate(bom)
 
     runemate("com.runemate:runemate-client")
@@ -115,6 +117,19 @@ tasks {
                 "java.base/java.util.concurrent",
         ).forEach {
             jvmArgs("--add-opens=${it}=ALL-UNNAMED")
+        }
+    }
+
+    processResources {
+        val tokens = mapOf(
+                "runemate.version" to project.version
+        )
+
+        inputs.properties(tokens)
+
+        filesMatching("runemate-game-api.version") {
+            filter(ReplaceTokens::class, "tokens" to tokens)
+            filteringCharset = "UTF-8"
         }
     }
 }

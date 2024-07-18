@@ -368,6 +368,8 @@ public class SpriteItem implements Item, Interactable, Validatable, Renderable {
         INCOMING_TRADE_OFFER,
         COLLECTION_BOX,
         PLAYER_APPEARANCE,
-        @Deprecated MONEY_POUCH
+        @Deprecated MONEY_POUCH,
+        TOA_RAID_SHOP,
+        TOA_RAID_SUPPLIES
     }
 }

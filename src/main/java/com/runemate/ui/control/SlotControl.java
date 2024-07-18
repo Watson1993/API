@@ -104,7 +104,7 @@ public class SlotControl extends StackPane {
     private static final Pattern SPECIAL = Pattern.compile("[{}()\\[\\].+*?^$\\\\|]");
     private static final Pattern CHARGED = Pattern.compile("\\\\\\(\\d+\\\\\\)");
     private static final Pattern BARROWS = Pattern.compile("^(Ahrim|Dharok|Guthan|Verac|Torag|Karil)'s ([a-zA-Z]+)( \\d*)?$");
-    private static final Pattern TRIDENT = Pattern.compile("^Trident of the (seas|swamp) ?(\\(full\\))?$");
+    private static final Pattern TRIDENT_OF_THE_SEAS = Pattern.compile("^Trident of the seas ?(\\(full\\))?$");
 
     private static Pattern pattern(String input) {
         if (input == null || input.isEmpty()) {
@@ -118,10 +118,9 @@ public class SlotControl extends StackPane {
             return Pattern.compile("^" + brother + "'s " + piece + "( \\d*)?$");
         }
 
-        var trident = TRIDENT.matcher(input);
+        var trident = TRIDENT_OF_THE_SEAS.matcher(input);
         if (trident.matches()) {
-            var type = trident.group(1);
-            return Pattern.compile("^Trident of the " + type + " ?(\\(full\\))?$");
+            return TRIDENT_OF_THE_SEAS;
         }
 
         return Pattern.compile("^" + escape(input) + "$");
