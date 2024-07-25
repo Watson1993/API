@@ -1,7 +1,9 @@
 package com.runemate.bot.test;
 
 import com.runemate.game.api.script.framework.*;
+import com.runemate.ui.*;
 import com.runemate.ui.setting.annotation.open.*;
+import javafx.scene.control.*;
 import lombok.extern.log4j.*;
 
 /**
@@ -21,7 +23,7 @@ public class FeatureTestBot extends LoopingBot {
 
     @Override
     public void onStart(final String... arguments) {
-        setLoopDelay(1000);
+//        DefaultUI.showModalOverlay(this, new Button("XYZ"));
     }
 
     @Override

@@ -7,12 +7,14 @@ import com.runemate.game.api.script.framework.*;
 import com.runemate.game.api.script.framework.core.*;
 import com.runemate.game.api.script.framework.listeners.events.*;
 import com.runemate.game.internal.*;
+import com.runemate.ui.*;
 import com.runemate.ui.control.*;
 import com.runemate.ui.converter.*;
 import com.runemate.ui.setting.annotation.open.*;
 import com.runemate.ui.setting.open.*;
 import java.lang.reflect.*;
 import java.time.Duration;
+import java.util.*;
 import java.util.concurrent.*;
 import javafx.beans.binding.*;
 import javafx.beans.property.*;
@@ -20,7 +22,6 @@ import javafx.beans.value.*;
 import javafx.collections.*;
 import javafx.scene.control.*;
 import javafx.scene.input.*;
-import javafx.stage.*;
 import javafx.util.*;
 import lombok.*;
 import lombok.extern.log4j.*;
@@ -189,10 +190,9 @@ public class Controls {
         property.addListener((obs, old, loadout) -> button.setText(loadout.isEmpty() ? "Not set" : loadout.size() + " items"));
 
         button.setOnAction(event -> {
-            button.setText("Loading...");
-            var dialog = new EquipmentDialog(platform, property.get());
-            dialog.initModality(Modality.WINDOW_MODAL);
-            dialog.showAndWait().ifPresentOrElse(property::set, () -> property.set(new EquipmentLoadout()));
+            ModalEquipmentOverlay overlay = new ModalEquipmentOverlay(platform, setting, property.get());
+            DefaultUI.showModalOverlay(platform.invoke(Environment::getBot), overlay.getOverlay());
+            Optional.ofNullable(overlay.await()).ifPresentOrElse(property::set, () -> property.set(new EquipmentLoadout()));
         });
 
         var converter = manager.getConverter(setting.setting());
