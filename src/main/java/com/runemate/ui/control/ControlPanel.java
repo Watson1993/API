@@ -31,7 +31,7 @@ public class ControlPanel extends VBox implements Initializable {
     private Text statusText;
 
     @FXML
-    @Getter(onMethod_ = {@InternalAPI})
+    @Getter(onMethod_ = @InternalAPI)
     private StackPane primaryStackPane;
 
     public ControlPanel(final DefaultUI ui) {
