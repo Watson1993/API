@@ -38,6 +38,10 @@ public class ModalOverlay extends VBox implements Initializable {
 
     @FXML
     protected void onCloseButtonClicked(final ActionEvent event) {
+        close(event);
+    }
+
+    public void close(ActionEvent event) {
         if (getParent() instanceof Pane) {
             final Pane parent = (Pane) this.getParent();
             parent.getChildren().remove(this);

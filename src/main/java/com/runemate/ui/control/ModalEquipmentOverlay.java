@@ -82,12 +82,20 @@ public class ModalEquipmentOverlay extends VBox {
         save.getStyleClass().add("accented-button");
         save.setPrefWidth(110);
 
-
-        overlay = new ModalOverlay(this);
+        overlay = new ModalOverlay(this) {
+            @Override
+            public void close(final ActionEvent event) {
+                super.close(event);
+                if (!event.isConsumed()) {
+                    //Effectively cancel the update
+                    Toolkit.getToolkit().exitNestedEventLoop(ModalEquipmentOverlay.this, existing);
+                }
+            }
+        };
 
         save.setOnAction(e -> {
             e.consume();
-            overlay.onCloseButtonClicked(e);
+            overlay.close(e);
 
             EquipmentLoadout loadout = new EquipmentLoadout();
             for (Map.Entry<Equipment.Slot, SlotControl> slot : slots.entrySet()) {
