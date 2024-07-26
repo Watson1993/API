@@ -50,7 +50,7 @@ public class Controls {
         }
 
         if (type == EquipmentLoadout.class) {
-            return forEquipmentLoadout(bot.getPlatform(), manager, setting);
+            return forEquipmentLoadout(bot, manager, setting);
         }
 
         if (type == Coordinate.class) {
@@ -184,15 +184,15 @@ public class Controls {
         return control;
     }
 
-    private static Control forEquipmentLoadout(BotPlatform platform, SettingsManager manager, Settings.Setting setting) {
+    private static Control forEquipmentLoadout(AbstractBot bot, SettingsManager manager, Settings.Setting setting) {
         var button = defaults(manager, setting, new Button("Equipment"));
         var property = new SimpleObjectProperty<>(new EquipmentLoadout());
         property.addListener((obs, old, loadout) -> button.setText(loadout.isEmpty() ? "Not set" : loadout.size() + " items"));
 
         button.setOnAction(event -> {
-            ModalEquipmentOverlay overlay = new ModalEquipmentOverlay(platform, setting, property.get());
-            DefaultUI.showModalOverlay(platform.invoke(Environment::getBot), overlay.getOverlay());
-            Optional.ofNullable(overlay.await()).ifPresentOrElse(property::set, () -> property.set(new EquipmentLoadout()));
+            ModalEquipmentOverlay overlay = new ModalEquipmentOverlay(bot.getPlatform(), setting, property.get());
+            EquipmentLoadout loadout = DefaultUI.showModalOverlay(bot, overlay.getOverlay());
+            Optional.ofNullable(loadout).ifPresent(property::set);
         });
 
         var converter = manager.getConverter(setting.setting());

@@ -13,6 +13,8 @@ import java.util.concurrent.*;
 import javafx.animation.*;
 import javafx.application.*;
 import javafx.beans.property.*;
+import javafx.concurrent.*;
+import javafx.event.*;
 import javafx.scene.*;
 import javafx.scene.control.*;
 import javafx.util.*;
@@ -157,22 +159,51 @@ public class DefaultUI implements EmbeddableUI {
         }
     }
 
-    public static void showModalOverlay(@NonNull AbstractBot bot, Node... nodes) {
+    /**
+     * Displays the node as an overlay, blocking until {@link ModalOverlay#getResult()} is available.
+     * <p>
+     * By default, this is only as a result of the top-right close button being clicked, in which case a null result is returned. Custom
+     * nodes may change this by providing a result to {@link ModalOverlay#close(ActionEvent, Object)}.
+     * <pre>
+     *     {@code
+     *      Button button = new Button("I return true!");
+     *      ModalOverlay<Boolean> overlay = new ModalOverlay<>(overlay);
+     *      button.setOnAction(event -> overlay.close(event, true));
+     *      Boolean result = DefaultUI.showModalOverlay(bot, overlay);
+     *     }
+     * </pre>
+     */
+    public static <T> T showModalOverlay(@NonNull AbstractBot bot, Node node) {
         final ControlPanel panel = getControlPanel(bot);
         if (panel == null) {
-            return;
+            return null;
         }
-
-        Platform.runLater(() -> panel.getPrimaryStackPane().getChildren().add(new ModalOverlay(nodes)));
+        ModalOverlay<T> overlay = new ModalOverlay<>(node);
+        return showModalOverlay(bot, overlay);
     }
 
-    public static void showModalOverlay(@NonNull AbstractBot bot, ModalOverlay overlay) {
+    /**
+     * Displays the node wrapped by the modal as an overlay, blocking until {@link ModalOverlay#getResult()} is available.
+     * <p>
+     * By default, this is only as a result of the top-right close button being clicked, in which case a null result is returned. Custom
+     * nodes may change this by providing a result to {@link ModalOverlay#close(ActionEvent, Object)}.
+     * <pre>
+     *     {@code
+     *      Button button = new Button("I return true!");
+     *      ModalOverlay<Boolean> overlay = new ModalOverlay<>(overlay);
+     *      button.setOnAction(event -> overlay.close(event, true));
+     *      Boolean result = DefaultUI.showModalOverlay(bot, overlay);
+     *     }
+     * </pre>
+     */
+    public static <T> T showModalOverlay(@NonNull AbstractBot bot, ModalOverlay<T> overlay) {
         final ControlPanel panel = getControlPanel(bot);
         if (panel == null) {
-            return;
+            return null;
         }
 
-        Platform.runLater(() -> panel.getPrimaryStackPane().getChildren().add(overlay));
+        panel.getPrimaryStackPane().getChildren().add(overlay);
+        return overlay.getResult();
     }
 
 }
