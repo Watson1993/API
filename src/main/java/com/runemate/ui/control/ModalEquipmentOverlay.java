@@ -19,7 +19,7 @@ import lombok.extern.log4j.*;
 public class ModalEquipmentOverlay extends VBox {
 
     @Getter
-    private final ModalOverlay overlay;
+    private final ModalOverlay<EquipmentLoadout> overlay;
 
     public ModalEquipmentOverlay(BotPlatform bot, Settings.Setting setting, @NonNull EquipmentLoadout existing) {
         setSpacing(8);
@@ -82,33 +82,18 @@ public class ModalEquipmentOverlay extends VBox {
         save.getStyleClass().add("accented-button");
         save.setPrefWidth(110);
 
-        overlay = new ModalOverlay(this) {
-            @Override
-            public void close(final ActionEvent event) {
-                super.close(event);
-                if (!event.isConsumed()) {
-                    //Effectively cancel the update
-                    Toolkit.getToolkit().exitNestedEventLoop(ModalEquipmentOverlay.this, existing);
-                }
-            }
-        };
+        overlay = new ModalOverlay<>(this);
 
         save.setOnAction(e -> {
             e.consume();
-            overlay.close(e);
 
             EquipmentLoadout loadout = new EquipmentLoadout();
             for (Map.Entry<Equipment.Slot, SlotControl> slot : slots.entrySet()) {
                 loadout.put(slot.getKey(), slot.getValue().getPattern());
             }
-
-            Toolkit.getToolkit().exitNestedEventLoop(this, loadout);
+            overlay.close(e, loadout);
         });
 
         getChildren().addAll(refresh, clear, save);
-    }
-
-    public EquipmentLoadout await() {
-        return (EquipmentLoadout) Toolkit.getToolkit().enterNestedEventLoop(this);
     }
 }
