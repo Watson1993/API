@@ -33,7 +33,6 @@ public final class OSRSNpc extends OSRSActor implements Npc {
         return npc;
     }
 
-
     @Override
     public int getId() {
         return OpenClient.getNpcIdFromComposite(actor().getComposite());
@@ -54,8 +53,14 @@ public final class OSRSNpc extends OSRSActor implements Npc {
     @NonNull
     @Override
     public List<OverheadIcon> getOverheadIcons() {
-        final NpcDefinition definition = getActiveDefinition();
-        return definition != null ? definition.getOverheadIcons() : Collections.emptyList();
+        OpenNpcOverheads overheads = npc.getOverheads();
+        if (overheads == null) {
+            final NpcDefinition definition = getActiveDefinition();
+            return definition != null ? definition.getOverheadIcons() : Collections.emptyList();
+        }
+
+        short[] sprites = overheads.getHeadIconSpriteIndex();
+        return Collections.singletonList(new OverheadIcon(sprites[0], OverheadIcon.Type.PRAYER));
     }
 
     @Override

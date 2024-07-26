@@ -51,7 +51,7 @@ public class DefaultUI implements EmbeddableUI {
         });
         //Update bot status task
         addRepeatTask(() -> {
-            final var text = (String) bot.getConfiguration().get("bot.status");
+            final String text = (String) bot.getConfiguration().get("bot.status");
             if (text != null) {
                 controlPanel.get().setStatusText(text);
             }
@@ -88,7 +88,7 @@ public class DefaultUI implements EmbeddableUI {
     }
 
     public static void addPanel(int index, @NonNull String title, @NonNull Node content) {
-        final var bot = Environment.getBot();
+        final AbstractBot bot = Environment.getBot();
         if (bot != null) {
             addPanel(index, bot, title, content);
         }
@@ -126,7 +126,7 @@ public class DefaultUI implements EmbeddableUI {
     }
 
     public static void setStatus(@NonNull String status) {
-        final var bot = Environment.getBot();
+        final AbstractBot bot = Environment.getBot();
         if (bot != null) {
             setStatus(bot, status);
         }
@@ -137,24 +137,42 @@ public class DefaultUI implements EmbeddableUI {
     }
 
     public static void setItemEventFilter(@NonNull AbstractBot bot, @NonNull ItemEventFilter filter) {
-        final var panel = getControlPanel(bot);
+        final ControlPanel panel = getControlPanel(bot);
         if (panel != null) {
             panel.getLootPane().setItemEventFilter(filter);
         }
     }
 
     public static void setItemEventListening(@NonNull AbstractBot bot, boolean enabled) {
-        final var panel = getControlPanel(bot);
+        final ControlPanel panel = getControlPanel(bot);
         if (panel != null) {
             panel.getLootPane().setItemEventListening(enabled);
         }
     }
 
     public static void submitItemEvent(@NonNull AbstractBot bot, final ItemEvent event) {
-        final var panel = getControlPanel(bot);
+        final ControlPanel panel = getControlPanel(bot);
         if (panel != null) {
             panel.getLootPane().submitItemEvent(event);
         }
+    }
+
+    public static void showModalOverlay(@NonNull AbstractBot bot, Node... nodes) {
+        final ControlPanel panel = getControlPanel(bot);
+        if (panel == null) {
+            return;
+        }
+
+        Platform.runLater(() -> panel.getPrimaryStackPane().getChildren().add(new ModalOverlay(nodes)));
+    }
+
+    public static void showModalOverlay(@NonNull AbstractBot bot, ModalOverlay overlay) {
+        final ControlPanel panel = getControlPanel(bot);
+        if (panel == null) {
+            return;
+        }
+
+        Platform.runLater(() -> panel.getPrimaryStackPane().getChildren().add(overlay));
     }
 
 }

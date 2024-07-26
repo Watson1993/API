@@ -30,10 +30,18 @@ public class ControlPanel extends VBox implements Initializable {
     @FXML
     private Text statusText;
 
+    @FXML
+    private StackPane primaryStackPane;
+
     public ControlPanel(final DefaultUI ui) {
         this.parent = ui;
         this.lootPane = new LootPane(ui);
         FXUtil.loadFxml(this, "/fxml/control_panel.fxml");
+    }
+
+    @InternalAPI
+    public StackPane getPrimaryStackPane() {
+        return primaryStackPane;
     }
 
     @Override

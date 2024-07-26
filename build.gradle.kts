@@ -12,7 +12,7 @@ plugins {
 }
 
 group = "com.runemate"
-version = "1.23.2"
+version = "1.24.0"
 
 val docs: Configuration by configurations.creating
 val runemate: Configuration by configurations.creating {
@@ -28,7 +28,7 @@ repositories {
 }
 
 dependencies {
-    val bom = platform("com.runemate:runemate-client-bom:4.1.2.0")
+    val bom = platform("com.runemate:runemate-client-bom:4.2.1.0")
     runemate(bom)
 
     runemate("com.runemate:runemate-client")
@@ -50,8 +50,10 @@ dependencies {
     implementation("org.jblas:jblas:1.2.5")
 }
 
+val javafxVersion = "20"
+
 javafx {
-    version = "20"
+    version = javafxVersion
     configuration = "runemate"
     modules("javafx.base", "javafx.fxml", "javafx.controls", "javafx.media", "javafx.web", "javafx.graphics", "javafx.swing")
 }
@@ -129,6 +131,11 @@ tasks {
 
         filesMatching("runemate-game-api.version") {
             filter(ReplaceTokens::class, "tokens" to tokens)
+            filteringCharset = "UTF-8"
+        }
+
+        filesMatching("**/*.fxml") {
+            filter { it.replace(Regex("http://javafx.com/javafx/([0-9.]+)"), "http://javafx.com/javafx/$javafxVersion") }
             filteringCharset = "UTF-8"
         }
     }
