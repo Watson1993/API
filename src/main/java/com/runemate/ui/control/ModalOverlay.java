@@ -1,7 +1,6 @@
 package com.runemate.ui.control;
 
 import com.runemate.game.internal.*;
-import com.sun.javafx.tk.*;
 import java.net.*;
 import java.util.*;
 import javafx.application.*;
@@ -46,6 +45,7 @@ public class ModalOverlay<T> extends VBox implements Initializable {
 
     /**
      * Closes the overlay and exits the nested event loop (unblocking {@link #getResult()})
+     *
      * @see Platform#exitNestedEventLoop(Object, Object)
      * @see #getResult()
      */
@@ -60,6 +60,7 @@ public class ModalOverlay<T> extends VBox implements Initializable {
 
     /**
      * Enter a nested event loop and block until {@link #close(ActionEvent, Object)} call is made
+     *
      * @see Platform#enterNestedEventLoop(Object)
      * @see #close(ActionEvent, Object)
      */
