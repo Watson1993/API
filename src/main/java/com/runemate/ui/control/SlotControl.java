@@ -3,8 +3,10 @@ package com.runemate.ui.control;
 import com.runemate.game.api.hybrid.entities.definitions.*;
 import com.runemate.game.api.hybrid.local.hud.interfaces.*;
 import com.runemate.game.api.script.framework.core.*;
+import java.awt.image.*;
 import java.util.regex.*;
 import javafx.application.*;
+import javafx.concurrent.*;
 import javafx.embed.swing.*;
 import javafx.geometry.*;
 import javafx.scene.control.*;
@@ -17,16 +19,19 @@ import lombok.extern.log4j.*;
 @Log4j2
 public class SlotControl extends StackPane {
 
+    private static final Pattern WHITESPACE = Pattern.compile("\\s");
+    private static final Pattern SPECIAL = Pattern.compile("[{}()\\[\\].+*?^$\\\\|]");
+    private static final Pattern CHARGED = Pattern.compile("\\\\\\(\\d+\\\\\\)");
+    private static final Pattern BARROWS = Pattern.compile("^(Ahrim|Dharok|Guthan|Verac|Torag|Karil)'s ([a-zA-Z]+)( \\d*)?$");
+    private static final Pattern TRIDENT_OF_THE_SEAS = Pattern.compile("^Trident of the seas ?(\\(full\\))?$");
     private final BotPlatform bot;
     private final Equipment.Slot slot;
-    private @Getter Pattern pattern;
-
     private final ImageView item;
+    private @Getter Pattern pattern;
 
     public SlotControl(final BotPlatform bot, final Equipment.Slot slot) {
         this(bot, slot, null);
     }
-
     public SlotControl(final BotPlatform bot, final Equipment.Slot slot, final ItemDefinition initial) {
         this.bot = bot;
         this.slot = slot;
@@ -62,50 +67,6 @@ public class SlotControl extends StackPane {
         }
     }
 
-    @SneakyThrows
-    public void refresh() {
-        log.debug("Refreshing item in {}", slot);
-        final var equipped = bot.invokeAndWait(() -> Equipment.getItemIn(slot));
-        ItemDefinition definition;
-        if (equipped == null || (definition = bot.invokeAndWait(equipped::getDefinition)) == null) {
-            clear();
-            return;
-        }
-
-        set(definition, equipped.getQuantity());
-    }
-
-    public void clear() {
-        item.setImage(null);
-        pattern = null;
-        Tooltip.install(this, new Tooltip("Empty"));
-    }
-
-    @SneakyThrows
-    private void set(ItemDefinition definition, int quantity) {
-        pattern = pattern(definition.getName());
-        if (pattern == null) {
-            clear();
-            return;
-        }
-        log.debug("Pattern for {} is {}", definition.getName(), pattern.pattern());
-
-        Tooltip.install(this, new Tooltip(pattern.pattern()));
-        final var item = new SpriteItem(definition.getId(), quantity);
-        bot.invokeLater(() -> {
-            final var image = item.getImage().get();
-            if (image != null) {
-                Platform.runLater(() -> this.item.setImage(SwingFXUtils.toFXImage(image, null)));
-            }
-        });
-    }
-
-    private static final Pattern WHITESPACE = Pattern.compile("\\s");
-    private static final Pattern SPECIAL = Pattern.compile("[{}()\\[\\].+*?^$\\\\|]");
-    private static final Pattern CHARGED = Pattern.compile("\\\\\\(\\d+\\\\\\)");
-    private static final Pattern BARROWS = Pattern.compile("^(Ahrim|Dharok|Guthan|Verac|Torag|Karil)'s ([a-zA-Z]+)( \\d*)?$");
-    private static final Pattern TRIDENT_OF_THE_SEAS = Pattern.compile("^Trident of the seas ?(\\(full\\))?$");
-
     private static Pattern pattern(String input) {
         if (input == null || input.isEmpty()) {
             return null;
@@ -131,5 +92,52 @@ public class SlotControl extends StackPane {
         input = CHARGED.matcher(input).replaceAll("\\\\((\\\\d+)\\\\)");
         input = WHITESPACE.matcher(input).replaceAll("$0?");
         return input;
+    }
+
+    @SneakyThrows
+    public void refresh() {
+        log.debug("Refreshing item in {}", slot);
+        final var equipped = bot.invoke(() -> Equipment.getItemIn(slot));
+        ItemDefinition definition;
+        if (equipped == null || (definition = bot.invoke(equipped::getDefinition)) == null) {
+            clear();
+            return;
+        }
+
+        set(definition, equipped.getQuantity());
+    }
+
+    public void clear() {
+        item.setImage(null);
+        pattern = null;
+        Tooltip.install(this, new Tooltip("Empty"));
+    }
+
+    @SneakyThrows
+    private void set(@NonNull ItemDefinition definition, int quantity) {
+        pattern = pattern(definition.getName());
+        if (pattern == null) {
+            clear();
+            return;
+        }
+
+        Task<Image> task = new Task<>() {
+            @Override
+            protected Image call() throws Exception {
+                SpriteItem sprite = new SpriteItem(definition.getId(), quantity);
+                BufferedImage buffered = bot.invoke(() -> sprite.getImage().get());
+                if (buffered != null) {
+                    return SwingFXUtils.toFXImage(buffered, null);
+                }
+                return null;
+            }
+
+            @Override
+            protected void succeeded() {
+                item.setImage(getValue());
+                Tooltip.install(SlotControl.this, new Tooltip(pattern.pattern()));
+            }
+        };
+        Platform.runLater(task);
     }
 }
