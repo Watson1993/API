@@ -53,7 +53,8 @@ public enum FairyRing {
     DLS(new Coordinate(3447, 9824, 0), 21),
     DLQ(new Coordinate(3423, 3016, 0), 23),
     DLR(new Coordinate(2213, 3099, 0), 22),
-    BLS(new Coordinate(1295, 3493, 0), 53)
+    BLS(new Coordinate(1295, 3493, 0), 53),
+    ZANARIS(new Coordinate(2411, 4436, 0), Integer.MAX_VALUE)
     ;
 
     @Getter
