@@ -67,11 +67,19 @@ public class PathfinderRecorder extends LoopingBot implements MenuInteractionLis
             }
 
             if (local.isIdle() && !local.isMoving()) {
-                end = local.getPosition();
+                if (Region.isInstanced()) {
+                    this.end = Coordinate.uninstance(local.getPosition());
+                } else {
+                    this.end = local.getPosition();
+                }
             }
 
             if (end != null) {
-                //TODO: report
+                if (end.equals(start)) {
+                    end = null;
+                    return;
+                }
+
                 Transport transport = new Transport(
                     new Position(start.getX(), start.getY(), start.getPlane()),
                     new Position(end.getX(), end.getY(), end.getPlane()),
@@ -153,8 +161,13 @@ public class PathfinderRecorder extends LoopingBot implements MenuInteractionLis
 
             this.objectId = target.getId();
             this.action = action;
-            this.start = local.getPosition();
             this.waitTicks = 5;
+
+            if (Region.isInstanced()) {
+                this.start = Coordinate.uninstance(local.getPosition());
+            } else {
+                this.start = local.getPosition();
+            }
         }
     }
 }
