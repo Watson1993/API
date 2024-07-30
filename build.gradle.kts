@@ -12,7 +12,7 @@ plugins {
 }
 
 group = "com.runemate"
-version = "1.24.3"
+version = "1.24.4-SNAPSHOT"
 
 val docs: Configuration by configurations.creating
 val runemate: Configuration by configurations.creating {
