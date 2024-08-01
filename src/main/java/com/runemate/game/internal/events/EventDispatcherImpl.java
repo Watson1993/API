@@ -372,13 +372,6 @@ public class EventDispatcherImpl extends EventDispatcher {
         bot.getCache().put("RegionBase", base);
         dispatchLater(new SceneUpdatedEvent(previous, base));
         dispatchLater(new RegionLoadedEvent(previous, base));
-
-        //Force the pathfinder to download the current subregion by building a path to our current position
-        bot.getPlatform().submit(() -> {
-            if (!Region.isInstanced() && !House.isInside()) {
-                WebPath.buildTo(Players.getLocal());
-            }
-        }).join();
     }
 
     @Override
