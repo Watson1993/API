@@ -23,7 +23,7 @@ public class CacheItemDefinition extends IncrementallyDecodedItem {
 
     private static final String[] DEFAULT_GROUND_ACTIONS_OSRS = new String[] { null, null, "Take", null, null };
     private static final String[] DEFAULT_GROUND_ITEMS_RS3 = new String[] { null, null, null, null, "Examine" };
-    private final boolean osrs;
+    private final boolean osrs = true;
     private HashMap<Long, Attribute> attributes;
     private String[] groundActions;
     private int id;
@@ -100,18 +100,16 @@ public class CacheItemDefinition extends IncrementallyDecodedItem {
 
     public CacheItemDefinition(int id) {
         this.id = id;
-        this.osrs = true;
         xModelScale = 128;
         yModelScale = 128;
         zModelScale = 128;
-        groundActions = DEFAULT_GROUND_ACTIONS_OSRS;
+        groundActions = Arrays.copyOf(DEFAULT_GROUND_ACTIONS_OSRS, DEFAULT_GROUND_ACTIONS_OSRS.length);
     }
 
     @Override
     protected void decode(Js5InputStream stream, int opcode) throws IOException {
         if (opcode == 1) {
-            this.modelId =
-                osrs ? stream.readUnsignedShort() : stream.readDefaultableUnsignedSmart();
+            this.modelId = osrs ? stream.readUnsignedShort() : stream.readDefaultableUnsignedSmart();
         } else if (opcode == 2) {
             this.name = JagTags.remove(stream.readCStyleLatin1String());
         } else if (opcode == 3) {
