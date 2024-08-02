@@ -2,12 +2,14 @@ package com.runemate.game.api.hybrid.location.navigation;
 
 import static com.runemate.game.api.hybrid.player_sense.PlayerSense.Key.*;
 
+import com.runemate.game.api.hybrid.*;
 import com.runemate.game.api.hybrid.entities.*;
 import com.runemate.game.api.hybrid.entities.details.*;
 import com.runemate.game.api.hybrid.local.hud.interfaces.*;
 import com.runemate.game.api.hybrid.location.*;
 import com.runemate.game.api.hybrid.player_sense.*;
 import com.runemate.game.api.hybrid.region.*;
+import com.runemate.game.api.hybrid.util.*;
 import com.runemate.game.api.hybrid.util.calculations.*;
 import java.awt.*;
 import java.util.List;
@@ -22,7 +24,7 @@ import org.apache.commons.lang3.*;
  * A path through the game's landscape that is to be traversed no more than once without regeneration.
  */
 @Log4j2
-public abstract class Path implements Renderable {
+public abstract class Path implements Renderable, Validatable  {
     private static final TraversalOption[] EMPTY_TRAVERSAL_OPTIONS = new TraversalOption[0];
     public static final TraversalOption[] DEFAULT_TRAVERSAL_OPTIONS = {
         TraversalOption.MANAGE_RUN,
@@ -178,6 +180,15 @@ public abstract class Path implements Renderable {
     public Locatable getLast() {
         var vertices = getVertices();
         return vertices.isEmpty() ? null : vertices.get(vertices.size() - 1);
+    }
+
+    @Override
+    public boolean isValid() {
+        Coordinate local = Optional.ofNullable(Players.getLocal()).map(Actor::getServerPosition).orElse(null);
+        Set<Coordinate> reachable;
+        return local != null
+            && (reachable = Optional.ofNullable(local.getPosition()).map(Coordinate::getReachableCoordinates).orElse(null)) != null
+            && getVertices().stream().anyMatch(x -> Distance.between(local, x) < 5 && reachable.contains(x.getPosition()));
     }
 
     @Override
