@@ -46,7 +46,10 @@ public class DefaultUI implements EmbeddableUI {
 
         //Update stopwatch task
         addRepeatTask(() -> {
-            runtimeProperty().set(Environment.getRuntime(bot));
+            long runtime = Environment.getRuntime(bot);
+            if (runtime > 0) {
+                runtimeProperty().set(runtime);
+            }
             if (bot().isStopped()) {
                 timeline.stop();
             }
