@@ -1,6 +1,5 @@
 package com.runemate.game.internal.events;
 
-import com.runemate.client.framework.open.*;
 import com.runemate.client.game.open.*;
 import com.runemate.game.api.hybrid.*;
 import com.runemate.game.api.hybrid.entities.*;
@@ -9,8 +8,6 @@ import com.runemate.game.api.hybrid.entities.status.*;
 import com.runemate.game.api.hybrid.local.*;
 import com.runemate.game.api.hybrid.local.hud.interfaces.*;
 import com.runemate.game.api.hybrid.location.*;
-import com.runemate.game.api.hybrid.region.*;
-import com.runemate.game.api.hybrid.web.*;
 import com.runemate.game.api.osrs.entities.*;
 import com.runemate.game.api.osrs.region.*;
 import com.runemate.game.api.script.framework.*;
@@ -33,36 +30,20 @@ import org.jetbrains.annotations.*;
 public class EventDispatcherImpl extends EventDispatcher {
 
     private final HashSet<Class<? extends EventListener>> using = new HashSet<>();
-    private final AbstractBot bot;
-
     private final ScheduledExecutorService poller = Executors.newSingleThreadScheduledExecutor();
-    private boolean sequential;
+
+    private final AbstractBot bot;
 
     public EventDispatcherImpl(AbstractBot bot) {
         super(bot);
         this.bot = bot;
     }
 
+    @SuppressWarnings("unchecked")
     private <T> void forEach(Class<T> type, Consumer<T> consumer) {
-        try {
-            for (final var listener : listeners) {
-                if (type.isAssignableFrom(listener.getClass())) {
-                    //noinspection unchecked
-                    ForkJoinTask<?> task = bot.getPlatform().submit(() -> consumer.accept((T) listener));
-                    if (sequential) {
-                        task.join();
-                    }
-                }
-            }
-
-        } catch (RejectedExecutionException e) {
-            //Happens occasionally if an event is dispatched when bot is shutting down
-            log.warn("Failed to dispatch event as executor is shutting down");
-        } catch (final Throwable t) {
-            ClientAlarms.handle(bot, t);
-            log.warn("Failed to dispatch event", t);
-            if (!bot.isStopped()) {
-                bot.stop(t.getMessage());
+        for (final EventListener listener : getListeners()) {
+            if (type.isAssignableFrom(listener.getClass())) {
+                consumer.accept((T) listener);
             }
         }
     }
@@ -70,15 +51,23 @@ public class EventDispatcherImpl extends EventDispatcher {
     /**
      * Forwards an event to the registered listeners of the correct type.
      */
-
     @Override
-    public void dispatchLater(Event event) {
+    protected void process(Event event) {
         if (event == null) {
             return;
         }
 
         forEach(GlobalListener.class, l -> l.onEvent(event));
-        if (event instanceof EntityEvent ee) {
+
+        if (event instanceof EngineEvent e) {
+            forEach(EngineListener.class, l -> l.onEngineEvent(e));
+        } else if (event instanceof CS2ScriptEvent e) {
+            forEach(CS2ScriptEventListener.class, l -> {
+                if (CS2ScriptEvent.Type.STARTED.equals(e.getType())) {
+                    l.onScriptExecutionStarted(e);
+                }
+            });
+        } else if (event instanceof EntityEvent ee) {
             switch (ee.getEntityType()) {
                 case PLAYER: {
                     if (event instanceof DeathEvent e) {
@@ -144,31 +133,13 @@ public class EventDispatcherImpl extends EventDispatcher {
                     //Simply serves as a reminder in case we ever add other EntityType listeners
                     throw new IllegalStateException("Unsupported EntityEvent: " + event.getClass().getSimpleName());
             }
-        }
-
-        if (event instanceof EngineEvent e) {
-            EngineEvent.Type type = e.getType();
-            switch (type) {
-                case CLIENT_CYCLE:
-                    forEach(EngineListener.class, EngineListener::onCycleStart);
-                    break;
-                case SERVER_TICK:
-                    forEach(EngineListener.class, EngineListener::onTickStart);
-                    break;
-                default:
-                    log.warn("Unsupported engine event type of {}", type);
-            }
-        } else if (event instanceof CS2ScriptEvent e) {
-            forEach(CS2ScriptEventListener.class, l -> {
-                if (CS2ScriptEvent.Type.STARTED.equals(e.getType())) {
-                    l.onScriptExecutionStarted(e);
-                }
-            });
         } else if (event instanceof EngineStateEvent e) {
             forEach(EngineListener.class, l -> l.onEngineStateChanged(e));
         } else if (event instanceof MenuInteractionEvent e) {
             forEach(MenuInteractionListener.class, l -> l.onInteraction(e));
         } else if (event instanceof ItemEvent e) {
+            forEach(InventoryListener.class, l -> l.onInventoryUpdated(e));
+
             final var item = e.getItem();
             switch (item.getOrigin()) {
                 case INVENTORY -> forEach(InventoryListener.class, l -> {
@@ -244,11 +215,11 @@ public class EventDispatcherImpl extends EventDispatcher {
      * @param listener a listener (PaintListener, MouseListener, KeyListener, etc)
      */
     public void addListener(final EventListener listener) {
-        listeners.add(listener);
+        super.addListener(listener);
         //The GrandExchangeListener is the only listeners that still rely on polling.
         if (listener instanceof GrandExchangeListener && !using.contains(GrandExchangeListener.class)) {
             GrandExchangeDispatcher dispatcher = new GrandExchangeDispatcher();
-            poller.scheduleWithFixedDelay(dispatcher, 100, dispatcher.getIterationRateInMilliseconds(), TimeUnit.MILLISECONDS);
+            poller.scheduleWithFixedDelay(dispatcher, 600, dispatcher.getIterationRateInMilliseconds(), TimeUnit.MILLISECONDS);
             using.add(GrandExchangeListener.class);
         }
 
@@ -306,17 +277,17 @@ public class EventDispatcherImpl extends EventDispatcher {
     @Override
     public void createAnimationEvent(@NonNull String type, long characterUid, int animationId) {
         final var entityType = EntityEvent.resolveType(type);
-        dispatchLater(new AnimationEvent(entityType, createActor(entityType, characterUid), animationId));
+        dispatch(new AnimationEvent(entityType, createActor(entityType, characterUid), animationId));
     }
 
     @Override
     public void createChatboxEvent(int type, @NonNull String sender, @NonNull String message) {
-        dispatchLater(new MessageEvent(Chatbox.Message.Type.resolve(type, message, sender), sender, message));
+        dispatch(new MessageEvent(Chatbox.Message.Type.resolve(type, message, sender), sender, message));
     }
 
     @Override
     public void createConnectionStateEvent(int old, int current) {
-        dispatchLater(new EngineStateEvent(old, current));
+        dispatch(new EngineStateEvent(old, current));
     }
 
     @Override
@@ -329,12 +300,12 @@ public class EventDispatcherImpl extends EventDispatcher {
         }
         final Coordinate deathPos = bot.getPlatform().submit(() -> actor.getPosition()).join();
         final Area.Rectangular deathArea = bot.getPlatform().submit(() -> actor.getArea()).join();
-        dispatchLater(new DeathEvent(entityType, actor, deathPos, deathArea, gameCycle));
+        dispatch(new DeathEvent(entityType, actor, deathPos, deathArea, gameCycle));
     }
 
     @Override
-    public void createEngineCycleEvent() {
-        dispatchLater(new EngineEvent(EngineEvent.Type.CLIENT_CYCLE));
+    public void createEngineCycleEvent(int cycle) {
+        dispatch(new EngineEvent(cycle, EngineEvent.Type.CLIENT_CYCLE));
     }
 
     @Override
@@ -345,24 +316,24 @@ public class EventDispatcherImpl extends EventDispatcher {
         final var hitsplat = new Hitsplat(typeId, damage, specialTypeId, startCyle, endCycle);
         final var entityType = EntityEvent.resolveType(type);
         final var source = createActor(entityType, actorUid);
-        dispatchLater(new HitsplatEvent(entityType, source, hitsplat));
+        dispatch(new HitsplatEvent(entityType, source, hitsplat));
     }
 
     @Override
     public void createMenuInteractionEvent(
         int arg0, int arg1, int opcode, int identifier, @NonNull String action, @NonNull String target, int mx, int my
     ) {
-        dispatchLater(new MenuInteractionEvent(arg0, arg1, opcode, identifier, JagTags.remove(action), JagTags.remove(target), mx, my));
+        dispatch(new MenuInteractionEvent(arg0, arg1, opcode, identifier, JagTags.remove(action), JagTags.remove(target), mx, my));
     }
 
     @Override
     public void createPlayerMovedEvent(long playerUid) {
-        dispatchLater(new PlayerMovementEvent(new OSRSPlayer(playerUid)));
+        dispatch(new PlayerMovementEvent(new OSRSPlayer(playerUid)));
     }
 
     @Override
     public void createProjectileLaunchEvent(long uid) {
-        dispatchLater(new ProjectileLaunchEvent(new OSRSProjectile(uid)));
+        dispatch(new ProjectileLaunchEvent(new OSRSProjectile(uid)));
     }
 
     @Override
@@ -370,24 +341,24 @@ public class EventDispatcherImpl extends EventDispatcher {
         final Coordinate previous = (Coordinate) bot.getCache().get("RegionBase");
         final Coordinate base = new Coordinate(x, y, 0);
         bot.getCache().put("RegionBase", base);
-        dispatchLater(new SceneUpdatedEvent(previous, base));
-        dispatchLater(new RegionLoadedEvent(previous, base));
+        dispatch(new SceneUpdatedEvent(previous, base));
+        dispatch(new RegionLoadedEvent(previous, base));
     }
 
     @Override
     public void createScriptStartEvent(int scriptId, @Nullable Object[] scriptArgs) {
-        dispatchLater(new CS2ScriptEvent(scriptId, CS2ScriptEvent.Type.STARTED, scriptArgs));
+        dispatch(new CS2ScriptEvent(scriptId, CS2ScriptEvent.Type.STARTED, scriptArgs));
     }
 
     @Override
-    public void createServerTickEvent() {
-        dispatchLater(new EngineEvent(EngineEvent.Type.SERVER_TICK));
+    public void createServerTickEvent(int tick) {
+        dispatch(new EngineEvent(tick, EngineEvent.Type.SERVER_TICK));
     }
 
     @Override
     public void createTargetEvent(final @NonNull String type, long actorUid, int targetIndex) {
         final var entityType = EntityEvent.resolveType(type);
-        dispatchLater(new TargetEvent(
+        dispatch(new TargetEvent(
             entityType,
             createActor(entityType, actorUid),
             bot.getPlatform().submit(() -> getCharacterTarget(targetIndex)).join()
@@ -402,14 +373,14 @@ public class EventDispatcherImpl extends EventDispatcher {
     @Override
     public void createVarcIntEvent(final int index, final int old, final int value) {
         if (old != value) {
-            dispatchLater(new VarcEvent(false, index, old, value));
+            dispatch(new VarcEvent(false, index, old, value));
         }
     }
 
     @Override
     public void createVarcStringEvent(final int index, final String old, final String value) {
         if (!Objects.equals(old, value)) {
-            dispatchLater(new VarcEvent(true, index, old, value));
+            dispatch(new VarcEvent(true, index, old, value));
         }
     }
 
@@ -417,14 +388,14 @@ public class EventDispatcherImpl extends EventDispatcher {
     public void createVarpEvent(final int index, final int old, final int value) {
         bot.getPlatform().submit(() -> {
             Varp varp = Varps.getAt(index);
-            dispatchLater(new VarpEvent(varp, old, value));
+            dispatch(new VarpEvent(varp, old, value));
             List<Varbit> varbits = Varbits.forVarp(index);
             if (varbits != null) {
                 varbits.stream().filter(Objects::nonNull).forEach(varbit -> {
                     int oldValue = varbit.getValue(old);
                     int newValue = varbit.getValue(value);
                     if (oldValue != newValue) {
-                        dispatchLater(new VarbitEvent(varbit, oldValue, newValue));
+                        dispatch(new VarbitEvent(varbit, oldValue, newValue));
                     }
                 });
             }
@@ -434,9 +405,10 @@ public class EventDispatcherImpl extends EventDispatcher {
     @Override
     public void createNpcSpawnEvent(final long uid) {
         final Npc npc = new OSRSNpc(uid);
-        dispatchLater(new NpcSpawnedEvent(npc));
+        dispatch(new NpcSpawnedEvent(npc));
     }
 
+    @Nullable
     private Actor createActor(EntityEvent.EntityType type, long uid) {
         if (type == EntityEvent.EntityType.PLAYER) {
             return new OSRSPlayer(uid);
@@ -463,35 +435,32 @@ public class EventDispatcherImpl extends EventDispatcher {
     @Override
     public void createEventObjectSpawnEvent(int x, int y, int plane, long uid, String type, int id) {
         final var pos = new Coordinate(x, y, plane);
-        dispatchLater(new GameObjectSpawnEvent(new OSRSGameObject(uid, type, id, pos), pos));
+        dispatch(new GameObjectSpawnEvent(new OSRSGameObject(uid, type, id, pos), pos));
     }
 
     @Override
     @SneakyThrows({ ExecutionException.class, InterruptedException.class })
     public void createProjectileMovedEvent(final long uid, final int x, final int y) {
         final int plane = bot.getPlatform().invokeAndWait(Scene::getCurrentPlane);
-        dispatchLater(new ProjectileMovedEvent(new OSRSProjectile(uid), new Coordinate(x, y, plane)));
+        dispatch(new ProjectileMovedEvent(new OSRSProjectile(uid), new Coordinate(x, y, plane)));
     }
 
     @Override
     public void createSpotAnimationEvent(int x, int y, final int plane, final long uid) {
-        dispatchLater(new SpotAnimationSpawnEvent(new OSRSSpotAnimation(uid), new Coordinate(x, y, plane)));
+        dispatch(new SpotAnimationSpawnEvent(new OSRSSpotAnimation(uid), new Coordinate(x, y, plane)));
     }
 
     @Override
     @SneakyThrows
     public void createGroundItemEvent(OpenItemNode node) {
-        bot.getPlatform().submit(() -> {
+        GroundItemSpawnedEvent event = bot.getPlatform().submit(() -> {
             Coordinate base = Scene.getBase(node.getPlane());
             Coordinate pos = base.derive(node.getX(), node.getY());
             GroundItem item = new OSRSGroundItem(node, pos);
-            dispatchLater(new GroundItemSpawnedEvent(item, pos));
+            return new GroundItemSpawnedEvent(item, pos);
         }).join();
-    }
 
-    @Override
-    public synchronized void forceSequentialDispatching(boolean enable) {
-        sequential = enable;
+        dispatch(event);
     }
 
     @Override
@@ -505,31 +474,37 @@ public class EventDispatcherImpl extends EventDispatcher {
             return;
         }
 
-        bot.getPlatform().submit(() -> {
+        NpcDefinitionChangedEvent event = bot.getPlatform().submit(() -> {
             Npc npc = new OSRSNpc(uid);
             NpcDefinition previous = previousId != -1 ? NpcDefinition.get(previousId) : null;
             NpcDefinition current = nextId != -1 ? NpcDefinition.get(previousId) : null;
             if (Objects.equals(previous, current)) {
-                return;
+                return null;
             }
 
-            dispatchLater(new NpcDefinitionChangedEvent(npc, previous, current));
+            return new NpcDefinitionChangedEvent(npc, previous, current);
         }).join();
+
+        if (event != null) {
+            dispatch(event);
+        }
     }
 
     @Override
     public void createNpcDespawnEvent(long uid, int previousId, int x, int y) {
-        bot.getPlatform().submit(() -> {
+        NpcDespawnedEvent event = bot.getPlatform().submit(() -> {
             NpcDefinition definition = NpcDefinition.get(previousId);
             Coordinate coordinate = new Coordinate(x, y, Scene.getCurrentPlane());
-            dispatchLater(new NpcDespawnedEvent(coordinate, definition));
+            return new NpcDespawnedEvent(coordinate, definition);
         }).join();
+
+        dispatch(event);
     }
 
     @Override
     public void createEventObjectDespawnEvent(int x, int y, int plane, long uid, String type, int id) {
         final var pos = new Coordinate(x, y, plane);
-        dispatchLater(new GameObjectDespawnEvent(new OSRSGameObject(uid, type, id, pos), pos));
+        dispatch(new GameObjectDespawnEvent(new OSRSGameObject(uid, type, id, pos), pos));
     }
 
 }
