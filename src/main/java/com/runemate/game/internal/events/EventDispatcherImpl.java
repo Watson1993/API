@@ -52,7 +52,7 @@ public class EventDispatcherImpl extends EventDispatcher {
      * Forwards an event to the registered listeners of the correct type.
      */
     @Override
-    protected void process(Event event) {
+    public final void process(Event event) {
         if (event == null) {
             return;
         }
