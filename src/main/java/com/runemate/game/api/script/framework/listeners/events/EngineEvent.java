@@ -5,6 +5,7 @@ import lombok.*;
 @Value
 public class EngineEvent implements Event {
 
+    int value;
     Type type;
 
     public enum Type {

@@ -9,10 +9,19 @@ import java.util.*;
  */
 public interface EngineListener extends EventListener {
 
+    @Deprecated
     default void onCycleStart() {
     }
 
+    @Deprecated
     default void onTickStart() {
+    }
+
+    default void onEngineEvent(EngineEvent event) {
+        switch (event.getType()) {
+            case SERVER_TICK -> onTickStart();
+            case CLIENT_CYCLE -> onCycleStart();
+        }
     }
 
     default void onEngineStateChanged(EngineStateEvent event) {
