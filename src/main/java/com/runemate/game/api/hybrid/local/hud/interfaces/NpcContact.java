@@ -89,7 +89,13 @@ public final class NpcContact {
         VANNAKA("Vannaka"),
         CHAELDAR("Chaeldar"),
         NIEVE_STEVE("Nieve|Steve"),
+
+        /**
+         * @deprecated Removed after While Guthix Sleeps release. Use DURADEL_KURADAL.
+         */
+        @Deprecated
         DURADEL("Duradel"),
+        DURADEL_KURADAL("Duradel|Kuradal"),
         KRYSTILIA("Krystilia"),
         MURPHY("Murphy"),
         CYRISUS("Cyrisus"),

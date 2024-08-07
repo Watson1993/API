@@ -1,6 +1,7 @@
 package com.runemate.ui.tracker;
 
 import com.runemate.game.api.hybrid.entities.definitions.*;
+import com.runemate.game.api.hybrid.local.*;
 import com.runemate.game.api.hybrid.local.hud.interfaces.*;
 import com.runemate.game.api.hybrid.net.*;
 import com.runemate.game.api.script.framework.*;
@@ -75,41 +76,19 @@ public class InventoryTracker implements InventoryListener, EquipmentListener, E
     }
 
     @Override
-    public synchronized void onItemEquipped(final ItemEvent event) {
-        //Inverse of inventory operations, so we don't have -1 when we equip an item
-        if (accept(event)) {
-            processItemEvent(event);
-        }
-    }
-
-    @Override
-    public synchronized void onItemUnequipped(final ItemEvent event) {
-        //Inverse of inventory operations, so we don't have +1 when we un-equip an item
-        if (accept(event)) {
-            processItemEvent(event);
-        }
-    }
-
-    @Override
-    public synchronized void onItemAdded(final ItemEvent event) {
-        if (accept(event)) {
-            processItemEvent(event);
-        }
-    }
-
-    @Override
-    public synchronized void onItemRemoved(final ItemEvent event) {
+    public void onInventoryUpdated(final ItemEvent event) {
         if (accept(event)) {
             processItemEvent(event);
         }
     }
 
     public synchronized void processItemEvent(final ItemEvent event) {
-        final int quantityChange = switch (event.getType()) {
+        int quantityChange = switch (event.getType()) {
             case ADDITION -> event.getQuantityChange();
             case REMOVAL -> -event.getQuantityChange();
             case UNKNOWN -> 0;
         };
+
         SpriteItem item = event.getItem();
         if (item != null) {
             update(item.getId(), quantityChange);

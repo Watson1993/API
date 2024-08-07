@@ -52,13 +52,20 @@ public enum AttackStyle {
         final EnumDefinition weaponStylesIndex = EnumDefinitions.load(WEAPON_STYLES_INDEX_ENUM_ID);
         if (weaponStylesIndex == null) {
             log.error("Failed to load weapon styles index enum definition");
-            return new AttackStyle[6];
+            return new AttackStyle[0];
         }
 
         final EnumDefinition weaponStyles = EnumDefinitions.load(weaponStylesIndex.getInt(weaponType));
         if (weaponStyles == null) {
+            if (weaponType == 30) {
+                //Keris Partisan, needs special handling
+                return new AttackStyle[] {
+                    AttackStyle.ACCURATE, AttackStyle.AGGRESSIVE, AttackStyle.AGGRESSIVE, AttackStyle.DEFENSIVE
+                };
+            }
+
             log.error("Failed to load weapon styles enum definition");
-            return new AttackStyle[6];
+            return new AttackStyle[0];
         }
 
         final Integer[] attackStyleIds = Arrays.stream(weaponStyles.getValues())

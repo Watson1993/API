@@ -12,7 +12,7 @@ public class GrandExchangeDispatcher extends IngameEventDispatcher {
 
     @Override
     public int getIterationRateInMilliseconds() {
-        return 600;
+        return 3000;
     }
 
     @Override
