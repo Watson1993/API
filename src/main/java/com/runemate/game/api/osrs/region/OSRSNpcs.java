@@ -14,9 +14,8 @@ public final class OSRSNpcs {
     }
 
     public static LocatableEntityQueryResults<Npc> getLoaded(final Predicate<? super Npc> filter) {
-        return new LocatableEntityQueryResults<>(Arrays.stream(OpenNpc.getLoaded())
-            .filter(it -> it > 0)
-            .mapToObj(OSRSNpc::new)
+        return new LocatableEntityQueryResults<>(OpenWorldView.getTopLevelWorldView().getNpcs().stream()
+            .map(OSRSNpc::new)
             .filter(it -> filter == null || filter.test(it))
             .collect(Collectors.toList()));
     }
