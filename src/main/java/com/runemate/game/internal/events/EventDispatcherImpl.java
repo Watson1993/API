@@ -340,7 +340,6 @@ public class EventDispatcherImpl extends EventDispatcher {
     public void createRegionLoadedEvent(int x, int y) {
         final Coordinate previous = (Coordinate) bot.getCache().get("RegionBase");
         final Coordinate base = new Coordinate(x, y, 0);
-        bot.getCache().put("RegionBase", base);
         dispatch(new SceneUpdatedEvent(previous, base));
         dispatch(new RegionLoadedEvent(previous, base));
     }
@@ -353,6 +352,9 @@ public class EventDispatcherImpl extends EventDispatcher {
     @Override
     public void createServerTickEvent(int tick) {
         dispatch(new EngineEvent(tick, EngineEvent.Type.SERVER_TICK));
+
+        //Clear the cached base every tick, this should be repopulated by OSRSScene.getBase()
+        bot.getCache().remove("RegionBase");
     }
 
     @Override
