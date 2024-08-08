@@ -85,6 +85,8 @@ public class NpcQueryBuilder extends ActorQueryBuilder<Npc, NpcQueryBuilder> {
 
     @Override
     public boolean accepts(Npc argument) {
+        NpcDefinition definition = null;
+
         boolean condition;
         if (ids != null) {
             condition = false;
@@ -93,6 +95,18 @@ public class NpcQueryBuilder extends ActorQueryBuilder<Npc, NpcQueryBuilder> {
                 if (value == id) {
                     condition = true;
                     break;
+                }
+            }
+            if (!condition) {
+                definition = argument.getActiveDefinition();
+                if (definition != null) {
+                    id = definition.getId();
+                    for (final int value : ids) {
+                        if (value == id) {
+                            condition = true;
+                            break;
+                        }
+                    }
                 }
             }
             if (!condition) {
@@ -132,11 +146,12 @@ public class NpcQueryBuilder extends ActorQueryBuilder<Npc, NpcQueryBuilder> {
                 return false;
             }
         }
-        NpcDefinition definition = null;
-        NpcDefinition localState = null;
+
         if (appearance != null) {
             condition = false;
-            definition = argument.getDefinition();
+            if (definition == null) {
+                definition = argument.getActiveDefinition();
+            }
             if (definition != null) {
                 List<Integer> appearance = definition.getAppearance();
                 outer:
@@ -148,21 +163,6 @@ public class NpcQueryBuilder extends ActorQueryBuilder<Npc, NpcQueryBuilder> {
                         }
                     }
                 }
-                if (!condition) {
-                    localState = definition.getLocalState();
-                    if (localState != null) {
-                        appearance = localState.getAppearance();
-                        outer:
-                        for (final int value : appearance) {
-                            for (final int value2 : this.appearance) {
-                                if (value == value2) {
-                                    condition = true;
-                                    break outer;
-                                }
-                            }
-                        }
-                    }
-                }
             }
             if (!condition) {
                 return false;
@@ -170,7 +170,7 @@ public class NpcQueryBuilder extends ActorQueryBuilder<Npc, NpcQueryBuilder> {
         }
         if (actions != null) {
             if (definition == null) {
-                definition = argument.getDefinition();
+                definition = argument.getActiveDefinition();
             }
             condition = false;
             if (definition != null) {
@@ -184,23 +184,6 @@ public class NpcQueryBuilder extends ActorQueryBuilder<Npc, NpcQueryBuilder> {
                         }
                     }
                 }
-                if (!condition) {
-                    if (localState == null) {
-                        localState = definition.getLocalState();
-                    }
-                    if (localState != null) {
-                        actions = localState.getActions();
-                        outer:
-                        for (final String string : actions) {
-                            for (final Pattern pattern : this.actions) {
-                                if (pattern.matcher(string).find()) {
-                                    condition = true;
-                                    break outer;
-                                }
-                            }
-                        }
-                    }
-                }
             }
             if (!condition) {
                 return false;
@@ -208,7 +191,7 @@ public class NpcQueryBuilder extends ActorQueryBuilder<Npc, NpcQueryBuilder> {
         }
         if (colorSubstitutions != null) {
             if (definition == null) {
-                definition = argument.getDefinition();
+                definition = argument.getActiveDefinition();
             }
             condition = false;
             if (definition != null) {
@@ -220,24 +203,6 @@ public class NpcQueryBuilder extends ActorQueryBuilder<Npc, NpcQueryBuilder> {
                             && Objects.equals(as.getValue(), cs.getValue())) {
                             condition = true;
                             break outer;
-                        }
-                    }
-                }
-                if (!condition) {
-                    if (localState == null) {
-                        localState = definition.getLocalState();
-                    }
-                    if (localState != null) {
-                        substitutions = localState.getColorSubstitutions();
-                        outer:
-                        for (Map.Entry<Color, Color> as : substitutions.entrySet()) {
-                            for (Map.Entry<Color, Color> cs : colorSubstitutions.entrySet()) {
-                                if (Objects.equals(as.getKey(), cs.getKey())
-                                    && Objects.equals(as.getValue(), cs.getValue())) {
-                                    condition = true;
-                                    break outer;
-                                }
-                            }
                         }
                     }
                 }
