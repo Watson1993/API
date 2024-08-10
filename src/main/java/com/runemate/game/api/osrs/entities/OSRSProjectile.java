@@ -17,6 +17,7 @@ public final class OSRSProjectile extends OSRSCacheModelEntity implements Projec
 
     private OpenProjectile projectile;
 
+    @Deprecated
     public OSRSProjectile(long uid) {
         super(uid);
     }
@@ -40,7 +41,7 @@ public final class OSRSProjectile extends OSRSCacheModelEntity implements Projec
 
     @Override
     public int getHighPrecisionOrientation() {
-        int orientation = rmi().getOrientation();
+        int orientation = projectile.getOrientation();
         if (orientation == -1) {
             return 0;
         }
@@ -49,7 +50,7 @@ public final class OSRSProjectile extends OSRSCacheModelEntity implements Projec
 
     @Override
     public int getOrientationAsAngle() {
-        int orientation = rmi().getOrientation();
+        int orientation = projectile.getOrientation();
         if (orientation == -1) {
             return 0;
         }
@@ -65,7 +66,7 @@ public final class OSRSProjectile extends OSRSCacheModelEntity implements Projec
 
     @Override
     public Actor getTarget() {
-        int index = rmi().getTargetIndex();
+        int index = projectile.getTargetIndex();
         if (index > 0) {
             return OSRSNpcs.getByIndex(index - 1);
         }
@@ -81,7 +82,7 @@ public final class OSRSProjectile extends OSRSCacheModelEntity implements Projec
 
     @Override
     public int getSpotAnimationId() {
-        return rmi().getSpotAnimationId();
+        return projectile.getSpotAnimationId();
     }
 
     public SpotAnimationDefinition getDefinition() {
@@ -91,27 +92,27 @@ public final class OSRSProjectile extends OSRSCacheModelEntity implements Projec
     @OSRSOnly
     @Override
     public int getLaunchCycle() {
-        return rmi().getLaunchCycle();
+        return projectile.getLaunchCycle();
     }
 
     @OSRSOnly
     @Override
     public int getImpactCycle() {
-        return rmi().getImpactCycle();
+        return projectile.getImpactCycle();
     }
 
     @OSRSOnly
     @Override
     public Coordinate getLaunchPosition() {
         Coordinate regionBase = Scene.getBase();
-        return new Coordinate(regionBase.getX() + (rmi().getStartRegionX() >> 7),
-            regionBase.getY() + (rmi().getStartRegionY() >> 7), regionBase.getPlane()
+        return new Coordinate(regionBase.getX() + (projectile.getStartRegionX() >> 7),
+            regionBase.getY() + (projectile.getStartRegionY() >> 7), regionBase.getPlane()
         );
     }
 
     @Override
     public boolean hasLaunched() {
-        return rmi().isLaunched();
+        return projectile.isLaunched();
     }
 
     @Override
@@ -157,11 +158,11 @@ public final class OSRSProjectile extends OSRSCacheModelEntity implements Projec
     }
 
     private int getRegionX() {
-        return (int) rmi().getRegionX();
+        return (int) projectile.getRegionX();
     }
 
     private int getRegionY() {
-        return (int) rmi().getRegionY();
+        return (int) projectile.getRegionY();
     }
 
     @Override

@@ -1,3 +1,5 @@
+import org.apache.tools.ant.filters.ReplaceTokens
+
 plugins {
     java
     idea
@@ -10,7 +12,7 @@ plugins {
 }
 
 group = "com.runemate"
-version = "1.21.1-SNAPSHOT"
+version = "1.25.5-SNAPSHOT"
 
 val docs: Configuration by configurations.creating
 val runemate: Configuration by configurations.creating {
@@ -26,7 +28,7 @@ repositories {
 }
 
 dependencies {
-    val bom = platform("com.runemate:runemate-client-bom:4.1.1.0")
+    val bom = platform("com.runemate:runemate-client-bom:4.3.1.0")
     runemate(bom)
 
     runemate("com.runemate:runemate-client")
@@ -48,8 +50,10 @@ dependencies {
     implementation("org.jblas:jblas:1.2.5")
 }
 
+val javafxVersion = "20"
+
 javafx {
-    version = "20"
+    version = javafxVersion
     configuration = "runemate"
     modules("javafx.base", "javafx.fxml", "javafx.controls", "javafx.media", "javafx.web", "javafx.graphics", "javafx.swing")
 }
@@ -115,6 +119,24 @@ tasks {
                 "java.base/java.util.concurrent",
         ).forEach {
             jvmArgs("--add-opens=${it}=ALL-UNNAMED")
+        }
+    }
+
+    processResources {
+        val tokens = mapOf(
+                "runemate.version" to project.version
+        )
+
+        inputs.properties(tokens)
+
+        filesMatching("runemate-game-api.version") {
+            filter(ReplaceTokens::class, "tokens" to tokens)
+            filteringCharset = "UTF-8"
+        }
+
+        filesMatching("**/*.fxml") {
+            filter { it.replace(Regex("http://javafx.com/javafx/([0-9.]+)"), "http://javafx.com/javafx/$javafxVersion") }
+            filteringCharset = "UTF-8"
         }
     }
 }

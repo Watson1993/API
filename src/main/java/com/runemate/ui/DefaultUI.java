@@ -13,6 +13,8 @@ import java.util.concurrent.*;
 import javafx.animation.*;
 import javafx.application.*;
 import javafx.beans.property.*;
+import javafx.concurrent.*;
+import javafx.event.*;
 import javafx.scene.*;
 import javafx.scene.control.*;
 import javafx.util.*;
@@ -44,14 +46,17 @@ public class DefaultUI implements EmbeddableUI {
 
         //Update stopwatch task
         addRepeatTask(() -> {
-            runtimeProperty().set(runtime().getRuntime());
+            long runtime = Environment.getRuntime(bot);
+            if (runtime > 0) {
+                runtimeProperty().set(runtime);
+            }
             if (bot().isStopped()) {
                 timeline.stop();
             }
         });
         //Update bot status task
         addRepeatTask(() -> {
-            final var text = (String) bot.getConfiguration().get("bot.status");
+            final String text = (String) bot.getConfiguration().get("bot.status");
             if (text != null) {
                 controlPanel.get().setStatusText(text);
             }
@@ -88,7 +93,7 @@ public class DefaultUI implements EmbeddableUI {
     }
 
     public static void addPanel(int index, @NonNull String title, @NonNull Node content) {
-        final var bot = Environment.getBot();
+        final AbstractBot bot = Environment.getBot();
         if (bot != null) {
             addPanel(index, bot, title, content);
         }
@@ -126,7 +131,7 @@ public class DefaultUI implements EmbeddableUI {
     }
 
     public static void setStatus(@NonNull String status) {
-        final var bot = Environment.getBot();
+        final AbstractBot bot = Environment.getBot();
         if (bot != null) {
             setStatus(bot, status);
         }
@@ -137,24 +142,71 @@ public class DefaultUI implements EmbeddableUI {
     }
 
     public static void setItemEventFilter(@NonNull AbstractBot bot, @NonNull ItemEventFilter filter) {
-        final var panel = getControlPanel(bot);
+        final ControlPanel panel = getControlPanel(bot);
         if (panel != null) {
             panel.getLootPane().setItemEventFilter(filter);
         }
     }
 
     public static void setItemEventListening(@NonNull AbstractBot bot, boolean enabled) {
-        final var panel = getControlPanel(bot);
+        final ControlPanel panel = getControlPanel(bot);
         if (panel != null) {
             panel.getLootPane().setItemEventListening(enabled);
         }
     }
 
     public static void submitItemEvent(@NonNull AbstractBot bot, final ItemEvent event) {
-        final var panel = getControlPanel(bot);
+        final ControlPanel panel = getControlPanel(bot);
         if (panel != null) {
             panel.getLootPane().submitItemEvent(event);
         }
+    }
+
+    /**
+     * Displays the node as an overlay, blocking until {@link ModalOverlay#getResult()} is available.
+     * <p>
+     * By default, this is only as a result of the top-right close button being clicked, in which case a null result is returned. Custom
+     * nodes may change this by providing a result to {@link ModalOverlay#close(ActionEvent, Object)}.
+     * <pre>
+     *     {@code
+     *      Button button = new Button("I return true!");
+     *      ModalOverlay<Boolean> overlay = new ModalOverlay<>(overlay);
+     *      button.setOnAction(event -> overlay.close(event, true));
+     *      Boolean result = DefaultUI.showModalOverlay(bot, overlay);
+     *     }
+     * </pre>
+     */
+    public static <T> T showModalOverlay(@NonNull AbstractBot bot, Node node) {
+        final ControlPanel panel = getControlPanel(bot);
+        if (panel == null) {
+            return null;
+        }
+        ModalOverlay<T> overlay = new ModalOverlay<>(node);
+        return showModalOverlay(bot, overlay);
+    }
+
+    /**
+     * Displays the node wrapped by the modal as an overlay, blocking until {@link ModalOverlay#getResult()} is available.
+     * <p>
+     * By default, this is only as a result of the top-right close button being clicked, in which case a null result is returned. Custom
+     * nodes may change this by providing a result to {@link ModalOverlay#close(ActionEvent, Object)}.
+     * <pre>
+     *     {@code
+     *      Button button = new Button("I return true!");
+     *      ModalOverlay<Boolean> overlay = new ModalOverlay<>(overlay);
+     *      button.setOnAction(event -> overlay.close(event, true));
+     *      Boolean result = DefaultUI.showModalOverlay(bot, overlay);
+     *     }
+     * </pre>
+     */
+    public static <T> T showModalOverlay(@NonNull AbstractBot bot, ModalOverlay<T> overlay) {
+        final ControlPanel panel = getControlPanel(bot);
+        if (panel == null) {
+            return null;
+        }
+
+        panel.getPrimaryStackPane().getChildren().add(overlay);
+        return overlay.getResult();
     }
 
 }

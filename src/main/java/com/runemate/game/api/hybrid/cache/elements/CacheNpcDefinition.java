@@ -1,6 +1,5 @@
 package com.runemate.game.api.hybrid.cache.elements;
 
-import com.google.common.primitives.*;
 import com.runemate.client.game.open.*;
 import com.runemate.game.api.hybrid.cache.materials.*;
 import com.runemate.game.api.hybrid.entities.attributes.*;
@@ -11,19 +10,19 @@ import com.runemate.game.api.hybrid.util.*;
 import com.runemate.game.api.script.annotations.*;
 import com.runemate.game.cache.io.*;
 import com.runemate.game.cache.item.*;
+import com.google.common.primitives.*;
 import java.awt.*;
 import java.io.*;
 import java.util.List;
 import java.util.*;
+import javax.annotation.*;
 import lombok.*;
-import javax.annotation.Nullable;
 
 public class CacheNpcDefinition extends IncrementallyDecodedItem {
 
     private final String[] actions;
     private final List<Integer> modelIds = new ArrayList<>();
     private final int id;
-    private final List<OverheadIcon> overheadIcons = new ArrayList<>(3);
     private final boolean rs3;
     private int[][] modelOffsets;
     private HashMap<Long, Attribute> attributes;
@@ -59,6 +58,12 @@ public class CacheNpcDefinition extends IncrementallyDecodedItem {
     private int[] questIds;
     private boolean halfStep = true;
     private int category;
+    private int height;
+    private int[] stats = { 1, 1, 1, 1, 1, 1 };
+
+
+    int[] headIconArchiveIds;
+    short[] headIconSpriteIndex;
 
     private int field1920;
     private int field1946;
@@ -140,6 +145,24 @@ public class CacheNpcDefinition extends IncrementallyDecodedItem {
                     chatHeadModelIds[index] = stream.readUnsignedShort();
                 }
             }
+        } else if (opcode == 74) {
+            //attack
+            stats[0] = stream.readUnsignedShort();
+        } else if (opcode == 75) {
+            //defence
+            stats[1] = stream.readUnsignedShort();
+        } else if (opcode == 76) {
+            //strength
+            stats[2] = stream.readUnsignedShort();
+        } else if (opcode == 77) {
+            //hitpoints
+            stats[3] = stream.readUnsignedShort();
+        } else if (opcode == 78) {
+            //ranged
+            stats[4] = stream.readUnsignedShort();
+        } else if (opcode == 79) {
+            //magic
+            stats[5] = stream.readUnsignedShort();
         } else if (opcode == 93) {
             showOnMinimap = false;
         } else if (opcode == 95) {
@@ -160,20 +183,15 @@ public class CacheNpcDefinition extends IncrementallyDecodedItem {
             for (int index = length; index != 0; index >>= 1) {
                 ++iconCount;
             }
-            int[] headicons1 = new int[iconCount];
-            short[] headicons2 = new short[iconCount];
+            headIconArchiveIds = new int[iconCount];
+            headIconSpriteIndex = new short[iconCount];
             for (int index = 0; index < iconCount; ++index) {
                 if ((length & 1 << index) == 0) {
-                    headicons1[index] = -1;
-                    headicons2[index] = -1;
+                    headIconArchiveIds[index] = -1;
+                    headIconSpriteIndex[index] = -1;
                 } else {
-                    headicons1[index] = stream.readDefaultableUnsignedSmart();
-                    headicons2[index] = (short) stream.readReducedShortSmart();
-                }
-            }
-            for (int i = 0; i < headicons1.length; ++i) {
-                if (headicons1[i] > 0 && headicons2[i] >= 0) {
-                    overheadIcons.add(new OverheadIcon(headicons2[i], OverheadIcon.Type.PRAYER));
+                    headIconArchiveIds[index] = stream.readDefaultableUnsignedSmart();
+                    headIconSpriteIndex[index] = (short) stream.readReducedShortSmart();
                 }
             }
         } else if (opcode == 103) {
@@ -247,6 +265,9 @@ public class CacheNpcDefinition extends IncrementallyDecodedItem {
             follower = true;
         } else if (opcode == 123) {
             lowPriorityFollowerOps = true;
+        } else if (opcode == 124) {
+            //height?
+            stream.readUnsignedShort();
         } else if (opcode == 125) {
             respawnDirection = stream.readByte();
         } else if (opcode == 127) {
@@ -497,7 +518,10 @@ public class CacheNpcDefinition extends IncrementallyDecodedItem {
         @NonNull
         @Override
         public List<OverheadIcon> getOverheadIcons() {
-            return overheadIcons;
+            if (headIconArchiveIds == null || headIconSpriteIndex == null) {
+                return Collections.emptyList();
+            }
+            return Collections.singletonList(new OverheadIcon(headIconSpriteIndex[0], OverheadIcon.Type.PRAYER));
         }
 
         @NonNull
@@ -560,6 +584,18 @@ public class CacheNpcDefinition extends IncrementallyDecodedItem {
         @Override
         public Varbit getStateVarbit() {
             return varbitIndex != -1 ? Varbits.load(varbitIndex) : null;
+        }
+
+        @Override
+        public Map<Skill, Integer> getCombatLevels() {
+            return Map.of(
+                Skill.ATTACK, stats[0],
+                Skill.DEFENCE, stats[1],
+                Skill.STRENGTH, stats[2],
+                Skill.CONSTITUTION, stats[3],
+                Skill.RANGED, stats[4],
+                Skill.MAGIC, stats[5]
+            );
         }
     }
 }

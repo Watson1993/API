@@ -7,12 +7,14 @@ import com.runemate.game.api.script.framework.*;
 import com.runemate.game.api.script.framework.core.*;
 import com.runemate.game.api.script.framework.listeners.events.*;
 import com.runemate.game.internal.*;
+import com.runemate.ui.*;
 import com.runemate.ui.control.*;
 import com.runemate.ui.converter.*;
 import com.runemate.ui.setting.annotation.open.*;
 import com.runemate.ui.setting.open.*;
 import java.lang.reflect.*;
 import java.time.Duration;
+import java.util.*;
 import java.util.concurrent.*;
 import javafx.beans.binding.*;
 import javafx.beans.property.*;
@@ -20,7 +22,6 @@ import javafx.beans.value.*;
 import javafx.collections.*;
 import javafx.scene.control.*;
 import javafx.scene.input.*;
-import javafx.stage.*;
 import javafx.util.*;
 import lombok.*;
 import lombok.extern.log4j.*;
@@ -49,7 +50,7 @@ public class Controls {
         }
 
         if (type == EquipmentLoadout.class) {
-            return forEquipmentLoadout(bot.getPlatform(), manager, setting);
+            return forEquipmentLoadout(bot, manager, setting);
         }
 
         if (type == Coordinate.class) {
@@ -183,16 +184,15 @@ public class Controls {
         return control;
     }
 
-    private static Control forEquipmentLoadout(BotPlatform platform, SettingsManager manager, Settings.Setting setting) {
+    private static Control forEquipmentLoadout(AbstractBot bot, SettingsManager manager, Settings.Setting setting) {
         var button = defaults(manager, setting, new Button("Equipment"));
         var property = new SimpleObjectProperty<>(new EquipmentLoadout());
         property.addListener((obs, old, loadout) -> button.setText(loadout.isEmpty() ? "Not set" : loadout.size() + " items"));
 
         button.setOnAction(event -> {
-            button.setText("Loading...");
-            var dialog = new EquipmentDialog(platform, property.get());
-            dialog.initModality(Modality.WINDOW_MODAL);
-            dialog.showAndWait().ifPresentOrElse(property::set, () -> property.set(new EquipmentLoadout()));
+            ModalEquipmentOverlay overlay = new ModalEquipmentOverlay(bot.getPlatform(), setting, property.get());
+            EquipmentLoadout loadout = DefaultUI.showModalOverlay(bot, overlay.getOverlay());
+            Optional.ofNullable(loadout).ifPresent(property::set);
         });
 
         var converter = manager.getConverter(setting.setting());

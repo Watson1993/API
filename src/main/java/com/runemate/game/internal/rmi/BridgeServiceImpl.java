@@ -97,7 +97,7 @@ public class BridgeServiceImpl implements BridgeService {
             //Add item to empty slot
             SpriteItem item = new SpriteItem(itemId, itemQuantity, itemIndex, Inventories.Documented.getOrigin(inventoryId));
             inventory.add(item);
-            events.add(new ItemEvent(item, itemQuantity));
+            events.add(new ItemEvent(item, itemQuantity, inventoryId));
         }
         if (itemInSlot != null) {
             if (itemInSlot.getId() == itemId) {
@@ -108,14 +108,14 @@ public class BridgeServiceImpl implements BridgeService {
                     SpriteItem adjustedStackItemInSlot = itemInSlot.derive(stackChange);
                     inventory.remove(itemInSlot);
                     inventory.add(adjustedStackItemInSlot);
-                    events.add(new ItemEvent(adjustedStackItemInSlot, stackChange));
+                    events.add(new ItemEvent(adjustedStackItemInSlot, stackChange, inventoryId));
                 }
             } else {
                 //Replace an item in an occupied slot
                 //1. Remove from cache and send event negativing it's entire presence
                 //2. Build new item in it's slot, cache it, and fire added event.
                 inventory.remove(itemInSlot);
-                events.add(new ItemEvent(itemInSlot, -itemInSlot.getQuantity()));
+                events.add(new ItemEvent(itemInSlot, -itemInSlot.getQuantity(), inventoryId));
                 if (itemId != -1) {
                     SpriteItem newItemInSlot = new SpriteItem(itemId,
                         itemQuantity,
@@ -123,7 +123,7 @@ public class BridgeServiceImpl implements BridgeService {
                         Inventories.Documented.getOrigin(inventoryId)
                     );
                     inventory.add(newItemInSlot);
-                    events.add(new ItemEvent(newItemInSlot, itemQuantity));
+                    events.add(new ItemEvent(newItemInSlot, itemQuantity, inventoryId));
                 }
             }
         }

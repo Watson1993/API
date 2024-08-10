@@ -24,6 +24,12 @@ public interface Npc extends Actor, Identifiable {
     NpcDefinition getDefinition();
 
     /**
+     * The index of this Npc within the loaded Npc array. This index will be consistent throughout death/respawn cycles for each
+     * individual Npc.
+     */
+    int getIndex();
+
+    /**
      * Returns the active 'local state' of the NpcDefinition if one is present, otherwise returns the base NpcDefinition.
      */
     @Nullable

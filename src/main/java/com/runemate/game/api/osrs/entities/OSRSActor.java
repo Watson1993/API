@@ -16,24 +16,24 @@ import lombok.*;
 import org.jetbrains.annotations.*;
 
 abstract class OSRSActor extends OSRSEntity implements Actor {
+    
+    protected final OpenActor actor;
 
-    OSRSActor(long uid) {
-        super(uid);
+    OSRSActor(OpenActor actor) {
+        super(actor.getUid());
+        this.actor = actor;
         setBackupModel(BoundingModel.HUMANOID);
     }
 
-    protected abstract OpenActor actor();
-
-
     @Override
     public final int getAnimationId() {
-        return actor().getAnimationId();
+        return actor.getAnimationId();
     }
 
 
     @Override
     public final int getAnimationFrame() {
-        return actor().getAnimationFrame();
+        return actor.getAnimationFrame();
     }
 
 
@@ -44,12 +44,12 @@ abstract class OSRSActor extends OSRSEntity implements Actor {
 
     @Override
     public int getPoseId() {
-        return actor().getMovementSequence();
+        return actor.getMovementSequence();
     }
 
     @Override
     public int getIdlePoseId() {
-        return actor().getIdleSequence();
+        return actor.getIdleSequence();
     }
 
     @Override
@@ -62,13 +62,13 @@ abstract class OSRSActor extends OSRSEntity implements Actor {
 
     @Override
     public final int getStanceFrame() {
-        return actor().getStanceFrame();
+        return actor.getStanceFrame();
     }
 
 
     @Override
     public final int getHighPrecisionOrientation() {
-        int orientation = actor().getOrientation();
+        int orientation = actor.getOrientation();
         if (orientation == -1) {
             return 0;
         }
@@ -78,7 +78,7 @@ abstract class OSRSActor extends OSRSEntity implements Actor {
 
     @Override
     public final int getOrientationAsAngle() {
-        int orientation = actor().getOrientation();
+        int orientation = actor.getOrientation();
         if (orientation == -1) {
             return 0;
         }
@@ -94,7 +94,7 @@ abstract class OSRSActor extends OSRSEntity implements Actor {
 
     @Override
     public final boolean isMoving() {
-        return actor().getSpeed() > 0;
+        return actor.getSpeed() > 0;
     }
 
     /**
@@ -106,7 +106,7 @@ abstract class OSRSActor extends OSRSEntity implements Actor {
     @Override
     @Nullable
     public final CombatGauge getHealthGauge() {
-        final long barUid = actor().getHealthbar();
+        final long barUid = actor.getHealthbar();
         return barUid == 0L ? null : new OSRSCombatGauge(barUid);
     }
 
@@ -114,14 +114,14 @@ abstract class OSRSActor extends OSRSEntity implements Actor {
     @Override
     @Nullable
     public final String getDialogue() {
-        return actor().getDialogue();
+        return actor.getDialogue();
     }
 
 
     @Override
     @Nullable
     public final Actor getTarget() {
-        final int index = actor().getTargetIndex();
+        final int index = actor.getTargetIndex();
         if (index != -1) {
             if (index < 0x10000) {
                 return OSRSNpcs.getByIndex(index);
@@ -136,7 +136,7 @@ abstract class OSRSActor extends OSRSEntity implements Actor {
     @Override
     @NonNull
     public List<Integer> getSpotAnimationIds() {
-        return actor().getSpotAnimations().stream().map(OpenSpotAnimationDefinition::getId).collect(Collectors.toList());
+        return actor.getSpotAnimations().stream().map(OpenSpotAnimationDefinition::getId).collect(Collectors.toList());
     }
 
     @Override
@@ -153,8 +153,8 @@ abstract class OSRSActor extends OSRSEntity implements Actor {
             regionBase = Scene.getBase();
         }
         return new Coordinate.HighPrecision(
-            (regionBase.getX() << 7) + actor().getRegionX(),
-            (regionBase.getY() << 7) + actor().getRegionY(),
+            (regionBase.getX() << 7) + actor.getRegionX(),
+            (regionBase.getY() << 7) + actor.getRegionY(),
             regionBase.getPlane()
         );
     }
@@ -163,15 +163,15 @@ abstract class OSRSActor extends OSRSEntity implements Actor {
     @Override
     @NonNull
     public List<Hitsplat> getHitsplats() {
-        int[] endCycles = actor().getHitsplatEndCycles();
+        int[] endCycles = actor.getHitsplatEndCycles();
         if (endCycles != null && endCycles.length > 0) {
-            int[] typeIds = actor().getHitsplatTypeIds();
+            int[] typeIds = actor.getHitsplatTypeIds();
             if (typeIds != null && typeIds.length > 0) {
-                int[] secondaryHitsplatIds = actor().getSecondaryHitsplatTypeIds();
+                int[] secondaryHitsplatIds = actor.getSecondaryHitsplatTypeIds();
                 if (secondaryHitsplatIds != null && secondaryHitsplatIds.length > 0) {
-                    int[] damages = actor().getHitsplatDamages();
+                    int[] damages = actor.getHitsplatDamages();
                     if (damages != null && damages.length > 0) {
-                        int[] secondaryDamages = actor().getSecondaryHitsplatDamages();
+                        int[] secondaryDamages = actor.getSecondaryHitsplatDamages();
                         if (secondaryDamages != null && secondaryDamages.length > 0) {
                             int currentCycle = OpenClient.getGlobalCycle();
                             List<Hitsplat> hitsplats = new ArrayList<>(damages.length);
@@ -201,12 +201,12 @@ abstract class OSRSActor extends OSRSEntity implements Actor {
     @NonNull
     @Override
     public List<Coordinate> getPath() {
-        int pathLength = actor().getSpeed();
+        int pathLength = actor.getSpeed();
         if (pathLength > 0) {
             Coordinate base = OSRSScene.getBase();
             List<Coordinate> path = new ArrayList<>(pathLength);
-            int[] pathX = actor().getPathX();
-            int[] pathY = actor().getPathY();
+            int[] pathX = actor.getPathX();
+            int[] pathY = actor.getPathY();
             for (int i = 0; i < pathLength; ++i) {
                 path.add(base.derive(pathX[i], pathY[i]));
             }

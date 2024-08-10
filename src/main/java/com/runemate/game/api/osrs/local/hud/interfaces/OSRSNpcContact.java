@@ -16,7 +16,7 @@ public final class OSRSNpcContact {
 
     private static InterfaceComponent getContainer() {
         return Interfaces.newQuery().containers(CONTAINER_ID).grandchildren(false)
-            .types(InterfaceComponent.Type.CONTAINER).widths(467).heights(250).results().first();
+            .types(InterfaceComponent.Type.CONTAINER).widths(467).results().first();
     }
 
     public static boolean isOpen() {

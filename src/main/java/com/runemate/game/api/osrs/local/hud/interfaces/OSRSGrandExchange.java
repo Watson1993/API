@@ -515,6 +515,6 @@ public final class OSRSGrandExchange {
             }
         }
         provider.trimToSize();
-        return provider.stream().filter(predicate).toList();
+        return provider.stream().filter(slot -> predicate == null || predicate.test(slot)).toList();
     }
 }
