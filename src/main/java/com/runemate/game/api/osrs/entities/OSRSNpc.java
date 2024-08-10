@@ -14,28 +14,19 @@ import javax.annotation.Nullable;
 
 public final class OSRSNpc extends OSRSActor implements Npc {
 
-    private OpenNpc npc;
 
+    @Deprecated
     public OSRSNpc(long uid) {
-        super(uid);
+        super(null);
     }
 
     public OSRSNpc(OpenNpc npc) {
-        super(npc.getUid());
-        this.npc = npc;
-    }
-
-    @Override
-    protected OpenNpc actor() {
-        if (npc == null) {
-            npc = OpenNpc.create(uid);
-        }
-        return npc;
+        super(npc);
     }
 
     @Override
     public int getId() {
-        return OpenClient.getNpcIdFromComposite(actor().getComposite());
+        return OpenClient.getNpcIdFromComposite(((OpenNpc) actor).getComposite());
     }
 
     @Override
@@ -50,10 +41,15 @@ public final class OSRSNpc extends OSRSActor implements Npc {
         return NpcDefinition.get(getId());
     }
 
+    @Override
+    public int getIndex() {
+        return ((OpenNpc) actor).getIndex();
+    }
+
     @NonNull
     @Override
     public List<OverheadIcon> getOverheadIcons() {
-        OpenNpcOverheads overheads = npc.getOverheads();
+        OpenNpcOverheads overheads = ((OpenNpc) actor).getOverheads();
         if (overheads == null) {
             final NpcDefinition definition = getActiveDefinition();
             return definition != null ? definition.getOverheadIcons() : Collections.emptyList();
@@ -137,10 +133,10 @@ public final class OSRSNpc extends OSRSActor implements Npc {
         if (regionBase == null) {
             regionBase = Scene.getBase();
         }
-        var base = regionBase.getHighPrecisionPosition();
-        var size = getSize();
-        var x = actor().getRegionX() - 128 * (size - 1) / 2;
-        var y = actor().getRegionY() - 128 * (size - 1) / 2;
+        Coordinate.HighPrecision base = regionBase.getHighPrecisionPosition();
+        int size = getSize();
+        int x = actor.getRegionX() - 128 * (size - 1) / 2;
+        int y = actor.getRegionY() - 128 * (size - 1) / 2;
         return new Coordinate.HighPrecision(base.getX() + x, base.getY() + y, regionBase.getPlane());
     }
 
