@@ -5,7 +5,14 @@ import com.runemate.game.api.hybrid.util.*;
 import java.util.*;
 import lombok.*;
 
-public record Hitsplat(int id, int damage, int endCycle, int secondaryId, int secondaryDamage) implements Validatable {
+@Value
+public class Hitsplat implements Validatable {
+
+    int id;
+    int damage;
+    int endCycle;
+    int secondaryId;
+    int secondaryDamage;
 
     @Deprecated
     public int geId() {
