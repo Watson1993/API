@@ -24,6 +24,7 @@ public class Hitsplat implements Validatable {
         return -1;
     }
 
+    @NonNull
     public Classification getClassification() {
         return Arrays.stream(Classification.values())
             .filter(classification -> classification.id == id)
