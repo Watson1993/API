@@ -71,7 +71,7 @@ public enum Rune {
     }
 
     /**
-     * @return the item id of the rune instance
+     * @return the item id of the associated rune item
      */
     public int getItemId() {
         return itemId;
