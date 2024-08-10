@@ -2,6 +2,7 @@ package com.runemate.game.api.osrs.local;
 
 import static com.runemate.game.api.hybrid.local.VarbitID.*;
 
+import com.runemate.game.api.hybrid.entities.definitions.*;
 import com.runemate.game.api.hybrid.local.*;
 import com.runemate.game.api.hybrid.input.*;
 import com.runemate.game.api.hybrid.player_sense.PlayerSense;
@@ -46,6 +47,15 @@ public class RunePouch {
     }
 
     public static int getEmptySlots() {
+        if(Slot.FOUR.isEmpty()){
+            SpriteItem pouchItem = getInventoryItem();
+            if(pouchItem != null){
+                ItemDefinition def = pouchItem.getDefinition();
+                if(def != null && !def.getName().contains("Divine")){
+                    return (int) Arrays.stream(Slot.values()).filter(slot -> slot.getQuantity() == 0 && slot != Slot.FOUR).count();
+                }
+            }
+        }
         return (int) Arrays.stream(Slot.values()).filter(slot -> slot.getQuantity() == 0).count();
     }
 
@@ -128,7 +138,8 @@ public class RunePouch {
      * @return true if able to fill rune to slot
      */
     private static boolean store(Rune rune) {
-        if (rune == null || RunePouch.getQuantity(rune) == MAX_QUANTITY || RunePouch.getEmptySlots() == 0) {
+        int initialQuantity = RunePouch.getQuantity(rune);
+        if (rune == null || initialQuantity == MAX_QUANTITY || (initialQuantity == 0 && RunePouch.getEmptySlots() == 0)) {
             return false;
         }
         Slot slot = Arrays.stream(Slot.values())
@@ -141,7 +152,6 @@ public class RunePouch {
         if (slot == null) {
             return false;
         }
-        int initialQuantity = slot.getQuantity();
         if (RunePouch.isOpen()) {
             InterfaceComponent runePouchInventory = Interfaces.newQuery()
                 .containers(190)
