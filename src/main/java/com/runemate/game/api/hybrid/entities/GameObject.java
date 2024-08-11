@@ -4,6 +4,7 @@ import com.runemate.game.api.hybrid.entities.definitions.*;
 import com.runemate.game.api.hybrid.entities.details.*;
 import com.runemate.game.api.script.annotations.*;
 import java.util.*;
+import lombok.*;
 import org.jetbrains.annotations.*;
 
 public interface GameObject extends LocatableEntity, Identifiable, Modeled, Animable, Rotatable {
@@ -60,31 +61,57 @@ public interface GameObject extends LocatableEntity, Identifiable, Modeled, Anim
     @Deprecated
     Set<Integer> getSpotAnimationIds();
 
+    /**
+     * A bit field describing the orientation of the first object
+     * 1 = West
+     * 2 = North
+     * 4 = East
+     * 8 = South
+     * 16 = North-west
+     * 32 = North-east
+     * 64 = South-east
+     * 128 = South-west
+     */
+    int getPrimaryOrientation();
+
+    /**
+     * A bit field describing the orientation of the second object (only applicable for walls and boundaries)
+     * 1 = West
+     * 2 = North
+     * 4 = East
+     * 8 = South
+     * 16 = North-west
+     * 32 = North-east
+     * 64 = South-east
+     * 128 = South-west
+     */
+    int getSecondaryOrientation();
+
     enum Direction {
-        NORTH(0, 0, 0),
-        EAST(90, 512, 4096),
-        SOUTH(180, 1024, 8192),
-        WEST(270, 1536, 12288),
-        NORTH_EAST(45, 0, 0),
-        SOUTH_EAST(135, 512, 4096),
-        SOUTH_WEST(225, 1024, 8192),
-        NORTH_WEST(315, 1536, 12288);
+        NORTH(0, 0),
+        EAST(90, 512),
+        SOUTH(180, 1024),
+        WEST(270, 1536),
+        NORTH_EAST(45, 0),
+        SOUTH_EAST(135, 512),
+        SOUTH_WEST(225, 1024),
+        NORTH_WEST(315, 1536);
+        @Getter
         private final int angle;
         private final int osrsOrientation;
-        private final int rs3Orientation;
 
-        Direction(int angle, int osrsOrientation, int rs3Orientation) {
+        Direction(int angle, int osrsOrientation) {
             this.angle = angle;
             this.osrsOrientation = osrsOrientation;
-            this.rs3Orientation = rs3Orientation;
         }
 
-        public int getAngle() {
-            return angle;
-        }
-
+        @Deprecated
         public int getHighPrecisionOrientation(boolean rs3) {
-            return rs3 ? rs3Orientation : osrsOrientation;
+            return osrsOrientation;
+        }
+
+        public int getHighPrecisionOrientation() {
+            return osrsOrientation;
         }
     }
 

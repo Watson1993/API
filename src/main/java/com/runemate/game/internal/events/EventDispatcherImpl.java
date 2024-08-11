@@ -428,38 +428,34 @@ public class EventDispatcherImpl extends EventDispatcher {
     }
 
     @Override
-    public void createEventObjectSpawnEvent(int x, int y, int plane, long uid, String type, int id) {
-        final var pos = new Coordinate(x, y, plane);
-        dispatch(new GameObjectSpawnEvent(new OSRSGameObject(uid, type, id, pos), pos));
+    public void createEventObjectSpawnEvent(OpenGameObject node) {
+        Coordinate pos = getBase().derive(node.getX(), node.getY());
+        dispatch(new GameObjectSpawnEvent(new OSRSGameObject(node, pos), pos));
     }
 
     @Override
-    public void createProjectileMovedEvent(OpenProjectile projectile, int x, int y) {
-        int plane = bot.getPlatform().invoke(Scene::getCurrentPlane);
-        dispatch(new ProjectileMovedEvent(new OSRSProjectile(projectile), new Coordinate(x, y, plane)));
+    public void createEventObjectDespawnEvent(OpenGameObject node) {
+        Coordinate pos = getBase().derive(node.getX(), node.getY());
+        dispatch(new GameObjectSpawnEvent(new OSRSGameObject(node, pos), pos));
     }
 
     @Override
-    public void createSpotAnimationEvent(int x, int y, final int plane, final long uid) {
-        dispatch(new SpotAnimationSpawnEvent(new OSRSSpotAnimation(uid), new Coordinate(x, y, plane)));
+    public void createProjectileMovedEvent(OpenProjectile projectile, int sceneX, int sceneY) {
+        Coordinate pos = getBase().derive(sceneX, sceneY);
+        dispatch(new ProjectileMovedEvent(new OSRSProjectile(projectile), pos));
+    }
+
+    @Override
+    public void createSpotAnimationEvent(OpenSpotAnimation node, int sceneX, int sceneY) {
+        Coordinate pos = getBase().derive(sceneX, sceneY);
+        dispatch(new SpotAnimationSpawnEvent(new OSRSSpotAnimation(node), pos));
     }
 
     @Override
     @SneakyThrows
     public void createGroundItemEvent(OpenItemNode node) {
-        GroundItemSpawnedEvent event = bot.getPlatform().submit(() -> {
-            Coordinate base = Scene.getBase(node.getPlane());
-            Coordinate pos = base.derive(node.getX(), node.getY());
-            GroundItem item = new OSRSGroundItem(node, pos);
-            return new GroundItemSpawnedEvent(item, pos);
-        }).join();
-
-        dispatch(event);
-    }
-
-    @Override
-    public void shutdown() {
-        poller.shutdown();
+        Coordinate pos = getBase().derive(node.getX(), node.getY());
+        dispatch(new GroundItemSpawnedEvent(new OSRSGroundItem(node, pos), pos));
     }
 
     @Override
@@ -485,20 +481,18 @@ public class EventDispatcherImpl extends EventDispatcher {
     }
 
     @Override
-    public void createNpcDespawnEvent(int previousId, int x, int y) {
-        NpcDespawnedEvent event = bot.getPlatform().submit(() -> {
-            NpcDefinition definition = NpcDefinition.get(previousId);
-            Coordinate coordinate = new Coordinate(x, y, Scene.getCurrentPlane());
-            return new NpcDespawnedEvent(coordinate, definition);
-        }).join();
+    public void createNpcDespawnEvent(int previousId, int sceneX, int sceneY) {
+        NpcDefinition definition = bot.getPlatform().invoke(() -> NpcDefinition.get(previousId));
+        dispatch(new NpcDespawnedEvent(getBase().derive(sceneX, sceneY), definition));
+    }
 
-        dispatch(event);
+    private Coordinate getBase() {
+        return bot.getPlatform().invoke(() -> Scene.getBase(Scene.getCurrentPlane()));
     }
 
     @Override
-    public void createEventObjectDespawnEvent(int x, int y, int plane, long uid, String type, int id) {
-        final var pos = new Coordinate(x, y, plane);
-        dispatch(new GameObjectDespawnEvent(new OSRSGameObject(uid, type, id, pos), pos));
+    public void shutdown() {
+        poller.shutdown();
     }
 
 }
