@@ -116,11 +116,7 @@ public final class OSRSGameObject extends OSRSEntity implements GameObject {
 
     @Override
     public int getId() {
-        final long hash = getInnerHash();
-        if (hash != -1) {
-            return (int) (hash >>> 17 & 0xffffffffL);
-        }
-        return -1;
+        return object.getId();
     }
 
     @Override

@@ -436,7 +436,7 @@ public class EventDispatcherImpl extends EventDispatcher {
     @Override
     public void createEventObjectDespawnEvent(OpenGameObject node) {
         Coordinate pos = getBase().derive(node.getX(), node.getY());
-        dispatch(new GameObjectSpawnEvent(new OSRSGameObject(node, pos), pos));
+        dispatch(new GameObjectDespawnEvent(new OSRSGameObject(node, pos), pos));
     }
 
     @Override
