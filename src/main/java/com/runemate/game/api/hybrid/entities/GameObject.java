@@ -62,30 +62,14 @@ public interface GameObject extends LocatableEntity, Identifiable, Modeled, Anim
     Set<Integer> getSpotAnimationIds();
 
     /**
-     * A bit field describing the orientation of the first object
-     * 1 = West
-     * 2 = North
-     * 4 = East
-     * 8 = South
-     * 16 = North-west
-     * 32 = North-east
-     * 64 = South-east
-     * 128 = South-west
+     * The orientation of the first object
      */
-    int getPrimaryOrientation();
+    Direction getPrimaryOrientation();
 
     /**
-     * A bit field describing the orientation of the second object (only applicable for walls and boundaries)
-     * 1 = West
-     * 2 = North
-     * 4 = East
-     * 8 = South
-     * 16 = North-west
-     * 32 = North-east
-     * 64 = South-east
-     * 128 = South-west
+     * The orientation of the second object (only applicable for {@link Type#WALL_DECORATION} and {@link Type#BOUNDARY})
      */
-    int getSecondaryOrientation();
+    Direction getSecondaryOrientation();
 
     enum Direction {
         NORTH(0, 0),

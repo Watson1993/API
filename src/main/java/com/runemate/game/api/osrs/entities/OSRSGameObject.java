@@ -308,13 +308,33 @@ public final class OSRSGameObject extends OSRSEntity implements GameObject {
     }
 
     @Override
-    public int getPrimaryOrientation() {
-        return object.getPrimaryOrientation();
+    public Direction getPrimaryOrientation() {
+        return switch (object.getPrimaryOrientation()) {
+              case 1 -> Direction.WEST;
+              case 2 -> Direction.NORTH;
+              case 4 -> Direction.EAST;
+              case 8 -> Direction.SOUTH;
+              case 16 -> Direction.NORTH_WEST;
+              case 32 -> Direction.NORTH_EAST;
+              case 64 -> Direction.SOUTH_EAST;
+              case 128 -> Direction.SOUTH_WEST;
+              default -> null;
+        };
     }
 
     @Override
-    public int getSecondaryOrientation() {
-        return object.getSecondaryOrientation();
+    public Direction getSecondaryOrientation() {
+        return switch (object.getSecondaryOrientation()) {
+            case 1 -> Direction.WEST;
+            case 2 -> Direction.NORTH;
+            case 4 -> Direction.EAST;
+            case 8 -> Direction.SOUTH;
+            case 16 -> Direction.NORTH_WEST;
+            case 32 -> Direction.NORTH_EAST;
+            case 64 -> Direction.SOUTH_EAST;
+            case 128 -> Direction.SOUTH_WEST;
+            default -> null;
+        };
     }
 
     @Override
