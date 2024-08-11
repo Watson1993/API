@@ -10,27 +10,28 @@ import java.util.stream.*;
 import lombok.*;
 
 public enum Rune {
-    AIR(1),
-    WATER(2),
-    EARTH(3),
-    FIRE(4),
-    MIND(5),
-    CHAOS(6),
-    DEATH(7),
-    BLOOD(8),
-    COSMIC(9),
-    NATURE(10),
-    LAW(11),
-    BODY(12),
-    SOUL(13),
-    ASTRAL(14),
-    MIST(15, AIR, WATER),
-    MUD(16, EARTH, WATER),
-    DUST(17, AIR, EARTH),
-    LAVA(18, EARTH, FIRE),
-    STEAM(19, WATER, FIRE),
-    SMOKE(20, FIRE, AIR),
-    WRATH(21);
+    AIR(1, 556),
+    WATER(2, 555),
+    EARTH(3, 557),
+    FIRE(4, 554),
+    MIND(5, 558),
+    CHAOS(6, 562),
+    DEATH(7, 560),
+    BLOOD(8, 565),
+    COSMIC(9, 564),
+    NATURE(10, 561),
+    LAW(11, 563),
+    BODY(12, 559),
+    SOUL(13, 566),
+    ASTRAL(14, 9075),
+    MIST(15, 4695, AIR, WATER),
+    MUD(16, 4698, EARTH, WATER),
+    DUST(17, 4696, AIR, EARTH),
+    LAVA(18, 4699, EARTH, FIRE),
+    STEAM(19, 4694, WATER, FIRE),
+    SMOKE(20, 4697, FIRE, AIR),
+    WRATH(21, 21880),
+    SUNFIRE(22, 28929, FIRE);
 
     private static final String[] DEFAULT_STAFF_PATTERNS = {
         "Staff of {}",
@@ -44,14 +45,16 @@ public enum Rune {
     private static final Pattern RUNE_POUCH = Pattern.compile("(Divine )?rune pouch( \\(l\\))?", Pattern.CASE_INSENSITIVE);
 
     public final int pouchType;
+    public final int itemId;
     private final String name;
     private final Collection<Rune> replaces;
 
     @Getter(value = AccessLevel.PRIVATE, lazy = true)
     private final Predicate<SpriteItem> infiniteSourcePredicate = buildEquipmentPredicate();
 
-    Rune(int pouchType, Rune... replaces) {
+    Rune(int pouchType, int itemId, Rune... replaces) {
         this.pouchType = pouchType;
+        this.itemId = itemId;
         this.name = name().charAt(0) + name().substring(1).toLowerCase() + " rune";
         this.replaces = Set.of(replaces);
     }
@@ -65,6 +68,21 @@ public enum Rune {
      */
     public boolean isCombinationRune() {
         return !replaces.isEmpty();
+    }
+
+    /**
+     * @return the item id of the associated rune item
+     */
+    public int getItemId() {
+        return itemId;
+    }
+
+    /**
+     * @param id an item id to retrieve the rune instance for
+     * @return the rune instance or null if one is not found.
+     */
+    public static Rune byItemId(int id) {
+        return Arrays.stream(values()).filter(rune -> rune.getItemId() == id).findFirst().orElse(null);
     }
 
     /**
