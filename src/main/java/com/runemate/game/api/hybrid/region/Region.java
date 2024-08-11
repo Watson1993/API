@@ -48,6 +48,22 @@ public class Region {
         return position.getContainingRegionId();
     }
 
+    @Nullable
+    public Coordinate getCurrentRegionBase() {
+        return Optional.ofNullable(Players.getLocal())
+            .map(Actor::getServerPosition)
+            .map(Region::getRegionBase)
+            .orElse(null);
+    }
+
+    @Nullable
+    public Coordinate getRegionBase(@NonNull Locatable locatable) {
+        return Optional.ofNullable(locatable.getPosition())
+            .map(Region::getRegionId)
+            .map(Region::getRegionBase)
+            .orElse(null);
+    }
+
     public Coordinate getRegionBase(int regionId) {
         return new Coordinate(64 * (regionId >> 8), 64 * (regionId & 0xff), Scene.getCurrentPlane());
     }
