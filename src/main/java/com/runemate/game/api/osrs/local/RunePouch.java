@@ -47,7 +47,7 @@ public class RunePouch {
     }
 
     public static int getEmptySlots() {
-        if(Slot.FOUR.isEmpty()){
+        if(Slot.FOUR.isEmpty()) {
             SpriteItem pouchItem = getInventoryItem();
             if(pouchItem != null){
                 ItemDefinition def = pouchItem.getDefinition();
@@ -63,6 +63,9 @@ public class RunePouch {
      * @return true if Rune Pouch was completely emptied
      */
     public static boolean empty() {
+        if(RunePouch.isOpen()) {
+            return false;
+        }
         if (RunePouch.isEmpty()) {
             return true;
         }
