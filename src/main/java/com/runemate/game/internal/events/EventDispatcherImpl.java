@@ -275,9 +275,26 @@ public class EventDispatcherImpl extends EventDispatcher {
     }
 
     @Override
-    public void createAnimationEvent(@NonNull String type, long characterUid, int animationId) {
-        final var entityType = EntityEvent.resolveType(type);
-        dispatch(new AnimationEvent(entityType, createActor(entityType, characterUid), animationId));
+    public void createAnimationEvent(OpenActor actor, int animationId) {
+        withActor(actor, (a, t) -> {
+            dispatch(new AnimationEvent(t, a, animationId));
+        });
+    }
+
+    private void withActor(OpenActor actor, BiConsumer<Actor, EntityEvent.EntityType> consumer) {
+        EntityEvent.EntityType entityType;
+        Actor source;
+        if (actor instanceof OpenPlayer p) {
+            source = new OSRSPlayer(p);
+            entityType = EntityEvent.EntityType.PLAYER;
+        } else if (actor instanceof OpenNpc n) {
+            source = new OSRSNpc(n);
+            entityType = EntityEvent.EntityType.NPC;
+        } else {
+            throw new IllegalStateException("Unknown actor type: " + actor.getClass().getName());
+        }
+
+        consumer.accept(source, entityType);
     }
 
     @Override
@@ -291,16 +308,12 @@ public class EventDispatcherImpl extends EventDispatcher {
     }
 
     @Override
-    public void createDeathEvent(@NonNull String type, long actorUid, int gameCycle) {
-        final var entityType = EntityEvent.resolveType(type);
-        final Actor actor = createActor(entityType, actorUid);
-        if (actor == null) //Shouldn't happen but just to be safe
-        {
-            return;
-        }
-        final Coordinate deathPos = bot.getPlatform().submit(() -> actor.getPosition()).join();
-        final Area.Rectangular deathArea = bot.getPlatform().submit(() -> actor.getArea()).join();
-        dispatch(new DeathEvent(entityType, actor, deathPos, deathArea, gameCycle));
+    public void createDeathEvent(OpenActor actor, int gameCycle) {
+        withActor(actor, (a, t) -> {
+            Coordinate deathPos = bot.getPlatform().submit(() -> a.getPosition()).join();
+            Area.Rectangular deathArea = bot.getPlatform().submit(() -> a.getArea()).join();
+            dispatch(new DeathEvent(t, a, deathPos, deathArea, gameCycle));
+        });
     }
 
     @Override
@@ -309,14 +322,10 @@ public class EventDispatcherImpl extends EventDispatcher {
     }
 
     @Override
-    //TODO cleanup parameter types (long endCycle)
-    public void createHitsplatEvent(
-        @NonNull String type, long actorUid, int typeId, int damage, int specialTypeId, int startCyle, int endCycle
-    ) {
-        final var hitsplat = new Hitsplat(typeId, damage, specialTypeId, startCyle, endCycle);
-        final var entityType = EntityEvent.resolveType(type);
-        final var source = createActor(entityType, actorUid);
-        dispatch(new HitsplatEvent(entityType, source, hitsplat));
+    public void createHitsplatEvent(OpenActor actor, int typeId, int damage, int specialTypeId, int startCyle, int endCycle) {
+        //TODO cleanup parameter types (long endCycle)
+        Hitsplat hitsplat = new Hitsplat(typeId, damage, specialTypeId, startCyle, endCycle);
+        withActor(actor, (a, t) -> dispatch(new HitsplatEvent(t, a, hitsplat)));
     }
 
     @Override
@@ -327,13 +336,13 @@ public class EventDispatcherImpl extends EventDispatcher {
     }
 
     @Override
-    public void createPlayerMovedEvent(long playerUid) {
-        dispatch(new PlayerMovementEvent(new OSRSPlayer(playerUid)));
+    public void createPlayerMovedEvent(OpenPlayer player) {
+        dispatch(new PlayerMovementEvent(new OSRSPlayer(player)));
     }
 
     @Override
-    public void createProjectileLaunchEvent(long uid) {
-        dispatch(new ProjectileLaunchEvent(new OSRSProjectile(uid)));
+    public void createProjectileLaunchEvent(OpenProjectile projectile) {
+        dispatch(new ProjectileLaunchEvent(new OSRSProjectile(projectile)));
     }
 
     @Override
@@ -358,13 +367,8 @@ public class EventDispatcherImpl extends EventDispatcher {
     }
 
     @Override
-    public void createTargetEvent(final @NonNull String type, long actorUid, int targetIndex) {
-        final var entityType = EntityEvent.resolveType(type);
-        dispatch(new TargetEvent(
-            entityType,
-            createActor(entityType, actorUid),
-            bot.getPlatform().submit(() -> getCharacterTarget(targetIndex)).join()
-        ));
+    public void createTargetEvent(OpenActor actor, int targetIndex) {
+        withActor(actor, (a, t) -> dispatch(new TargetEvent(t, a, bot.getPlatform().invoke(() -> getCharacterTarget(targetIndex)))));
     }
 
     @Override
@@ -405,19 +409,8 @@ public class EventDispatcherImpl extends EventDispatcher {
     }
 
     @Override
-    public void createNpcSpawnEvent(final long uid) {
-        final Npc npc = new OSRSNpc(uid);
-        dispatch(new NpcSpawnedEvent(npc));
-    }
-
-    @Nullable
-    private Actor createActor(EntityEvent.EntityType type, long uid) {
-        if (type == EntityEvent.EntityType.PLAYER) {
-            return new OSRSPlayer(uid);
-        } else if (type == EntityEvent.EntityType.NPC) {
-            return new OSRSNpc(uid);
-        }
-        return null;
+    public void createNpcSpawnEvent(OpenNpc npc) {
+        withActor(npc, (a, t) -> dispatch(new NpcSpawnedEvent((Npc) a)));
     }
 
     @Nullable
@@ -435,49 +428,44 @@ public class EventDispatcherImpl extends EventDispatcher {
     }
 
     @Override
-    public void createEventObjectSpawnEvent(int x, int y, int plane, long uid, String type, int id) {
-        final var pos = new Coordinate(x, y, plane);
-        dispatch(new GameObjectSpawnEvent(new OSRSGameObject(uid, type, id, pos), pos));
+    public void createEventObjectSpawnEvent(OpenGameObject node) {
+        Coordinate pos = getBase().derive(node.getX(), node.getY());
+        dispatch(new GameObjectSpawnEvent(new OSRSGameObject(node, pos), pos));
     }
 
     @Override
-    @SneakyThrows({ ExecutionException.class, InterruptedException.class })
-    public void createProjectileMovedEvent(final long uid, final int x, final int y) {
-        final int plane = bot.getPlatform().invokeAndWait(Scene::getCurrentPlane);
-        dispatch(new ProjectileMovedEvent(new OSRSProjectile(uid), new Coordinate(x, y, plane)));
+    public void createEventObjectDespawnEvent(OpenGameObject node) {
+        Coordinate pos = getBase().derive(node.getX(), node.getY());
+        dispatch(new GameObjectDespawnEvent(new OSRSGameObject(node, pos), pos));
     }
 
     @Override
-    public void createSpotAnimationEvent(int x, int y, final int plane, final long uid) {
-        dispatch(new SpotAnimationSpawnEvent(new OSRSSpotAnimation(uid), new Coordinate(x, y, plane)));
+    public void createProjectileMovedEvent(OpenProjectile projectile, int sceneX, int sceneY) {
+        Coordinate pos = getBase().derive(sceneX, sceneY);
+        dispatch(new ProjectileMovedEvent(new OSRSProjectile(projectile), pos));
+    }
+
+    @Override
+    public void createSpotAnimationEvent(OpenSpotAnimation node, int sceneX, int sceneY) {
+        Coordinate pos = getBase().derive(sceneX, sceneY);
+        dispatch(new SpotAnimationSpawnEvent(new OSRSSpotAnimation(node), pos));
     }
 
     @Override
     @SneakyThrows
     public void createGroundItemEvent(OpenItemNode node) {
-        GroundItemSpawnedEvent event = bot.getPlatform().submit(() -> {
-            Coordinate base = Scene.getBase(node.getPlane());
-            Coordinate pos = base.derive(node.getX(), node.getY());
-            GroundItem item = new OSRSGroundItem(node, pos);
-            return new GroundItemSpawnedEvent(item, pos);
-        }).join();
-
-        dispatch(event);
+        Coordinate pos = getBase().derive(node.getX(), node.getY());
+        dispatch(new GroundItemSpawnedEvent(new OSRSGroundItem(node, pos), pos));
     }
 
     @Override
-    public void shutdown() {
-        poller.shutdown();
-    }
-
-    @Override
-    public void createNpcDefinitionChangeEvent(long uid, int previousId, int nextId) {
+    public void createNpcDefinitionChangeEvent(OpenNpc open, int previousId, int nextId) {
         if (previousId == nextId) {
             return;
         }
 
         NpcDefinitionChangedEvent event = bot.getPlatform().submit(() -> {
-            Npc npc = new OSRSNpc(uid);
+            Npc npc = new OSRSNpc(open);
             NpcDefinition previous = previousId != -1 ? NpcDefinition.get(previousId) : null;
             NpcDefinition current = nextId != -1 ? NpcDefinition.get(previousId) : null;
             if (Objects.equals(previous, current)) {
@@ -493,20 +481,18 @@ public class EventDispatcherImpl extends EventDispatcher {
     }
 
     @Override
-    public void createNpcDespawnEvent(long uid, int previousId, int x, int y) {
-        NpcDespawnedEvent event = bot.getPlatform().submit(() -> {
-            NpcDefinition definition = NpcDefinition.get(previousId);
-            Coordinate coordinate = new Coordinate(x, y, Scene.getCurrentPlane());
-            return new NpcDespawnedEvent(coordinate, definition);
-        }).join();
+    public void createNpcDespawnEvent(int previousId, int sceneX, int sceneY) {
+        NpcDefinition definition = bot.getPlatform().invoke(() -> NpcDefinition.get(previousId));
+        dispatch(new NpcDespawnedEvent(getBase().derive(sceneX, sceneY), definition));
+    }
 
-        dispatch(event);
+    private Coordinate getBase() {
+        return bot.getPlatform().invoke(() -> Scene.getBase(Scene.getCurrentPlane()));
     }
 
     @Override
-    public void createEventObjectDespawnEvent(int x, int y, int plane, long uid, String type, int id) {
-        final var pos = new Coordinate(x, y, plane);
-        dispatch(new GameObjectDespawnEvent(new OSRSGameObject(uid, type, id, pos), pos));
+    public void shutdown() {
+        poller.shutdown();
     }
 
 }

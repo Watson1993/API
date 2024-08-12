@@ -31,7 +31,7 @@ public final class OSRSPlayers {
 
 
     public static OSRSPlayer getLocal() {
-        long uid = OpenPlayer.getLocal();
-        return uid != 0 ? new OSRSPlayer(uid) : null;
+        OpenPlayer local = OpenPlayer.getLocal();
+        return local != null ? new OSRSPlayer(local) : null;
     }
 }

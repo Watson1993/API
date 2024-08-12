@@ -26,6 +26,10 @@ public class SpriteItemQueryBuilder
         return get();
     }
 
+    public SpriteItemQueryBuilder ids(Collection<Integer> ids) {
+        return ids(ids.stream().mapToInt(i -> i).toArray());
+    }
+
     @Override
     public SpriteItemQueryBuilder get() {
         return this;

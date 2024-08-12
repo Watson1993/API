@@ -14,20 +14,19 @@ import org.jetbrains.annotations.*;
 
 @Log4j2
 @UtilityClass
-public final class Region {
+public class Region {
 
-    public static final int WIDTH = 64;
-    public static final int HEIGHT = 64;
+    public final int WIDTH = 64;
+    public final int HEIGHT = 64;
 
     /**
      * Derives the ID of the 64x64 region containing the local player.
-     * <p>
-     * NOTE: This does not currently account for instances.
      *
      * @see #getRegionId(Locatable)
      */
     public int getCurrentRegionId() {
         return Optional.ofNullable(Players.getLocal())
+            .map(Actor::getServerPosition)
             .map(Region::getRegionId)
             .orElse(0);
     }
@@ -35,7 +34,7 @@ public final class Region {
     /**
      * Derives the ID of the 64x64 region containing the target coordinate using the following formula: {@code y / 64 | ((x / 64) << 8)}.
      */
-    public static int getRegionId(@NonNull Locatable locatable) {
+    public int getRegionId(@NonNull Locatable locatable) {
         Coordinate position = locatable.getPosition();
         if (position == null) {
             return 0;
@@ -49,7 +48,27 @@ public final class Region {
         return position.getContainingRegionId();
     }
 
-    public static boolean isInstanced() {
+    @Nullable
+    public Coordinate getCurrentRegionBase() {
+        return Optional.ofNullable(Players.getLocal())
+            .map(Actor::getServerPosition)
+            .map(Region::getRegionBase)
+            .orElse(null);
+    }
+
+    @Nullable
+    public Coordinate getRegionBase(@NonNull Locatable locatable) {
+        return Optional.ofNullable(locatable.getPosition())
+            .map(Region::getRegionId)
+            .map(Region::getRegionBase)
+            .orElse(null);
+    }
+
+    public Coordinate getRegionBase(int regionId) {
+        return new Coordinate(64 * (regionId >> 8), 64 * (regionId & 0xff), Scene.getCurrentPlane());
+    }
+
+    public boolean isInstanced() {
         return OpenRegion.isInstanced();
     }
 

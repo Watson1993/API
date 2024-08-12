@@ -148,6 +148,11 @@ public final class SummonedFamiliar implements Npc {
     }
 
     @Override
+    public int getIndex() {
+        return -1;
+    }
+
+    @Override
     public int getAnimationId() {
         return 0;
     }

@@ -17,29 +17,20 @@ import lombok.*;
 import javax.annotation.Nullable;
 
 public final class OSRSPlayer extends OSRSActor implements Player {
-    private OpenPlayer player;
     private OpenPlayerComposite composite;
 
+    @Deprecated
     public OSRSPlayer(long uid) {
-        super(uid);
+        super(null);
     }
 
     public OSRSPlayer(OpenPlayer player) {
-        super(player.getUid());
-        this.player = player;
-    }
-
-    @Override
-    public OpenPlayer actor() {
-        if (player == null) {
-            player = OpenPlayer.create(uid);
-        }
-        return player;
+        super(player);
     }
 
     private OpenPlayerComposite composite() {
         if (composite == null || composite.getUid() != getComposite()) {
-            composite = actor().createComposite();
+            composite = ((OpenPlayer) actor).createComposite();
         }
         return composite;
     }
@@ -53,7 +44,7 @@ public final class OSRSPlayer extends OSRSActor implements Player {
 
     @Override
     public int getCombatLevel() {
-        return actor().getCombatLevel();
+        return ((OpenPlayer) actor).getCombatLevel();
     }
 
     @RS3Only
@@ -65,7 +56,6 @@ public final class OSRSPlayer extends OSRSActor implements Player {
 
     @Override
     public int getNpcTransformationId() {
-
         final OpenPlayerComposite composite = composite();
         if (composite.getUid() != 0) {
             return composite.getNpcId();
@@ -92,7 +82,7 @@ public final class OSRSPlayer extends OSRSActor implements Player {
 
     @Override
     public int getTotalLevel() {
-        return actor().getTotalLevel();
+        return ((OpenPlayer) actor).getTotalLevel();
     }
 
     @RS3Only
@@ -162,7 +152,7 @@ public final class OSRSPlayer extends OSRSActor implements Player {
 
     @Override
     public int getTeamId() {
-        return actor().getTeam();
+        return ((OpenPlayer) actor).getTeam();
     }
 
     @Override
@@ -183,7 +173,7 @@ public final class OSRSPlayer extends OSRSActor implements Player {
         }
         long modelHash = getAppearanceHash();
         if (modelHash != -1) {
-            long modelUid = actor().getModel(modelHash);
+            long modelUid = ((OpenPlayer) actor).getModel(modelHash);
             if (modelUid != 0) {
                 var points = OpenHull.lookupPoints(modelUid);
                 if (points.length > 0) {
@@ -237,11 +227,11 @@ public final class OSRSPlayer extends OSRSActor implements Player {
     @Override
     public List<OverheadIcon> getOverheadIcons() {
         List<OverheadIcon> icons = new ArrayList<>(2);
-        int iconIndex = actor().getSkullIconIndex();
+        int iconIndex = ((OpenPlayer) actor).getSkullIconIndex();
         if (iconIndex != -1) {
             icons.add(new OverheadIcon(iconIndex, OverheadIcon.Type.SKULL));
         }
-        iconIndex = actor().getPrayerIconIndex();
+        iconIndex = ((OpenPlayer) actor).getPrayerIconIndex();
         if (iconIndex != -1) {
             icons.add(new OverheadIcon(iconIndex, OverheadIcon.Type.PRAYER));
         }
@@ -260,12 +250,12 @@ public final class OSRSPlayer extends OSRSActor implements Player {
 
 
     private long getComposite() {
-        return actor().getComposite();
+        return ((OpenPlayer) actor).getComposite();
     }
 
 
     private long getNameComparable() {
-        return actor().getNameComparable();
+        return ((OpenPlayer) actor).getNameComparable();
     }
 
     @Override

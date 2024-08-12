@@ -16,49 +16,22 @@ import lombok.extern.log4j.*;
 @Log4j2
 public final class OSRSGameObject extends OSRSEntity implements GameObject {
 
-    private final String resolvedClassName;
-    private final Coordinate position;
-    private int id;
     private boolean modelLoaded;
     private Type type;
 
-    public OSRSGameObject(long uid, @NonNull String type, int id, @NonNull Coordinate position) {
-        super(uid);
-        this.id = id;
+    private final OpenGameObject object;
+    private final Coordinate position;
+
+    public OSRSGameObject(OpenGameObject object, Coordinate position) {
+        super(object.getUid());
+        this.object = object;
         this.position = position;
-        this.resolvedClassName = type;
     }
 
     @Override
     public int getAnimationId() {
-        long animableObject1;
-        long animableObject2;
-        switch (getType()) {
-            case BOUNDARY:
-            case WALL_DECORATION:
-                animableObject1 = OpenGameObject.dynamicModelA(resolvedClassName, uid);
-                animableObject2 = OpenGameObject.dynamicModelB(resolvedClassName, uid);
-                break;
-            case PRIMARY:
-            case GROUND_DECORATION:
-                animableObject1 = OpenGameObject.dynamicModel(resolvedClassName, uid);
-                animableObject2 = 0;
-                break;
-            default:
-                animableObject1 = 0;
-                animableObject2 = 0;
-        }
-        if (animableObject1 != 0 || animableObject2 != 0) {
-            if (animableObject1 != 0 && OpenGameObject.isAnimableObject(animableObject1)) {
-                return (int) OpenGameObject.getAnimationSequence(animableObject1);
-            }
-            if (animableObject2 != 0 && OpenGameObject.isAnimableObject(animableObject2)) {
-                return (int) OpenGameObject.getAnimationSequence(animableObject2);
-            }
-        }
-        return -1;
+        return (int) object.getAnimationSequence();
     }
-
 
     @Override
     public Model getModel() {
@@ -115,7 +88,7 @@ public final class OSRSGameObject extends OSRSEntity implements GameObject {
                         components.removeIf(Objects::isNull);
 
                         if (!components.isEmpty()) {
-                            int heightOffset = OpenGameObject.dynamicHeight(resolvedClassName, uid);
+                            int heightOffset = object.getHeight();
                             if (heightOffset == -1) {
                                 heightOffset = 0;
                             }
@@ -138,42 +111,27 @@ public final class OSRSGameObject extends OSRSEntity implements GameObject {
     @Override
     public byte getSpecializedTypeIndicator() {
         //TODO It appears placement is always -1 when the object isn't loaded. This could result in a faster isValid method. Analyze the data to confirm.
-        return (byte) (OpenGameObject.dynamicPlacement(resolvedClassName, uid) & 0x3f);
+        return (byte) (object.getPlacement() & 0x3f);
     }
 
     @Override
     public int getId() {
-        if (id != -1) {
-            return id;
-        }
-        final long hash = getInnerHash();
-        if (hash != -1) {
-            return id = (int) (hash >>> 17 & 4294967295L);
-        }
-        return -1;
+        return object.getId();
     }
 
     @Override
     public Type getType() {
         if (type == null) {
-            switch (resolvedClassName) {
-                case "BoundaryObject":
-                    type = Type.BOUNDARY;
-                    break;
-                case "EventObject":
-                    type = Type.PRIMARY;
-                    break;
-                case "FloorObject":
-                    type = Type.GROUND_DECORATION;
-                    break;
-                case "WallObject":
-                    type = Type.WALL_DECORATION;
-                    break;
-                default:
-                    log.warn("Unknown object type {}", resolvedClassName);
-                    type = Type.UNKNOWN;
-                    break;
-            }
+            type = switch (object.getType()) {
+                case "BoundaryObject" -> Type.BOUNDARY;
+                case "EventObject" -> Type.PRIMARY;
+                case "FloorObject" -> Type.GROUND_DECORATION;
+                case "WallObject" -> Type.WALL_DECORATION;
+                default -> {
+                    log.warn("Unknown object type {}", object.getType());
+                    yield Type.UNKNOWN;
+                }
+            };
         }
         return type;
     }
@@ -189,7 +147,7 @@ public final class OSRSGameObject extends OSRSEntity implements GameObject {
 
 
     private long getInnerHash() {
-        return OpenGameObject.dynamicHash(resolvedClassName, uid);
+        return object.getHash();
     }
 
     @Override
@@ -201,14 +159,12 @@ public final class OSRSGameObject extends OSRSEntity implements GameObject {
 
     @Override
     public Coordinate.HighPrecision getHighPrecisionPosition(Coordinate regionBase) {
-        final String xKey = resolvedClassName + ".regionX";
-        final String yKey = resolvedClassName + ".regionY";
-        if (OpenClient.isMapped(xKey) && OpenClient.isMapped(yKey)) {
-            int hpRegionX = OpenGameObject.dynamicRegionX(resolvedClassName, uid);
+        if (getType() != Type.UNKNOWN) {
+            int hpRegionX = object.getLocalX();
             if (hpRegionX == -1) {
                 hpRegionX = 0;
             }
-            int hpRegionY = OpenGameObject.dynamicRegionY(resolvedClassName, uid);
+            int hpRegionY = object.getLocalY();
             if (hpRegionY == -1) {
                 hpRegionY = 0;
             }
@@ -327,7 +283,7 @@ public final class OSRSGameObject extends OSRSEntity implements GameObject {
     @Override
     public Direction getDirection() {
         //placement is -1 when the object isn't loaded it appears!
-        int placement = OpenGameObject.dynamicPlacement(resolvedClassName, uid);
+        int placement = object.getPlacement();
         int cardinalDirection = placement >> 6;
         if (cardinalDirection < 0 || cardinalDirection >= Direction.values().length) {
             return null;
@@ -348,11 +304,41 @@ public final class OSRSGameObject extends OSRSEntity implements GameObject {
     }
 
     @Override
+    public Direction getPrimaryOrientation() {
+        return switch (object.getPrimaryOrientation()) {
+              case 1 -> Direction.WEST;
+              case 2 -> Direction.NORTH;
+              case 4 -> Direction.EAST;
+              case 8 -> Direction.SOUTH;
+              case 16 -> Direction.NORTH_WEST;
+              case 32 -> Direction.NORTH_EAST;
+              case 64 -> Direction.SOUTH_EAST;
+              case 128 -> Direction.SOUTH_WEST;
+              default -> null;
+        };
+    }
+
+    @Override
+    public Direction getSecondaryOrientation() {
+        return switch (object.getSecondaryOrientation()) {
+            case 1 -> Direction.WEST;
+            case 2 -> Direction.NORTH;
+            case 4 -> Direction.EAST;
+            case 8 -> Direction.SOUTH;
+            case 16 -> Direction.NORTH_WEST;
+            case 32 -> Direction.NORTH_EAST;
+            case 64 -> Direction.SOUTH_EAST;
+            case 128 -> Direction.SOUTH_WEST;
+            default -> null;
+        };
+    }
+
+    @Override
     public boolean isValid() {
         if (super.isValid()) {
             Area.Rectangular area = getArea();
             if (area != null && area.isLoaded()) {
-                return !GameObjects.getLoadedWithin(area, id).isEmpty();
+                return !GameObjects.getLoadedWithin(area, getId()).isEmpty();
             }
         }
         return false;
