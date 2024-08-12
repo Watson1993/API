@@ -1,5 +1,6 @@
 package com.runemate.game.api.hybrid.queries;
 
+import com.runemate.game.api.hybrid.*;
 import com.runemate.game.api.hybrid.entities.*;
 import com.runemate.game.api.hybrid.entities.details.*;
 import com.runemate.game.api.hybrid.location.*;
@@ -246,18 +247,7 @@ public abstract class LocatableEntityQueryBuilder<T extends LocatableEntity, QB 
     }
 
     private Coordinate getRegionBase() {
-        ConcurrentMap<String, Object> cache = getCache();
-        Coordinate region_base;
-        synchronized (LOCK) {
-            region_base = (Coordinate) cache.get("region_base");
-            if (region_base == null) {
-                region_base = Region.getBase();
-                if (region_base != null) {
-                    cache.put("region_base", region_base);
-                }
-            }
-        }
-        return region_base;
+        return Scene.getBase();
     }
 
     @SneakyThrows(Exception.class)
