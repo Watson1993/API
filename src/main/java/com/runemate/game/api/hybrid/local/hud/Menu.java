@@ -32,7 +32,7 @@ public final class Menu {
     }
 
     public static int getItemCount() {
-        return OpenMenu.getSize();
+        return OpenClient.getMenu().getSize();
     }
 
 
@@ -45,7 +45,8 @@ public final class Menu {
      */
 
     public static Point getPosition() {
-        return new Point(OpenMenu.getX(), OpenMenu.getY());
+        OpenMenu menu = OpenClient.getMenu();
+        return new Point(menu.getX(), menu.getY());
     }
 
     /**
@@ -53,27 +54,32 @@ public final class Menu {
      */
 
     public static Rectangle getBounds() {
-        return new Rectangle(OpenMenu.getX(), OpenMenu.getY(), OpenMenu.getWidth(), OpenMenu.getHeight());
+        OpenMenu menu = OpenClient.getMenu();
+        return new InteractableRectangle(menu.getX(), menu.getY(), menu.getWidth(), menu.getHeight());
     }
 
 
     public static int getX() {
-        return OpenMenu.getX();
+        OpenMenu menu = OpenClient.getMenu();
+        return menu.getX();
     }
 
 
     public static int getY() {
-        return OpenMenu.getY();
+        OpenMenu menu = OpenClient.getMenu();
+        return menu.getY();
     }
 
 
     public static int getWidth() {
-        return OpenMenu.getWidth();
+        OpenMenu menu = OpenClient.getMenu();
+        return menu.getWidth();
     }
 
 
     public static int getHeight() {
-        return OpenMenu.getHeight();
+        OpenMenu menu = OpenClient.getMenu();
+        return menu.getHeight();
     }
 
     public static int indexOf(final String action) {
