@@ -119,8 +119,8 @@ public final class OSRSPlayer extends OSRSActor implements Player {
                         //It's an IdentityKit instead of an Item
                         continue;
                     }
-                    if (clothingPiece >= 512) {
-                        ItemDefinition equipped = ItemDefinition.get(clothingPiece - 512);
+                    if (clothingPiece >= 2048) {
+                        ItemDefinition equipped = ItemDefinition.get(clothingPiece - 2048);
                         if (equipped != null) {
                             equipment.add(equipped);
                         }
@@ -142,8 +142,8 @@ public final class OSRSPlayer extends OSRSActor implements Player {
             if (clothingPiece != 0) {
                 if (clothingPiece >= 256 && clothingPiece < 512) {
                     //It's an IdentityKit instead of an Item
-                } else if (clothingPiece >= 512) {
-                    return ItemDefinition.get(clothingPiece - 512);
+                } else if (clothingPiece >= 2048) {
+                    return ItemDefinition.get(clothingPiece - 2048);
                 }
             }
         }
