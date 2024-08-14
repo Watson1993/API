@@ -122,13 +122,14 @@ public final class MenuItem implements Interactable, Renderable {
 
     private InteractableRectangle getBounds(List<MenuItem> items) {
         final int index = items.indexOf(this);
+        OpenMenu menu = OpenClient.getMenu();
         if (index != -1) {
-            int menuItemCount = OpenMenu.getSize();
+            int menuItemCount = menu.getSize();
             if (menuItemCount > 0) {
-                int itemHeight = (OpenMenu.getHeight() - HEADER_HEIGHT) / menuItemCount;
-                int itemWidth = OpenMenu.getWidth();
+                int itemHeight = (menu.getHeight() - HEADER_HEIGHT) / menuItemCount;
+                int itemWidth = menu.getWidth();
                 if (itemWidth > 0 && itemHeight > 1) {
-                    return new InteractableRectangle(OpenMenu.getX(), OpenMenu.getY() + HEADER_HEIGHT + (itemHeight * index), itemWidth,
+                    return new InteractableRectangle(menu.getX(), menu.getY() + HEADER_HEIGHT + (itemHeight * index), itemWidth,
                         itemHeight - 1
                     );
                 }
@@ -311,9 +312,10 @@ public final class MenuItem implements Interactable, Renderable {
         if (targets(null, action, target)) {
             return click();
         } else {
-            final int size = OpenMenu.getSize();
+            OpenMenu menu = OpenClient.getMenu();
+            final int size = menu.getSize();
             if (size == 1 && OpenMenu.isOpen()) {
-                int height = OpenMenu.getHeight();
+                int height = menu .getHeight();
                 if (height > 37) {
                     log.warn("Closing the menu in response to a bug in the game where the menu is enlarged to a height of " + height
                         + " yet only contains the Cancel option.");
