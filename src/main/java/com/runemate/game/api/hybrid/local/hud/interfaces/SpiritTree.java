@@ -1,6 +1,7 @@
 package com.runemate.game.api.hybrid.local.hud.interfaces;
 
 import com.runemate.game.api.hybrid.entities.*;
+import com.runemate.game.api.hybrid.local.*;
 import com.runemate.game.api.hybrid.location.*;
 import com.runemate.game.api.hybrid.region.*;
 import com.runemate.game.api.script.*;
@@ -29,9 +30,13 @@ public enum SpiritTree {
     private static final Pattern OPEN_ACTION = Pattern.compile("Travel|Tree");
 
     /**
-     * @Returns true if the interface is open and the teleport is confirmed and successful.
+     * @return true if the teleport was successful.
      */
     public boolean teleport() {
+        if(getPosition().isLoaded()){
+            return true;
+        }
+
         Player local = Players.getLocal();
         if (local == null) {
             return false;
@@ -48,12 +53,16 @@ public enum SpiritTree {
             return false;
         }
 
+        if (object.getVisibility() < 100) {
+            Camera.turnTo(object);
+        }
+
         return object.interact(OPEN_ACTION)
             && Execution.delayUntil(SpiritTree::isInterfaceOpen, local::isMoving, 1200);
     }
 
     /**
-     * @Returns the teleport label of the Spirit Tree location
+     * @return the teleport label of the Spirit Tree location
      */
     private InterfaceComponent getInterfaceComponent() {
         return Interfaces.newQuery()
@@ -66,7 +75,7 @@ public enum SpiritTree {
     }
 
     /**
-     * @Returns the nearest Spirit tree GameObject, if one is available.
+     * @return the nearest Spirit tree GameObject, if one is available.
      */
     public static GameObject getNearestObject() {
         return GameObjects.newQuery()
@@ -76,7 +85,7 @@ public enum SpiritTree {
     }
 
     /**
-     * @Returns true if the teleport interface is open.
+     * @return true if the teleport interface is open.
      */
     public static boolean isInterfaceOpen() {
         return !Interfaces.newQuery()
