@@ -586,7 +586,7 @@ public enum VarbitID {
     /**
      * Fairy Ring
      */
-    FAIR_RING_LAST_DESTINATION(5374),
+    FAIRY_RING_LAST_DESTINATION(5374),
     FAIRY_RING_DIAL_ADCB(3985), //Left dial
     FAIRY_RING_DIAL_ILJK(3986), //Middle dial
     FAIRY_RING_DIAL_PSRQ(3987), //Right dial
