@@ -244,6 +244,13 @@ public interface Quest {
         CHILDREN_OF_THE_SUN(3450, 137, "Children of the Sun", 898),
         THE_PATH_OF_GLOUPHRIE(3425, 186, "The Path of Glouphrie", 897),
 
+        WHILE_GUTHIX_SLEEPS(3467, 189, "While Guthix Sleeps", VarbitID.QUEST_WHILE_GUTHIX_SLEEPS),
+        TWILIGHTS_PROMISE(3512, 190, "Twilight's Promise", VarbitID.QUEST_TWILIGHTS_PROMISE),
+        AT_FIRST_LIGHT(3513, 191, "At First Light", VarbitID.QUEST_AT_FIRST_LIGHT),
+        PERILOUS_MOONS(3514, 192, "Perilous Moons", VarbitID.QUEST_PERILOUS_MOONS),
+        THE_RIBBITING_TALE_OF_A_LILY_PAD_LABOUR_DISPUTE(3515, 193, "The Ribbiting Tale of a Lily Pad Labour Dispute", VarbitID.QUEST_THE_RIBBITING_TALE_OF_A_LILY_PAD_LABOUR_DISPUTE),
+
+
         /* Miniquests */
         ALFRED_GRIMHANDS_BARCRAWL(4, 23, "Alfred Grimhand's Barcrawl", 2, VarpID.QUEST_ALFRED_GRIMHANDS_BARCRAWL),
         /**
