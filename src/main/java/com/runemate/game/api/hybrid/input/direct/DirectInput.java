@@ -5,8 +5,10 @@ import com.runemate.game.api.hybrid.*;
 import com.runemate.game.api.hybrid.entities.*;
 import com.runemate.game.api.hybrid.entities.details.*;
 import com.runemate.game.api.hybrid.local.*;
+import com.runemate.game.api.hybrid.local.hud.*;
 import com.runemate.game.api.hybrid.local.hud.interfaces.*;
 import com.runemate.game.api.hybrid.location.*;
+import java.util.*;
 import lombok.*;
 import lombok.experimental.*;
 
@@ -48,11 +50,17 @@ public class DirectInput {
         if (action == null) {
             return;
         }
-        
-        var clickX = -1;
-        var clickY = -1;
+
+        int clickX = -1;
+        int clickY = -1;
         if (action.getEntity() != null) {
-            final var point = action.getEntity().getInteractionPoint();
+            final InteractablePoint point;
+            if (action.getEntity() instanceof Modeled modeled && modeled.getModel() instanceof RemoteModel remote) {
+                point = remote.getFastInteractionPoint();
+            } else {
+                point = action.getEntity().getInteractionPoint();
+            }
+
             if (point != null) {
                 clickX = point.x;
                 clickY = point.y;
@@ -117,7 +125,7 @@ public class DirectInput {
      * it is selected.
      */
     public boolean setSelectedItem(SpriteItem item) {
-        final var component = MenuAction.getSpriteItemComponent(item);
+        final InterfaceComponent component = MenuAction.getSpriteItemComponent(item);
         if (component == null) {
             return false;
         }
@@ -129,7 +137,7 @@ public class DirectInput {
      * Directly selects the InterfaceComponent for the provided Spell, <b>without verifying that the Spell can actually be cast.</b>
      */
     public boolean setSelectedSpell(Spell spell) {
-        final var component = spell.getComponent();
+        final InterfaceComponent component = spell.getComponent();
         if (component == null) {
             return false;
         }
@@ -177,12 +185,12 @@ public class DirectInput {
         int container = param1 >>> 16, componentId = param1 & 0xFFFF;
         InterfaceComponent component = Interfaces.getAt(container, componentId);
         if (component != null) {
-            var children = component.getChildren();
+            List<InterfaceComponent> children = component.getChildren();
             if (children != null && children.size() >= 2 && container == 387) {
                 param0 = 1;
             }
 
-            var child = param0 == -1 ? component : component.getChild(param0);
+            InterfaceComponent child = param0 == -1 ? component : component.getChild(param0);
             if (child != null) {
                 if (currentItemId != child.getContainedItemId()) {
                     return child.getContainedItemId();
@@ -203,7 +211,7 @@ public class DirectInput {
             throw new UnsupportedOperationException("can only 'Use' items in inventory");
         }
 
-        var action = componentTarget(target);
+        MenuAction action = componentTarget(target);
         if (action == null) {
             return;
         }
@@ -217,7 +225,7 @@ public class DirectInput {
      * Utility method that combines {@link #setSelectedSpell(Spell)} and then {@link #send(MenuAction)}.
      */
     public void sendSpellCastOn(@NonNull Spell spell, @NonNull Interactable target) {
-        var action = componentTarget(target);
+        MenuAction action = componentTarget(target);
         if (action == null) {
             return;
         }
