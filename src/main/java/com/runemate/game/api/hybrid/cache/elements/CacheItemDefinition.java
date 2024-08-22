@@ -64,6 +64,7 @@ public class CacheItemDefinition extends IncrementallyDecodedItem {
     private int[] groundActionCursorIds;
     private int[] inventoryActionCursorIds;
     private int[] quests;
+    String[][] subops;
     private int zoom2D = 2000;
     private int xRotation2D = 0;
     private int zRotation2D = 0;
@@ -209,8 +210,26 @@ public class CacheItemDefinition extends IncrementallyDecodedItem {
                     }
                 }
             } else if (opcode == 43) {
-                this.minimenuColor = stream.readInt();
-                this.minimenuColorOverridden = true;
+                int opId = stream.readUnsignedByte();
+                if (subops == null) {
+                    subops = new String[5][];
+                }
+                boolean valid = opId >= 0 && opId < 5;
+                if (valid && subops[opId] == null) {
+                    subops[opId] = new String[20];
+                }
+
+                while (true) {
+                    int subOpId = stream.readUnsignedByte() - 1;
+                    if (subOpId == -1) {
+                        break;
+                    }
+
+                    String op = stream.readCStyleLatin1String();
+                    if (valid && subOpId >= 0 && subOpId < 20) {
+                        subops[opId][subOpId] = op;
+                    }
+                }
             } else if (opcode == 44 || opcode == 45) {
                 stream.readUnsignedShort();
             } else if (opcode == 65) {

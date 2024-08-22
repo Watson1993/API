@@ -1,6 +1,7 @@
 package com.runemate.game.api.hybrid.local.hud;
 
 import com.runemate.game.api.hybrid.entities.*;
+import com.runemate.game.api.hybrid.entities.details.*;
 import com.runemate.game.api.hybrid.util.calculations.Random;
 import com.runemate.game.api.hybrid.util.shapes.*;
 import com.runemate.game.api.osrs.entities.*;
@@ -27,31 +28,34 @@ public class RemoteModel extends Model {
         return true;
     }
 
-    @Nullable
-    @Override
-    public InteractablePoint getInteractionPoint() {
-        final var area = new ViewportArea(shape).getVisibleArea();
+    public InteractablePoint getFastInteractionPoint() {
+        final Area area = new ViewportArea(shape).getVisibleArea();
         if (area == null) {
             return null;
         }
         log.trace("Determining interaction point of {} using remote model", owner);
-        final var bounds = area.getBounds2D();
+        final Rectangle2D bounds = area.getBounds2D();
+        if (bounds.getWidth() == 0 || bounds.getHeight() == 0) { //Not visible
+            return null;
+        }
+
         for (int i = 0; i < 50; i++) { //maximum of 50 attempts before falling back to legacy point selection
-            var point = new InteractablePoint(
+            InteractablePoint candidate = new InteractablePoint(
                 (int) Random.nextGaussian(bounds.getMinX(), bounds.getMaxX(), bounds.getMinX() + (bounds.getWidth() / 2)),
                 (int) Random.nextGaussian(bounds.getMinY(), bounds.getMaxY(), bounds.getMinY() + (bounds.getHeight() / 2))
             );
-            if (area.contains(point)) {
-                log.trace("Selecting point {}", point);
-                return point;
+            if (area.contains(candidate)) {
+                log.trace("Selecting point {}", candidate);
+                return candidate;
             }
         }
-        return super.getInteractionPoint();
+
+        return null;
     }
 
     @Override
     public List<Triangle> projectTriangles() {
-        final var area = new Area(shape);
+        final Area area = new Area(shape);
         List<Triangle> triangles = new ArrayList<>();
         PathIterator it = area.getPathIterator(null);
         double[] coords = new double[6];
@@ -122,8 +126,8 @@ public class RemoteModel extends Model {
 
     @Override
     public void render(GraphicsContext gc) {
-        var bounds = new ViewportArea(shape);
-        var iterator = bounds.getPathIterator(null);
+        ViewportArea bounds = new ViewportArea(shape);
+        PathIterator iterator = bounds.getPathIterator(null);
         float[] floats = new float[6];
         Point previous = null, current = null;
         Point lineStart = null;
