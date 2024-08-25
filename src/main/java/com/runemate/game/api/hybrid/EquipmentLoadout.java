@@ -48,7 +48,12 @@ public class EquipmentLoadout extends EnumMap<Equipment.Slot, Pattern> {
     }
 
     public @Nullable ItemDefinition getDefinition(Equipment.Slot key) {
-        return getDefinition(key, ItemDefinition.loadAll(loadout()));
+        final var pattern = get(key);
+        if (pattern == null) {
+            return null;
+        }
+        var definition = CACHE.getIfPresent(pattern.pattern());
+        return definition == null ? getDefinition(key, ItemDefinition.loadAll(loadout())) : definition;
     }
 
     /**
