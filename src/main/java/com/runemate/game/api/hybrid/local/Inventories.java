@@ -195,6 +195,7 @@ public final class Inventories {
         LOOTING_BAG(516, SpriteItem.Origin.LOOTING_BAG),
         KINGDOM_OF_MISCELLANIA(390, SpriteItem.Origin.REWARDS_CHEST), //unsupported
         CHAMBERS_OF_XERIC_CHEST(581, SpriteItem.Origin.REWARDS_CHEST), //unsupported
+        CHAMBER_OF_XERIC_PRIVATE_STORAGE(583, SpriteItem.Origin.INVENTORY),
         THEATRE_OF_BLOOD_CHEST(612, SpriteItem.Origin.REWARDS_CHEST), //unsupported
         SEED_VAULT(626, SpriteItem.Origin.SEED_VAULT), //unsupported
         GROUP_STORAGE(659, SpriteItem.Origin.BANK), //Bank screen, unsupported
