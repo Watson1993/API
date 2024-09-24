@@ -34,7 +34,7 @@ public class EquipmentLoadout extends EnumMap<Equipment.Slot, Pattern> {
         if (pattern == null) {
             return null;
         }
-        var definition = CACHE.getIfPresent(pattern.pattern());
+        ItemDefinition definition = CACHE.getIfPresent(pattern.pattern());
         if (definition == null) {
             definition = candidates.isEmpty() ? null : candidates.stream()
                 .filter(candidate -> pattern.matcher(candidate.getName()).matches())
@@ -52,7 +52,7 @@ public class EquipmentLoadout extends EnumMap<Equipment.Slot, Pattern> {
         if (pattern == null) {
             return null;
         }
-        var definition = CACHE.getIfPresent(pattern.pattern());
+        ItemDefinition definition = CACHE.getIfPresent(pattern.pattern());
         return definition == null ? getDefinition(key, ItemDefinition.loadAll(loadout())) : definition;
     }
 
