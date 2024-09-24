@@ -17,7 +17,7 @@ import org.jetbrains.annotations.*;
 
 public class RunePouch {
 
-    private static final Pattern RUNE_POUCH_PATTERN = Pattern.compile("^(Divine )?rune pouch$", Pattern.CASE_INSENSITIVE);
+    private static final Pattern RUNE_POUCH_PATTERN = Pattern.compile("^(Divine )?rune pouch( ?\(l\))?$", Pattern.CASE_INSENSITIVE);
     private static final int OPENED_POUCH_CONTAINER = 190;
     private static final int MAX_QUANTITY = 16000;
 
