@@ -85,7 +85,7 @@ public enum FairyRing {
 
         if (isConfigurationOpen()) {
             for (int i = 0; i < 3; i++) {
-                var dial = Dial.values()[i];
+                Dial dial = Dial.values()[i];
                 if (!dial.select(name().charAt(i))) {
                     return false;
                 }
@@ -93,22 +93,22 @@ public enum FairyRing {
             return confirm();
         }
 
-        GameObject object = getNearestObject();
-        if(object == null){
+        final GameObject instance = getNearestObject();
+        if(instance == null){
             return false;
         }
 
-        if (object.getVisibility() < 100) {
-            Camera.turnTo(object);
+        if (instance.getVisibility() < 100) {
+            Camera.turnTo(instance);
         }
 
         if(isPreviousDestination()){
             Pattern action = Pattern.compile("(Ring-)?Last-destination \\(" + name() + "\\)", Pattern.CASE_INSENSITIVE);
-            return object.interact(action)
+            return instance.interact(action)
                 && Execution.delayUntil(getPosition()::isLoaded, () -> local.isMoving() || !local.isIdle(), 2400);
         }
 
-        return object.interact(OPEN_ACTION)
+        return instance.interact(OPEN_ACTION)
             && Execution.delayUntil(FairyRing::isConfigurationOpen, local::isMoving, 1200);
     }
 
