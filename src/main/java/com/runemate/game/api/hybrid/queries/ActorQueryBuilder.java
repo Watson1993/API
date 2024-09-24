@@ -169,7 +169,7 @@ public abstract class ActorQueryBuilder<T extends Actor, Q extends QueryBuilder>
             condition = false;
             int animationId = argument.getAnimationId();
             if (animating != null) {
-                condition = (animationId != -1);
+                condition = animating == (animationId != -1);
             } else {
                 for (final int an_animation : animations) {
                     if (animationId == an_animation) {
