@@ -30,7 +30,7 @@ public class EquipmentLoadout extends EnumMap<Equipment.Slot, Pattern> {
     }
 
     public @Nullable ItemDefinition getDefinition(Equipment.Slot key, List<ItemDefinition> candidates) {
-        final var pattern = get(key);
+        final Pattern pattern = get(key);
         if (pattern == null) {
             return null;
         }
@@ -48,7 +48,7 @@ public class EquipmentLoadout extends EnumMap<Equipment.Slot, Pattern> {
     }
 
     public @Nullable ItemDefinition getDefinition(Equipment.Slot key) {
-        final var pattern = get(key);
+        final Pattern pattern = get(key);
         if (pattern == null) {
             return null;
         }
