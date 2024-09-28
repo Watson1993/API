@@ -18,6 +18,7 @@ public enum FairyRing {
     AIR(new Coordinate(2700, 3247, 0), 2),
     AJR(new Coordinate(2780, 3613, 0), 14),
     AJS(new Coordinate(2500, 3896, 0), 13),
+    AJP(new Coordinate(1651, 3010, 0), 12),
     AKP(new Coordinate(3284, 2706, 0), 8),
     AKQ(new Coordinate(2319, 3619, 0), 11),
     AKS(new Coordinate(2571, 2956, 0), 9),
