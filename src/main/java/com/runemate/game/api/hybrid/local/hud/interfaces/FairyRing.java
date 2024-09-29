@@ -40,6 +40,7 @@ public enum FairyRing {
     CIS(new Coordinate(1638, 3868, 0), 33),
     CJR(new Coordinate(2705, 3576, 0), 46),
     CKR(new Coordinate(2801, 3003, 0), 42),
+    CKQ(new Coordinate(1359, 2940, 0), 43),
     CKS(new Coordinate(3447, 3470, 0), 41),
     CLP(new Coordinate(3082, 3206, 0), 36),
     CLR(new Coordinate(2740, 2738, 0), 38),
