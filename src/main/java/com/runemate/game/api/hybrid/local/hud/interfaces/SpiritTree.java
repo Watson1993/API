@@ -26,7 +26,7 @@ public enum SpiritTree {
     @Getter
     private final char hotkey;
 
-    private static final Pattern NAME = Pattern.compile("Spirit(ual Fairy)? Tree", Pattern.CASE_INSENSITIVE);
+    private static final Pattern NAME = Pattern.compile("(Christmas-)?Spirit(ual Fairy)? Tree", Pattern.CASE_INSENSITIVE);
     private static final Pattern OPEN_ACTION = Pattern.compile("Travel|Tree");
 
     /**
@@ -79,6 +79,7 @@ public enum SpiritTree {
      */
     public static GameObject getNearestObject() {
         return GameObjects.newQuery()
+            .types(GameObject.Type.PRIMARY)
             .names(NAME)
             .results()
             .nearest();
@@ -91,7 +92,7 @@ public enum SpiritTree {
         return !Interfaces.newQuery()
             .types(InterfaceComponent.Type.LABEL)
             .containers(187)
-            .textContains("Spirit Tree")
+            .textContains(NAME)
             .grandchildren(true)
             .results()
             .isEmpty();
