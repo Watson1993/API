@@ -92,7 +92,7 @@ public enum SpiritTree {
         return !Interfaces.newQuery()
             .types(InterfaceComponent.Type.LABEL)
             .containers(187)
-            .textContains(NAME)
+            .textContains("Spirit Tree")
             .grandchildren(true)
             .results()
             .isEmpty();
