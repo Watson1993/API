@@ -481,9 +481,9 @@ public class EventDispatcherImpl extends EventDispatcher {
     }
 
     @Override
-    public void createNpcDespawnEvent(int previousId, int sceneX, int sceneY) {
+    public void createNpcDespawnEvent(int index, int previousId, int sceneX, int sceneY) {
         NpcDefinition definition = bot.getPlatform().invoke(() -> NpcDefinition.get(previousId));
-        dispatch(new NpcDespawnedEvent(getBase().derive(sceneX, sceneY), definition));
+        dispatch(new NpcDespawnedEvent(index, getBase().derive(sceneX, sceneY), definition));
     }
 
     private Coordinate getBase() {
