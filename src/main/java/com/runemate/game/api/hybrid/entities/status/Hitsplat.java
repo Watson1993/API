@@ -77,6 +77,7 @@ public class Hitsplat implements Validatable {
         SANITY_RESTORE(72),
         DOOM(73),
         BURN(74),
+        FREEZE(75),
         CORRUPTION(0),
         @Deprecated MISS(0),
         @Deprecated COMBAT(1),
