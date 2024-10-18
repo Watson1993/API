@@ -1,4 +1,5 @@
 import org.apache.tools.ant.filters.ReplaceTokens
+import org.gradle.nativeplatform.platform.internal.DefaultNativePlatform
 
 plugins {
     java
@@ -8,17 +9,26 @@ plugins {
     id("io.freefair.lombok") version "6.3.0"
     id("org.jetbrains.dokka") version "1.6.10"
     id("com.github.johnrengelman.shadow") version "7.1.2"
-    id("org.openjfx.javafxplugin") version "0.0.10"
+    id("org.openjfx.javafxplugin") version "0.1.0"
 }
 
 group = "com.runemate"
-version = "1.27.0"
+version = "1.28.0"
 
 val docs: Configuration by configurations.creating
 val runemate: Configuration by configurations.creating {
     configurations["compileOnly"].extendsFrom(this)
     configurations["testCompileOnly"].extendsFrom(this)
     configurations["testImplementation"].extendsFrom(this)
+
+    attributes {
+        val os = DefaultNativePlatform.getCurrentOperatingSystem().toFamilyName()
+        val arch = DefaultNativePlatform.getCurrentArchitecture().name
+
+        attribute(OperatingSystemFamily.OPERATING_SYSTEM_ATTRIBUTE, objects.named(OperatingSystemFamily::class, os))
+        attribute(MachineArchitecture.ARCHITECTURE_ATTRIBUTE, objects.named(MachineArchitecture::class, arch))
+        attribute(Usage.USAGE_ATTRIBUTE, objects.named(Usage::class, Usage.JAVA_RUNTIME))
+    }
 }
 
 repositories {
@@ -28,7 +38,7 @@ repositories {
 }
 
 dependencies {
-    val bom = platform("com.runemate:runemate-client-bom:4.7.0.0")
+    val bom = platform("com.runemate:runemate-client-bom:4.8.0.0")
     runemate(bom)
 
     runemate("com.runemate:runemate-client")
@@ -50,7 +60,7 @@ dependencies {
     implementation("org.jblas:jblas:1.2.5")
 }
 
-val javafxVersion = "20"
+val javafxVersion = "22"
 
 javafx {
     version = javafxVersion
