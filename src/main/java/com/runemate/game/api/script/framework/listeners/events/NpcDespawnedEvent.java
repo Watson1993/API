@@ -7,6 +7,7 @@ import lombok.*;
 @Value
 public class NpcDespawnedEvent implements EntityEvent {
 
+    int index;
     Coordinate position;
     NpcDefinition lastDefinition;
 
