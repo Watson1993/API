@@ -2,13 +2,18 @@ package com.runemate.game.api.osrs.local.hud.interfaces;
 
 import com.runemate.game.api.hybrid.local.*;
 import com.runemate.game.api.hybrid.local.hud.interfaces.*;
+import com.runemate.game.api.hybrid.util.*;
 import com.runemate.game.api.script.*;
+import java.util.regex.*;
 import lombok.extern.log4j.*;
 
 @Log4j2
 public class OSRSWorldHop {
 
     private static final int CONTAINER_INDEX = 69;
+
+    private static final Pattern WORLD_SWITCH_CONFIRMATION_PATTERN =
+        Regex.getPatternForStartsWith("Are you sure you wish to switch to World");
 
     public static boolean isOpen() {
         return ControlPanelTab.WORLD_HOP.isOpen();
@@ -56,22 +61,35 @@ public class OSRSWorldHop {
             }
             if (Interfaces.scrollTo(wc, cc)
                 && wc.interact("Switch", Integer.toString(targetWorld))
-                && Execution.delayUntil(() -> Worlds.getCurrent() == targetWorld || getHopWarningDialog() != null, 6000, 9000)) {
-                ChatDialog.Option confirm = getHopWarningDialog();
-                if (confirm != null && confirm.select()) {
+                && Execution.delayUntil(() -> Worlds.getCurrent() == targetWorld || getSwitchWorldComponent() != null, 6000, 9000)) {
+                InterfaceComponent switchWorldComponent = getSwitchWorldComponent();
+                if (switchWorldComponent != null && switchWorldComponent.interact("Switch world")) {
                     Execution.delayUntil(() -> Worlds.getCurrent() == targetWorld, 6000, 9000);
                 }
             }
         }
         return targetWorld == Worlds.getCurrent();
     }
+    public static InterfaceComponent getSwitchWorldComponent() {
+        // if not known confirmation screen, return null
+        if (Interfaces.newQuery()
+            .texts(WORLD_SWITCH_CONFIRMATION_PATTERN)
+            .containers(193)
+            .grandchildren(false)
+            .types(InterfaceComponent.Type.LABEL)
+            .visible()
+            .results().isEmpty()) {
+            return null;
+        }
 
-    private static ChatDialog.Option getHopWarningDialog() {
-        return ChatDialog.getOption("Yes. In future, only warn about dangerous worlds.",
-            "Switch to the Deadman world - and your Deadman profile.",
-            "Switch to the PvP world.",
-            "Switch to the Access-All-Areas world - and temporary profile."
-        );
+        return Interfaces.newQuery()
+            .containers(193)
+            .actions("Switch world")
+            .heights(18)
+            .widths(190)
+            .types(InterfaceComponent.Type.LABEL)
+            .results()
+            .first();
     }
 
     private static InterfaceComponent getContainerComponent() {
