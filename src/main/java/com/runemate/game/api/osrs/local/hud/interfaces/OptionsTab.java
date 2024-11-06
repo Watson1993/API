@@ -213,7 +213,7 @@ public class OptionsTab {
      */
     @Deprecated
     public static boolean isShiftDroppingEnabled() {
-        final Varbit varbit = Varbits.load(5542);
+        final Varbit varbit = Varbits.load(11556);
         return varbit != null && varbit.getValue() == 1;
     }
 
@@ -559,7 +559,7 @@ public class OptionsTab {
         },
         MIDDLE_MOUSE_CAMERA("middle", 4134, 0),
         MOUSE_SCROLL_ZOOMS("scroll w", 6357, 0),
-        SHIFT_DROPPING("shift", 5542, 1),
+        SHIFT_DROPPING("shift", 11556, 1),
         TELEPORT_TO_TARGET_WARNING("to tar", 236, 1),
         DAREEYAK_TELEPORT_WARNING("yak ", 6284, 1),
         CARRALLANGAR_TELEPORT_WARNING("gar ", 6285, 1),
