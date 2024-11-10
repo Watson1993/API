@@ -308,6 +308,11 @@ public final class GameEvents {
         public enum Fail {
             JAG_BLOCKED("Login blocked: Blocked by JAG"),
             AUTHENTICATOR("Login blocked: Authenticator required"),
+            /**
+             * @deprecated we don't currently distinguish between Disabled or Banned
+             */
+            @Deprecated
+            BAN("Login blocked: Account temporary or permanent ban"),
             DISABLED_OR_BANNED("Login blocked: Account disabled or banned"),
             GENERIC("Login failed: Too many failed attempts", 3),
             SESSION_ENDED("Session Ended"),
