@@ -1,6 +1,7 @@
 package com.runemate.game.api.hybrid.cache.elements;
 
 import com.runemate.client.game.open.*;
+import com.runemate.game.api.hybrid.cache.loaders.*;
 import com.runemate.game.api.hybrid.cache.materials.*;
 import com.runemate.game.api.hybrid.entities.attributes.*;
 import com.runemate.game.api.hybrid.entities.definitions.*;
@@ -11,19 +12,23 @@ import com.runemate.game.api.script.annotations.*;
 import com.runemate.game.api.script.framework.core.*;
 import com.runemate.game.cache.io.*;
 import com.runemate.game.cache.item.*;
+import com.runemate.game.internal.*;
 import java.awt.*;
 import java.io.*;
 import java.util.List;
 import java.util.*;
+import javax.annotation.*;
 import lombok.*;
-import javax.annotation.Nullable;
 
 @Getter
 public class CacheItemDefinition extends IncrementallyDecodedItem {
 
     private static final String[] DEFAULT_GROUND_ACTIONS_OSRS = new String[] { null, null, "Take", null, null };
     private static final String[] DEFAULT_GROUND_ITEMS_RS3 = new String[] { null, null, null, null, "Examine" };
+
     private final boolean osrs = true;
+    public String examine;
+    String[][] subops;
     private HashMap<Long, Attribute> attributes;
     private String[] groundActions;
     private int id;
@@ -64,7 +69,6 @@ public class CacheItemDefinition extends IncrementallyDecodedItem {
     private int[] groundActionCursorIds;
     private int[] inventoryActionCursorIds;
     private int[] quests;
-    String[][] subops;
     private int zoom2D = 2000;
     private int xRotation2D = 0;
     private int zRotation2D = 0;
@@ -97,20 +101,19 @@ public class CacheItemDefinition extends IncrementallyDecodedItem {
     private int womanwearxoff = 0;
     private int womanwearyoff = 0;
     private int womanwearzoff = 0;
-    public String examine;
 
     public CacheItemDefinition(int id) {
         this.id = id;
         xModelScale = 128;
         yModelScale = 128;
         zModelScale = 128;
-        groundActions = Arrays.copyOf(DEFAULT_GROUND_ACTIONS_OSRS, DEFAULT_GROUND_ACTIONS_OSRS.length);
+        groundActions = Arrays.copyOf(DEFAULT_GROUND_ACTIONS_OSRS, 5);
     }
 
     @Override
     protected void decode(Js5InputStream stream, int opcode) throws IOException {
         if (opcode == 1) {
-            this.modelId = osrs ? stream.readUnsignedShort() : stream.readDefaultableUnsignedSmart();
+            this.modelId = stream.readUnsignedShort();
         } else if (opcode == 2) {
             this.name = JagTags.remove(stream.readCStyleLatin1String());
         } else if (opcode == 3) {
@@ -146,36 +149,20 @@ public class CacheItemDefinition extends IncrementallyDecodedItem {
         } else if (opcode == 18) {
             this.multiStackSize = stream.readUnsignedShort();
         } else if (opcode == 23) {
-            if (osrs) {
-                this.firstEquippedMaleModelId = stream.readUnsignedShort();
-                this.yMaleModelTranslation = stream.readUnsignedByte();
-            } else {
-                this.firstEquippedMaleModelId = stream.readDefaultableUnsignedSmart();
-            }
+            this.firstEquippedMaleModelId = stream.readUnsignedShort();
+            this.yMaleModelTranslation = stream.readUnsignedByte();
         } else if (opcode == 24) {
-            if (osrs) {
-                this.secondEquippedMaleModelId = stream.readUnsignedShort();
-            } else {
-                this.secondEquippedMaleModelId = stream.readDefaultableUnsignedSmart();
-            }
+            this.secondEquippedMaleModelId = stream.readUnsignedShort();
         } else if (opcode == 25) {
-            if (osrs) {
-                this.firstEquippedFemaleModelId = stream.readUnsignedShort();
-                this.yFemaleModelTranslation = stream.readUnsignedByte();
-            } else {
-                this.firstEquippedFemaleModelId = stream.readDefaultableUnsignedSmart();
-            }
+            this.firstEquippedFemaleModelId = stream.readUnsignedShort();
+            this.yFemaleModelTranslation = stream.readUnsignedByte();
         } else if (opcode == 26) {
-            if (osrs) {
-                this.secondEquippedFemaleModelId = stream.readUnsignedShort();
-            } else {
-                this.secondEquippedFemaleModelId = stream.readDefaultableUnsignedSmart();
-            }
+            this.secondEquippedFemaleModelId = stream.readUnsignedShort();
         } else if (opcode == 27) {
             this.tertiaryEquipmentSlot = stream.readUnsignedByte();
         } else if (opcode >= 30 && opcode < 35) {
             this.groundActions[opcode - 30] = stream.readCStyleLatin1String();
-            if (osrs && this.groundActions[opcode - 30].equalsIgnoreCase("Hidden")) {
+            if (this.groundActions[opcode - 30].equalsIgnoreCase("Hidden")) {
                 this.groundActions[opcode - 30] = null;
             }
         } else if (opcode >= 35 && opcode < 40) {
@@ -200,21 +187,13 @@ public class CacheItemDefinition extends IncrementallyDecodedItem {
                     replacementMaterialIds[index] = (short) stream.readUnsignedShort();
                 }
             } else if (opcode == 42) {
-                if (osrs) {
-                    shiftClickInventoryActionIndex = stream.readByte();
-                } else {
-                    length = stream.readUnsignedByte();
-                    this.modifiedColorPalette = new byte[length];
-                    for (index = 0; index < length; ++index) {
-                        this.modifiedColorPalette[index] = stream.readByte();
-                    }
-                }
+                shiftClickInventoryActionIndex = stream.readByte();
             } else if (opcode == 43) {
                 int opId = stream.readUnsignedByte();
                 if (subops == null) {
                     subops = new String[5][];
                 }
-                boolean valid = opId >= 0 && opId < 5;
+                boolean valid = opId < 5;
                 if (valid && subops[opId] == null) {
                     subops[opId] = new String[20];
                 }
@@ -226,7 +205,7 @@ public class CacheItemDefinition extends IncrementallyDecodedItem {
                     }
 
                     String op = stream.readCStyleLatin1String();
-                    if (valid && subOpId >= 0 && subOpId < 20) {
+                    if (valid && subOpId < 20) {
                         subops[opId][subOpId] = op;
                     }
                 }
@@ -237,41 +216,17 @@ public class CacheItemDefinition extends IncrementallyDecodedItem {
             } else if (opcode == 75) {
                 this.weight = stream.readShort();
             } else if (opcode == 78) {
-                if (osrs) {
-                    this.thirdEquippedMaleModelId = stream.readUnsignedShort();
-                } else {
-                    this.thirdEquippedMaleModelId = stream.readDefaultableUnsignedSmart();
-                }
+                this.thirdEquippedMaleModelId = stream.readUnsignedShort();
             } else if (opcode == 79) {
-                if (osrs) {
-                    this.thirdEquippedFemaleModelId = stream.readUnsignedShort();
-                } else {
-                    this.thirdEquippedFemaleModelId = stream.readDefaultableUnsignedSmart();
-                }
+                this.thirdEquippedFemaleModelId = stream.readUnsignedShort();
             } else if (opcode == 90) {
-                if (osrs) {
-                    this.firstMaleHeadModelId = stream.readUnsignedShort();
-                } else {
-                    this.firstMaleHeadModelId = stream.readDefaultableUnsignedSmart();
-                }
+                this.firstMaleHeadModelId = stream.readUnsignedShort();
             } else if (opcode == 91) {
-                if (osrs) {
-                    this.firstFemaleHeadModelId = stream.readUnsignedShort();
-                } else {
-                    this.firstFemaleHeadModelId = stream.readDefaultableUnsignedSmart();
-                }
+                this.firstFemaleHeadModelId = stream.readUnsignedShort();
             } else if (opcode == 92) {
-                if (osrs) {
-                    this.secondMaleHeadModelId = stream.readUnsignedShort();
-                } else {
-                    this.secondMaleHeadModelId = stream.readDefaultableUnsignedSmart();
-                }
+                this.secondMaleHeadModelId = stream.readUnsignedShort();
             } else if (opcode == 93) {
-                if (osrs) {
-                    this.secondFemaleHeadModelId = stream.readUnsignedShort();
-                } else {
-                    this.secondFemaleHeadModelId = stream.readDefaultableUnsignedSmart();
-                }
+                this.secondFemaleHeadModelId = stream.readUnsignedShort();
             } else if (opcode == 94) {
                 this.category = stream.readUnsignedShort();
             } else if (opcode == 95) {
@@ -382,26 +337,14 @@ public class CacheItemDefinition extends IncrementallyDecodedItem {
     @Override
     public void decode(Js5InputStream stream) throws IOException {
         super.decode(stream);
-        if (osrs) {
-            if (noteTemplateId != -1) {
-                noteTransform();
-            }
-            if (cosmeticTemplateId != -1) {
-                cosmeticTransform();
-            }
-            if (placeholderTemplateId != -1) {
-                placeholderTransform();
-            }
-        } else {
-            if (noteTemplateId != -1) {
-                transformRS3(TransformationType.NOTE, noteTemplateId, noteLinkId);
-            } else if (lentTemplateId != -1) {
-                transformRS3(TransformationType.LENT, lentTemplateId, lentLinkId);
-            } else if (cosmeticTemplateId != -1) {
-                transformRS3(TransformationType.COSMETIC, cosmeticTemplateId, cosmeticLinkId);
-            } else if (combineTemplateId != -1) {
-                transformRS3(TransformationType.SHARD, combineTemplateId, combineLinkId);
-            }
+        if (noteTemplateId != -1) {
+            noteTransform();
+        }
+        if (cosmeticTemplateId != -1) {
+            cosmeticTransform();
+        }
+        if (placeholderTemplateId != -1) {
+            placeholderTransform();
         }
     }
 
@@ -414,8 +357,8 @@ public class CacheItemDefinition extends IncrementallyDecodedItem {
         if (linkAs == null) {
             return;
         }
-        CacheItemDefinition template = templateAs.getParser();
-        CacheItemDefinition link = linkAs.getParser();
+        CacheItemDefinition template = templateAs.getBase();
+        CacheItemDefinition link = linkAs.getBase();
         this.modelId = template.modelId;
         this.zoom2D = template.zoom2D;
         this.xRotation2D = template.xRotation2D;
@@ -443,8 +386,8 @@ public class CacheItemDefinition extends IncrementallyDecodedItem {
         if (linkAs == null) {
             return;
         }
-        CacheItemDefinition template = templateAs.getParser();
-        CacheItemDefinition link = linkAs.getParser();
+        CacheItemDefinition template = templateAs.getBase();
+        CacheItemDefinition link = linkAs.getBase();
         this.modelId = template.modelId;
         this.zoom2D = template.zoom2D;
         this.xRotation2D = template.xRotation2D;
@@ -488,8 +431,8 @@ public class CacheItemDefinition extends IncrementallyDecodedItem {
         if (linkAs == null) {
             return;
         }
-        CacheItemDefinition template = templateAs.getParser();
-        CacheItemDefinition link = linkAs.getParser();
+        CacheItemDefinition template = templateAs.getBase();
+        CacheItemDefinition link = linkAs.getBase();
         this.modelId = template.modelId;
         this.zoom2D = template.zoom2D;
         this.xRotation2D = template.xRotation2D;
@@ -505,86 +448,6 @@ public class CacheItemDefinition extends IncrementallyDecodedItem {
         this.membersOnly = link.membersOnly;
         this.value = link.value;
         this.stackable = Stackability.ALWAYS;
-    }
-
-    private void transformRS3(TransformationType type, int templateId, int linkId) {
-        Extended template = (Extended) ItemDefinition.get(templateId);
-        if (template == null) {
-            return;
-        }
-        Extended link = (Extended) ItemDefinition.get(linkId);
-        if (link == null) {
-            return;
-        }
-        transformRS3(type, template.getParser(), link.getParser());
-    }
-
-    private void transformRS3(
-        TransformationType transformationType, CacheItemDefinition template,
-        CacheItemDefinition link
-    ) {
-        modelId = template.modelId;
-        zoom2D = template.zoom2D;
-        xRotation2D = template.xRotation2D;
-        zRotation2D = template.zRotation2D;
-        yRotation2D = template.yRotation2D;
-        xTranslation2D = template.xTranslation2D;
-        yTranslation2D = template.yTranslation2D;
-        CacheItemDefinition coloration =
-            TransformationType.NOTE == transformationType ? template : link;
-        originalColors = coloration.originalColors;
-        replacementColors = coloration.replacementColors;
-        modifiedColorPalette = coloration.modifiedColorPalette;
-        originalMaterialIds = coloration.originalMaterialIds;
-        replacementMaterialIds = coloration.replacementMaterialIds;
-        name = link.name;
-        membersOnly = link.membersOnly;
-        if (transformationType == TransformationType.NOTE) {
-            value = link.value;
-            stackable = Stackability.ALWAYS;
-        } else if (transformationType == TransformationType.SHARD) {
-            name = link.shardName;
-            value = (int) Math.floor(link.value / link.shardCount);
-            stackable = Stackability.ALWAYS;
-            stockMarket = link.stockMarket;
-            category = template.category;
-            groundActionCursorIds = template.groundActionCursorIds;
-            inventoryActionCursorIds = template.inventoryActionCursorIds;
-            inventoryActions = new String[5];
-            inventoryActions[0] = "Combine";
-            inventoryActions[4] = "Drop";
-        } else {
-            value = 0;
-            stackable = link.stackable;
-            primaryEquipmentSlot = link.primaryEquipmentSlot;
-            secondaryEquipmentSlot = link.secondaryEquipmentSlot;
-            tertiaryEquipmentSlot = link.tertiaryEquipmentSlot;
-            firstEquippedMaleModelId = link.firstEquippedMaleModelId;
-            secondEquippedMaleModelId = link.secondEquippedMaleModelId;
-            thirdEquippedMaleModelId = link.thirdEquippedMaleModelId;
-            firstEquippedFemaleModelId = link.firstEquippedFemaleModelId;
-            secondEquippedFemaleModelId = link.secondEquippedFemaleModelId;
-            thirdEquippedFemaleModelId = link.thirdEquippedFemaleModelId;
-            manwearxoff = link.manwearxoff;
-            womanwearxoff = link.womanwearxoff;
-            manwearyoff = link.manwearyoff;
-            womanwearyoff = link.womanwearyoff;
-            manwearzoff = link.manwearzoff;
-            womanwearzoff = link.womanwearzoff;
-            firstMaleHeadModelId = link.firstMaleHeadModelId;
-            secondMaleHeadModelId = link.secondMaleHeadModelId;
-            firstFemaleHeadModelId = link.firstFemaleHeadModelId;
-            secondFemaleHeadModelId = link.secondFemaleHeadModelId;
-            category = link.category;
-            teamId = link.teamId;
-            groundActions = link.groundActions;
-            attributes = link.attributes;
-            inventoryActions = new String[5];
-            if (null != link.inventoryActions) {
-                System.arraycopy(link.inventoryActions, 0, inventoryActions, 0, 4);
-            }
-            inventoryActions[4] = transformationType.dropAction;
-        }
     }
 
     private boolean isCurrentWorldMembersOnlyPlatformSafe() {
@@ -733,11 +596,7 @@ public class CacheItemDefinition extends IncrementallyDecodedItem {
         @Override
         public String[] getRawGroundActions() {
             if (membersOnly && !isCurrentWorldMembersOnlyPlatformSafe()) {
-                if (osrs) {
-                    return new String[0];
-                } else {
-                    return DEFAULT_GROUND_ITEMS_RS3;
-                }
+                return new String[0];
             }
             return groundActions;
         }
@@ -1013,7 +872,7 @@ public class CacheItemDefinition extends IncrementallyDecodedItem {
         @OSRSOnly
         @Override
         public String getShiftClickAction() {
-            if (osrs && inventoryActions != null) {
+            if (inventoryActions != null) {
                 if (shiftClickInventoryActionIndex >= 0) {
                     if (inventoryActions[shiftClickInventoryActionIndex] != null) {
                         return inventoryActions[shiftClickInventoryActionIndex];
@@ -1028,10 +887,11 @@ public class CacheItemDefinition extends IncrementallyDecodedItem {
         @NonNull
         @Override
         public String getName() {
-            return !osrs || !isMembersOnly() || isCurrentWorldMembersOnlyPlatformSafe() ? name : "Members object";
+            return !isMembersOnly() || isCurrentWorldMembersOnlyPlatformSafe() ? name : "Members object";
         }
 
-        private CacheItemDefinition getParser() {
+        @InternalAPI
+        public CacheItemDefinition getBase() {
             return CacheItemDefinition.this;
         }
 
