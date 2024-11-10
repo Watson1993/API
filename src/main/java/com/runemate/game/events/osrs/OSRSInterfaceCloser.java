@@ -69,6 +69,12 @@ public class OSRSInterfaceCloser extends InterfaceCloser {
             Interfaces.newQuery().containers(277).grandchildren(false)
                 .types(InterfaceComponent.Type.SPRITE).widths(26).heights(23),
             false
+        ),
+        new UnwantedInterface(
+            "Jagex Account Bank Space",
+            Interfaces.newQuery().containers(289).grandchildren(false)
+                .types(InterfaceComponent.Type.CONTAINER).actions("Not now").visible(),
+            false
         )
     };
 
