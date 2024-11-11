@@ -391,14 +391,14 @@ public final class OSRSLoginHandler extends GameEventHandler {
 
         if (loginState == RuneScape.LoginState.DISABLED) {
             final String response = OSRSRunescape.getServerResponseMessage().replace("\n", " ");
-            if (contains(response, "serious rule breaking")) {
-                handler.handle(GameEvents.LoginManager.Fail.BAN, ++fails);
-                log.warn("Your account has been temporarily or permanently banned");
-                notify("Your account has been temporarily or permanently banned");
-            } else if (contains(response, "suspect it has been stolen")) {
+            if (contains(response, "suspect it has been stolen")) {
                 handler.handle(GameEvents.LoginManager.Fail.SUSPECTED_STOLEN, ++fails);
                 log.warn("Your account has been disabled due to being suspected stolen");
                 notify("Your account has been disabled due to being suspected stolen");
+            } else {
+                handler.handle(GameEvents.LoginManager.Fail.DISABLED_OR_BANNED, ++fails);
+                log.warn("Your account has been disabled or banned");
+                notify("Your account has been disabled or banned");
             }
             return;
         }
