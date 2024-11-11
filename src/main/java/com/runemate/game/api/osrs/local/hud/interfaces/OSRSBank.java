@@ -22,6 +22,7 @@ public final class OSRSBank {
     public static final int CUSTOM_DEFAULT_QUANTITY_VARBIT = 3960;
     private static final Pattern BANK_OPEN_TITLE_PATTERN = Pattern.compile(
         "The Bank of Gielinor|Tab [1-9]|Bank settings menu|Showing items: .+");
+    private static final Pattern TAB_NAMES_PATTERN = Pattern.compile("^[1-9]$");
     private static final int BANK_CONTAINER = 12;
     private static final String WITHDRAW_ALL = "Withdraw-All";
     private static final String WITHDRAW_ALL_BUT_ONE = "Withdraw-All-but-1";
@@ -344,6 +345,7 @@ public final class OSRSBank {
             .containers(BANK_CONTAINER)
             .types(InterfaceComponent.Type.SPRITE)
             .actions("View tab")
+            .names(TAB_NAMES_PATTERN)
             .results();
 
         if (tabs.size() < targetTab) {
