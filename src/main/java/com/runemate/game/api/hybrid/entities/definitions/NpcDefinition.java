@@ -1,6 +1,5 @@
 package com.runemate.game.api.hybrid.entities.definitions;
 
-import com.google.common.cache.*;
 import com.runemate.game.api.hybrid.cache.*;
 import com.runemate.game.api.hybrid.cache.elements.*;
 import com.runemate.game.api.hybrid.cache.loaders.*;
@@ -9,15 +8,17 @@ import com.runemate.game.api.hybrid.entities.attributes.*;
 import com.runemate.game.api.hybrid.entities.details.*;
 import com.runemate.game.api.hybrid.entities.status.*;
 import com.runemate.game.api.hybrid.local.*;
+import com.runemate.game.cache.*;
 import com.runemate.game.internal.exception.*;
+import com.google.common.cache.*;
 import java.awt.*;
 import java.io.*;
 import java.util.List;
 import java.util.*;
 import java.util.concurrent.*;
 import java.util.function.*;
+import javax.annotation.*;
 import lombok.*;
-import javax.annotation.Nullable;
 
 /**
  * The definition of an npc
@@ -79,6 +80,15 @@ public abstract class NpcDefinition implements Onymous, Identifiable {
             }
         }
         return null;
+    }
+
+    public static List<NpcDefinition> loadAll() {
+        return loadAll(null);
+    }
+
+    public static List<NpcDefinition> loadAll(Predicate<NpcDefinition> filter) {
+        int size = osrsDefLoader.getFiles(JS5CacheController.getLargestJS5CacheController(), ConfigType.NPC.getId()).length;
+        return get(0, size, filter);
     }
 
     @NonNull
@@ -183,6 +193,7 @@ public abstract class NpcDefinition implements Onymous, Identifiable {
 
     /**
      * The NPC base combat levels (attack, strength, defence, hit points, magic, ranged).
+     *
      * @see Skill
      */
     public abstract Map<Skill, Integer> getCombatLevels();

@@ -13,7 +13,7 @@ plugins {
 }
 
 group = "com.runemate"
-version = "1.28.2"
+version = "1.28.3"
 
 val docs: Configuration by configurations.creating
 val runemate: Configuration by configurations.creating {
@@ -58,6 +58,8 @@ dependencies {
 
     implementation("org.json:json:20211205")
     implementation("org.jblas:jblas:1.2.5")
+
+    testImplementation("commons-cli:commons-cli:1.9.0")
 }
 
 val javafxVersion = "22"
@@ -116,7 +118,7 @@ tasks {
         destinationDir = file(layout.buildDirectory.dir("public"))
     }
 
-    register("launch", JavaExec::class) {
+    register<JavaExec>("launch") {
         group = "runemate"
         classpath = files(runemate, shadowJar)
         mainClass.set("com.runemate.client.boot.Boot")
@@ -130,6 +132,14 @@ tasks {
         ).forEach {
             jvmArgs("--add-opens=${it}=ALL-UNNAMED")
         }
+    }
+
+    register<JavaExec>("generateDataClasses") {
+        group = "generate"
+        classpath = sourceSets.test.get().output +
+                sourceSets.main.get().output +
+                configurations.testRuntimeClasspath.get()
+        mainClass = "com.runemate.test.cache.DataGenerator"
     }
 
     processResources {
