@@ -1,18 +1,22 @@
 package com.runemate.game.cache;
 
 import com.runemate.client.game.open.*;
-import com.runemate.game.api.script.data.*;
 import com.runemate.game.cache.file.*;
+import com.runemate.game.internal.*;
 import java.io.*;
 import java.nio.file.*;
 import java.util.concurrent.*;
-import org.jetbrains.annotations.*;
+import lombok.*;
 
 public final class JS5CacheController implements CacheController {
-    private static JS5CacheController LARGEST_OSRS_CONTROLLER;
-    private static JS5CacheController LARGEST_RS3_CONTROLLER;
+
+    private static JS5CacheController CACHED_CONTROLLER;
+
+    @Getter
     private final long initializationTime;
+    @Getter
     private final File directory;
+    @Getter
     private final Js5Dat2File dat2File;
     private final ConcurrentMap<Integer, Js5IndexFile> indexFileMap;
     private int revision = -1;
@@ -29,8 +33,7 @@ public final class JS5CacheController implements CacheController {
         this(directory);
         this.revision = revision;
         if (!acknowledgeSafetyHazard) {
-            throw new IllegalStateException(
-                "If you're not willing to risk the safety hazard, don't directly initialize.");
+            throw new IllegalStateException("If you're not willing to risk the safety hazard, don't directly initialize.");
         }
     }
 
@@ -38,14 +41,12 @@ public final class JS5CacheController implements CacheController {
         this.initializationTime = System.currentTimeMillis();
         this.directory = directory;
         if (!this.directory.exists()) {
-            throw new IllegalArgumentException(
-                "The directory file must exist \"" + directory.getAbsolutePath() + "\"");
+            throw new IllegalArgumentException("The directory file must exist \"" + directory.getAbsolutePath() + "\"");
         }
         if (!this.directory.isDirectory()) {
             throw new IllegalArgumentException("The directory file must be a directory.");
         }
-        this.dat2File =
-            new Js5Dat2File(new File(directory, "main_file_cache.dat2"), StandardOpenOption.READ);
+        this.dat2File = new Js5Dat2File(new File(directory, "main_file_cache.dat2"), StandardOpenOption.READ);
         this.indexFileMap = mapJs5IndexFiles(directory);
         if (getIndexFiles() == null || getIndexFiles().size() == 0) {
             throw new IllegalArgumentException("Unable to identify any js5 cache index files.");
@@ -55,7 +56,15 @@ public final class JS5CacheController implements CacheController {
         }
     }
 
-    private static JS5CacheController newJS5CacheController() {
+    /**
+     * Sets the cache that should be used by default
+     */
+    @InternalAPI
+    public static void setDefaultCacheController(File file) {
+        CACHED_CONTROLLER = new JS5CacheController(file);
+    }
+
+    public static JS5CacheController newJs5CacheController() {
         File largestCacheDirectory = JagCache.getCacheDirectory();
         if (largestCacheDirectory == null) {
             return null;
@@ -63,15 +72,11 @@ public final class JS5CacheController implements CacheController {
         return new JS5CacheController(largestCacheDirectory);
     }
 
-    public static JS5CacheController newJs5CacheController() {
-        return newJS5CacheController();
-    }
-
     public static JS5CacheController getLargestJS5CacheController() {
-        JS5CacheController controller = LARGEST_OSRS_CONTROLLER;
+        JS5CacheController controller = CACHED_CONTROLLER;
         if (controller == null) {
-            controller = newJS5CacheController();
-            LARGEST_OSRS_CONTROLLER = controller;
+            controller = newJs5CacheController();
+            CACHED_CONTROLLER = controller;
         }
         return controller;
     }
@@ -111,20 +116,8 @@ public final class JS5CacheController implements CacheController {
         return getIndexFiles().get(archive);
     }
 
-    public File getDirectory() {
-        return directory;
-    }
-
-    public Js5Dat2File getDat2File() {
-        return dat2File;
-    }
-
     public ConcurrentMap<Integer, Js5IndexFile> getIndexFiles() {
         return indexFileMap;
-    }
-
-    public long getInitializationTime() {
-        return initializationTime;
     }
 
     public boolean hasChangedSinceInitialization() {
