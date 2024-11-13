@@ -5,6 +5,7 @@ import com.runemate.game.api.hybrid.local.*;
 import com.runemate.game.api.hybrid.location.*;
 import com.runemate.game.api.hybrid.region.*;
 import com.runemate.game.api.script.*;
+import java.util.regex.*;
 import java.util.*;
 import lombok.*;
 import lombok.extern.log4j.*;
@@ -64,27 +65,54 @@ public enum FairyRing {
     private final Coordinate position;
     private final int transformId;
 
+    private static final Pattern NAME = Pattern.compile("Spiritual Fairy Tree|Fairy ring", Pattern.CASE_INSENSITIVE);
+    private static final Pattern OPEN_ACTION = Pattern.compile("(Ring-)?Configure", Pattern.CASE_INSENSITIVE);
+
     public boolean isPreviousDestination() {
-        final var varbit = Varbits.load(VarbitID.FAIR_RING_LAST_DESTINATION.getId());
+        final var varbit = Varbits.load(VarbitID.FAIRY_RING_LAST_DESTINATION.getId());
         return varbit != null && varbit.getValue() == transformId;
     }
 
     /**
-     * @return true if the code combination is selected and the confirm button is pressed.
+     * @return true if the fairy ring teleport is successful.
      */
     public boolean select() {
-        if (!isConfigurationOpen()) {
+        if(getPosition().isLoaded()){
+            return true;
+        }
+
+        Player local = Players.getLocal();
+        if (local == null) {
             return false;
         }
 
-        for (int i = 0; i < 3; i++) {
-            var dial = Dial.values()[i];
-            if (!dial.select(name().charAt(i))) {
-                return false;
+        if (isConfigurationOpen()) {
+            for (int i = 0; i < 3; i++) {
+                Dial dial = Dial.values()[i];
+                if (!dial.select(name().charAt(i))) {
+                    return false;
+                }
             }
+            return confirm();
         }
 
-        return confirm();
+        final GameObject instance = getNearestObject();
+        if(instance == null){
+            return false;
+        }
+
+        if (instance.getVisibility() < 100) {
+            Camera.turnTo(instance);
+        }
+
+        if(isPreviousDestination()){
+            Pattern action = Pattern.compile("(Ring-)?Last-destination \\(" + name() + "\\)", Pattern.CASE_INSENSITIVE);
+            return instance.interact(action)
+                && Execution.delayUntil(getPosition()::isLoaded, () -> local.isMoving() || !local.isIdle(), 2400);
+        }
+
+        return instance.interact(OPEN_ACTION)
+            && Execution.delayUntil(FairyRing::isConfigurationOpen, local::isMoving, 1200);
     }
 
     /**
@@ -123,12 +151,12 @@ public enum FairyRing {
     @Nullable
     public static GameObject getNearestObject() {
         return GameObjects.newQuery()
-            .names("Fairy ring")
+            .names(NAME)
             .types(GameObject.Type.PRIMARY)
             .filter(g -> {
                 final var definition = g.getDefinition();
                 final var controller = definition != null ? definition.getStateVarbit() : null;
-                return controller != null && controller.getId() == VarbitID.FAIR_RING_LAST_DESTINATION.getId();
+                return controller != null && controller.getId() == VarbitID.FAIRY_RING_LAST_DESTINATION.getId();
             })
             .results()
             .nearest();
