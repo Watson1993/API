@@ -75,7 +75,7 @@ public final class Banks {
     private static LocatableEntityQueryBuilder<GameObject, GameObjectQueryBuilder> bankChestsQueryBuilder() {
         return GameObjects.newQuery()
             .types(GameObject.Type.PRIMARY)
-            .names("Bank chest", "Shantay chest", "Bank boat", "Bank Chest-wreck").actions("Use", "Open")
+            .names("Bank chest", "Shantay chest", "Bank boat", "Bank Chest-wreck", "Bank Chest").actions("Use", "Open")
             .off(OSRS_BANK_BLACKLIST);
     }
 
