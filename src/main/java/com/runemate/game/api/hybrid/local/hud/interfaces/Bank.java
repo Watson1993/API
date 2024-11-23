@@ -106,11 +106,27 @@ public final class Bank {
     }
 
     /**
-     * Gets the currently opened bank tab where 0 is the main tab
+     * Gets the currently opened bank tab where 0 is the main tab. When using RuneLite some plugins will create fake bank tabs which
+     * RuneMate does not support - if open, {@code #getCurrentTab()} will return -1.
      */
     public static int getCurrentTab() {
-        Varbit varbit = Varbits.load(VarbitID.CURRENT_BANK_TAB.getId());
-        return varbit != null ? varbit.getValue() : -1;
+        int value = Optional.ofNullable(Varbits.load(VarbitID.CURRENT_BANK_TAB.getId()))
+            .map(Varbit::getValue)
+            .orElse(-1);
+
+        if (value == 0) {
+            //Some RuneLite plugins will open "fake" bank tabs - the best way I have found to identify these is by checking the bank title
+            boolean hasPluginTabOpen = Optional.ofNullable(Interfaces.getAt(12, 3))
+                .map(InterfaceComponent::getRawText)
+                .map(t -> t.contains("Tag tab") || t.contains("<col=ff0000>"))
+                .orElse(false);
+
+            if (hasPluginTabOpen) {
+                return -1;
+            }
+        }
+
+        return value;
     }
 
     /**

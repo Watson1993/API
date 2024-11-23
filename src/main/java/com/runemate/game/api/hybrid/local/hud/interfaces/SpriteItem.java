@@ -152,7 +152,7 @@ public class SpriteItem implements Item, Interactable, Validatable, Renderable {
             InteractableRectangle viewport;
             switch (origin) {
                 case BANK:
-                    final var currentTab = Bank.getCurrentTab();
+                    final int currentTab = Bank.getCurrentTab();
                     return Bank.isOpen()
                         && ((viewport = Bank.getViewport()) != null
                         && Interfaces.isVisibleInScrollpane(bounds, viewport))

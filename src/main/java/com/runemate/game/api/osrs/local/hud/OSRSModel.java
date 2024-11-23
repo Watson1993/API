@@ -52,9 +52,9 @@ public final class OSRSModel extends RSModel {
         final int[] yVertices = this.yVertices.clone();
         final int[] zVertices = this.zVertices.clone();
         int storage = getHighPrecisionOrientation();
-        if (storage > 0 && storage < OSRSProjection.SIN_TABLE.length) {
-            final int orientationSin = OSRSProjection.SIN_TABLE[storage];
-            final int orientationCos = OSRSProjection.COS_TABLE[storage];
+        if (storage > 0 && storage < OSRSProjection.SINE.length) {
+            final int orientationSin = OSRSProjection.SINE[storage];
+            final int orientationCos = OSRSProjection.COSINE[storage];
             for (int index = 0; index < xVertices.length; ++index) {
                 storage =
                     zVertices[index] * orientationSin + xVertices[index] * orientationCos >> 16;
