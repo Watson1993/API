@@ -3,7 +3,6 @@ package com.runemate.game.api.osrs.projection;
 import static com.runemate.game.api.hybrid.region.Region.RenderFlags.*;
 
 import com.runemate.client.bind.*;
-import com.runemate.client.framework.open.*;
 import com.runemate.client.game.open.*;
 import com.runemate.game.api.hybrid.*;
 import com.runemate.game.api.hybrid.entities.*;
@@ -23,16 +22,15 @@ import lombok.extern.log4j.*;
 @Log4j2(topic = "Projection")
 public final class OSRSProjection {
 
-    public static final int[] COS_TABLE;
-    public static final int[] SIN_TABLE;
+    private static final double UNIT = Math.PI / 1024d;
+    public static final int[] COSINE = new int[2048];
+    public static final int[] SINE = new int[2048];
     private static final Map<String, Integer> projectionCache = new ConcurrentHashMap<>(5);
 
     static {
-        SIN_TABLE = new int[0x800];
-        COS_TABLE = new int[0x800];
         for (int i = 0; i < 2048; ++i) {
-            SIN_TABLE[i] = (int) (65536.0D * StrictMath.sin(i * 0.0030679615D));
-            COS_TABLE[i] = (int) (65536.0D * StrictMath.cos(i * 0.0030679615D));
+            SINE[i] = (int) (65536.0D * StrictMath.sin((double) i * UNIT));
+            COSINE[i] = (int) (65536.0D * StrictMath.cos((double) i * UNIT));
         }
     }
 
@@ -47,19 +45,45 @@ public final class OSRSProjection {
         if (!prepareCache(cache)) {
             return null;
         }
-        final int offset = OpenClient.getMinimapAngle() & 0x7ff;
-        int sin = (int) ((SIN_TABLE[offset] << 8) / (double) 256);
-        int cos = (int) ((COS_TABLE[offset] << 8) / (double) 256);
-        final Rectangle minimapBounds = (Rectangle) cache.get("MinimapBounds");
-        final Coordinate localPosition = (Coordinate) cache.get("LocalPosition");
-        Coordinate.SceneOffset coordOffset = coordinate.getSceneOffset();
-        Coordinate.SceneOffset localOffset = localPosition.getSceneOffset();
-        final int xOffset = ((coordOffset.getX() - localOffset.getX()) << 2);
-        final int yOffset = ((coordOffset.getY() - localOffset.getY()) << 2);
-        return new InteractablePoint(
-            (yOffset * sin + xOffset * cos >> 16) + minimapBounds.x + (minimapBounds.width >> 1),
-            -(yOffset * cos - xOffset * sin >> 16) + minimapBounds.y + (minimapBounds.height >> 1)
-        );
+
+        Coordinate.HighPrecision hp = coordinate.getHighPrecisionPosition();
+        Coordinate.HighPrecision php = ((Coordinate) cache.get("LocalPosition")).getHighPrecisionPosition();
+
+        final int dx = hp.getX() - php.getX();
+        final int dy = hp.getY() - php.getY();
+
+        final double minimapZoomSetting;
+        if (Environment.getClientType() == ClientType.RUNELITE) {
+            minimapZoomSetting = OpenRuneLite.getMinimapZoom();
+        } else {
+            minimapZoomSetting = 4d;
+        }
+
+        final int unzoomedRenderDist = 20 << 7;
+        final double zoomRatio = (4d / minimapZoomSetting);
+        final int distance = (int) (unzoomedRenderDist * zoomRatio);
+
+        //No point calculating if it's out of view
+        if (dx * dx + dy * dy >= distance * distance) {
+            return null;
+        }
+
+        final double zoom = minimapZoomSetting / (1 << 7);
+        final int x = (int) (dx * zoom);
+        final int y = (int) (dy * zoom);
+
+        final int angle = OpenClient.getMinimapAngle() & 0x7ff;
+        final int sin = SINE[angle];
+        final int cos = COSINE[angle];
+
+        final int rx = cos * x + sin * y >> 16;
+        final int ry = sin * x - cos * y >> 16;
+
+        final Rectangle bounds = (Rectangle) cache.get("MinimapBounds");
+        int minimapX = bounds.x + (bounds.width >> 1) + rx;
+        int minimapY = bounds.y + (bounds.height >> 1) + ry;
+        return new InteractablePoint(minimapX, minimapY);
+
     }
 
     public static InteractablePoint coordinateToMinimap(final Coordinate coordinate) {
@@ -192,13 +216,13 @@ public final class OSRSProjection {
                 y -= cameraZ;
                 x -= cameraX;
                 z -= cameraY;
-                int sinYaw = SIN_TABLE[yaw];
-                int cosYaw = COS_TABLE[yaw];
+                int sinYaw = SINE[yaw];
+                int cosYaw = COSINE[yaw];
                 int angle = z * sinYaw + x * cosYaw >> 16;
                 z = z * cosYaw - x * sinYaw >> 16;
                 x = angle;
-                int sinPitch = SIN_TABLE[pitch];
-                int cosPitch = COS_TABLE[pitch];
+                int sinPitch = SINE[pitch];
+                int cosPitch = COSINE[pitch];
                 angle = y * cosPitch - z * sinPitch >> 16;
                 z = y * sinPitch + z * cosPitch >> 16;
                 y = angle;

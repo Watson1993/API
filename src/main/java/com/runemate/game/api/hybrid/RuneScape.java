@@ -181,5 +181,6 @@ public final class RuneScape {
         int DISABLED = 14;
         int DISCONNECTED = 24;
         int TOO_MANY_ATTEMPTS = 33;
+        int NEED_MEMBERS_ACCOUNT = 34;
     }
 }

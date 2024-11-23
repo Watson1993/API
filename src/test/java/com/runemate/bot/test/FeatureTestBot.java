@@ -1,6 +1,9 @@
 package com.runemate.bot.test;
 
+import com.runemate.game.api.hybrid.entities.*;
 import com.runemate.game.api.hybrid.entities.definitions.*;
+import com.runemate.game.api.hybrid.location.*;
+import com.runemate.game.api.hybrid.region.*;
 import com.runemate.game.api.script.framework.*;
 import com.runemate.game.api.script.framework.listeners.*;
 import com.runemate.game.api.script.framework.listeners.events.*;
@@ -26,19 +29,32 @@ public class FeatureTestBot extends LoopingBot implements EngineListener {
     @SettingsProvider(updatable = true)
     ExampleSettings settings;
 
+    Overlay overlay;
+
     @Override
     public void onStart(final String... arguments) {
-        getEventDispatcher().addListener(this);
-        log.info("Registered {} with dispatcher", getClass().getName());
+        overlay = new Overlay(this);
     }
 
     @Override
     public void onLoop() {
-        log.info("Looping!");
+//        Coordinate pos = Optional.ofNullable(Players.getLocal()).map(Player::getServerPosition).orElse(null);
+//        if (pos == null) {
+//            return;
+//        }
+//
+//        Area area = pos.getArea().grow(10, 10);
+//        List<Coordinate> positions = area.getCoordinates().stream().filter(c -> c.getSceneOffset().isValid()).toList();
+//
+//        var results = GameObjects.newQuery().on(positions.toArray(new Coordinate[0]))
+//            .types(GameObject.Type.PRIMARY, GameObject.Type.BOUNDARY)
+//            .results();
+//
+//        log.info("Collected {} results", results.size());
     }
 
     @Override
     public void onEngineEvent(final EngineEvent event) {
-        log.info("{}", event);
+//        log.info("{}", event);
     }
 }

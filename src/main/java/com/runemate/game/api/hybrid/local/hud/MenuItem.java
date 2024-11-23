@@ -27,6 +27,8 @@ import org.jetbrains.annotations.*;
 @EqualsAndHashCode(of = { "index", "action", "target", "opcode", "arg0", "arg1", "arg2" })
 public final class MenuItem implements Interactable, Renderable {
 
+    private static final int MENU_ACTION_DEPRIORITIZE_OFFSET = 2000;
+
     private static final Interactable FAILED_TO_RESOLVE_TARGET_ENTITY = new Interactable() {
         @Override
         public boolean isVisible() {
@@ -91,6 +93,12 @@ public final class MenuItem implements Interactable, Renderable {
     public MenuItem(int index, String action, String target, int opcode, int identifier, int arg0, int arg1) {
         this.index = index;
         this.target = JagTags.remove(target);
+
+        //RuneLite deprioritizes increasing opcode by 2000
+        if (opcode >= MENU_ACTION_DEPRIORITIZE_OFFSET) {
+            opcode -= MENU_ACTION_DEPRIORITIZE_OFFSET;
+        }
+
         this.opcode = opcode;
         this.identifier = identifier;
         this.arg0 = arg0;
@@ -315,10 +323,12 @@ public final class MenuItem implements Interactable, Renderable {
             OpenMenu menu = OpenClient.getMenu();
             final int size = menu.getSize();
             if (size == 1 && OpenMenu.isOpen()) {
-                int height = menu .getHeight();
+                int height = menu.getHeight();
                 if (height > 37) {
-                    log.warn("Closing the menu in response to a bug in the game where the menu is enlarged to a height of " + height
-                        + " yet only contains the Cancel option.");
+                    log.warn(
+                        "Closing the menu in response to a bug in the game where the menu is enlarged to a height of {} yet only contains the Cancel option.",
+                        height
+                    );
                     if (!Menu.close()) {
                         log.warn("Failed to close the menu in response to the games enlarged menu bug.");
                     } else {
@@ -443,9 +453,7 @@ public final class MenuItem implements Interactable, Renderable {
         COORDINATE(new int[] { 59 }, (opcode, identifier, arg0, arg1) -> null),
         CANCEL(
             new int[] {
-                1006, //Cancel opcode,
-                998, 999, 1500, 1501, 1502, 1503, 1504, 1505, //RuneLite opcodes
-                2998, 2999, 3500, 3501, 3502, 3503, 3504, 3505 //RuneLite opcodes
+                1006, //Cancel opcode
             },
             //No interactable for a type like this
             (opcode, identifier, arg0, arg1) -> null
