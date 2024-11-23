@@ -65,7 +65,7 @@ public class BridgeServiceImpl implements BridgeService {
         final var previousLevel = Skills.getLevelAtExperience(skill, previous);
         final var currentLevel = Skills.getLevelAtExperience(skill, current);
         if (currentLevel > previousLevel) {
-            bot.getEventDispatcher().dispatchLater(new SkillEvent(skill, SkillEvent.Type.LEVEL_GAINED, previousLevel, currentLevel));
+            bot.getEventDispatcher().dispatchLater(new SkillEvent(skill, SkillEvent.Type.LEVEL_GAINED, currentLevel, previousLevel));
         }
     }
 
