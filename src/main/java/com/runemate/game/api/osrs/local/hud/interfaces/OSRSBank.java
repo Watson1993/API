@@ -36,14 +36,9 @@ public final class OSRSBank {
     }
 
     public static boolean isOpen() {
-        return !Interfaces.newQuery()
-            .containers(BANK_CONTAINER)
-            .grandchildren(false)
-            .types(InterfaceComponent.Type.LABEL)
-            .texts(BANK_OPEN_TITLE_PATTERN)
-            .visible()
-            .results()
-            .isEmpty();
+        return Optional.ofNullable(Interfaces.getAt(BANK_CONTAINER, 0))
+            .map(InterfaceComponent::isVisible)
+            .orElse(false);
     }
 
     public static boolean close(boolean hotkey) {

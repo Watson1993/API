@@ -736,36 +736,24 @@ public class Coordinate implements Serializable, Locatable, Interactable, Render
             if (region == null || !region.contains(Coordinate.this)) {
                 return false;
             }
-            Player local = (Player) cache.get("LocalPlayer");
-            if (local == null) {
-                local = Players.getLocal();
-                if (local != null) {
-                    cache.put("LocalPlayer", local);
-                } else {
-                    return false;
-                }
-            }
-            final Coordinate center = local.getPosition(region.getBottomLeft());
-            if (center == null) {
+
+            Point projected = OSRSProjection.coordinateToMinimap(Coordinate.this, cache);
+            if (projected == null) {
                 return false;
             }
-            final int xOff = ((getSceneOffset(region.getBottomLeft()).getX() - center.getSceneOffset(region.getBottomLeft()).getX()) << 2) + 2;
-            final int yOff = ((getSceneOffset(region.getBottomLeft()).getY() - center.getSceneOffset(region.getBottomLeft()).getY()) << 2) + 2;
-            if ((xOff * xOff) + (yOff * yOff) <= (58 * 58)) {
-                Varbit dataOrbsVarbit = Varbits.load(DATA_ORBS_VARBIT);
-                if (dataOrbsVarbit == null) {
-                    log.info("The data orbs varbit is null.");
-                }
-                if (dataOrbsVarbit != null && dataOrbsVarbit.getValue() == DATA_ORBS_ENABLED_VALUE) {
-                    //TODO make this accept and use a cache
-                    final Point projected = OSRSProjection.coordinateToMinimap(Coordinate.this, cache);
-                    if (projected != null) {
-                        return getMinimapObscuringRectangles(cache).stream().noneMatch(rectangle -> rectangle.contains(projected));
-                    }
-                }
-                return true;
+
+            boolean dataOrbsEnabled = Optional.ofNullable(Varbits.load(DATA_ORBS_VARBIT))
+                .map(Varbit::getValue)
+                .map(value -> value == DATA_ORBS_ENABLED_VALUE)
+                .orElse(false);
+
+            if (dataOrbsEnabled) {
+                return getMinimapObscuringRectangles(cache)
+                    .stream()
+                    .noneMatch(rectangle -> rectangle.contains(projected));
             }
-            return false;
+
+            return true;
         }
 
         @SuppressWarnings("unchecked")

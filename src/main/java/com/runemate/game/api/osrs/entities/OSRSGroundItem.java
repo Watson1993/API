@@ -19,6 +19,8 @@ import org.jetbrains.annotations.*;
 
 public final class OSRSGroundItem extends OSRSCacheModelEntity implements GroundItem {
 
+    private static final Pattern TAKE_PATTERN = Pattern.compile("^Take$");
+
     private final Coordinate position;
     private boolean modelLoaded;
     private final OpenItemNode node;
@@ -48,8 +50,18 @@ public final class OSRSGroundItem extends OSRSCacheModelEntity implements Ground
 
     @Override
     public boolean take() {
-        final var definition = getDefinition();
-        return definition != null && interact("Take", definition.getName());
+        final ItemDefinition definition = getDefinition();
+        if (definition == null) {
+            return interact("Take");
+        }
+
+        /*
+         Construct a pattern that handles both potential suffixes added by the RuneLite Ground Items plugin:
+         eg. Logs x quantity
+         eg. Logs (quantity)
+        */
+        Pattern actionPattern = Pattern.compile("^" + definition.getName() + "(?: x \\d+| \\(\\d+\\))?$");
+        return interact(TAKE_PATTERN, actionPattern);
     }
 
     @Override

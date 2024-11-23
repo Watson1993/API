@@ -5,7 +5,6 @@ import com.runemate.game.api.hybrid.*;
 import com.runemate.game.api.hybrid.entities.*;
 import com.runemate.game.api.hybrid.location.*;
 import com.runemate.game.api.hybrid.projection.*;
-import com.runemate.game.api.hybrid.util.*;
 import com.runemate.game.api.hybrid.util.collections.*;
 import com.runemate.game.api.hybrid.util.shapes.*;
 import com.runemate.game.api.osrs.projection.*;
@@ -70,9 +69,9 @@ public final class BoundingModel extends Model {
         final int[] backTopRightOffsets = this.offsets.getRight().clone();
         int shift = 16;
         int storage = getHighPrecisionOrientation();
-        if (storage > 0 && storage < OSRSProjection.SIN_TABLE.length) {
-            final int sin = OSRSProjection.SIN_TABLE[storage];
-            final int cos = OSRSProjection.COS_TABLE[storage];
+        if (storage > 0 && storage < OSRSProjection.SINE.length) {
+            final int sin = OSRSProjection.SINE[storage];
+            final int cos = OSRSProjection.COSINE[storage];
             storage = frontBottomLeftOffsets[2] * sin + frontBottomLeftOffsets[0] * cos >> shift;
             frontBottomLeftOffsets[2] =
                 frontBottomLeftOffsets[2] * cos - frontBottomLeftOffsets[0] * sin >> shift;

@@ -146,9 +146,9 @@ public class CompositeCacheModel extends Model {
                 if (this.animated) {
                     animate(animationId, animationFrame, stanceId, stanceFrame);
                 }
-                if (orientation > 0 && orientation < OSRSProjection.SIN_TABLE.length) {
-                    final int sin = OSRSProjection.SIN_TABLE[orientation];
-                    final int cos = OSRSProjection.COS_TABLE[orientation];
+                if (orientation > 0 && orientation < OSRSProjection.SINE.length) {
+                    final int sin = OSRSProjection.SINE[orientation];
+                    final int cos = OSRSProjection.COSINE[orientation];
                     for (int index = 0; index < xVertices.length; ++index) {
                         int storage = zVertices[index] * sin + xVertices[index] * cos;
                         zVertices[index] = zVertices[index] * cos - xVertices[index] * sin;
@@ -284,9 +284,9 @@ public class CompositeCacheModel extends Model {
                 if (animated) {
                     animate(animationId, animationFrame, stanceId, stanceFrame);
                 }
-                if (orientation > 0 && orientation < (OSRSProjection.SIN_TABLE.length)) {
-                    final int sin = OSRSProjection.SIN_TABLE[orientation];
-                    final int cos = OSRSProjection.COS_TABLE[orientation];
+                if (orientation > 0 && orientation < (OSRSProjection.SINE.length)) {
+                    final int sin = OSRSProjection.SINE[orientation];
+                    final int cos = OSRSProjection.COSINE[orientation];
                     for (int index = 0; index < xVertices.length; ++index) {
                         int storage = zVertices[index] * sin + xVertices[index] * cos;
                         zVertices[index] = zVertices[index] * cos - xVertices[index] * sin;
