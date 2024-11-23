@@ -54,6 +54,7 @@ Code 28 : Unexpected server response
 Code 29 : Stays on logging in forever?
 Code 30 : This is a members account
 Code 33 : Too many login attempts. Jagex Launcher to continue playing
+Code 34 : You need a members' account to use this world.
  */
 @Log4j2
 public final class OSRSLoginHandler extends GameEventHandler {
@@ -154,6 +155,14 @@ public final class OSRSLoginHandler extends GameEventHandler {
         return new InteractableRectangle(((screen.width - 765) / 2) + 315, 310, 138, 30);
     }
 
+    private static InteractableRectangle getMembersBackButtonButtonBounds() {
+        Rectangle screen = Screen.getBounds();
+        if (screen == null) {
+            screen = new Rectangle(765, 503);
+        }
+        return new InteractableRectangle(((screen.width - 765) / 2) + 307, 306, 150, 40);
+    }
+
     private void handleLoginResponse() {
         final var handler = GameEvents.LoginManager.getFailedLoginHandler();
         log.debug("Logging in");
@@ -190,7 +199,7 @@ public final class OSRSLoginHandler extends GameEventHandler {
                     OpenAccountDetails.setAccountAuthenticatorRequired();
                     notify(response);
                     handler.handle(GameEvents.LoginManager.Fail.AUTHENTICATOR, ++fails);
-                } else if (contains(response, "need a members account")) {
+                } else if (contains(response, "need a members' account")) {
                     log.debug("Members account required, selecting non-members world");
                     setNewWorld(true, false, false);
                 } else if (contains(response, "in non-member skills")) {
@@ -206,7 +215,8 @@ public final class OSRSLoginHandler extends GameEventHandler {
                     log.debug("Fresh Start account, selecting fresh start world");
                     setNewWorld(false, true, true);
 
-                } else if (contains(response, "is already logged in", "account has not logged out from its last session", "Too many login attempts.")) {
+                } else if (contains(
+                    response, "is already logged in", "account has not logged out from its last session", "Too many login attempts.")) {
                     notify(response);
                     handler.handle(GameEvents.LoginManager.Fail.ALREADY_LOGGED_IN, ++fails);
                 }
@@ -227,7 +237,7 @@ public final class OSRSLoginHandler extends GameEventHandler {
             notify(response);
             log.warn("Unable to login: " + response);
             handler.handle(GameEvents.LoginManager.Fail.AUTHENTICATOR, ++fails);
-        } else if (contains(response, "need a members account")) {
+        } else if (contains(response, "need a members' account")) {
             log.debug("Members account required, selecting non-member world");
             setNewWorld(true, false, false);
         } else if (contains(response, "in non-member skills")) {
@@ -414,6 +424,11 @@ public final class OSRSLoginHandler extends GameEventHandler {
             log.debug("Too many login attempts. Presumably via world hop limit");
             getBackButtonButtonBounds().click();
             handler.handle(GameEvents.LoginManager.Fail.LOGIN_LIMIT_EXCEEDED, ++fails);
+        }
+
+        if (loginState == RuneScape.LoginState.NEED_MEMBERS_ACCOUNT) {
+            log.debug("Need to click Back and select F2P world");
+            getMembersBackButtonButtonBounds().click();
         }
     }
 
