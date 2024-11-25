@@ -768,11 +768,20 @@ public class Coordinate implements Serializable, Locatable, Interactable, Render
                 .results()
                 .asList();
             List<InterfaceComponent> orbs = new ArrayList<>();
+            //World Map button
             orbs.addAll(Interfaces.newQuery()
                 .provider(() -> provider)
-                .containers(160, InterfaceContainers.getRootIndex())
-                .types(InterfaceComponent.Type.SPRITE, InterfaceComponent.Type.LABEL)
-                .actions("Floating", "Look North")
+                .containers(160)
+                .types(InterfaceComponent.Type.SPRITE)
+                .widths(30)
+                .heights(30)
+                .results());
+            //Compass
+            orbs.addAll(Interfaces.newQuery()
+                .provider(() -> provider)
+                .containers(InterfaceContainers.getRootIndex())
+                .types(InterfaceComponent.Type.LABEL)
+                .actions("Look North")
                 .results());
             orbs.addAll(Interfaces.newQuery()
                 .provider(() -> provider)
@@ -786,7 +795,7 @@ public class Coordinate implements Serializable, Locatable, Interactable, Render
                 .provider(() -> provider)
                 .containers(160)
                 .types(InterfaceComponent.Type.CONTAINER)
-                .actions("Open Activity Adviser")
+                .actions("Open Activity Adviser", "Bond Pouch")
                 .results());
             orbs.addAll(Interfaces.newQuery()
                 .provider(() -> provider)
