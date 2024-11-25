@@ -59,9 +59,9 @@ public final class OSRSProjection {
             minimapZoomSetting = 4d;
         }
 
-        final int unzoomedRenderDist = 20 << 7;
-        final double zoomRatio = (4d / minimapZoomSetting);
-        final int distance = (int) (unzoomedRenderDist * zoomRatio);
+        final int render = 20 << 7;
+        final double scale = (4d / minimapZoomSetting);
+        final int distance = (int) (render * scale);
 
         //No point calculating if it's out of view
         if (dx * dx + dy * dy >= distance * distance) {

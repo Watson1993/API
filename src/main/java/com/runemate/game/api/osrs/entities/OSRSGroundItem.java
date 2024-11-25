@@ -20,6 +20,7 @@ import org.jetbrains.annotations.*;
 public final class OSRSGroundItem extends OSRSCacheModelEntity implements GroundItem {
 
     private static final Pattern TAKE_PATTERN = Pattern.compile("^Take$");
+    private static final Pattern SPECIAL = Pattern.compile("[{}()\\[\\].+*?^$\\\\|]");
 
     private final Coordinate position;
     private boolean modelLoaded;
@@ -48,6 +49,15 @@ public final class OSRSGroundItem extends OSRSCacheModelEntity implements Ground
         return ItemDefinition.get(getId());
     }
 
+    private Pattern getNamePattern() {
+        final String name = Optional.ofNullable(getDefinition())
+            .map(ItemDefinition::getName)
+            .map(s -> SPECIAL.matcher(s).replaceAll("\\\\$0"))
+            .orElse("");
+
+        return Pattern.compile("^" + name + "(?: x \\d+| \\(\\d+\\))?$");
+    }
+
     @Override
     public boolean take() {
         final ItemDefinition definition = getDefinition();
@@ -60,19 +70,13 @@ public final class OSRSGroundItem extends OSRSCacheModelEntity implements Ground
          eg. Logs x quantity
          eg. Logs (quantity)
         */
-        Pattern actionPattern = Pattern.compile("^" + definition.getName() + "(?: x \\d+| \\(\\d+\\))?$");
-        return interact(TAKE_PATTERN, actionPattern);
+        return interact(TAKE_PATTERN, getNamePattern());
     }
 
     @Override
     public boolean interact(@Nullable final Pattern action) {
         if (Magic.getSelected() == null && Inventory.getSelectedItem() == null) {
-            final var definition = getDefinition();
-            if (definition != null) {
-                //On RuneLite the GroundItem plugin will append then quantity, so we should optionally match against "$name ($quantity)"
-                //e.g. "Iron arrows" vs "Iron Arrows (14)"
-                return interact(action, Regex.getPatternForExactString(definition.getName(), true));
-            }
+            return interact(action, getNamePattern());
         }
         return super.interact(action);
     }

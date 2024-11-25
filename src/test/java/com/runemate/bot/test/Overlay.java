@@ -1,15 +1,20 @@
 package com.runemate.bot.test;
 
+import com.runemate.client.bind.*;
 import com.runemate.client.game.open.*;
+import com.runemate.game.api.hybrid.*;
 import com.runemate.game.api.hybrid.entities.*;
 import com.runemate.game.api.hybrid.geom.*;
 import com.runemate.game.api.hybrid.input.*;
 import com.runemate.game.api.hybrid.local.*;
 import com.runemate.game.api.hybrid.local.hud.*;
+import com.runemate.game.api.hybrid.location.*;
 import com.runemate.game.api.hybrid.region.*;
 import java.awt.*;
+import java.util.*;
 import java.util.concurrent.*;
 import javax.swing.*;
+import javax.swing.Timer;
 import lombok.*;
 import lombok.extern.log4j.*;
 
@@ -55,6 +60,12 @@ public class Overlay extends JComponent {
         timer.start(); // Start the timer
     }
 
+    public void stop() {
+        timer.stop();
+        frame.setVisible(false);
+        frame.dispose();
+    }
+
     @SneakyThrows
     @Override
     protected void paintComponent(Graphics g) {
@@ -66,12 +77,31 @@ public class Overlay extends JComponent {
         bot.getPlatform().invoke(() -> {
             final Player player = Players.getLocal();
             if (player != null) {
-                player.getServerPosition().render(graphics);
-                player.getServerPosition().derive(5, 5).render(graphics);
+                Map<String, Object> cache = new HashMap<>();
+                Area.Rectangular area = Scene.getArea();
+                Coordinate position = player.getServerPosition();
+                position.render(graphics);
+                for (int i = 1; i <= 20; i++) {
+                    Coordinate d = position.derive(i, i);
+                    if (d.minimap().isVisible(area, cache)) {
+                        d.render(graphics);
+                    }
+                }
             }
 
-            final Point mouse = Mouse.getPosition();
-            graphics.drawRect((int) mouse.getX(), (int) mouse.getY(), 2, 2);
+//            final double minimapZoomSetting;
+//            if (Environment.getClientType() == ClientType.RUNELITE) {
+//                minimapZoomSetting = OpenRuneLite.getMinimapZoom();
+//            } else {
+//                minimapZoomSetting = 4d;
+//            }
+//
+//            final int unzoomedRenderDist = 20 << 7;
+//            final double zoomRatio = (4d / minimapZoomSetting);
+//            final int distance = (int) (unzoomedRenderDist * zoomRatio);
+
+//            final Point mouse = Mouse.getPosition();
+//            graphics.drawRect((int) mouse.getX(), (int) mouse.getY(), 2, 2);
         });
     }
 

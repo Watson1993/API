@@ -37,6 +37,11 @@ public class FeatureTestBot extends LoopingBot implements EngineListener {
     }
 
     @Override
+    public void onStop(final String reason) {
+        overlay.stop();
+    }
+
+    @Override
     public void onLoop() {
 //        Coordinate pos = Optional.ofNullable(Players.getLocal()).map(Player::getServerPosition).orElse(null);
 //        if (pos == null) {
