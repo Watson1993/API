@@ -22,6 +22,7 @@ import lombok.extern.log4j.*;
 @Log4j2(topic = "Projection")
 public final class OSRSProjection {
 
+    private static final int MAX_MINIMAP_DISTANCE = 18;
     private static final double UNIT = Math.PI / 1024d;
     public static final int[] COSINE = new int[2048];
     public static final int[] SINE = new int[2048];
@@ -33,10 +34,6 @@ public final class OSRSProjection {
             COSINE[i] = (int) (65536.0D * StrictMath.cos((double) i * UNIT));
         }
     }
-
-    private static final int MINIMAP_CONTAINER = 160;
-    private static final int HUD_CONTAINER = 161;
-    private static final int CHAT_CONTAINER = 162;
 
     private OSRSProjection() {
     }
@@ -59,12 +56,12 @@ public final class OSRSProjection {
             minimapZoomSetting = 4d;
         }
 
-        final int render = 20 << 7;
+        final int render = MAX_MINIMAP_DISTANCE << 7;
         final double scale = (4d / minimapZoomSetting);
-        final int distance = (int) (render * scale);
+        final int maxDistance = (int) (render * scale);
 
         //No point calculating if it's out of view
-        if (dx * dx + dy * dy >= distance * distance) {
+        if (dx * dx + dy * dy >= maxDistance * maxDistance) {
             return null;
         }
 
