@@ -9,7 +9,7 @@ import java.io.*;
 import java.util.*;
 import lombok.*;
 
-@Deprecated
+@Deprecated(forRemoval = true)
 public class LodestoneVertex extends TeleportVertex implements SerializableVertex {
     private Lodestone lodestone;
 

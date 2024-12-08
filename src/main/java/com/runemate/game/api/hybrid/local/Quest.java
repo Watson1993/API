@@ -1,6 +1,8 @@
 package com.runemate.game.api.hybrid.local;
 
 import com.runemate.client.game.open.*;
+import com.runemate.game.api.client.*;
+import com.runemate.game.api.hybrid.*;
 import com.runemate.game.api.hybrid.entities.attributes.*;
 import com.runemate.game.api.script.annotations.*;
 import com.runemate.game.api.script.exceptions.*;
@@ -38,17 +40,23 @@ public interface Quest {
     /**
      * @deprecated Use {@code getDefinition().getRewardPoints()}
      */
-    @RS3Only
-    @Deprecated
-    int getQuestPointsRewarded();
+    @Deprecated(forRemoval = true)
+    default int getQuestPointsRewarded() {
+        ClientUI.showDeprecationWarning(Environment.getBot(), "Quest#getQuestPointsRewarded()");
+        throw new OSRSException();
+    }
 
-    @RS3Only
-    @Deprecated
-    List<Attribute> getAttributes();
+    @Deprecated(forRemoval = true)
+    default List<Attribute> getAttributes() {
+        ClientUI.showDeprecationWarning(Environment.getBot(), "Quest#getQuestPointsRewarded()");
+        throw new OSRSException();
+    }
 
-    @RS3Only
-    @Deprecated
-    List<Quest> getPrerequisiteQuests();
+    @Deprecated(forRemoval = true)
+    default List<Quest> getPrerequisiteQuests() {
+        ClientUI.showDeprecationWarning(Environment.getBot(), "Quest#getQuestPointsRewarded()");
+        throw new OSRSException();
+    }
 
     enum Status {
         NOT_STARTED,
@@ -461,24 +469,6 @@ public interface Quest {
         public boolean isMembersOnly() {
             var def = getDefinition();
             return def != null && def.isMembers();
-        }
-
-        @Override
-        @RS3Only
-        public int getQuestPointsRewarded() {
-            throw new RS3Exception();
-        }
-
-        @Override
-        @RS3Only
-        public List<Attribute> getAttributes() {
-            throw new RS3Exception();
-        }
-
-        @Override
-        @RS3Only
-        public List<Quest> getPrerequisiteQuests() {
-            throw new RS3Exception();
         }
     }
 }

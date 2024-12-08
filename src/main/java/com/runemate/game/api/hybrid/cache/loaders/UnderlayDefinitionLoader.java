@@ -7,7 +7,7 @@ import java.util.*;
 
 public class UnderlayDefinitionLoader extends SerializedFileLoader<CacheUnderlayDefinition> {
     public UnderlayDefinitionLoader() {
-        super(Js5Cache.RS3Archives.JS5_CONFIG);
+        super(CacheIndex.CONFIGS.getId());
     }
 
     @Override

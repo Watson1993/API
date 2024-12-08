@@ -14,12 +14,12 @@ public class Hitsplat implements Validatable {
     int secondaryId;
     int secondaryDamage;
 
-    @Deprecated
+    @Deprecated(forRemoval = true)
     public int geId() {
         return id;
     }
 
-    @Deprecated
+    @Deprecated(forRemoval = true)
     public int getStartCycle() {
         return -1;
     }
@@ -79,29 +79,29 @@ public class Hitsplat implements Validatable {
         BURN(74),
         FREEZE(75),
         CORRUPTION(0),
-        @Deprecated MISS(0),
-        @Deprecated COMBAT(1),
+        @Deprecated(forRemoval = true) MISS(0),
+        @Deprecated(forRemoval = true) COMBAT(1),
 
         UNCLASSIFIED(),
 
         //RS3
-        @Deprecated MELEE_AUTO_ATTACK(132),
-        @Deprecated MELEE_ABILITY(133),
-        @Deprecated MELEE_CRITICAL_HIT(134),
-        @Deprecated RANGED_AUTO_ATTACK(135),
-        @Deprecated RANGED_ABILITY(136),
-        @Deprecated RANGED_CRITICAL_HIT(137),
-        @Deprecated MAGIC_AUTO_ATTACK(138),
-        @Deprecated MAGIC_ABILITY(139),
-        @Deprecated MAGIC_CRITICAL_HIT(140),
-        @Deprecated TYPELESS(144),
-        @Deprecated BIG_GAME_HUNTER_BLUE(233),
-        @Deprecated BIG_GAME_HUNTER_YELLOW(235),
-        @Deprecated BIG_GAME_HUNTER_RED(250);
+        @Deprecated(forRemoval = true) MELEE_AUTO_ATTACK(132),
+        @Deprecated(forRemoval = true) MELEE_ABILITY(133),
+        @Deprecated(forRemoval = true) MELEE_CRITICAL_HIT(134),
+        @Deprecated(forRemoval = true) RANGED_AUTO_ATTACK(135),
+        @Deprecated(forRemoval = true) RANGED_ABILITY(136),
+        @Deprecated(forRemoval = true) RANGED_CRITICAL_HIT(137),
+        @Deprecated(forRemoval = true) MAGIC_AUTO_ATTACK(138),
+        @Deprecated(forRemoval = true) MAGIC_ABILITY(139),
+        @Deprecated(forRemoval = true) MAGIC_CRITICAL_HIT(140),
+        @Deprecated(forRemoval = true) TYPELESS(144),
+        @Deprecated(forRemoval = true) BIG_GAME_HUNTER_BLUE(233),
+        @Deprecated(forRemoval = true) BIG_GAME_HUNTER_YELLOW(235),
+        @Deprecated(forRemoval = true) BIG_GAME_HUNTER_RED(250);
 
         private final int id;
         private final boolean players;
-        @Deprecated
+        @Deprecated(forRemoval = true)
         private final int[] classifiers;
 
         Classification(int id, boolean players) {

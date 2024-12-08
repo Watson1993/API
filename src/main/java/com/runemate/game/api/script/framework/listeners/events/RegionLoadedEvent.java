@@ -7,7 +7,7 @@ import lombok.*;
  * @deprecated replaced by {@link SceneUpdatedEvent}
  */
 @Value
-@Deprecated
+@Deprecated(forRemoval = true)
 public class RegionLoadedEvent implements Event {
 
     Coordinate previousBase;

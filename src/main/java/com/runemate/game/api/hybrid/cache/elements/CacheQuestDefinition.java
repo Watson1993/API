@@ -25,7 +25,7 @@ public class CacheQuestDefinition implements QuestDefinition {
     /**
      * @deprecated replaced with 3-part release year
      */
-    @Deprecated
+    @Deprecated(forRemoval = true)
     int releaseYear;
     Date releaseDate;
     @Nullable

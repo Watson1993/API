@@ -20,9 +20,13 @@ import lombok.extern.log4j.*;
 import org.apache.commons.lang3.*;
 import org.jetbrains.annotations.*;
 
+/**
+ * @deprecated Replaced by the <a href="https://runemate.gitbook.io/runemate-documentation/api/game-world/global-pathfinding">Pathfinder</a> API.
+ */
 @Log4j2
 @FieldNameConstants(innerTypeName = "Cache")
 @RequiredArgsConstructor
+@Deprecated
 public class WebPath extends Path {
 
     public static final @InternalAPI String PREVIOUS = "PREVIOUS";

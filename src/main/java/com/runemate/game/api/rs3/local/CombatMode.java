@@ -2,7 +2,7 @@ package com.runemate.game.api.rs3.local;
 
 import org.jetbrains.annotations.*;
 
-@Deprecated
+@Deprecated(forRemoval = true)
 public enum CombatMode {
     FULL_MANUAL,
     LEGACY,

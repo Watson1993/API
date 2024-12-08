@@ -2,6 +2,8 @@ package com.runemate.game.api.osrs.net;
 
 import com.google.gson.*;
 import com.google.gson.stream.*;
+import com.runemate.game.api.client.*;
+import com.runemate.game.api.hybrid.*;
 import com.runemate.io.*;
 import java.io.*;
 import java.net.*;
@@ -10,15 +12,15 @@ import java.net.*;
  * Used for looking up item price information from the OSBuddy Exchange.
  * @deprecated no longer available
  */
-@Deprecated
+@Deprecated(forRemoval = true)
 public final class OSBuddyExchange {
-    private static final String API_URL_BASE =
-        "https://storage.googleapis.com/osbuddy-exchange/item/%s.json";
+    private static final String API_URL_BASE = "https://storage.googleapis.com/osbuddy-exchange/item/%s.json";
 
     private OSBuddyExchange() {
     }
 
     public static GuidePrice getGuidePrice(int itemId) {
+        ClientUI.showDeprecationWarning(Environment.getBot(), "OSBuddyExchange#getGuidePrice()");
         try (IOTunnel tunnel = new IOTunnel(new URL(String.format(API_URL_BASE, itemId)).openStream())) {
             String page = new String(tunnel.readAsArray());
             return new GuidePrice(page);

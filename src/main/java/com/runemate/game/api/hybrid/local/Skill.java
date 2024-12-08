@@ -26,13 +26,13 @@ public enum Skill {
     RUNECRAFTING(20, true),
     HUNTER(21, true),
     CONSTRUCTION(22, true),
-    @Deprecated
+    @Deprecated(forRemoval = true)
     SUMMONING(-1),
-    @Deprecated
+    @Deprecated(forRemoval = true)
     DUNGEONEERING(-1, 120),
-    @Deprecated
+    @Deprecated(forRemoval = true)
     DIVINATION(-1),
-    @Deprecated
+    @Deprecated(forRemoval = true)
     INVENTION(-1, 120);
     private final int index;
     private final int maxLevel;
@@ -90,6 +90,7 @@ public enum Skill {
         return members;
     }
 
+    @Deprecated(forRemoval = true)
     public final boolean isEliteSkill() {
         return eliteSkill;
     }

@@ -1,11 +1,10 @@
 package com.runemate.game.api.script.framework.listeners;
 
-import com.runemate.game.api.script.annotations.*;
 import com.runemate.game.api.script.framework.listeners.events.*;
 import java.util.*;
 
-@RS3Only
-@Deprecated
+@Deprecated(forRemoval = true)
 public interface MoneyPouchListener extends EventListener {
+
     void onContentsChanged(MoneyPouchEvent event);
 }

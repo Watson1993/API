@@ -3,7 +3,7 @@ package com.runemate.game.api.script.framework.logger;
 import com.runemate.game.api.script.framework.listeners.events.*;
 import java.util.*;
 
-@Deprecated
+@Deprecated(forRemoval = true)
 public class LoggedMessageEvent implements Event {
     private final BotLogger.Message message;
 

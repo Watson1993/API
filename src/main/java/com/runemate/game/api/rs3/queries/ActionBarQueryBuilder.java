@@ -12,7 +12,7 @@ import java.util.*;
 import java.util.concurrent.*;
 import java.util.regex.*;
 
-@Deprecated
+@Deprecated(forRemoval = true)
 public class ActionBarQueryBuilder
     extends QueryBuilder<ActionBar.Slot, ActionBarQueryBuilder, ActionBarQueryResults> {
 

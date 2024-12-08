@@ -1,5 +1,6 @@
 package com.runemate.game.api.osrs.local.hud.interfaces;
 
+import com.runemate.game.api.client.*;
 import com.runemate.game.api.hybrid.*;
 import com.runemate.game.api.hybrid.entities.definitions.*;
 import com.runemate.game.api.hybrid.input.*;
@@ -227,10 +228,9 @@ public final class OSRSBank {
             .first();
     }
 
+    @Deprecated(forRemoval = true)
     public static boolean withdrawToBeastOfBurden(final SpriteItem item, final int amount) {
-        if (Environment.getBot().getMetaData().isOSRSOnly()) {
-            throw new OSRSException("Bank", "withdrawToBeastOfBurden");
-        }
+        ClientUI.showDeprecationWarning(Environment.getBot(), "Bank#withdrawToBeastOfBurden");
         return false;
     }
 

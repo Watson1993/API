@@ -7,7 +7,6 @@ import com.runemate.game.api.hybrid.local.*;
 import com.runemate.game.api.hybrid.local.hud.*;
 import com.runemate.game.api.hybrid.queries.*;
 import com.runemate.game.api.osrs.local.hud.interfaces.*;
-import com.runemate.game.api.rs3.local.*;
 import com.runemate.game.api.script.*;
 import com.runemate.game.api.script.data.*;
 import java.awt.*;
@@ -59,36 +58,36 @@ public final class Chatbox {
     }
 
     public enum Filter {
-        GAME("Game", "Game Messages", "Game"),
-        PUBLIC("Public", "Local Chat", "Public"),
-        PRIVATE("Private", "Private Chat", "Private"),
-        FRIENDS_CHAT("Friends Chat", "Friends Chat", null) {
+        GAME("Game"),
+        PUBLIC("Public"),
+        PRIVATE("Private"),
+        FRIENDS_CHAT(null) {
             @Override
             public State getState() {
                 return State.ON;
             }
         },
-        CLAN("Clan", "Clan Chat", "Clan"),
-        GUEST_CLAN("Guest Clan", "Guest Clan Chat", null) {
+        CLAN("Clan"),
+        GUEST_CLAN(null) {
             @Override
             public State getState() {
                 return State.UNAVAILABLE;
             }
         },
-        GROUP("Group", "Group Chat", null) {
+        GROUP(null) {
             @Override
             public State getState() {
                 return State.UNAVAILABLE;
             }
         },
-        TRADE("Trade", "Trade Requests", "Trade"),
-        ASSIST(null, "Assist Requests", null) {
+        TRADE("Trade"),
+        ASSIST(null) {
             @Override
             public State getState() {
                 return State.UNAVAILABLE;
             }
         },
-        PROFANITY("Profanity Filter", "Profanity Filter", null) {
+        PROFANITY(null) {
             @Override
             public State getState() {
                 return Varps.getAt(1074).getValue() == 0 ? State.ON : State.OFF;
@@ -96,7 +95,6 @@ public final class Chatbox {
 
             @Override
             public boolean changeState(State desiredState) {
-                boolean rs3 = false;
                 State startState = getState();
                 if (startState == desiredState) {
                     return true;
@@ -125,15 +123,11 @@ public final class Chatbox {
                 return false;
             }
         },
-        BROADCAST("Broadcast", "Broadcast messages", null);
+        BROADCAST(null);
 
         private final String osrsName;
-        private final String rs3LegacyName;
-        private final String rs3ModernName;
 
-        Filter(String rs3LegacyName, String rs3ModernName, String osrsName) {
-            this.rs3LegacyName = rs3LegacyName;
-            this.rs3ModernName = rs3ModernName;
+        Filter(String osrsName) {
             this.osrsName = osrsName;
         }
 
@@ -210,25 +204,25 @@ public final class Chatbox {
             return null;
         }
 
-        /**
-         * @deprecated use {@link #getInteractionComponent()}
-         */
-        @Nullable
-        @Deprecated
-        public InterfaceComponent getInteractionComponent(boolean rs3) {
-            return getInteractionComponent();
-        }
-
         @Nullable
         public String getName() {
             return osrsName;
         }
 
         /**
+         * @deprecated use {@link #getInteractionComponent()}
+         */
+        @Nullable
+        @Deprecated(forRemoval = true)
+        public InterfaceComponent getInteractionComponent(boolean rs3) {
+            return getInteractionComponent();
+        }
+
+        /**
          * @deprecated use {@link #getName()}
          */
-        @Deprecated
         @Nullable
+        @Deprecated(forRemoval = true)
         public String getName(boolean rs3) {
             return getName();
         }
@@ -236,8 +230,8 @@ public final class Chatbox {
         /**
          * @deprecated use {@link #getName()}
          */
-        @Deprecated
         @Nullable
+        @Deprecated(forRemoval = true)
         public String getName(boolean rs3, boolean legacy) {
             return getName();
         }
@@ -312,7 +306,7 @@ public final class Chatbox {
             OFF,
             FRIENDS,
             TEAM,
-            @Deprecated
+            @Deprecated(forRemoval = true)
             UNAVALIABLE,
             UNAVAILABLE
         }
@@ -323,7 +317,9 @@ public final class Chatbox {
         private final long cycle;
         private final String message;
         private final String sender;
+        @Getter
         private final Type type;
+        @Getter
         private final int opcode;
 
         public Message(final int type, final String author, final String message, final long cycle) {
@@ -393,10 +389,6 @@ public final class Chatbox {
             return JagTags.remove(message);
         }
 
-        public int getOpcode() {
-            return opcode;
-        }
-
         @Deprecated
         public String getSender() {
             return getSpeaker();
@@ -412,10 +404,6 @@ public final class Chatbox {
 
         public boolean isJagexModerator() {
             return sender != null && sender.startsWith("<img=1>");
-        }
-
-        public Type getType() {
-            return type;
         }
 
         public JSONObject toJsonObject() {
@@ -601,13 +589,6 @@ public final class Chatbox {
             }
 
             public static Type resolve(int messageOpcode, String message, String sender) {
-                return resolve(messageOpcode, message, sender, GameType.OSRS);
-            }
-
-            public static Type resolve(
-                int messageOpcode, String message, String sender,
-                GameType game
-            ) {
                 for (final Type type : values()) {
                     for (long opcode : type.opcodes) {
                         if (opcode == messageOpcode) {
@@ -617,13 +598,18 @@ public final class Chatbox {
                 }
                 if (messageOpcode != -1) {
                     ClientAlarms.onClientError(
-                        "Unable to resolve chat opcode \"" + messageOpcode + "\" on " + game,
+                        "Unable to resolve chat opcode \"" + messageOpcode + "\"",
                         "[" + sender + "] \"" + message + "\""
                     );
                 }
                 UNKNOWN.opcodes = Arrays.copyOf(UNKNOWN.opcodes, UNKNOWN.opcodes.length + 1);
                 UNKNOWN.opcodes[UNKNOWN.opcodes.length - 1] = messageOpcode;
                 return UNKNOWN;
+            }
+
+            @Deprecated
+            public static Type resolve(int messageOpcode, String message, String sender, GameType game) {
+                return resolve(messageOpcode, message, sender);
             }
 
             @NonNull

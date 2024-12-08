@@ -35,8 +35,9 @@ public abstract class TreeTask {
     /**
      * @return the logger instance associated with this bot instance.
      */
-    @Deprecated
+    @Deprecated(forRemoval = true)
     public final BotLogger getLogger() {
+        //noinspection removal
         return Environment.getLogger();
     }
 }

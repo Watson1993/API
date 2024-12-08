@@ -1,5 +1,6 @@
 package com.runemate.game.api.hybrid.location;
 
+import com.runemate.game.api.client.*;
 import com.runemate.game.api.hybrid.*;
 import com.runemate.game.api.hybrid.entities.*;
 import com.runemate.game.api.hybrid.entities.details.*;
@@ -776,8 +777,9 @@ public abstract class Area implements Locatable, Interactable, Renderable, Seria
         /**
          * Get the coordinates surrounding this rectangular area
          */
-        @Deprecated
+        @Deprecated(forRemoval = true)
         public List<Coordinate> getSurrounding() {
+            ClientUI.showDeprecationWarning(Environment.getBot(), "Area#getSurrounding()");
             return getSurroundingCoordinates();
         }
 

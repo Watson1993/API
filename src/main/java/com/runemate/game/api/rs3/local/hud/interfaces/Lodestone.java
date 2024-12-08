@@ -15,7 +15,7 @@ import java.awt.event.*;
 import java.util.*;
 import org.jetbrains.annotations.*;
 
-@Deprecated
+@Deprecated(forRemoval = true)
 public enum Lodestone implements Locatable {
     ANACHRONIA,
     ASHDALE,

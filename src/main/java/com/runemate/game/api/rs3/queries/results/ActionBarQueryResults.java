@@ -5,7 +5,7 @@ import com.runemate.game.api.rs3.local.hud.eoc.*;
 import java.util.*;
 import java.util.concurrent.*;
 
-@Deprecated
+@Deprecated(forRemoval = true)
 public class ActionBarQueryResults extends QueryResults<ActionBar.Slot, ActionBarQueryResults> {
     public ActionBarQueryResults(final Collection<? extends ActionBar.Slot> results) {
         super(results);

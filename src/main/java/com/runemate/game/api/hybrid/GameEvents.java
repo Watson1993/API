@@ -34,12 +34,13 @@ public final class GameEvents {
     }
 
     public enum Universal implements GameEvent {
-        BANK_PIN, //INACTIVITY_SHUTDOWN_FAILSAFE,
+        BANK_PIN,
         INTERFACE_CLOSER,
         LOBBY_HANDLER,
         UNEXPECTED_ITEM_HANDLER,
         LOGIN_HANDLER,
-        GENIE_HANDLER;
+        GENIE_HANDLER,
+        NPC_DISMISSER;
         private String name;
 
         Universal() {
@@ -66,13 +67,13 @@ public final class GameEvents {
         }
     }
 
-    @Deprecated
+    @Deprecated(forRemoval = true)
     public enum RS3 implements GameEvent {
-        @Deprecated LOGIN_HANDLER,
-        @Deprecated LOBBY_HANDLER,
-        @Deprecated BANK_PIN,
-        @Deprecated INTERFACE_CLOSER,
-        @Deprecated UNEXPECTED_ITEM_HANDLER,
+        LOGIN_HANDLER,
+        LOBBY_HANDLER,
+        BANK_PIN,
+        INTERFACE_CLOSER,
+        UNEXPECTED_ITEM_HANDLER,
         GRIM_REAPERS_OFFICE {
             @Override
             public String getName() {
@@ -106,11 +107,12 @@ public final class GameEvents {
         }
     }
 
+    @Deprecated(forRemoval = true)
     public enum OSRS implements GameEvent {
-        @Deprecated BANK_PIN,
-        @Deprecated INTERFACE_CLOSER,
-        @Deprecated LOBBY_HANDLER,
-        @Deprecated LOGIN_HANDLER,
+        BANK_PIN,
+        INTERFACE_CLOSER,
+        LOBBY_HANDLER,
+        LOGIN_HANDLER,
         NPC_DISMISSER;
         private String name;
 

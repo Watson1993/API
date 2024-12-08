@@ -1,5 +1,6 @@
 package com.runemate.game.api.hybrid.local.hud.interfaces;
 
+import com.runemate.game.api.client.*;
 import com.runemate.game.api.hybrid.*;
 import com.runemate.game.api.hybrid.entities.*;
 import com.runemate.game.api.hybrid.entities.definitions.*;
@@ -289,64 +290,46 @@ public final class Bank {
         return 0;
     }
 
-    /**
-     * Withdraws the specified item directly to the Beast of Burden if available.
-     * To withdraw all of a specific item pass in 0 for the amount
-     */
-    @RS3Only
+    @Deprecated(forRemoval = true)
     public static boolean withdrawToBeastOfBurden(final String name, final int amount) {
         return withdrawToBeastOfBurden(Items.getNamePredicate(name), amount);
     }
 
-    @RS3Only
+    @Deprecated(forRemoval = true)
     public static boolean withdrawToBeastOfBurden(final Pattern name, final int amount) {
         return withdrawToBeastOfBurden(Items.getNamePredicate(name), amount);
     }
 
-    /**
-     * Withdraws the specified item directly to the Beast of Burden if available.
-     * To withdraw all of a specific item pass in 0 for the amount
-     */
-    @RS3Only
-    public static boolean withdrawToBeastOfBurden(
-        final Predicate<SpriteItem> filter,
-        final int amount
-    ) {
+    @Deprecated(forRemoval = true)
+    public static boolean withdrawToBeastOfBurden(final Predicate<SpriteItem> filter, final int amount) {
         SpriteItem item = Bank.getItems(filter).first();
         return item != null && withdrawToBeastOfBurden(item, amount);
     }
 
-    @RS3Only
+    @Deprecated(forRemoval = true)
     public static boolean withdrawToBeastOfBurden(final SpriteItem item, final int amount) {
+        ClientUI.showDeprecationWarning(Environment.getBot(), "Bank#withdrawToBeastOfBurden");
         return false;
     }
 
+    @Deprecated
     public static boolean isUsingCachedContents() {
-        AbstractBot bot = Environment.getBot();
-        if (bot == null) {
-            return false;
-        }
-        return isUsingCachedContents(bot);
+        return false;
     }
 
+    @Deprecated
     public static void useCachedContents(boolean enable) {
-        AbstractBot bot = Environment.getBot();
-        if (bot == null) {
-            return;
-        }
-        useCachedContents(bot, enable);
+
     }
 
+    @Deprecated
     public static boolean isUsingCachedContents(AbstractBot bot) {
-        if (bot == null) {
-            return false;
-        }
-        Object value = bot.getConfiguration().get("Bank.itemCaching");
-        return value instanceof Boolean && (Boolean) value;
+        return false;
     }
 
+    @Deprecated
     public static void useCachedContents(AbstractBot bot, boolean enable) {
-        bot.getConfiguration().put("Bank.itemCaching", enable);
+
     }
 
     public static SpriteItemQueryResults getItems() {
@@ -705,13 +688,7 @@ public final class Bank {
         return OSRSBank.getBoundsOf(index);
     }
 
-    /**
-     * Loads the specified preset from inside the bank using a player unique technique.
-     *
-     * @param number The number of the preset to load (1 or 2)
-     * @return Whether or not we successfully performed the load action
-     */
-    @RS3Only
+    @Deprecated(forRemoval = true)
     public static boolean loadPreset(int number) {
         return loadPreset(number, PlayerSense.getAsBoolean(PlayerSense.Key.USE_BANK_HOTKEYS));
     }
@@ -723,11 +700,9 @@ public final class Bank {
      * @param keypad Use the keypad or click the button
      * @return Whether or not we successfully performed the load action
      */
-    @RS3Only
+    @Deprecated(forRemoval = true)
     public static boolean loadPreset(int number, boolean keypad) {
-        if (Environment.isOSRS()) {
-            throw new OSRSException("Bank", "loadPreset");
-        }
+        ClientUI.showDeprecationWarning(Environment.getBot(), "Bank#loadPreset()");
         return false;
     }
 
@@ -736,11 +711,10 @@ public final class Bank {
      *
      * @return true if the quantity of the specified item changed.
      */
-    @RS3Only
+    @Deprecated(forRemoval = true)
     public static boolean equip(SpriteItem item) {
-        int initialQuantity = getQuantity(item.getId());
-        return item.interact(Inventory.EQUIP_ACTIONS)
-            && Execution.delayWhile(() -> initialQuantity == getQuantity(item.getId()), 1200, 2400);
+        ClientUI.showDeprecationWarning(Environment.getBot(), "Bank#equip()");
+        return false;
     }
 
     /**
@@ -764,11 +738,9 @@ public final class Bank {
     /**
      * Deposits the Beast of Burden Inventory
      */
-    @RS3Only
+    @Deprecated(forRemoval = true)
     public static boolean depositInventoryOfBeastOfBurden() {
-        if (Environment.isOSRS()) {
-            throw new OSRSException("Bank", "depositInventoryOfBeastOfBurden");
-        }
+        ClientUI.showDeprecationWarning(Environment.getBot(), "Bank#depositInventoryOfBeastOfBurden()");
         return false;
     }
 
@@ -778,19 +750,15 @@ public final class Bank {
      * @param keybind Use the keybind or click the button
      * @return Whether or not we successfully deposited the Beast of Burden Inventory
      */
-    @RS3Only
+    @Deprecated(forRemoval = true)
     public static boolean depositInventoryOfBeastOfBurden(boolean keybind) {
-        if (Environment.isOSRS()) {
-            throw new OSRSException("Bank", "depositInventoryOfBeastOfBurden");
-        }
+        ClientUI.showDeprecationWarning(Environment.getBot(), "Bank#depositInventoryOfBeastOfBurden()");
         return false;
     }
 
-    @RS3Only
+    @Deprecated(forRemoval = true)
     public static boolean depositMoneyPouch() {
-        if (Environment.isOSRS()) {
-            throw new OSRSException("Bank", "depositMoneyPouch");
-        }
+        ClientUI.showDeprecationWarning(Environment.getBot(), "Bank#depositMoneyPouch()");
         return false;
     }
 
@@ -828,8 +796,7 @@ public final class Bank {
      * @return true if the DefaultWithdrawQuantity has been set, false otherwise.
      * @deprecated use setDefaultQuantity instead
      */
-    @OSRSOnly
-    @Deprecated
+    @Deprecated(forRemoval = true)
     public static boolean setDefaultWithdrawQuantity(final DefaultWithdrawQuantity quantity) {
         if (quantity == null || !Bank.isOpen()) {
             return false;
@@ -898,7 +865,7 @@ public final class Bank {
      * @return true if the DefaultWithdrawQuantity has been set, false otherwise.
      * @deprecated use setDefaultQuantity
      **/
-    @Deprecated
+    @Deprecated(forRemoval = true)
     public static boolean setDefaultWithdrawQuantity(final int quantity) {
         return setDefaultQuantity(quantity);
     }
@@ -906,8 +873,7 @@ public final class Bank {
     /**
      * @deprecated replaced by {@link #getDefaultQuantity}
      */
-    @OSRSOnly
-    @Deprecated
+    @Deprecated(forRemoval = true)
     public static DefaultWithdrawQuantity getDefaultWithdrawQuantity() {
         return DefaultWithdrawQuantity.getSelected();
     }
@@ -923,8 +889,7 @@ public final class Bank {
      * @return the selected default withdraw quantity or Integer.MIN_VALUE if the Varbit cannot be loaded.
      * @deprecated use {@link #getExactDefaultQuantity()} instead
      */
-    @OSRSOnly
-    @Deprecated
+    @Deprecated(forRemoval = true)
     public static int getDefaultWithdrawQuantityActual() {
         final Varbit varbit = Varbits.load(OSRSBank.CUSTOM_DEFAULT_QUANTITY_VARBIT);
         return varbit != null ? varbit.getValue() : Integer.MIN_VALUE;
@@ -952,8 +917,7 @@ public final class Bank {
     /**
      * @deprecated use {@link DefaultQuantity} instead
      */
-    @OSRSOnly
-    @Deprecated
+    @Deprecated(forRemoval = true)
     public enum DefaultWithdrawQuantity {
         ONE(0, "1"),
         FIVE(1, "5"),

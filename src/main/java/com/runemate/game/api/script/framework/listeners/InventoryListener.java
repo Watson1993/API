@@ -8,13 +8,14 @@ public interface InventoryListener extends EventListener {
     /**
      * @deprecated replaced by {@link #onInventoryUpdated(ItemEvent)}
      */
+    @Deprecated(forRemoval = true)
     default void onItemAdded(final ItemEvent event) {
     }
 
     /**
      * @deprecated replaced by {@link #onInventoryUpdated(ItemEvent)}
      */
-    @Deprecated
+    @Deprecated(forRemoval = true)
     default void onItemRemoved(final ItemEvent event) {
     }
 

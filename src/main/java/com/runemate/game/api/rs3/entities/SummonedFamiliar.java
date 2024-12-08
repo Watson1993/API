@@ -17,16 +17,17 @@ import org.jetbrains.annotations.*;
 /**
  * A summoned npc with special characteristics
  */
-@Deprecated
+@Deprecated(forRemoval = true)
 public final class SummonedFamiliar implements Npc {
 
-    public SummonedFamiliar(final Summoning.Familiar info) {
+    public SummonedFamiliar(@SuppressWarnings("removal") final Summoning.Familiar info) {
         // no-op
     }
 
     /**
      * Gets the enum information about this familiar
      */
+    @SuppressWarnings("removal")
     public Summoning.Familiar getInfo() {
         return null;
     }

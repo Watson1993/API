@@ -1,5 +1,7 @@
 package com.runemate.game.api.hybrid.local.hud.interfaces;
 
+import com.runemate.game.api.client.*;
+import com.runemate.game.api.hybrid.*;
 import com.runemate.game.api.hybrid.local.*;
 import com.runemate.game.api.hybrid.local.hud.*;
 import com.runemate.game.api.hybrid.player_sense.*;
@@ -143,13 +145,15 @@ public final class Trade {
         return offer(Items.getIdPredicate(id), amount);
     }
 
-    @RS3Only
+    @Deprecated(forRemoval = true)
     public static boolean offerCoinsFromPouch(int amount) {
+        ClientUI.showDeprecationWarning(Environment.getBot(), "Trade#offerCoinsFromPouch()");
         return false;
     }
 
-    @RS3Only
+    @Deprecated(forRemoval = true)
     public static boolean offerInventory() {
+        ClientUI.showDeprecationWarning(Environment.getBot(), "Trade#offerInventory()");
         return false;
     }
 

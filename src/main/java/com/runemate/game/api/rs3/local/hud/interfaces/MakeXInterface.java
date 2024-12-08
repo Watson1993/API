@@ -7,8 +7,7 @@ import java.util.*;
 import java.util.function.*;
 import org.jetbrains.annotations.*;
 
-@RS3Only
-@Deprecated
+@Deprecated(forRemoval = true)
 public final class MakeXInterface {
 
     private MakeXInterface() {

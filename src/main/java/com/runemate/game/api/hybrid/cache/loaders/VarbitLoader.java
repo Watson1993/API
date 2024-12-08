@@ -8,7 +8,7 @@ import java.util.*;
 public class VarbitLoader extends SerializedFileLoader<CacheVarbit> {
 
     public VarbitLoader() {
-        super(Js5Cache.RS3Archives.JS5_CONFIG);
+        super(CacheIndex.CONFIGS.getId());
     }
 
     @Override
