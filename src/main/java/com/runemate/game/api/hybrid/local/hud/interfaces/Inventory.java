@@ -1,6 +1,8 @@
 package com.runemate.game.api.hybrid.local.hud.interfaces;
 
 import com.runemate.client.game.open.*;
+import com.runemate.game.api.client.*;
+import com.runemate.game.api.hybrid.*;
 import com.runemate.game.api.hybrid.local.*;
 import com.runemate.game.api.hybrid.local.hud.*;
 import com.runemate.game.api.hybrid.queries.*;
@@ -12,16 +14,16 @@ import com.runemate.game.api.script.annotations.*;
 import java.util.*;
 import java.util.function.*;
 import java.util.regex.*;
+import lombok.experimental.*;
+import org.apache.commons.lang3.*;
 import org.jetbrains.annotations.*;
 import lombok.extern.log4j.*;
 
 @Log4j2
+@UtilityClass
 public final class Inventory {
 
     public static final Pattern EQUIP_ACTIONS = Pattern.compile("^Equip|Wear|Wield|Carry$");
-
-    private Inventory() {
-    }
 
     /**
      * Checks if any items match the given {@link Predicate filter}
@@ -340,26 +342,6 @@ public final class Inventory {
         }, 1800, 3000);
     }
 
-    /**
-     * Gets a SpriteItem filter that can be used to get the items with the specified inventory actions
-     *
-     * @param acceptedActions the powers that are valid (case-sensitive)
-     * @return a filter
-     * @deprecated use {@link Items#getInventoryActionPredicate(String...)}
-     */
-    @Deprecated
-    public static Predicate<SpriteItem> getActionPredicate(final String... acceptedActions) {
-        return Items.getInventoryActionPredicate(acceptedActions);
-    }
-
-    /**
-     * @deprecated use {@link Items#getIdPredicate(int...)}
-     */
-    @Deprecated
-    public static Predicate<SpriteItem> getActionPredicate(final Pattern... acceptedActions) {
-        return Items.getInventoryActionPredicate(acceptedActions);
-    }
-
     public static InteractableRectangle getBoundsOf(final int slot) {
         final List<InteractableRectangle> bounds = getSlotBounds();
         return slot >= 0 && slot < bounds.size() ? bounds.get(slot) : null;
@@ -367,14 +349,6 @@ public final class Inventory {
 
     public static int getEmptySlots() {
         return 28 - getUsedSlots();
-    }
-
-    /**
-     * @deprecated use {@link Items#getNamePredicate(String...)}
-     */
-    @Deprecated
-    public static Predicate<SpriteItem> getIdPredicate(final int... acceptedIds) {
-        return Items.getIdPredicate(acceptedIds);
     }
 
     @Nullable
@@ -408,22 +382,6 @@ public final class Inventory {
     }
 
     /**
-     * @deprecated use {@link Items#getNamePredicate(String...)}
-     */
-    @Deprecated
-    public static Predicate<SpriteItem> getNamePredicate(final String... acceptedNames) {
-        return Items.getNamePredicate(acceptedNames);
-    }
-
-    /**
-     * @deprecated use {@link Items#getNamePredicate(Pattern...)}
-     */
-    @Deprecated
-    public static Predicate<SpriteItem> getNamePredicate(Pattern... acceptedNames) {
-        return Items.getNamePredicate(acceptedNames);
-    }
-
-    /**
      * Technically relates to a selected item OR spell.
      */
     public static boolean isItemSelected() {
@@ -446,12 +404,6 @@ public final class Inventory {
         return getItems().size();
     }
 
-    @Nullable
-    @RS3Only
-    public static InteractableRectangle getViewport() {
-        return null;
-    }
-
     public static boolean isEmpty() {
         return getUsedSlots() == 0;
     }
@@ -462,5 +414,55 @@ public final class Inventory {
 
     public static SpriteItemQueryBuilder newQuery() {
         return new SpriteItemQueryBuilder(Inventories.Documented.INVENTORY);
+    }
+
+    /**
+     * Gets a SpriteItem filter that can be used to get the items with the specified inventory actions
+     *
+     * @param acceptedActions the powers that are valid (case-sensitive)
+     * @return a filter
+     * @deprecated use {@link Items#getInventoryActionPredicate(String...)}
+     */
+    @Deprecated(forRemoval = true)
+    public static Predicate<SpriteItem> getActionPredicate(final String... acceptedActions) {
+        return Items.getInventoryActionPredicate(acceptedActions);
+    }
+
+    /**
+     * @deprecated use {@link Items#getIdPredicate(int...)}
+     */
+    @Deprecated(forRemoval = true)
+    public static Predicate<SpriteItem> getActionPredicate(final Pattern... acceptedActions) {
+        return Items.getInventoryActionPredicate(acceptedActions);
+    }
+
+    /**
+     * @deprecated use {@link Items#getNamePredicate(String...)}
+     */
+    @Deprecated(forRemoval = true)
+    public static Predicate<SpriteItem> getIdPredicate(final int... acceptedIds) {
+        return Items.getIdPredicate(acceptedIds);
+    }
+
+    @Deprecated(forRemoval = true)
+    public static InteractableRectangle getViewport() {
+        ClientUI.showDeprecationWarning(Environment.getBot(), "Inventory#getViewport()");
+        throw new NotImplementedException();
+    }
+
+    /**
+     * @deprecated use {@link Items#getNamePredicate(String...)}
+     */
+    @Deprecated(forRemoval = true)
+    public static Predicate<SpriteItem> getNamePredicate(final String... acceptedNames) {
+        return Items.getNamePredicate(acceptedNames);
+    }
+
+    /**
+     * @deprecated use {@link Items#getNamePredicate(Pattern...)}
+     */
+    @Deprecated(forRemoval = true)
+    public static Predicate<SpriteItem> getNamePredicate(Pattern... acceptedNames) {
+        return Items.getNamePredicate(acceptedNames);
     }
 }

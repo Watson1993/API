@@ -1,6 +1,7 @@
 package com.runemate.game.api.hybrid.local.hud.interfaces;
 
 import com.runemate.client.game.open.*;
+import com.runemate.game.api.client.*;
 import com.runemate.game.api.hybrid.*;
 import com.runemate.game.api.hybrid.entities.*;
 import com.runemate.game.api.hybrid.entities.attributes.*;
@@ -21,6 +22,7 @@ import java.util.*;
 import java.util.function.*;
 import java.util.regex.*;
 import javafx.scene.canvas.*;
+import org.apache.commons.lang3.*;
 import org.jetbrains.annotations.*;
 import lombok.*;
 import lombok.extern.log4j.*;
@@ -45,7 +47,7 @@ public abstract class InterfaceComponent implements Validatable, Identifiable, I
         return component.getRawActions();
     }
 
-    @Deprecated
+    @Deprecated(forRemoval = true)
     public final int getBorderThickness() {
         return getSpriteBorderInset();
     }
@@ -93,25 +95,6 @@ public abstract class InterfaceComponent implements Validatable, Identifiable, I
         return component.getChildCount();
     }
 
-    @Deprecated
-    public final int getComponentQuantity() {
-        return getChildQuantity();
-    }
-
-    @Deprecated
-    @Nullable
-    public final InterfaceComponent getComponent(int index) {
-        return getChild(index);
-    }
-
-    /**
-     * @deprecated use {@link #getChildren()} instead.
-     */
-    @Deprecated
-    public final List<InterfaceComponent> getComponents() {
-        return getChildren();
-    }
-
     @Nullable
     public abstract InterfaceComponent getChild(int index);
 
@@ -125,11 +108,6 @@ public abstract class InterfaceComponent implements Validatable, Identifiable, I
             return getChildren();
         }
         return newQuery().filter(predicate).results().asList();
-    }
-
-    @Deprecated
-    public final List<InterfaceComponent> getComponents(final Predicate<InterfaceComponent> predicate) {
-        return getChildren(predicate);
     }
 
     @Nullable
@@ -257,7 +235,6 @@ public abstract class InterfaceComponent implements Validatable, Identifiable, I
      * Gets the name of the interface as shown in the menu
      */
     @Override
-
     public final String getName() {
         String name = component().getName();
         return name == null || name.isEmpty() ? null : name;
@@ -277,30 +254,6 @@ public abstract class InterfaceComponent implements Validatable, Identifiable, I
      * Gets the animation being used to animate the projected entity
      */
     public abstract int getProjectedEntityAnimationId();
-
-    @RS3Only
-    private List<Object> getMouseHoveringEventVariables() {
-        return getMouseHoveringEventVariables(null);
-    }
-
-    @RS3Only
-    protected abstract List<Object> getMouseHoveringEventVariables(Predicate<Object> condition);
-
-    /**
-     * Gets the text in the tooltip that appears after hovering the component for a moment
-     *
-     * @return null if the component doesn't have a tooltip, otherwise a {@link String}
-     */
-    @RS3Only
-    @Nullable
-    public String getTooltip() {
-        for (Object eventVariable : getMouseHoveringEventVariables()) {
-            if (eventVariable instanceof String) {
-                return (String) eventVariable;
-            }
-        }
-        return null;
-    }
 
     /**
      * Gets the information about the entity being projected and returns it (if it's an Item)
@@ -354,14 +307,6 @@ public abstract class InterfaceComponent implements Validatable, Identifiable, I
         }
         int xShift = component().getHorizontalScrollbarPosition();
         int yShift = component().getVerticalScrollbarPosition();
-        if (xShift != 0 || yShift != 0) {
-            if (Environment.isVerbose()) {
-                //Found 2 cases where Container can have a shift, what else?
-                log.debug(
-                    this + " has a type of " + getType() + " and a scroll shift of (" + xShift +
-                        ", " + yShift + ")");
-            }
-        }
         return new Point(xShift, yShift);
     }
 
@@ -427,8 +372,9 @@ public abstract class InterfaceComponent implements Validatable, Identifiable, I
         return new Color(component().getColor());
     }
 
-    @Deprecated
+    @Deprecated(forRemoval = true)
     public final int getTextureId() {
+        ClientUI.showDeprecationWarning(Environment.getBot(), "InterfaceComponent#getTextureId()");
         return getSpriteId();
     }
 
@@ -449,22 +395,16 @@ public abstract class InterfaceComponent implements Validatable, Identifiable, I
         return component.getWidth();
     }
 
-    @RS3Only
-
+    @Deprecated(forRemoval = true)
     public Attribute getAttribute(long id) {
-        final Object attr = component().getAttribute(id);
-        return attr == null ? null : new Attribute(id, attr);
+        ClientUI.showDeprecationWarning(Environment.getBot(), "InterfaceComponent#getAttribute()");
+        throw new NotImplementedException();
     }
 
-    @RS3Only
-
+    @Deprecated(forRemoval = true)
     public List<Attribute> getAttributes() {
-        final List<Pair<Long, Object>> attrs = component().getAttributes();
-        List<Attribute> list = new ArrayList<>();
-        for (Pair<Long, Object> attr : attrs) {
-            list.add(new Attribute(attr.getLeft(), attr.getRight()));
-        }
-        return list;
+        ClientUI.showDeprecationWarning(Environment.getBot(), "InterfaceComponent#getAttributes()");
+        throw new NotImplementedException();
     }
 
     @Override
@@ -628,7 +568,7 @@ public abstract class InterfaceComponent implements Validatable, Identifiable, I
         /**
          * Removed in 09th March 2023 game update
          */
-        @Deprecated
+        @Deprecated(forRemoval = true)
         SPRITE_GRID(2),
         /**
          * Also known as a box
@@ -665,5 +605,40 @@ public abstract class InterfaceComponent implements Validatable, Identifiable, I
             return UNDOCUMENTED;
         }
 
+    }
+
+    @Deprecated(forRemoval = true)
+    public final int getComponentQuantity() {
+        return getChildQuantity();
+    }
+
+    @Nullable
+    @Deprecated(forRemoval = true)
+    public final InterfaceComponent getComponent(int index) {
+        return getChild(index);
+    }
+
+    /**
+     * @deprecated use {@link #getChildren()} instead.
+     */
+    @Deprecated(forRemoval = true)
+    public final List<InterfaceComponent> getComponents() {
+        return getChildren();
+    }
+
+    @Deprecated(forRemoval = true)
+    public final List<InterfaceComponent> getComponents(final Predicate<InterfaceComponent> predicate) {
+        return getChildren(predicate);
+    }
+
+    /**
+     * Gets the text in the tooltip that appears after hovering the component for a moment
+     *
+     * @return null if the component doesn't have a tooltip, otherwise a {@link String}
+     */
+    @Deprecated(forRemoval = true)
+    public String getTooltip() {
+        ClientUI.showDeprecationWarning(Environment.getBot(), "InterfaceComponent#getTooltip()");
+        throw new NotImplementedException();
     }
 }

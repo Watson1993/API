@@ -57,17 +57,6 @@ public class TeleportSpellVertex extends TeleportVertex implements SerializableV
                     if (Execution.delayUntil(() -> !position.equals(local.getPosition()), 2400,
                         3600
                     )) {
-                        if (Magic.LUMBRIDGE_HOME_TELEPORT.equals(teleport)
-                            || Magic.Lunar.LUNAR_HOME_TELEPORT.equals(teleport)
-                            || Magic.Ancient.EDGEVILLE_HOME_TELEPORT.equals(teleport)
-                            || Magic.Arceuus.ARCEUUS_HOME_TELEPORT.equals(teleport)) {
-                            AccountTraversalProfile atp =
-                                OpenAccountDetails.getTraversalProfile();
-                            atp.getCachedTimers().put(
-                                "home_teleport",
-                                new CachedTimer("home_teleport", System.currentTimeMillis())
-                            );
-                        }
                         return true;
                     }
                 }

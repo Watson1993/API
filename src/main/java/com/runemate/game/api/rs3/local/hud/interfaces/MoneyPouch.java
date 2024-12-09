@@ -1,12 +1,10 @@
 package com.runemate.game.api.rs3.local.hud.interfaces;
 
-import com.runemate.game.api.hybrid.local.*;
-import com.runemate.game.api.hybrid.queries.results.*;
 import com.runemate.game.api.script.annotations.*;
 
-@RS3Only
-@Deprecated
+@Deprecated(forRemoval = true)
 public final class MoneyPouch {
+
     private MoneyPouch() {
     }
 

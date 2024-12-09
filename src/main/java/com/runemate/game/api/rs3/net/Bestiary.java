@@ -4,7 +4,7 @@ import com.runemate.game.api.hybrid.util.collections.*;
 import java.util.*;
 import org.jetbrains.annotations.*;
 
-@Deprecated
+@Deprecated(forRemoval = true)
 public final class Bestiary {
 
     private Bestiary() {
@@ -49,7 +49,7 @@ public final class Bestiary {
         return Collections.emptyList();
     }
 
-    @Deprecated
+    @Deprecated(forRemoval = true)
     public static class Beast {
 
         public Beast(String json) {

@@ -20,8 +20,7 @@ public class CooldownRequirement extends WebRequirement implements SerializableR
 
     @Override
     protected boolean isMet0() {
-        CachedTimer cachedTimer = (CachedTimer) OpenAccountDetails.getTraversalProfile().getCachedTimers().get(name);
-        return cachedTimer == null || System.currentTimeMillis() - cachedTimer.getLastOccurrence() > cooldown;
+        return true;
     }
 
     @Override

@@ -1,6 +1,5 @@
 package com.runemate.game.api.hybrid.local.hud;
 
-import com.runemate.game.api.hybrid.*;
 import com.runemate.game.api.hybrid.entities.*;
 import com.runemate.game.api.hybrid.entities.details.*;
 import com.runemate.game.api.hybrid.input.*;
@@ -18,8 +17,8 @@ import java.util.*;
 import java.util.regex.*;
 import java.util.stream.*;
 import javafx.scene.canvas.*;
+import javax.annotation.*;
 import lombok.*;
-import javax.annotation.Nullable;
 import lombok.extern.log4j.*;
 
 /**
@@ -134,7 +133,8 @@ public abstract class Model implements LocatableEntity, Rotatable, Animable {
             } else {
                 triangles.sort(Comparator.comparingDouble(Triangle::getLongestSidesLength));
                 //Pick a line based on it's length and a bellcurve.
-                double desiredLength = Random.nextGaussian(triangles.get(0).getLongestSidesLength(),
+                double desiredLength = Random.nextGaussian(
+                    triangles.get(0).getLongestSidesLength(),
                     triangles.get(triangles.size() - 1).getLongestSidesLength()
                 );
                 PairList<Triangle, Double> closest = new PairList<>(8);
@@ -196,7 +196,8 @@ public abstract class Model implements LocatableEntity, Rotatable, Animable {
                 }
             }
             List<InteractablePoint> points = new ArrayList<>(unique_points);
-            InteractablePoint centroid = new InteractablePoint((selected.getA().x + selected.getB().x + selected.getC().x) / 3,
+            InteractablePoint centroid = new InteractablePoint(
+                (selected.getA().x + selected.getB().x + selected.getC().x) / 3,
                 (selected.getA().y + selected.getB().y + selected.getC().y) / 3
             );
             points.sort(Comparator.comparingDouble(o -> Distance.Algorithm.MANHATTAN.calculate(o.x, o.y, centroid.x, centroid.y)));

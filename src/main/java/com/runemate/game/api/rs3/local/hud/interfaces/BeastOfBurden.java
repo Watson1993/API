@@ -8,7 +8,7 @@ import java.util.*;
 import java.util.function.*;
 import java.util.regex.*;
 
-@Deprecated
+@Deprecated(forRemoval = true)
 public final class BeastOfBurden {
 
     private BeastOfBurden() {

@@ -79,7 +79,7 @@ public final class MenuItem implements Interactable, Renderable {
     private final String target;
     private final int index, opcode, arg0, arg1, identifier;
 
-    private final @Deprecated int arg2;
+    private final @Deprecated(forRemoval = true) int arg2;
 
     @Nullable
     @Getter(lazy = true)
@@ -100,9 +100,9 @@ public final class MenuItem implements Interactable, Renderable {
         }
 
         this.opcode = opcode;
-        this.identifier = identifier;
         this.arg0 = arg0;
         this.arg1 = arg1;
+        this.identifier = identifier;
         this.arg2 = identifier;
 
         //This can happen occasionally, since 'action' should never be null we will just give it an empty value
@@ -171,7 +171,7 @@ public final class MenuItem implements Interactable, Renderable {
                 ClientAlarms.onClientWarn(
                     "Unsupported Menu Opcode",
                     "Revision=" + OpenClient.getRevision() + ", opcode=" + opcode + ", action=" + action + ", target=" + target + ", arg0="
-                        + arg0 + ", arg1= " + arg1 + ", arg2=" + arg2
+                        + arg0 + ", arg1= " + arg1 + ", identifier=" + identifier
                 );
             } else {
                 try {
@@ -185,7 +185,7 @@ public final class MenuItem implements Interactable, Renderable {
                     ClientAlarms.onClientWarn(
                         "Error resolving menu target",
                         "Revision=" + OpenClient.getRevision() + ", opcode=" + opcode + ", action=" + action + ", target=" + target
-                            + ", arg0=" + arg0 + ", arg1= " + arg1 + ", arg2=" + arg2
+                            + ", arg0=" + arg0 + ", arg1= " + arg1 + ", identifier=" + identifier
                     );
                 }
             }
@@ -233,13 +233,7 @@ public final class MenuItem implements Interactable, Renderable {
                 log.debug("Desired target was {} but actual target was {}", desiredTarget, actualTarget);
             }
         } else {
-            if (Objects.equals(actualTarget, desiredTarget)) {
-                return true;
-            } else if (Environment.isVerbose() && actualTarget.getClass().equals(desiredTarget.getClass())) {
-                log.debug(
-                    "Bad equals on type " + actualTarget.getClass().getSimpleName() + " if identical objects (desired: " + desiredTarget
-                        + ", actual: " + actualTarget + ").");
-            }
+            return Objects.equals(actualTarget, desiredTarget);
         }
         return false;
     }
@@ -363,14 +357,12 @@ public final class MenuItem implements Interactable, Renderable {
             }
         ),
         NPC(
-            new int[] { 7, 8, 9, 10, 11, 12, 13, 1003, 2009, 2010, 2011, 2012, 2013, 3003 },
+            new int[] { 7, 8, 9, 10, 11, 12, 13, 1003 },
             //identifier is uid/index
             (opcode, identifier, arg0, arg1) -> Npcs.getAt(identifier.intValue())
         ), //If it's > 2000, then it's attack
         PLAYER(
-            new int[] {
-                14, 15, 44, 45, 46, 47, 48, 49, 50, 51, 2044, 2045, 2046, 2047, 2048, 2049, 2051
-            },
+            new int[] { 14, 15, 44, 45, 46, 47, 48, 49, 50, 51 },
             //identifier is uid/index
             //arg0 is flagX
             //arg1 is flagY
@@ -461,6 +453,10 @@ public final class MenuItem implements Interactable, Renderable {
         WORLD_MAP_ICON(
             new int[] { 1008 },
             //not supported but has known type
+            (opcode, identifier, arg0, arg1) -> null
+        ),
+        RUNELITE_PLUGIN(
+            new int[] { 1500 },
             (opcode, identifier, arg0, arg1) -> null
         );
 

@@ -93,15 +93,10 @@ public enum MinigameTeleport {
                                     3600
                                 )) {
                                 Execution.delayWhile(() -> local.getAnimationId() != -1);
-                                if (Execution.delayUntil(
+                                return Execution.delayUntil(
                                     () -> !startCoordinate.equals(local.getPosition()), 2400,
                                     3600
-                                )) {
-                                    AccountTraversalProfile atp = OpenAccountDetails.getTraversalProfile();
-                                    atp.getCachedTimers()
-                                        .put("minigame_teleports", new CachedTimer("minigame_teleports", System.currentTimeMillis()));
-                                    return true;
-                                }
+                                );
                             }
                         }
                     }

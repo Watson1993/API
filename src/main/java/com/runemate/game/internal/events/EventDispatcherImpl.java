@@ -19,6 +19,7 @@ import com.runemate.rmi.*;
 import java.util.*;
 import java.util.concurrent.*;
 import java.util.function.*;
+import java.util.stream.*;
 import lombok.*;
 import lombok.extern.log4j.*;
 import org.jetbrains.annotations.*;
@@ -31,6 +32,7 @@ public class EventDispatcherImpl extends EventDispatcher {
 
     private final HashSet<Class<? extends EventListener>> using = new HashSet<>();
     private final ScheduledExecutorService poller = Executors.newSingleThreadScheduledExecutor();
+    private final Map<Integer, List<SpriteItem>> itemState = new ConcurrentHashMap<>();
 
     private final AbstractBot bot;
 
@@ -58,7 +60,6 @@ public class EventDispatcherImpl extends EventDispatcher {
         }
 
         forEach(GlobalListener.class, l -> l.onEvent(event));
-
         if (event instanceof EngineEvent e) {
             forEach(EngineListener.class, l -> l.onEngineEvent(e));
         } else if (event instanceof CS2ScriptEvent e) {
@@ -139,24 +140,6 @@ public class EventDispatcherImpl extends EventDispatcher {
             forEach(MenuInteractionListener.class, l -> l.onInteraction(e));
         } else if (event instanceof ItemEvent e) {
             forEach(InventoryListener.class, l -> l.onInventoryUpdated(e));
-
-            final var item = e.getItem();
-            switch (item.getOrigin()) {
-                case INVENTORY -> forEach(InventoryListener.class, l -> {
-                    if (e.getType() == ItemEvent.Type.ADDITION) {
-                        l.onItemAdded(e);
-                    } else {
-                        l.onItemRemoved(e);
-                    }
-                });
-                case EQUIPMENT -> forEach(EquipmentListener.class, l -> {
-                    if (e.getType() == ItemEvent.Type.ADDITION) {
-                        l.onItemEquipped(e);
-                    } else {
-                        l.onItemUnequipped(e);
-                    }
-                });
-            }
         } else if (event instanceof SkillEvent e) {
             forEach(SkillListener.class, l -> {
                 if (e.getType() == SkillEvent.Type.LEVEL_GAINED) {
@@ -191,21 +174,6 @@ public class EventDispatcherImpl extends EventDispatcher {
             forEach(SettingsListener.class, SettingsListener::onSettingsConfirmed);
         } else if (event instanceof TrialEndedEvent) {
             forEach(TrialListener.class, TrialListener::onTrialEnded);
-            // TODO Handled by EntityEvent branch - remove this at a later date
-        } else if (event instanceof ProjectileLaunchEvent) {
-            forEach(ProjectileLaunchListener.class, l -> l.onProjectileLaunched((ProjectileLaunchEvent) event));
-        } else if (event instanceof HitsplatEvent) {
-            forEach(HitsplatListener.class, l -> l.onHitsplatAdded((HitsplatEvent) event));
-        } else if (event instanceof TargetEvent) {
-            forEach(TargetListener.class, l -> l.onTargetChanged((TargetEvent) event));
-        } else if (event instanceof PlayerMovementEvent) {
-            forEach(PlayerMovementListener.class, l -> l.onPlayerMoved((PlayerMovementEvent) event));
-        } else if (event instanceof DeathEvent) {
-            forEach(DeathListener.class, l -> l.onDeath((DeathEvent) event));
-        } else if (event instanceof AnimationEvent) {
-            forEach(AnimationListener.class, l -> l.onAnimationChanged((AnimationEvent) event));
-        } else if (event instanceof RegionLoadedEvent) {
-            forEach(RegionListener.class, l -> l.onRegionLoaded((RegionLoadedEvent) event));
         }
     }
 
@@ -256,7 +224,7 @@ public class EventDispatcherImpl extends EventDispatcher {
             if (listener instanceof ProjectileListener) {
                 registerCallback(Callback.PROJECTILE);
             }
-            if (listener instanceof RegionListener || listener instanceof SceneListener) {
+            if (listener instanceof SceneListener) {
                 registerCallback(Callback.REGION);
             }
             if (listener instanceof VarpListener) {
@@ -350,7 +318,6 @@ public class EventDispatcherImpl extends EventDispatcher {
         final Coordinate previous = (Coordinate) bot.getCache().get("RegionBase");
         final Coordinate base = new Coordinate(x, y, 0);
         dispatch(new SceneUpdatedEvent(previous, base));
-        dispatch(new RegionLoadedEvent(previous, base));
     }
 
     @Override
@@ -449,6 +416,90 @@ public class EventDispatcherImpl extends EventDispatcher {
     public void createSpotAnimationEvent(OpenSpotAnimation node, int sceneX, int sceneY) {
         Coordinate pos = getBase().derive(sceneX, sceneY);
         dispatch(new SpotAnimationSpawnEvent(new OSRSSpotAnimation(node), pos));
+    }
+
+    @Override
+    public void processItemEventsFromChange(long invId, int itemIndex, int itemId, int itemQty) {
+        for (ItemEvent event : getItemEventsFromChange((int) invId, itemIndex, itemId, itemQty)) {
+            bot.getEventDispatcher().dispatchLater(event);
+        }
+    }
+
+    private synchronized List<ItemEvent> getItemEventsFromChange(int inventoryId, int itemIndex, int itemId, int itemQuantity) {
+        List<ItemEvent> events = new ArrayList<>(2);
+        List<SpriteItem> inventory = itemState.computeIfAbsent(inventoryId, id -> Inventories.lookup(id).asList());
+        List<SpriteItem> itemsInSlot = inventory.stream()
+            .filter(item -> item.getIndex() == itemIndex)
+            .toList();
+
+        if (itemsInSlot.size() > 1) {
+            log.warn("The inventory with id {} cannot have more than one item in index {}", inventoryId, itemIndex);
+        }
+
+        SpriteItem itemInSlot = itemsInSlot.stream()
+            .findFirst()
+            .orElse(null);
+
+        if (itemInSlot == null && itemId >= 0 && itemQuantity > 0) {
+            //Add item to empty slot
+            SpriteItem item = new SpriteItem(itemId, itemQuantity, itemIndex, Inventories.Documented.getOrigin(inventoryId));
+            inventory.add(item);
+            events.add(new ItemEvent(item, itemQuantity, inventoryId));
+        }
+        if (itemInSlot != null) {
+            if (itemInSlot.getId() == itemId) {
+                //Update quantity of item in slot
+                int stackChange = itemQuantity - itemInSlot.getQuantity();
+                if (stackChange != 0) {
+                    //but only bother sending an event and updating the cache if the quantity actually changed
+                    SpriteItem adjustedStackItemInSlot = itemInSlot.derive(stackChange);
+                    inventory.remove(itemInSlot);
+                    inventory.add(adjustedStackItemInSlot);
+                    events.add(new ItemEvent(adjustedStackItemInSlot, stackChange, inventoryId));
+                }
+            } else {
+                //Replace an item in an occupied slot
+                //1. Remove from cache and send event negativing it's entire presence
+                //2. Build new item in it's slot, cache it, and fire added event.
+                inventory.remove(itemInSlot);
+                events.add(new ItemEvent(itemInSlot, -itemInSlot.getQuantity(), inventoryId));
+                if (itemId != -1) {
+                    SpriteItem newItemInSlot = new SpriteItem(itemId,
+                        itemQuantity,
+                        itemIndex,
+                        Inventories.Documented.getOrigin(inventoryId)
+                    );
+                    inventory.add(newItemInSlot);
+                    events.add(new ItemEvent(newItemInSlot, itemQuantity, inventoryId));
+                }
+            }
+        }
+        return events;
+    }
+
+    @Override
+    public void onCurrentLevelUpdated(int index, int old, int value) {
+        final var skill = Skills.getByIndex(index);
+        if (skill == null || old == -1 || value - old == 0) {
+            return;
+        }
+        final var event = new SkillEvent(skill, SkillEvent.Type.CURRENT_LEVEL_CHANGED, value, old);
+        bot.getEventDispatcher().dispatchLater(event);
+    }
+
+    @Override
+    public void onExperienceUpdated(int index, int previous, int current) {
+        final var skill = Skills.getByIndex(index);
+        if (skill == null || previous == -1 || current - previous == 0) {
+            return;
+        }
+        bot.getEventDispatcher().dispatchLater(new SkillEvent(skill, SkillEvent.Type.EXPERIENCE_GAINED, current, previous));
+
+        final var previousLevel = Skills.getLevelAtExperience(skill, previous);
+        final var currentLevel = Skills.getLevelAtExperience(skill, current);
+        if (currentLevel > previousLevel) {
+            bot.getEventDispatcher().dispatchLater(new SkillEvent(skill, SkillEvent.Type.LEVEL_GAINED, currentLevel, previousLevel));
+        }
     }
 
     @Override

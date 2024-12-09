@@ -1,18 +1,14 @@
 package com.runemate.game.api.hybrid.local;
 
-import com.runemate.game.api.script.annotations.*;
-
 /**
  * Information of the currently logged-in player's account.
  */
 public class AccountInfo {
 
-    @OSRSOnly
     public static int getDaysOfMembershipRemaining() {
         return Varps.getAt(1780).getValue();
     }
 
-    @OSRSOnly
     public static boolean isMember() {
         return Varcs.getInt(103) == 1;
     }

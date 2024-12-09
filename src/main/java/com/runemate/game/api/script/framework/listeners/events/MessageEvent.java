@@ -10,7 +10,7 @@ public class MessageEvent implements Event {
     String sender;
     String message;
 
-    @Deprecated
+    @Deprecated(forRemoval = true)
     public String getSender() {
         return getSpeaker();
     }

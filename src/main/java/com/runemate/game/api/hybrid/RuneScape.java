@@ -46,7 +46,6 @@ public final class RuneScape {
     /**
      * Gets whether or not the region is loaded on OSRS
      */
-    @OSRSOnly
     public static boolean isMapLoaded() {
         return isState(EngineState.SESSION_LOADED);
     }
@@ -54,37 +53,30 @@ public final class RuneScape {
     /**
      * Gets whether or not a new region is loading on OSRS
      */
-    @OSRSOnly
     public static boolean isMapLoading() {
         return isState(EngineState.LOADING_REGION);
     }
 
-    @OSRSOnly
     public static boolean isLoggingIn() {
         return isState(EngineState.SESSION_CREATION);
     }
 
-    @OSRSOnly
     public static boolean isReconnecting() {
         return isState(EngineState.SESSION_RECONNECTING);
     }
 
-    @OSRSOnly
     public static boolean isSwitchingWorlds() {
         return isState(EngineState.SESSION_SWITCHING_SERVER);
     }
 
-    @OSRSOnly
     public static boolean isStarting() {
         return isState(EngineState.INITIALIZING);
     }
 
-    @OSRSOnly
     public static boolean hasCrashed() {
         return isState(EngineState.CRASHED);
     }
 
-    @OSRSOnly
     public static EngineState getEngineState() {
         return EngineState.of(OpenClient.getEngineState());
     }
@@ -92,8 +84,6 @@ public final class RuneScape {
     private static boolean isState(EngineState engineState) {
         return Objects.equals(engineState, getEngineState());
     }
-
-    @OSRSOnly
 
     public static boolean isCutscenePlaying() {
         return OpenCamera.isLocked();

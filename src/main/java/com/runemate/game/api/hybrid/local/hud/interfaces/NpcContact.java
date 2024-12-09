@@ -17,8 +17,7 @@ public final class NpcContact {
         return OSRSNpcContact.cast(contact);
     }
 
-    @Deprecated
-    @RS3Only
+    @Deprecated(forRemoval = true)
     public enum RS3 implements Contact {
         HONEST_JIMMY(39610),
         BERT_THE_SANDMAN(39639),
@@ -77,7 +76,6 @@ public final class NpcContact {
         }
     }
 
-    @OSRSOnly
     public enum OSRS implements Contact {
         HONEST_JIMMY("Honest Jimmy"),
         BERT_THE_SANDMAN("Bert the Sandman"),

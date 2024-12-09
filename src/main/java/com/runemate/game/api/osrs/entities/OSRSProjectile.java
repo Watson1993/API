@@ -35,11 +35,6 @@ public final class OSRSProjectile extends OSRSCacheModelEntity implements Projec
     }
 
     @Override
-    public int getId() {
-        return getSpotAnimationId();
-    }
-
-    @Override
     public int getHighPrecisionOrientation() {
         int orientation = projectile.getOrientation();
         if (orientation == -1) {
@@ -56,12 +51,6 @@ public final class OSRSProjectile extends OSRSCacheModelEntity implements Projec
         }
         orientation = (orientation >> 8) * 45;
         return orientation;
-    }
-
-    @RS3Only
-    @Override
-    public Actor getSource() {
-        throw new OSRSException("Projectile", "getSource");
     }
 
     @Override
@@ -89,19 +78,16 @@ public final class OSRSProjectile extends OSRSCacheModelEntity implements Projec
         return SpotAnimationDefinitions.load(getSpotAnimationId());
     }
 
-    @OSRSOnly
     @Override
     public int getLaunchCycle() {
         return projectile.getLaunchCycle();
     }
 
-    @OSRSOnly
     @Override
     public int getImpactCycle() {
         return projectile.getImpactCycle();
     }
 
-    @OSRSOnly
     @Override
     public Coordinate getLaunchPosition() {
         Coordinate regionBase = Scene.getBase();

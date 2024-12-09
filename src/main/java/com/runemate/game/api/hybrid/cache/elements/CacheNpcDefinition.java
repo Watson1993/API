@@ -381,7 +381,6 @@ public class CacheNpcDefinition extends IncrementallyDecodedItem {
             return JagTags.remove(name);
         }
 
-        @OSRSOnly
         @Override
         public int getOverheadGaugeWidth() {
             return overheadGaugeWidth;

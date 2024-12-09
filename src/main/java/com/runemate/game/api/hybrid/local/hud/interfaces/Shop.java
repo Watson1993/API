@@ -1,5 +1,7 @@
 package com.runemate.game.api.hybrid.local.hud.interfaces;
 
+import com.runemate.game.api.client.*;
+import com.runemate.game.api.hybrid.*;
 import com.runemate.game.api.hybrid.local.hud.*;
 import com.runemate.game.api.hybrid.queries.*;
 import com.runemate.game.api.hybrid.queries.results.*;
@@ -428,10 +430,10 @@ public final class Shop {
             () -> getItems((Predicate<SpriteItem>) null).asList());
     }
 
-    @RS3Only
-    @Deprecated
+    @Deprecated(forRemoval = true)
     public final static class Free {
         public static SpriteItemQueryResults getItems(Predicate<SpriteItem> filter) {
+            ClientUI.showDeprecationWarning(Environment.getBot(), "Shop.Free");
             return new SpriteItemQueryResults();
         }
 

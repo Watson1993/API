@@ -1,6 +1,8 @@
 package com.runemate.game.api.hybrid.entities.definitions;
 
 import com.google.common.cache.*;
+import com.runemate.game.api.client.*;
+import com.runemate.game.api.hybrid.*;
 import com.runemate.game.api.hybrid.cache.*;
 import com.runemate.game.api.hybrid.cache.elements.*;
 import com.runemate.game.api.hybrid.cache.loaders.*;
@@ -181,9 +183,6 @@ public abstract class ItemDefinition implements Onymous, Identifiable {
      */
     public abstract int getId();
 
-    /*@RS3Only
-    public abstract int getCategory();*/
-
     public abstract String[] getRawInventoryActions();
 
     public final List<String> getInventoryActions() {
@@ -251,8 +250,11 @@ public abstract class ItemDefinition implements Onymous, Identifiable {
 
     public abstract int getGroundModelId();
 
-    @RS3Only
-    public abstract boolean isEquipable();
+    @Deprecated(forRemoval = true)
+    public boolean isEquipable() {
+        ClientUI.showDeprecationWarning(Environment.getBot(), "ItemDefinition#isEquipable()");
+        return false;
+    }
 
     /**
      * Gets the weight of the item in kg.
@@ -275,19 +277,10 @@ public abstract class ItemDefinition implements Onymous, Identifiable {
 
     public abstract boolean isNoted();
 
-    /*public abstract boolean isLendable();
-
-    @RS3Only
-    public abstract boolean isCosmetic();
-
-    @RS3Only
-    public abstract boolean isShard();*/
-
     public abstract int getCosmeticTemplateId();
 
     public abstract boolean isCosmetic();
 
-    @OSRSOnly
     public abstract boolean isPlaceholder();
 
     /**
@@ -320,7 +313,6 @@ public abstract class ItemDefinition implements Onymous, Identifiable {
      *
      * @return a String or null if there is no shift click action defined.
      */
-    @OSRSOnly
     @Nullable
     public abstract String getShiftClickAction();
 

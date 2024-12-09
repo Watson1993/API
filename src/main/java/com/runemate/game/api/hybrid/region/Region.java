@@ -1,6 +1,7 @@
 package com.runemate.game.api.hybrid.region;
 
 import com.runemate.client.game.open.*;
+import com.runemate.game.api.client.*;
 import com.runemate.game.api.hybrid.*;
 import com.runemate.game.api.hybrid.entities.*;
 import com.runemate.game.api.hybrid.entities.details.*;
@@ -77,6 +78,7 @@ public class Region {
      */
     @Deprecated
     public static Area.Rectangular getArea() {
+        ClientUI.showDeprecationWarning(Environment.getBot(), "Region#getArea()");
         final Coordinate base = getBase();
         return new Area.Rectangular(base, base.derive(WIDTH - 1, HEIGHT - 1));
     }
@@ -90,6 +92,7 @@ public class Region {
      */
     @Deprecated
     public static Coordinate getBase() {
+        ClientUI.showDeprecationWarning(Environment.getBot(), "Region#getBase()");
         return OSRSScene.getBase();
     }
 
@@ -102,6 +105,7 @@ public class Region {
      */
     @Deprecated
     public static Coordinate getCurrentBase() {
+        ClientUI.showDeprecationWarning(Environment.getBot(), "Region#getCurrentBase()");
         var base = OSRSScene.getCurrentBase();
 
         //Base can get sometimes get desynced on teleport/death/other (cause unknown), causing functionality that relies on it to fail.
@@ -119,6 +123,7 @@ public class Region {
     @Nullable
     @Deprecated
     public static int[][][] getCollisionFlags() {
+        ClientUI.showDeprecationWarning(Environment.getBot(), "Region#getCollisionFlags()");
         return Scene.getCollisionFlags();
     }
 
@@ -129,6 +134,7 @@ public class Region {
     @Nullable
     @Deprecated
     public static int[][] getCollisionFlags(int plane) {
+        ClientUI.showDeprecationWarning(Environment.getBot(), "Region#getCollisionFlags()");
         return Scene.getCollisionFlags(plane);
     }
 
@@ -137,6 +143,7 @@ public class Region {
      */
     @Deprecated
     public static int getCurrentPlane() {
+        ClientUI.showDeprecationWarning(Environment.getBot(), "Region#getCurrentPlane()");
         return OSRSScene.getCurrentPlane();
     }
 
@@ -156,6 +163,7 @@ public class Region {
      */
     @Deprecated
     public static int getFloors() {
+        ClientUI.showDeprecationWarning(Environment.getBot(), "Region#getFloors()");
         return 4;
     }
 
@@ -164,6 +172,7 @@ public class Region {
      */
     @Deprecated
     public static Coordinate.HighPrecision getHighPrecisionBase() {
+        ClientUI.showDeprecationWarning(Environment.getBot(), "Region#getHighPrecisionBase()");
         final Coordinate base = getBase();
         if (base != null) {
             final int shift = 7;
@@ -180,6 +189,7 @@ public class Region {
      */
     @Deprecated
     public static int[] getLoadedRegionIds() {
+        ClientUI.showDeprecationWarning(Environment.getBot(), "Region#getLoadedRegionIds()");
         return OpenRegion.getLoadedRegionIds();
     }
 
@@ -188,6 +198,7 @@ public class Region {
      */
     @Deprecated
     public static int getHeight() {
+        ClientUI.showDeprecationWarning(Environment.getBot(), "Region#getHeight()");
         return 104;
     }
 
@@ -196,6 +207,7 @@ public class Region {
      */
     @Deprecated
     public static int getWidth() {
+        ClientUI.showDeprecationWarning(Environment.getBot(), "Region#getWidth()");
         return 104;
     }
 
@@ -208,6 +220,7 @@ public class Region {
      */
     @Deprecated
     public static int[][][] getInstanceTemplateChunks() {
+        ClientUI.showDeprecationWarning(Environment.getBot(), "Region#getInstanceTemplateChunks()");
         return Scene.getLoadedChunkIds();
     }
 
@@ -216,6 +229,7 @@ public class Region {
      */
     @Deprecated
     public static byte[][][] getRenderFlags() {
+        ClientUI.showDeprecationWarning(Environment.getBot(), "Region#getRenderFlags()");
         return Scene.getRenderFlags();
     }
 
@@ -224,6 +238,7 @@ public class Region {
      */
     @Deprecated
     public static int[][][] getHeights() {
+        ClientUI.showDeprecationWarning(Environment.getBot(), "Region#getHeights()");
         return Scene.getTileHeights();
     }
 
@@ -232,6 +247,7 @@ public class Region {
      */
     @Deprecated
     public static Coordinate getBase(int plane) {
+        ClientUI.showDeprecationWarning(Environment.getBot(), "Region#getBase()");
         return OSRSScene.getBase(plane);
     }
 
@@ -240,6 +256,7 @@ public class Region {
      */
     @Deprecated
     public static List<Entity> getHoveredEntities() {
+        ClientUI.showDeprecationWarning(Environment.getBot(), "Region#getHoveredEntities()");
         return OSRSScene.getHoveredEntities();
     }
 
@@ -248,6 +265,7 @@ public class Region {
      */
     @Deprecated
     public static List<Template> getTemplates() {
+        ClientUI.showDeprecationWarning(Environment.getBot(), "Region#getTemplates()");
         List<Template> templates = new ArrayList<>();
         int[][][] chunks3d = getInstanceTemplateChunks();
         for (int[][] chunks2d : chunks3d) {
@@ -267,6 +285,7 @@ public class Region {
      */
     @Deprecated
     public static Template getTemplate(int localX, int localY, int plane) {
+        ClientUI.showDeprecationWarning(Environment.getBot(), "Region#getTemplate()");
         if (!isInstanced()) {
             return null;
         }
@@ -279,6 +298,7 @@ public class Region {
      */
     @Deprecated
     public static Template getTemplate(Coordinate loaded) {
+        ClientUI.showDeprecationWarning(Environment.getBot(), "Region#getTemplate()");
         if (!isInstanced()) {
             return null;
         }
@@ -294,7 +314,7 @@ public class Region {
      */
     @Deprecated
     public static void cacheCollisionFlags(boolean enable) {
-
+        ClientUI.showDeprecationWarning(Environment.getBot(), "Region#cacheCollisionFlags()");
     }
 
     private static int rotateTemplateX(int chunkX, int chunkY, int rotation) {

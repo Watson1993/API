@@ -125,7 +125,6 @@ public final class House {
 
     public static class Options {
 
-        @OSRSOnly
         private static final int CONTAINER = 370;
         private static final int SUB_TAB_VARBIT = 9683;
 
@@ -134,7 +133,6 @@ public final class House {
          *
          * @return true if the tab is opened, otherwise false.
          */
-        @OSRSOnly
         public static boolean isTabOpened() {
             return !Interfaces.newQuery()
                 .containers(CONTAINER)
@@ -151,7 +149,6 @@ public final class House {
          *
          * @return true if the tab is opened or is already open, otherwise false.
          */
-        @OSRSOnly
         public static boolean openTab() {
             if (isTabOpened()) {
                 return true;
@@ -169,7 +166,6 @@ public final class House {
             return button != null && button.interact("View House Options") && Execution.delayUntil(Options::isTabOpened, 1200, 1800);
         }
 
-        @OSRSOnly
         public static boolean closeTab() {
             if (!isTabOpened()) {
                 return true;
@@ -223,7 +219,6 @@ public final class House {
          *
          * @return true if render doors closed is turned on, otherwise false.
          */
-        @OSRSOnly
         public static boolean isRenderDoorsClosedOn() {
             return getRenderDoorsState() == 0;
         }
@@ -233,12 +228,10 @@ public final class House {
          *
          * @return true if do not render doors is turned on, otherwise false.
          */
-        @OSRSOnly
         public static boolean isDoNotRenderDoorsOn() {
             return getRenderDoorsState() == 2;
         }
 
-        @OSRSOnly
         private static int getRenderDoorsState() {
             final Varbit varbit = Varbits.load(6269);
             return varbit != null ? varbit.getValue() : -1;
@@ -260,28 +253,23 @@ public final class House {
          * @param on whether to turn the option on or off
          * @return true if the render doors open option is turned to the value of on or if it was already at the value of on.
          */
-        @OSRSOnly
         @Deprecated
         public static boolean setRenderDoorsOpen(boolean on) {
             return setRenderDoorsState(on ? 1 : 0);
         }
 
-        @OSRSOnly
         public static boolean setRenderDoorsOpen() {
             return setRenderDoorsState(1);
         }
 
-        @OSRSOnly
         public static boolean setRenderDoorsClosed() {
             return setRenderDoorsState(0);
         }
 
-        @OSRSOnly
         public static boolean setDoNotRenderDoors() {
             return setRenderDoorsState(2);
         }
 
-        @OSRSOnly
         private static boolean setRenderDoorsState(int state) {
             if (getRenderDoorsState() == state) {
                 return true;
@@ -316,7 +304,6 @@ public final class House {
          * @param on whether to turn the option on or off
          * @return true if the building mode option is turned to the value of on or if it was already at the value of on.
          */
-        @OSRSOnly
         public static boolean setBuildingMode(boolean on) {
             if (isBuildingModeOn() == on) {
                 return true;
@@ -340,7 +327,6 @@ public final class House {
          * @param on whether to turn the option on or off
          * @return true if the teleport inside option is turned to the value of on or if it was already at the value of on.
          */
-        @OSRSOnly
         public static boolean setTeleportInside(boolean on) {
             if (isTeleportInsideOn() == on) {
                 return true;
@@ -369,7 +355,6 @@ public final class House {
          * @param enabled whether to turn the option on or off
          * @return true if the default building mode is turned to the value of on or if it was already at the value of on.
          */
-        @OSRSOnly
         public static boolean setDefaultBuildingMode(boolean enabled) {
             if (isDefaultBuildingModeEnabled() == enabled) {
                 return true;

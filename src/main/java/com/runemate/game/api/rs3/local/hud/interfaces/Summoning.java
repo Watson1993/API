@@ -7,7 +7,7 @@ import org.jetbrains.annotations.*;
 /**
  * @see BeastOfBurden
  */
-@Deprecated
+@Deprecated(forRemoval = true)
 public final class Summoning {
 
     private Summoning() {

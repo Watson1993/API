@@ -184,9 +184,9 @@ public final class Equipment {
         FEET(10, 165),
         RING(12, 160),
         AMMUNITION(13, 166),
-        @Deprecated
+        @Deprecated(forRemoval = true)
         AURA(14),
-        @Deprecated
+        @Deprecated(forRemoval = true)
         POCKET(17);
         private final int index;
         private final int cacheIndex;

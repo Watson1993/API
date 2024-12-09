@@ -5,7 +5,7 @@ import com.runemate.game.api.hybrid.local.*;
 /**
  * @deprecated this was removed from OSRS <a href="https://oldschool.runescape.wiki/w/Update:Children_of_the_Sun">in an update</a>.
  */
-@Deprecated
+@Deprecated(forRemoval = true)
 public enum KourendHouseFavour {
     HOSIDIUS(4895, 4972),
     SHAYZIEN(4894),

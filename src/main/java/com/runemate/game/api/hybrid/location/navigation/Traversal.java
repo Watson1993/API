@@ -2,6 +2,7 @@ package com.runemate.game.api.hybrid.location.navigation;
 
 import com.runemate.client.boot.*;
 import com.runemate.client.game.open.*;
+import com.runemate.game.api.client.*;
 import com.runemate.game.api.hybrid.*;
 import com.runemate.game.api.hybrid.entities.*;
 import com.runemate.game.api.hybrid.local.*;
@@ -15,34 +16,16 @@ import com.runemate.game.api.script.*;
 import com.runemate.game.api.script.annotations.*;
 import java.util.*;
 import java.util.regex.*;
+import lombok.experimental.*;
+import org.apache.commons.lang3.*;
 import org.jetbrains.annotations.*;
 
+@UtilityClass
 public final class Traversal {
 
-    private static final Pattern STAMINA_ENHANCERS =
-        Pattern.compile("^Stamina (mix|potion)\\([1-4]\\)$");
+    private static final Pattern STAMINA_ENHANCERS = Pattern.compile("^Stamina (mix|potion)\\([1-4]\\)$");
+
     private static Web defaultWeb;
-
-    private Traversal() {
-    }
-
-    /**
-     * Gets the default web for the current game mode.
-     *
-     * @deprecated See {@link com.runemate.game.api.hybrid.web.WebPath#buildTo(Landmark)} and {@link com.runemate.game.api.hybrid.web.WebPathRequest}
-     */
-    @Nullable
-    @Deprecated
-    public static Web getDefaultWeb() {
-        if (defaultWeb != null) {
-            return defaultWeb;
-        }
-        final ServiceLoader<IWeb> iweb = ServiceLoader.load(IWeb.class, Boot.getResourceClassLoader());
-        for (IWeb web : iweb) {
-            defaultWeb = (Web) web;
-        }
-        return defaultWeb;
-    }
 
     /**
      * Gets the local players walking destination (the minimap flags coordinate)
@@ -79,7 +62,6 @@ public final class Traversal {
      *
      * @return true if your stamina (run regeneration rate) is currently boosted because of a stamina potion.
      */
-    @OSRSOnly
     public static boolean isStaminaEnhanced() {
         Varbit staminaPotionVarbit = Varbits.load(25);
         if (staminaPotionVarbit != null) {
@@ -93,7 +75,6 @@ public final class Traversal {
      *
      * @return true is a stamina enhancer became active.
      */
-    @OSRSOnly
     public static boolean drinkStaminaEnhancer(boolean delayUntilStaminaIsEnhanced) {
         var potion = getStaminaEnhancers().sortByDistanceFromMouse().first();
         if (potion != null && potion.interact("Drink")) {
@@ -107,34 +88,45 @@ public final class Traversal {
      *
      * @return true is a stamina enhancer became active.
      */
-    @OSRSOnly
     public static boolean drinkStaminaEnhancer() {
         return drinkStaminaEnhancer(true);
     }
 
-    @OSRSOnly
     public static SpriteItemQueryResults getStaminaEnhancers() {
         return Inventory.newQuery().names(STAMINA_ENHANCERS).unnoted().actions("Drink").results();
     }
 
-    @OSRSOnly
     static boolean hasStaminaEnhancer() {
         return !getStaminaEnhancers().isEmpty();
     }
 
-    @RS3Only
-    @Deprecated
+    /**
+     * Gets the default web for the current game mode.
+     *
+     * @deprecated See {@link com.runemate.game.api.hybrid.web.WebPath#buildTo(Landmark)} and {@link com.runemate.game.api.hybrid.web.WebPathRequest}
+     */
+    @Nullable
+    @Deprecated(forRemoval = true)
+    public static Web getDefaultWeb() {
+        if (defaultWeb != null) {
+            return defaultWeb;
+        }
+        final ServiceLoader<IWeb> iweb = ServiceLoader.load(IWeb.class, Boot.getResourceClassLoader());
+        for (IWeb web : iweb) {
+            defaultWeb = (Web) web;
+        }
+        return defaultWeb;
+    }
+
+    @Deprecated(forRemoval = true)
     public static boolean isResting() {
+        ClientUI.showDeprecationWarning(Environment.getBot(), "Traversal#isResting()");
         return false;
     }
 
-    @RS3Only
-    @Deprecated
+    @Deprecated(forRemoval = true)
     public boolean rest() {
-        InterfaceComponent ic =
-            Interfaces.newQuery().containers(1465).types(InterfaceComponent.Type.SPRITE)
-                .grandchildren(false).actions("Turn run mode off", "Rest").results().first();
-        return ic != null && ic.interact("Rest") &&
-            Execution.delayUntil(Traversal::isResting, 1800, 2400);
+        ClientUI.showDeprecationWarning(Environment.getBot(), "Traversal#isResting()");
+        return false;
     }
 }

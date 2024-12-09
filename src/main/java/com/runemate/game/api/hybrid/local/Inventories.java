@@ -50,19 +50,8 @@ public final class Inventories {
             if (filter != null) {
                 items.removeIf(filter.negate());
             }
-        } else if (uid == Documented.BANK.getId() && Bank.isUsingCachedContents(Environment.getBot())) {
-            return OpenAccountDetails.getTraversalProfile().getCachedBankItems().stream()
-                .map(cached -> new SpriteItem(cached.getId(), cached.getQuantity(), cached.getIndex(), SpriteItem.Origin.BANK))
-                .collect(Collectors.toCollection(SpriteItemQueryResults::new));
         }
-        SpriteItemQueryResults results = new SpriteItemQueryResults(items);
-        if (uid == Documented.BANK.getId() && !results.isEmpty()) {
-            OpenAccountDetails.getTraversalProfile()
-                .setCachedBankItems(results.stream()
-                    .map(item -> new CachedBankItem(item.getId(), item.getQuantity(), item.getIndex()))
-                    .collect(Collectors.toList()));
-        }
-        return results;
+        return new SpriteItemQueryResults(items);
     }
 
     public static Map<String, List<SpriteItem>> lookupAll() {
@@ -121,7 +110,7 @@ public final class Inventories {
                         Actor targeted = Npcs.newQuery().targeting(avatar).results().nearest();
                         log.trace("An undocumented inventory was uncovered: {}", uid);
                         final String descpription = "Bot: "
-                            + Environment.getBot().getMetaData().getName()
+                            + Environment.getBot().getMetadata().getName()
                             + ", User: "
                             + Environment.getForumName()
                             + ", World: "

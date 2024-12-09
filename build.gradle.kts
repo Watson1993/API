@@ -38,7 +38,7 @@ repositories {
 }
 
 dependencies {
-    val bom = platform("com.runemate:runemate-client-bom:4.8.2.0")
+    val bom = platform("com.runemate:runemate-client-bom:4.9.0.0")
     runemate(bom)
 
     runemate("com.runemate:runemate-client")

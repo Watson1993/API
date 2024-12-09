@@ -8,7 +8,7 @@ import com.runemate.game.api.script.*;
 import com.runemate.game.api.script.annotations.*;
 import java.awt.event.*;
 
-@Deprecated
+@Deprecated(forRemoval = true)
 public enum OSRSTab implements Tab {
     COMBAT_OPTIONS(KeyEvent.VK_F1, "Combat Options"),
     STATS(KeyEvent.VK_F2, "Stats"),
@@ -51,7 +51,6 @@ public enum OSRSTab implements Tab {
         return null;
     }
 
-    @OSRSOnly
     public InterfaceComponent getComponent() {
         return Interfaces.newQuery().grandchildren(false)
             .containers(InterfaceContainers.getRootIndex()).actions(actions).results()
