@@ -34,27 +34,28 @@ public class EventNpcDismisser extends GameEventHandler {
 
     @Override
     public GameEvents.GameEvent getAPIEventInstance() {
-        return GameEvents.OSRS.NPC_DISMISSER;
+        return GameEvents.Universal.NPC_DISMISSER;
     }
 
     @Override
     public boolean isValid() {
-        return playerSensedIsValid(Environment.getForumId() != 5);
+        if (!PlayerSense.getAsBoolean(PlayerSense.Key.DISMISS_EVENT_NPCS)) {
+        return false;
     }
-
-    private boolean playerSensedIsValid(boolean playersense) {
-        if (playersense && !PlayerSense.getAsBoolean(PlayerSense.Key.DISMISS_EVENT_NPCS)) {
-            return false;
-        }
         Player local = Players.getLocal();
         if (local == null || local.isMoving() || Bank.isOpen() || GrandExchange.isOpen()) {
             return false;
         }
-        if (!playersense || Random.nextInt(1, 101) >= PlayerSense.getAsInteger(
-            PlayerSense.Key.EVENT_NPC_DISMISSAL_PERCENTAGE)) {
-            dismissable =
-                Npcs.newQuery().levels(0).names(EVENT_NPCS).actions("Dismiss").reachableFrom(local)
-                    .visible().targeting(local).results().nearestTo(local);
+        if (Random.nextInt(1, 101) >= PlayerSense.getAsInteger(PlayerSense.Key.EVENT_NPC_DISMISSAL_PERCENTAGE)) {
+            dismissable = Npcs.newQuery()
+                .levels(0)
+                .names(EVENT_NPCS)
+                .actions("Dismiss")
+                .reachableFrom(local)
+                .visible()
+                .targeting(local)
+                .results()
+                .nearestTo(local);
             return dismissable != null;
         }
         return false;

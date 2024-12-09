@@ -14,7 +14,7 @@ public class RegionFileCacheLoader<T extends DecodedItem> extends SerializedFile
 
 
     public RegionFileCacheLoader(Class<T> clss, CacheRegion region, boolean rs3) {
-        super(Js5Cache.RS3Archives.JS5_MAPS);
+        super(CacheIndex.MAPS.getId());
         this.clss = clss;
         this.region = region;
         this.rs3 = rs3;

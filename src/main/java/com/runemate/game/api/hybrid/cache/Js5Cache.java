@@ -2,6 +2,7 @@ package com.runemate.game.api.hybrid.cache;
 
 import com.runemate.game.cache.*;
 
+@Deprecated(forRemoval = true)
 public final class Js5Cache {
 
     private Js5Cache() {
@@ -17,7 +18,7 @@ public final class Js5Cache {
     /**
      * @deprecated RS3 support is removed
      */
-    @Deprecated
+    @Deprecated(forRemoval = true)
     public interface RS3Archives {
 
         int JS5_ANIMS = 0;
@@ -66,9 +67,8 @@ public final class Js5Cache {
     /**
      * @deprecated Replaced by {@link CacheIndex}
      */
-    @Deprecated
+    @Deprecated(forRemoval = true)
     public interface OSRSArchives {
-
         int JS5_CONFIG = 2;
         int JS5_MAPS = 5;
         int JS5_MODELS = 7;

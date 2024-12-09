@@ -1,7 +1,10 @@
 package com.runemate.game.api.osrs;
 
 import com.runemate.client.game.open.*;
+import com.runemate.game.api.client.*;
+import com.runemate.game.api.hybrid.*;
 import java.util.*;
+import org.apache.commons.lang3.*;
 
 public final class OSRSClientPreferences {
 
@@ -38,25 +41,25 @@ public final class OSRSClientPreferences {
         return OpenClientPreferences.getRememberedTwoFactorTokens();
     }
 
-    @Deprecated
+    @Deprecated(forRemoval = true)
     public static int getRememberedTwoFactorToken(final String username) {
-        final Map<Integer, Integer> tokens = getRememberedTwoFactorTokens();
-        return tokens.getOrDefault(usernameToKey(username), -1);
+        ClientUI.showDeprecationWarning(Environment.getBot(), "OSRSClientPreferences#getRememberedTwoFactorToken()");
+        throw new NotImplementedException();
     }
 
-    @Deprecated
+    @Deprecated(forRemoval = true)
     public static void putRememberedTwoFactorToken(final String username, final int value) {
-
+        ClientUI.showDeprecationWarning(Environment.getBot(), "OSRSClientPreferences#putRememberedTwoFactorToken()");
     }
 
-    @Deprecated
+    @Deprecated(forRemoval = true)
     public static void setRememberedTwoFactorTokens(final Map<Integer, Integer> tokens) {
-
+        ClientUI.showDeprecationWarning(Environment.getBot(), "OSRSClientPreferences#setRememberedTwoFactorTokens()");
     }
 
-    @Deprecated
+    @Deprecated(forRemoval = true)
     public static void putRememberedTwoFactorTokens(final Map<Integer, Integer> tokens) {
-
+        ClientUI.showDeprecationWarning(Environment.getBot(), "OSRSClientPreferences#putRememberedTwoFactorTokens()");
     }
 
     private static int usernameToKey(CharSequence var0) {

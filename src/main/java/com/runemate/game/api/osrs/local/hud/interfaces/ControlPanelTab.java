@@ -19,7 +19,7 @@ public enum ControlPanelTab implements Tab {
      * @deprecated This tab no longer exists.
      * Use {@link ControlPanelTab#SKILLS} instead.
      */
-    @Deprecated
+    @Deprecated(forRemoval = true)
     STATS(4676, 1, "Skills"),
     SKILLS(4676, 1, "Skills"),
     CHARACTER_SUMMARY(4677, 2, 8168, 0, Actions.PROGRESS_TAB) {
@@ -50,13 +50,13 @@ public enum ControlPanelTab implements Tab {
      * @deprecated This tab no longer exists.
      * Use {@link ControlPanelTab#GROUPING} instead.
      */
-    @Deprecated
+    @Deprecated(forRemoval = true)
     MINIGAMES(4677, 7, 13071, 3, Actions.SOCIAL_TAB),
     /**
      * @deprecated This tab no longer exists.
      * Use {@link ControlPanelTab#ACHIEVEMENT_DIARIES} instead.
      */
-    @Deprecated
+    @Deprecated(forRemoval = true)
     ACHEIVEMENT_DIARIES(4677, 2, 8168, 2, Actions.PROGRESS_TAB) {
         @Override
         public InterfaceComponent getComponent() {
@@ -102,7 +102,7 @@ public enum ControlPanelTab implements Tab {
      * @deprecated This tab no longer exists.
      * Use {@link ControlPanelTab#CHAT_CHANNEL} instead.
      */
-    @Deprecated
+    @Deprecated(forRemoval = true)
     CLAN_CHAT(4683, 7, 13071, 0, Actions.SOCIAL_TAB) {
         @Override
         public InterfaceComponent getComponent() {
@@ -149,7 +149,7 @@ public enum ControlPanelTab implements Tab {
         }
     },
     FRIENDS_LIST(4684, 9, 6516, 0, "Friends List", "Ignore List"),
-    @Deprecated
+    @Deprecated(forRemoval = true)
     IGNORE_LIST(4685, 9, 6516, 1, "Ignore List"),
     ACCOUNT_MANAGEMENT(6517, 8, "Account Management"),
     LOGOUT(4689, 10, "Logout", "Close") {
@@ -333,7 +333,6 @@ public enum ControlPanelTab implements Tab {
         return childState != null && childState.getValue() == childStateId;
     }
 
-    @OSRSOnly
     public InterfaceComponent getComponent() {
         return Interfaces.newQuery().grandchildren(false)
             .types(InterfaceComponent.Type.SPRITE)

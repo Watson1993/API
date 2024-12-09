@@ -117,62 +117,25 @@ public final class GameEventControllerImpl extends Task implements GameEventCont
 
 
     public class OSRSListeners implements InventoryListener, ChatboxListener {
-        @Override
-        public void onItemAdded(ItemEvent event) {
-            getEvents().stream().filter(handler -> handler.getAPIEventInstance().isEnabled() &&
-                    handler instanceof InventoryListener)
-                .forEach(solver -> ((InventoryListener) solver).onItemAdded(event));
-        }
 
         @Override
-        public void onItemRemoved(ItemEvent event) {
-            getEvents().stream().filter(handler -> handler.getAPIEventInstance().isEnabled() &&
-                    handler instanceof InventoryListener)
-                .forEach(solver -> ((InventoryListener) solver).onItemRemoved(event));
+        public void onInventoryUpdated(final ItemEvent event) {
+            getEvents().stream().filter(handler -> handler.getAPIEventInstance().isEnabled())
+                .forEach(handler -> {
+                    if (handler instanceof InventoryListener il) {
+                        il.onInventoryUpdated(event);
+                    }
+                });
         }
 
         @Override
         public void onMessageReceived(MessageEvent event) {
-            getEvents().stream().filter(handler -> handler.getAPIEventInstance().isEnabled() &&
-                    handler instanceof ChatboxListener)
-                .forEach(solver -> ((ChatboxListener) solver).onMessageReceived(event));
-            if (Objects.equals(event.getType(), Chatbox.Message.Type.SERVER)) {
-                String message = event.getMessage();
-                if (message != null) {
-                    //minigame teleport is usable every 20 minutes
-                    if (message.startsWith("You must wait another ") &&
-                        message.endsWith(" minutes before you can use the minigame teleports.")) {
-                        message = message.replaceAll("[^0-9]+", "");
-                        if (message.isEmpty()) {
-                            //Says another minute instead of [0-9]+ minutes
-                            message = "1";
-                        }
-                        AccountTraversalProfile atp = OpenAccountDetails.getTraversalProfile();
-                        atp.getCachedTimers().put(
-                            "minigame_teleports",
-                            new CachedTimer("minigame_teleports", System.currentTimeMillis() -
-                                TimeUnit.MINUTES.toMillis(20 - Long.valueOf(message)))
-                        );
-                    } else {
-                        //home teleport is usable every 30 minutes
-                        if (message.startsWith("You need to wait another ") &&
-                            message.endsWith(" minutes to cast this spell.")) {
-                            message = message.replaceAll("[^0-9]+", "");
-                            if (message.isEmpty()) {
-                                //Says another minute instead of [0-9]+ minutes
-                                message = "1";
-                            }
-                            AccountTraversalProfile atp =
-                                OpenAccountDetails.getTraversalProfile();
-                            atp.getCachedTimers().put(
-                                "home_teleport",
-                                new CachedTimer("home_teleport", System.currentTimeMillis() -
-                                    TimeUnit.MINUTES.toMillis(30 - Long.valueOf(message)))
-                            );
-                        }
+            getEvents().stream().filter(handler -> handler.getAPIEventInstance().isEnabled())
+                .forEach(handler -> {
+                    if (handler instanceof ChatboxListener cl) {
+                        cl.onMessageReceived(event);
                     }
-                }
-            }
+                });
         }
     }
 }

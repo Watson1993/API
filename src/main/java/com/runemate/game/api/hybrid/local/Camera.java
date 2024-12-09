@@ -74,7 +74,6 @@ public final class Camera {
      *
      * @return a value representing an axis of the camera's position.
      */
-    @OSRSOnly
     public static int getX() {
         if (Environment.getClientType() == ClientType.RUNELITE) {
             return OpenCamera.getLegacyCameraX();
@@ -87,7 +86,6 @@ public final class Camera {
      *
      * @return a value representing an axis of the camera's position.
      */
-    @OSRSOnly
     public static int getY() {
         if (Environment.getClientType() == ClientType.RUNELITE) {
             return OpenCamera.getLegacyCameraY();
@@ -100,7 +98,6 @@ public final class Camera {
      *
      * @return a value representing an axis of the camera's position.
      */
-    @OSRSOnly
     public static int getZ() {
         if (Environment.getClientType() == ClientType.RUNELITE) {
             return OpenCamera.getLegacyCameraZ();
@@ -108,13 +105,9 @@ public final class Camera {
         return OpenWorldView.getTopLevelWorldView().getScene().getCameraZ();
     }
 
-    @OSRSOnly
-
     public static int getJagYaw() {
         return OpenCamera.getJagYaw();
     }
-
-    @OSRSOnly
 
     public static int getJagPitch() {
         return OpenCamera.getJagPitch();
@@ -128,7 +121,6 @@ public final class Camera {
      *
      * @return Zoom level
      */
-    @OSRSOnly
     public static int getJagZoom() {
         return OpenCamera.getJagZoom();
     }
@@ -140,7 +132,6 @@ public final class Camera {
      *
      * @return Zoom level. From 128 (fully zoomed out) to 896 (fully zoomed in).
      */
-    @OSRSOnly
     public static int getZoomSetting() {
         //Varc74 could also be used, the two values seem to be always identical
         return Varcs.getInt(73);
@@ -151,7 +142,6 @@ public final class Camera {
      *
      * @return Normalized zoom level
      */
-    @OSRSOnly
     public static double getZoom() {
         return CommonMath.normalize(getZoomSetting(), MIN_VARC_ZOOM, MAX_VARC_ZOOM);
     }
@@ -161,7 +151,6 @@ public final class Camera {
      * @param zoom      Normalized zoom between 0.0 and 1.0
      * @param tolerance Tolerance of the provided zoom value
      */
-    @OSRSOnly
     public static void setZoom(double zoom, double tolerance) {
         int zoomRange = MAX_VARC_ZOOM - MIN_VARC_ZOOM;
         setZoomSetting(MIN_VARC_ZOOM + (int) (zoom * zoomRange), (int) (tolerance * zoomRange));
@@ -174,7 +163,6 @@ public final class Camera {
      * @param tolerance   Absolute tolerance
      * @return True if the final zoom was within provided tolerance, false otherwise.
      */
-    @OSRSOnly
     public static boolean setZoomSetting(int desiredZoom, int tolerance) {
         if (desiredZoom > MAX_VARC_ZOOM || desiredZoom < MIN_VARC_ZOOM) {
             throw new IllegalArgumentException(
@@ -203,7 +191,6 @@ public final class Camera {
         return Math.abs(getZoomSetting() - desiredZoom) <= tolerance;
     }
 
-    @OSRSOnly
     public static boolean setJagZoom(int desiredJagZoom, int tolerance) {
         boolean resizable = OSRSInterfaceOptions.isViewportResizable();
         if (desiredJagZoom > (resizable ? RESIZABLE_MAX_JAG_ZOOM : FIXED_MAX_JAG_ZOOM) ||
@@ -396,7 +383,7 @@ public final class Camera {
                 "camera-thread-"
                     + Environment.getRuneScapeProcessId()
                     + '-'
-                    + bot.getMetaData().getName().replace("%", ""))
+                    + bot.getMetadata().getName().replace("%", ""))
             .build();
     }
 

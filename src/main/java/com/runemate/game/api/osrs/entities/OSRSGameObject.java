@@ -291,12 +291,6 @@ public final class OSRSGameObject extends OSRSEntity implements GameObject {
         return Direction.values()[cardinalDirection];
     }
 
-    @Deprecated
-    @Override
-    public Set<Integer> getSpotAnimationIds() {
-        return Collections.emptySet();
-    }
-
     @Override
     public int getOrientationAsAngle() {
         Direction direction = getDirection();

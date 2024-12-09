@@ -1,5 +1,7 @@
 package com.runemate.game.api.hybrid.entities;
 
+import com.runemate.game.api.client.*;
+import com.runemate.game.api.hybrid.*;
 import com.runemate.game.api.hybrid.cache.configs.*;
 import com.runemate.game.api.hybrid.entities.details.*;
 import com.runemate.game.api.hybrid.location.*;
@@ -15,10 +17,10 @@ public interface Projectile extends Identifiable, LocatableEntity, Rotatable, Mo
      *
      * @deprecated use the definition's id.
      */
-    @Deprecated
+    @Deprecated(forRemoval = true)
     default int getId() {
-        SpotAnimationDefinition definition = getDefinition();
-        return definition != null ? definition.getId() : -1;
+        ClientUI.showDeprecationWarning(Environment.getBot(), "Projectile#getId()");
+        return getSpotAnimationId();
     }
 
     /**
@@ -26,8 +28,11 @@ public interface Projectile extends Identifiable, LocatableEntity, Rotatable, Mo
      *
      * @deprecated Never worked as intended, purpose of hook was misunderstood.
      */
-    @Deprecated
-    Actor getSource();
+    @Deprecated(forRemoval = true)
+    default Actor getSource() {
+        ClientUI.showDeprecationWarning(Environment.getBot(), "Projectile#getSource()");
+        return null;
+    }
 
     /**
      * The character that this projectile is targeting/attacking
@@ -42,12 +47,10 @@ public interface Projectile extends Identifiable, LocatableEntity, Rotatable, Mo
     @Nullable
     SpotAnimationDefinition getDefinition();
 
-    @OSRSOnly
     int getLaunchCycle();
 
     int getImpactCycle();
 
-    @OSRSOnly
     Coordinate getLaunchPosition();
 
     boolean hasLaunched();

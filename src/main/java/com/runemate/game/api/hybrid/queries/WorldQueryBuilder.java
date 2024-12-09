@@ -1,5 +1,7 @@
 package com.runemate.game.api.hybrid.queries;
 
+import com.runemate.game.api.client.*;
+import com.runemate.game.api.hybrid.*;
 import com.runemate.game.api.hybrid.local.*;
 import com.runemate.game.api.hybrid.queries.results.*;
 import com.runemate.game.api.osrs.location.*;
@@ -193,8 +195,9 @@ public class WorldQueryBuilder extends QueryBuilder<WorldOverview, WorldQueryBui
      *
      * @deprecated see {@link #include(WorldType...)} and {@link #exclude(WorldType...)}.
      */
-    @Deprecated
+    @Deprecated(forRemoval = true)
     public WorldQueryBuilder tournament(boolean include) {
+        ClientUI.showDeprecationWarning(Environment.getBot(), "WorldQueryBuilder#tournament()");
         return append(WorldType.CASTLE_WARS, include);
     }
 
@@ -205,8 +208,9 @@ public class WorldQueryBuilder extends QueryBuilder<WorldOverview, WorldQueryBui
      *
      * @deprecated see {@link #include(WorldType...)} and {@link #exclude(WorldType...)}.
      */
-    @Deprecated
+    @Deprecated(forRemoval = true)
     public WorldQueryBuilder castleWars(boolean include) {
+        ClientUI.showDeprecationWarning(Environment.getBot(), "WorldQueryBuilder#castleWars()");
         return append(WorldType.CASTLE_WARS, include);
     }
 
@@ -217,8 +221,9 @@ public class WorldQueryBuilder extends QueryBuilder<WorldOverview, WorldQueryBui
      *
      * @deprecated see {@link #include(WorldType...)} and {@link #exclude(WorldType...)}.
      */
-    @Deprecated
+    @Deprecated(forRemoval = true)
     public WorldQueryBuilder deadman(boolean include) {
+        ClientUI.showDeprecationWarning(Environment.getBot(), "WorldQueryBuilder#deadman()");
         return append(WorldType.DEADMAN, include);
     }
 
@@ -229,8 +234,9 @@ public class WorldQueryBuilder extends QueryBuilder<WorldOverview, WorldQueryBui
      *
      * @deprecated see {@link #include(WorldType...)} and {@link #exclude(WorldType...)}.
      */
-    @Deprecated
+    @Deprecated(forRemoval = true)
     public WorldQueryBuilder lastManStanding(boolean include) {
+        ClientUI.showDeprecationWarning(Environment.getBot(), "WorldQueryBuilder#lastManStanding()");
         return append(WorldType.LAST_MAN_STANDING, include);
     }
 
@@ -241,8 +247,9 @@ public class WorldQueryBuilder extends QueryBuilder<WorldOverview, WorldQueryBui
      *
      * @deprecated see {@link #include(WorldType...)} and {@link #exclude(WorldType...)}.
      */
-    @Deprecated
+    @Deprecated(forRemoval = true)
     public WorldQueryBuilder pvp(boolean include) {
+        ClientUI.showDeprecationWarning(Environment.getBot(), "WorldQueryBuilder#pvp()");
         return append(WorldType.PVP, include);
     }
 
@@ -253,8 +260,9 @@ public class WorldQueryBuilder extends QueryBuilder<WorldOverview, WorldQueryBui
      *
      * @deprecated see {@link #include(WorldType...)} and {@link #exclude(WorldType...)}.
      */
-    @Deprecated
+    @Deprecated(forRemoval = true)
     public WorldQueryBuilder pvpArena(boolean include) {
+        ClientUI.showDeprecationWarning(Environment.getBot(), "WorldQueryBuilder#pvpArena()");
         return append(WorldType.PVP_ARENA, include);
     }
 
@@ -265,31 +273,33 @@ public class WorldQueryBuilder extends QueryBuilder<WorldOverview, WorldQueryBui
      *
      * @deprecated see {@link #include(WorldType...)} and {@link #exclude(WorldType...)}.
      */
-    @Deprecated
+    @Deprecated(forRemoval = true)
     public WorldQueryBuilder speedrunning(boolean include) {
+        ClientUI.showDeprecationWarning(Environment.getBot(), "WorldQueryBuilder#speedrunning()");
         return append(WorldType.QUEST_SPEEDRUNNING, include);
     }
 
-    @Deprecated
+    @Deprecated(forRemoval = true)
     public WorldQueryBuilder selectable(boolean selectable) {
+        ClientUI.showDeprecationWarning(Environment.getBot(), "WorldQueryBuilder#selectable()");
         return get();
     }
 
     /**
      * @deprecated RS3-only
      */
-    @RS3Only
-    @Deprecated
+    @Deprecated(forRemoval = true)
     public WorldQueryBuilder quickChat(boolean on) {
+        ClientUI.showDeprecationWarning(Environment.getBot(), "WorldQueryBuilder#quickChat()");
         return get();
     }
 
     /**
      * @deprecated RS3-only
      */
-    @RS3Only
-    @Deprecated
+    @Deprecated(forRemoval = true)
     public WorldQueryBuilder lootshare(boolean on) {
+        ClientUI.showDeprecationWarning(Environment.getBot(), "WorldQueryBuilder#lootshare()");
         return get();
     }
 }

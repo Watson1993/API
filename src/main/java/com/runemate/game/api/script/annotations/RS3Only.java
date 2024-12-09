@@ -7,5 +7,6 @@ import java.lang.annotation.*;
  */
 @Documented
 @Retention(RetentionPolicy.RUNTIME)
+@Deprecated
 public @interface RS3Only {
 }

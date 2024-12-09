@@ -33,7 +33,7 @@ public abstract class LoopingBot extends AbstractBot {
 
     @Override
     public final void run() {
-        if (getMetaData().isLocal()) {
+        if (getMetadata().isLocal()) {
             List<EventListener> attachedListeners = getEventDispatcher().getListeners();
             if (this instanceof EventListener && !attachedListeners.contains(this)) {
                 long listeners = Arrays.stream(getClass().getInterfaces())
@@ -48,14 +48,14 @@ public abstract class LoopingBot extends AbstractBot {
         LoopingThread sdkTimeRegulator = (LoopingThread) getCache().get("SDK-3H Limiter");
         while (getState() != STOPPED && getState() != RESTARTING) {
             if (sdkTimeRegulator != null && sdkTimeRegulator.isInterrupted()) {
-                ClientUI.showAlert(SEVERE, "The administration has been alerted to suspicious activities on your account.");
-                ClientAlarms.onSecurityViolation(
+                ClientUI.showAlert(ClientUI.AlertLevel.ERROR, "The administration has been alerted to suspicious activities on your account.");
+                ClientAlarms.onClientError(
                     "The SDK 3 hour timeout has been prematurely stopped by being interrupted",
                     Environment.getForumName()
                         + " bypassed the 3 hour SDK restriction running a bot called "
-                        + getMetaData().getName()
+                        + getMetadata().getName()
                         + " by "
-                        + getMetaData().getAuthor()
+                        + getMetadata().getAuthor()
                         + "."
                 );
                 stop("Stopped: SDK limit");

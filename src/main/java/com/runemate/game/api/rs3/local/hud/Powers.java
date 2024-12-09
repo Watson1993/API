@@ -9,7 +9,7 @@ import com.runemate.game.api.rs3.local.hud.interfaces.*;
 import com.runemate.game.api.script.*;
 import org.jetbrains.annotations.*;
 
-@Deprecated
+@Deprecated(forRemoval = true)
 public final class Powers {
     public static int getAdrenalinePercentage() {
         return 0;

@@ -1,8 +1,6 @@
 package com.runemate.game.api.rs3.local;
 
-import com.runemate.game.api.hybrid.local.*;
-
-@Deprecated
+@Deprecated(forRemoval = true)
 public enum InterfaceMode {
     MODERN,
     LEGACY;

@@ -42,11 +42,6 @@ public class SpellTeleportVertex extends TeleportVertex {
             return false;
         }
 
-        if (isHomeTeleport()) {
-            var timers = OpenAccountDetails.getTraversalProfile().getCachedTimers();
-            timers.put("home_teleport", new CachedTimer("home_teleport", System.currentTimeMillis()));
-        }
-
         return true;
     }
 

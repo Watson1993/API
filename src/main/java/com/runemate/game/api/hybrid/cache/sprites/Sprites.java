@@ -1,11 +1,12 @@
 package com.runemate.game.api.hybrid.cache.sprites;
 
-import com.runemate.game.api.hybrid.cache.*;
 import java.util.*;
 
+@Deprecated(forRemoval = true)
 public class Sprites {
+
     public static Sprite load(int id) {
-        return deserialize(Js5Cache.load(CacheIndex.SPRITES.getId(), id, 0));
+        return null;
     }
 
     public static List<Sprite> loadAll() {

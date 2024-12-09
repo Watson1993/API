@@ -1,10 +1,13 @@
 package com.runemate.game.api.hybrid.entities;
 
+import com.runemate.game.api.client.*;
+import com.runemate.game.api.hybrid.*;
 import com.runemate.game.api.hybrid.entities.definitions.*;
 import com.runemate.game.api.hybrid.entities.details.*;
 import com.runemate.game.api.script.annotations.*;
 import java.util.*;
 import lombok.*;
+import org.apache.commons.lang3.*;
 import org.jetbrains.annotations.*;
 
 public interface GameObject extends LocatableEntity, Identifiable, Modeled, Animable, Rotatable {
@@ -50,18 +53,6 @@ public interface GameObject extends LocatableEntity, Identifiable, Modeled, Anim
     Direction getDirection();
 
     /**
-     * @deprecated use {@link com.runemate.game.api.hybrid.entities.SpotAnimation}
-     * and {@link com.runemate.game.api.hybrid.region.SpotAnimations}.
-     * The implementation of this method was just a relatively accurate way of making it
-     * appear as if spot animations worked the same way for GameObjects as they do Npcs.
-     * That is not the case of the engine and this abstraction prevented several useful
-     * effects from being detected.
-     */
-    @RS3Only
-    @Deprecated
-    Set<Integer> getSpotAnimationIds();
-
-    /**
      * The orientation of the first object
      */
     Direction getPrimaryOrientation();
@@ -89,7 +80,7 @@ public interface GameObject extends LocatableEntity, Identifiable, Modeled, Anim
             this.osrsOrientation = osrsOrientation;
         }
 
-        @Deprecated
+        @Deprecated(forRemoval = true)
         public int getHighPrecisionOrientation(boolean rs3) {
             return osrsOrientation;
         }
@@ -115,5 +106,19 @@ public interface GameObject extends LocatableEntity, Identifiable, Modeled, Anim
             }
             return finished.toString();
         }
+    }
+
+    /**
+     * @deprecated use {@link com.runemate.game.api.hybrid.entities.SpotAnimation}
+     * and {@link com.runemate.game.api.hybrid.region.SpotAnimations}.
+     * The implementation of this method was just a relatively accurate way of making it
+     * appear as if spot animations worked the same way for GameObjects as they do Npcs.
+     * That is not the case of the engine and this abstraction prevented several useful
+     * effects from being detected.
+     */
+    @Deprecated(forRemoval = true)
+    default Set<Integer> getSpotAnimationIds() {
+        ClientUI.showDeprecationWarning(Environment.getBot(), "GameObject#getSpotAnimationIds()");
+        throw new NotImplementedException();
     }
 }

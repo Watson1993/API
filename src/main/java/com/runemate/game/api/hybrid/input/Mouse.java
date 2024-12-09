@@ -2,6 +2,7 @@ package com.runemate.game.api.hybrid.input;
 
 import com.runemate.client.framework.open.*;
 import com.runemate.client.game.open.*;
+import com.runemate.game.api.client.*;
 import com.runemate.game.api.hybrid.*;
 import com.runemate.game.api.hybrid.entities.*;
 import com.runemate.game.api.hybrid.entities.details.*;
@@ -278,9 +279,9 @@ public final class Mouse {
     /**
      * DEPRECATED - toggling mouse and keyboard input is now exclusively controlled by the user, who can set a default value via user settings.
      */
-    @Deprecated
+    @Deprecated(forRemoval = true)
     public static void toggleInput() {
-        log.warn("[Deprecated API Usage] Mouse.toggleInput() is deprecated and could be removed at a later date.");
+        ClientUI.showDeprecationWarning(Environment.getBot(), "Mouse#toggleInput()");
     }
 
     @Deprecated

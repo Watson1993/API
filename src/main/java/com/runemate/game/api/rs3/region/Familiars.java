@@ -6,7 +6,7 @@ import com.runemate.game.api.rs3.local.hud.interfaces.*;
 import java.util.*;
 import java.util.function.*;
 
-@Deprecated
+@Deprecated(forRemoval = true)
 public final class Familiars {
     private Familiars() {
     }

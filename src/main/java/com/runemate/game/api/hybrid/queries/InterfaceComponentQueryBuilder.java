@@ -23,8 +23,8 @@ public class InterfaceComponentQueryBuilder extends
     public Collection<Integer> containers;
     public Collection<InterfaceComponent.Type> types;
     private int[] ids;
-    private Boolean scrolls, scrolled;
-    private Collection<Pattern> actions, texts, names, tooltips;
+    private Boolean scrolls;
+    private Collection<Pattern> actions, texts, names;
     private Predicate<ItemDefinition> containedItemFilter;
     private Collection<Integer> sprites;
     private Collection<Integer> fonts;
@@ -189,14 +189,6 @@ public class InterfaceComponentQueryBuilder extends
                 return false;
             }
         }
-        if (scrolled != null) {
-            Point shift = argument.getScrollShift();
-            if (scrolled && shift == null) {
-                //return false;
-            } else if (scrolled && shift != null && (shift.x == 0 && shift.y == 0)) {
-                return false;
-            }
-        }
         if (this.actions != null) {
             condition = false;
             final List<String> actions = argument.getActions();
@@ -240,22 +232,6 @@ public class InterfaceComponentQueryBuilder extends
                     }
                 }
             }
-            if (!condition) {
-                return false;
-            }
-        }
-        if (this.tooltips != null) {
-            condition = false;
-            final String name = argument.getTooltip();
-            if (name != null) {
-                for (final Pattern value : this.tooltips) {
-                    if (value.matcher(name).find()) {
-                        condition = true;
-                        break;
-                    }
-                }
-            }
-
             if (!condition) {
                 return false;
             }
@@ -396,20 +372,19 @@ public class InterfaceComponentQueryBuilder extends
         return names(Arrays.asList(names));
     }
 
-    @RS3Only
+    @Deprecated(forRemoval = true)
     public InterfaceComponentQueryBuilder tooltips(String... tooltips) {
-        return tooltips(Regex.getPatternsForExactStrings(tooltips));
-    }
-
-    @RS3Only
-    public InterfaceComponentQueryBuilder tooltips(Collection<Pattern> tooltips) {
-        this.tooltips = tooltips;
         return get();
     }
 
-    @RS3Only
+    @Deprecated(forRemoval = true)
+    public InterfaceComponentQueryBuilder tooltips(Collection<Pattern> tooltips) {
+        return get();
+    }
+
+    @Deprecated(forRemoval = true)
     public InterfaceComponentQueryBuilder tooltips(Pattern... tooltips) {
-        return tooltips(Arrays.asList(tooltips));
+        return get();
     }
 
     public InterfaceComponentQueryBuilder projectedBufferId(int... ids) {
@@ -490,7 +465,7 @@ public class InterfaceComponentQueryBuilder extends
      *
      * @param textures
      */
-    @Deprecated
+    @Deprecated(forRemoval = true)
     public InterfaceComponentQueryBuilder textures(int... textures) {
         return sprites(textures);
     }
@@ -500,7 +475,7 @@ public class InterfaceComponentQueryBuilder extends
      *
      * @param textures
      */
-    @Deprecated
+    @Deprecated(forRemoval = true)
     public InterfaceComponentQueryBuilder textures(Collection<Integer> textures) {
         return sprites(textures);
     }

@@ -588,7 +588,7 @@ public class CacheItemDefinition extends IncrementallyDecodedItem {
             return materialMapping;
         }
 
-        @Deprecated
+        @Deprecated(forRemoval = true)
         public String[] getGroundActionArray() {
             return getRawGroundActions();
         }
@@ -611,7 +611,7 @@ public class CacheItemDefinition extends IncrementallyDecodedItem {
             return inventoryActions;
         }
 
-        @Deprecated
+        @Deprecated(forRemoval = true)
         public String[] getInventoryActionArray() {
             return getRawInventoryActions();
         }
@@ -739,11 +739,6 @@ public class CacheItemDefinition extends IncrementallyDecodedItem {
         }
 
         @Override
-        public boolean isEquipable() {
-            return getEquipmentSlot() != null;
-        }
-
-        @Override
         public double getWeight() {
             return weight / 1000D;
         }
@@ -818,7 +813,6 @@ public class CacheItemDefinition extends IncrementallyDecodedItem {
             return combineTemplateId != -1 && combineLinkId != -1;
         }*/
 
-        @OSRSOnly
         @Override
         public boolean isPlaceholder() {
             return placeholderTemplateId != -1 && placeholderLinkId != -1;
@@ -869,7 +863,6 @@ public class CacheItemDefinition extends IncrementallyDecodedItem {
             return teamId;
         }
 
-        @OSRSOnly
         @Override
         public String getShiftClickAction() {
             if (inventoryActions != null) {

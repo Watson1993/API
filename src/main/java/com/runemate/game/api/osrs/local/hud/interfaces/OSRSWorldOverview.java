@@ -77,12 +77,10 @@ public class OSRSWorldOverview implements WorldOverview {
     }
 
     @Override
-    @OSRSOnly
     public EnumSet<WorldType> getWorldTypes() {
         return WorldType.of(getMarkerBits());
     }
 
-    @OSRSOnly
     @Override
     public String getActivity() {
         if (uid == -1) {
@@ -101,121 +99,15 @@ public class OSRSWorldOverview implements WorldOverview {
     }
 
     @Override
-    public boolean isPVP() {
-        return getWorldTypes().contains(WorldType.PVP);
-    }
-
-    @Override
-    @RS3Only
-    public boolean isLootShare() {
-        return false;
-    }
-
-    @Override
-    public boolean isBounty() {
-        return getWorldTypes().contains(WorldType.BOUNTY);
-    }
-
-    @Override
-    public boolean isPvpArena() {
-        return getWorldTypes().contains(WorldType.PVP_ARENA);
-    }
-
-    @Override
-    public boolean isSpeedrunning() {
-        return getWorldTypes().contains(WorldType.QUEST_SPEEDRUNNING);
-    }
-
-    @Override
-    public boolean isHighRisk() {
-        return getWorldTypes().contains(WorldType.HIGH_RISK);
-    }
-
-    @OSRSOnly
-    @Override
-    public boolean isLastManStanding() {
-        return getWorldTypes().contains(WorldType.LAST_MAN_STANDING);
-    }
-
-    @OSRSOnly
-    @Override
-    public boolean isFreshStart() {
-        return getWorldTypes().contains(WorldType.FRESH_START_WORLD);
-    }
-
-    @RS3Only
-    @Override
-    public boolean isQuickChat() {
-        return false;
-    }
-
-    @RS3Only
-    @Deprecated
-    @Override
-    public boolean isSkillTotal2400() {
-        return false;
-    }
-
-    @RS3Only
-    @Override
-    public boolean isSkillTotal2600() {
-        return false;
-    }
-
-    @RS3Only
-    @Override
-    public boolean isVIP() {
-        return false;
-    }
-
-    @RS3Only
-    @Override
-    public boolean isLegacyOnly() {
-        return false;
-    }
-
-    @RS3Only
-    @Override
-    public boolean isEoCOnly() {
-        return false;
-    }
-
-    @Override
-    public boolean isLeague() {
-        return getWorldTypes().contains(WorldType.SEASONAL);
-    }
-
-    @OSRSOnly
-    @Override
-    public boolean isDeadman() {
-        return getWorldTypes().contains(WorldType.DEADMAN);
-    }
-
-    @OSRSOnly
-    @Override
-    public boolean isTournament() {
-        return getWorldTypes().contains(WorldType.TOURNAMENT_WORLD);
-    }
-
-    @OSRSOnly
-    @Override
-    public boolean isCastleWars() {
-        return getWorldTypes().contains(WorldType.CASTLE_WARS);
-    }
-
-    @OSRSOnly
-    @Override
     public boolean isSkillTotal500() {
         return hasSkillTotalRequirement() && Integer.parseInt(getActivity().replaceAll("\\D", "")) == 500;
     }
 
-    @OSRSOnly
     @Override
     public boolean isSkillTotal750() {
         return hasSkillTotalRequirement() && Integer.parseInt(getActivity().replaceAll("\\D", "")) == 750;
     }
 
-    @OSRSOnly
     @Override
     public boolean isSkillTotal1250() {
         return hasSkillTotalRequirement() && Integer.parseInt(getActivity().replaceAll("\\D", "")) == 1250;
@@ -226,7 +118,6 @@ public class OSRSWorldOverview implements WorldOverview {
         return hasSkillTotalRequirement() && Integer.parseInt(getActivity().replaceAll("\\D", "")) == 1500;
     }
 
-    @OSRSOnly
     @Override
     public boolean isSkillTotal1750() {
         return hasSkillTotalRequirement() && Integer.parseInt(getActivity().replaceAll("\\D", "")) == 1750;
@@ -254,41 +145,8 @@ public class OSRSWorldOverview implements WorldOverview {
         if (isMembersOnly()) {
             mask ^= 0x1;
         }
-        if (isPVP()) {
-            mask ^= 0x4;
-        }
-        if (isLootShare()) {
-            mask ^= 0x8;
-        }
-        if (isBounty()) {
-            mask ^= 0x20;
-        }
-        if (isPvpArena()) {
-            mask ^= 0x40;
-        }
         if (hasSkillTotalRequirement()) {
             mask ^= 0x80;
-        }
-        if (isSpeedrunning()) {
-            mask ^= 0x100;
-        }
-        if (isHighRisk()) {
-            mask ^= 0x400;
-        }
-        if (isLastManStanding()) {
-            mask ^= 0x4000;
-        }
-        if (isTournament()) {
-            mask ^= 0x2000000;
-        }
-        if (isCastleWars()) {
-            mask ^= 0x8000000;
-        }
-        if (isDeadman()) {
-            mask ^= 0x20000000;
-        }
-        if (isLeague()) {
-            mask ^= 0x40000000;
         }
         return mask;
     }

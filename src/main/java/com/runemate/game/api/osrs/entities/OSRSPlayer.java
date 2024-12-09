@@ -35,22 +35,9 @@ public final class OSRSPlayer extends OSRSActor implements Player {
         return composite;
     }
 
-    @RS3Only
-    @Override
-    public CombatGauge getAdrenalineGauge() {
-        return null;
-    }
-
-
     @Override
     public int getCombatLevel() {
         return ((OpenPlayer) actor).getCombatLevel();
-    }
-
-    @RS3Only
-    @Override
-    public SummonedFamiliar getFamiliar() {
-        return null;
     }
 
 
@@ -63,32 +50,10 @@ public final class OSRSPlayer extends OSRSActor implements Player {
         return -1;
     }
 
-    @RS3Only
-    @Nullable
-    @Deprecated
-    @Override
-    public String getTitlePrefix() {
-        return null;
-    }
-
-    @RS3Only
-    @Nullable
-    @Deprecated
-    @Override
-    public String getTitleSuffix() {
-        return null;
-    }
-
 
     @Override
     public int getTotalLevel() {
         return ((OpenPlayer) actor).getTotalLevel();
-    }
-
-    @RS3Only
-    @Override
-    public int getWildernessDepth() {
-        return -1;
     }
 
 
@@ -96,12 +61,6 @@ public final class OSRSPlayer extends OSRSActor implements Player {
     public boolean isFemale() {
         final OpenPlayerComposite composite = composite();
         return composite.getUid() != 0 && composite.isFemale();
-    }
-
-    @Deprecated
-    @NonNull
-    public List<ItemDefinition> getEquipment() {
-        return getWornItems();
     }
 
     @NonNull

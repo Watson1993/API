@@ -3,6 +3,7 @@ package com.runemate.game.api.hybrid.cache.sprites;
 import java.awt.image.*;
 import java.util.*;
 
+@Deprecated(forRemoval = true)
 public class Sprite {
     private final int width;
     private final int height;

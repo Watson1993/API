@@ -2,6 +2,7 @@ package com.runemate.game.api.hybrid.location.navigation.cognizant;
 
 import static com.runemate.game.api.hybrid.player_sense.PlayerSense.Key.*;
 
+import com.runemate.game.api.client.*;
 import com.runemate.game.api.hybrid.*;
 import com.runemate.game.api.hybrid.entities.details.*;
 import com.runemate.game.api.hybrid.location.*;
@@ -151,8 +152,9 @@ public final class RegionPath extends CoordinatePath {
     /**
      * Gets the amount of milliseconds that it took to generate this path.
      */
-    @Deprecated
+    @Deprecated(forRemoval = true)
     public long getGenerationTime() {
+        ClientUI.showDeprecationWarning(Environment.getBot(), "RegionPath#getGenerationTime()");
         return -1;
     }
 

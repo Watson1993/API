@@ -55,11 +55,6 @@ public final class OSRSInterfaceComponent extends InterfaceComponent {
         return component().getAnimationId();
     }
 
-    @Override
-    protected List<Object> getMouseHoveringEventVariables(Predicate<Object> condition) {
-        throw new OSRSException("InterfaceComponent", "getMouseHoveringEventVariables");
-    }
-
     private String getButtonAction() {
         String name = component().getButtonAction();
         return name != null && !name.isEmpty() ? name : null;

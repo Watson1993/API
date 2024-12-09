@@ -48,18 +48,6 @@ public class OSRSEmittedSoundEffect implements EmittedSoundEffect {
     }
 
     @Override
-    @RS3Only
-    public Npc getEmittingNpc() {
-        return null;
-    }
-
-    @Override
-    @RS3Only
-    public Player getEmittingPlayer() {
-        return null;
-    }
-
-    @Override
     public int getMinimumCyclesBeforeShuffle() {
         return soundEffect().getMinimumCyclesBeforeShuffle();
     }
