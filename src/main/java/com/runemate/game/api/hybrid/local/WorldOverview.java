@@ -42,37 +42,37 @@ public interface WorldOverview {
     @Deprecated(forRemoval = true)
     default boolean isLootShare() {
         ClientUI.showDeprecationWarning(Environment.getBot(), "WorldOverview#isLootShare()");
-        throw new NotImplementedException();
+        return false;
     }
 
     @Deprecated(forRemoval = true)
     default boolean isSkillTotal2400() {
         ClientUI.showDeprecationWarning(Environment.getBot(), "WorldOverview#isSkillTotal2400()");
-        throw new NotImplementedException();
+        return false;
     }
 
     @Deprecated(forRemoval = true)
     default boolean isSkillTotal2600() {
         ClientUI.showDeprecationWarning(Environment.getBot(), "WorldOverview#isSkillTotal2600()");
-        throw new NotImplementedException();
+        return false;
     }
 
     @Deprecated(forRemoval = true)
     default boolean isVIP() {
         ClientUI.showDeprecationWarning(Environment.getBot(), "WorldOverview#isVIP()");
-        throw new NotImplementedException();
+        return false;
     }
 
     @Deprecated(forRemoval = true)
     default boolean isLegacyOnly() {
         ClientUI.showDeprecationWarning(Environment.getBot(), "WorldOverview#isLegacyOnly()");
-        throw new NotImplementedException();
+        return false;
     }
 
     @Deprecated(forRemoval = true)
     default boolean isEoCOnly() {
         ClientUI.showDeprecationWarning(Environment.getBot(), "WorldOverview#isEoCOnly()");
-        throw new NotImplementedException();
+        return false;
     }
 
     /**
@@ -81,7 +81,7 @@ public interface WorldOverview {
     @Deprecated(forRemoval = true)
     default boolean isLeague() {
         ClientUI.showDeprecationWarning(Environment.getBot(), "WorldOverview#isLeague()");
-        throw new NotImplementedException();
+        return false;
     }
 
     /**
@@ -89,8 +89,8 @@ public interface WorldOverview {
      */
     @Deprecated(forRemoval = true)
     default boolean isDeadman() {
-        ClientUI.showDeprecationWarning(Environment.getBot(), "WorldOverview#isLeague()");
-        throw new NotImplementedException();
+        ClientUI.showDeprecationWarning(Environment.getBot(), "WorldOverview#isDeadman()");
+        return false;
     }
 
     /**
@@ -99,7 +99,7 @@ public interface WorldOverview {
     @Deprecated(forRemoval = true)
     default boolean isTournament() {
         ClientUI.showDeprecationWarning(Environment.getBot(), "WorldOverview#isLeague()");
-        throw new NotImplementedException();
+        return false;
     }
 
     /**
@@ -107,8 +107,8 @@ public interface WorldOverview {
      */
     @Deprecated(forRemoval = true)
     default boolean isCastleWars() {
-        ClientUI.showDeprecationWarning(Environment.getBot(), "WorldOverview#isLeague()");
-        throw new NotImplementedException();
+        ClientUI.showDeprecationWarning(Environment.getBot(), "WorldOverview#isCastleWars()");
+        return false;
     }
 
     /**
@@ -116,8 +116,8 @@ public interface WorldOverview {
      */
     @Deprecated(forRemoval = true)
     default boolean isQuickChat() {
-        ClientUI.showDeprecationWarning(Environment.getBot(), "WorldOverview#isLeague()");
-        throw new NotImplementedException();
+        ClientUI.showDeprecationWarning(Environment.getBot(), "WorldOverview#isQuickChat()");
+        return false;
     }
 
     /**
@@ -125,8 +125,8 @@ public interface WorldOverview {
      */
     @Deprecated(forRemoval = true)
     default boolean isPVP() {
-        ClientUI.showDeprecationWarning(Environment.getBot(), "WorldOverview#isLeague()");
-        throw new NotImplementedException();
+        ClientUI.showDeprecationWarning(Environment.getBot(), "WorldOverview#isPVP()");
+        return false;
     }
 
     /**
@@ -134,8 +134,8 @@ public interface WorldOverview {
      */
     @Deprecated(forRemoval = true)
     default boolean isBounty() {
-        ClientUI.showDeprecationWarning(Environment.getBot(), "WorldOverview#isLeague()");
-        throw new NotImplementedException();
+        ClientUI.showDeprecationWarning(Environment.getBot(), "WorldOverview#isBounty()");
+        return false;
     }
 
     /**
@@ -143,8 +143,8 @@ public interface WorldOverview {
      */
     @Deprecated(forRemoval = true)
     default boolean isPvpArena() {
-        ClientUI.showDeprecationWarning(Environment.getBot(), "WorldOverview#isLeague()");
-        throw new NotImplementedException();
+        ClientUI.showDeprecationWarning(Environment.getBot(), "WorldOverview#isPvpArena()");
+        return false;
     }
 
     /**
@@ -152,8 +152,8 @@ public interface WorldOverview {
      */
     @Deprecated(forRemoval = true)
     default boolean isSpeedrunning() {
-        ClientUI.showDeprecationWarning(Environment.getBot(), "WorldOverview#isLeague()");
-        throw new NotImplementedException();
+        ClientUI.showDeprecationWarning(Environment.getBot(), "WorldOverview#isSpeedrunning()");
+        return false;
     }
 
     /**
@@ -161,8 +161,8 @@ public interface WorldOverview {
      */
     @Deprecated(forRemoval = true)
     default boolean isHighRisk() {
-        ClientUI.showDeprecationWarning(Environment.getBot(), "WorldOverview#isLeague()");
-        throw new NotImplementedException();
+        ClientUI.showDeprecationWarning(Environment.getBot(), "WorldOverview#isHighRisk()");
+        return false;
     }
 
     /**
@@ -170,8 +170,8 @@ public interface WorldOverview {
      */
     @Deprecated(forRemoval = true)
     default boolean isLastManStanding() {
-        ClientUI.showDeprecationWarning(Environment.getBot(), "WorldOverview#isLeague()");
-        throw new NotImplementedException();
+        ClientUI.showDeprecationWarning(Environment.getBot(), "WorldOverview#isLastManStanding()");
+        return false;
     }
 
     /**
@@ -179,7 +179,7 @@ public interface WorldOverview {
      */
     @Deprecated(forRemoval = true)
     default boolean isFreshStart() {
-        ClientUI.showDeprecationWarning(Environment.getBot(), "WorldOverview#isLeague()");
-        throw new NotImplementedException();
+        ClientUI.showDeprecationWarning(Environment.getBot(), "WorldOverview#isFreshStart()");
+        return false;
     }
 }
