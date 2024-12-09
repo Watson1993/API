@@ -98,7 +98,7 @@ public interface WorldOverview {
      */
     @Deprecated(forRemoval = true)
     default boolean isTournament() {
-        ClientUI.showDeprecationWarning(Environment.getBot(), "WorldOverview#isLeague()");
+        ClientUI.showDeprecationWarning(Environment.getBot(), "WorldOverview#isTournament()");
         return false;
     }
 
