@@ -161,8 +161,7 @@ public class SpriteItem implements Item, Interactable, Validatable, Renderable {
                     return InterfaceWindows.getEquipment().isOpen()
                         && ((viewport = Equipment.getViewport()) == null || viewport.contains(bounds));
                 case INVENTORY:
-                    return InterfaceWindows.getInventory().isOpen()
-                        && ((viewport = Inventory.getViewport()) == null || viewport.contains(bounds));
+                    return InterfaceWindows.getInventory().isOpen();
                 case SHOP:
                     if (Shop.isOpen()) {
                         InteractableRectangle itemBounds = Shop.getBoundsOf(index);
@@ -258,7 +257,7 @@ public class SpriteItem implements Item, Interactable, Validatable, Renderable {
                 break;
             case INVENTORY:
                 InterfaceWindows.getInventory().open();
-                viewport = Inventory.getViewport();
+                viewport = null;
                 break;
             case SHOP:
                 viewport = Shop.getViewport();
