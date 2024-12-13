@@ -456,7 +456,7 @@ public final class MenuItem implements Interactable, Renderable {
             (opcode, identifier, arg0, arg1) -> null
         ),
         RUNELITE_PLUGIN(
-            new int[] { 1500 },
+            new int[] { 1500, 1501, 1502, 1503, 1504, 1506 },
             (opcode, identifier, arg0, arg1) -> null
         );
 
