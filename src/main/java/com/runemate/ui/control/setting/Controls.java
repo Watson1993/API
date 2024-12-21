@@ -1,6 +1,7 @@
 package com.runemate.ui.control.setting;
 
 import com.runemate.game.api.hybrid.*;
+import com.runemate.game.api.hybrid.entities.Player;
 import com.runemate.game.api.hybrid.location.*;
 import com.runemate.game.api.hybrid.region.*;
 import com.runemate.game.api.script.framework.*;
@@ -203,29 +204,28 @@ public class Controls {
     }
 
     private static Control forCoordinate(BotPlatform platform, SettingsManager manager, Settings.Setting setting) {
-        var button = defaults(manager, setting, new Button("Not set"));
-        var property = new SimpleObjectProperty<Coordinate>(null);
+        Button button = defaults(manager, setting, new Button("Not set"));
+        SimpleObjectProperty<Coordinate> property = new SimpleObjectProperty<>(null);
         property.addListener((obs, old, coord) -> button.setText(coord == null ? "Not set" : coord.toString()));
 
         button.setOnMouseClicked(event -> {
             if (event.getButton() == MouseButton.SECONDARY) {
+                button.setText("Not set");
                 property.set(null);
             }
         });
 
         button.setOnAction(event -> {
             button.setText("Loading...");
-            var position = platform.invoke(() -> {
-                var player = Players.getLocal();
+            Coordinate position = platform.invoke(() -> {
+                Player player = Players.getLocal();
                 return player != null ? player.getPosition() : null;
             });
-            if (position != null) {
-                button.setText(position.toString());
-            }
+            button.setText(position == null ? "Not set" : position.toString());
             property.set(position);
         });
 
-        var converter = manager.getConverter(setting.setting());
+        SettingConverter converter = manager.getConverter(setting.setting());
         setInitialValue(property, manager, setting, converter);
         Bindings.bindBidirectional(setting.settingProperty(), property, mapper(setting, converter));
         property.addListener(new SettingChangeListener<>(setting, converter));
