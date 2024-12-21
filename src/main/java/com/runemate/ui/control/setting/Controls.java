@@ -215,15 +215,14 @@ public class Controls {
 
         button.setOnAction(event -> {
             button.setText("Loading...");
-            try {
-                var position = platform.invokeAndWait(() -> {
-                    var player = Players.getLocal();
-                    return player != null ? player.getPosition() : null;
-                });
-                property.set(position);
-            } catch (ExecutionException | InterruptedException ignored) {
-                log.warn("Failed to resolve player position for {}", setting.setting().key());
+            var position = platform.invoke(() -> {
+                var player = Players.getLocal();
+                return player != null ? player.getPosition() : null;
+            });
+            if (position != null) {
+                button.setText(position.toString());
             }
+            property.set(position);
         });
 
         var converter = manager.getConverter(setting.setting());
