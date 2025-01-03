@@ -525,7 +525,8 @@ public class Coordinate implements Serializable, Locatable, Interactable, Render
         return getSceneOffset(Scene.getBase(0));
     }
 
-    private SceneOffset getSceneOffset(Coordinate base) {
+    @NonNull
+    public SceneOffset getSceneOffset(Coordinate base) {
         return new SceneOffset(base);
     }
 

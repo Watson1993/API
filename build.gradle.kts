@@ -142,6 +142,14 @@ tasks {
         mainClass = "com.runemate.test.cache.DataGenerator"
     }
 
+    register<JavaExec>("translateWildernessCalculation") {
+        group = "other"
+        classpath = sourceSets.test.get().output +
+                sourceSets.main.get().output +
+                configurations.testRuntimeClasspath.get()
+        mainClass = "com.runemate.test.WildernessCS2Translator"
+    }
+
     processResources {
         val tokens = mapOf(
                 "runemate.version" to project.version
