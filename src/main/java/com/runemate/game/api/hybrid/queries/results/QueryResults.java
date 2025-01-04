@@ -15,10 +15,7 @@ public abstract class QueryResults<T, QR extends QueryResults> implements Collec
         this(results, null);
     }
 
-    public QueryResults(
-        final Collection<? extends T> results,
-        ConcurrentMap<String, Object> cache
-    ) {
+    public QueryResults(final Collection<? extends T> results, ConcurrentMap<String, Object> cache) {
         this.cache = cache;
         if (results instanceof List) {
             this.backingList = (List<T>) results;
@@ -27,9 +24,7 @@ public abstract class QueryResults<T, QR extends QueryResults> implements Collec
             this.backingList = new ArrayList<>(results);
             this.backingSet = (Set<T>) results;
         } else {
-            throw new IllegalArgumentException(
-                "The results should be either a List or a Set, not a " +
-                    results.getClass().getName());
+            throw new IllegalArgumentException("The results should be either a List or a Set, not a " + results.getClass().getName());
         }
     }
 

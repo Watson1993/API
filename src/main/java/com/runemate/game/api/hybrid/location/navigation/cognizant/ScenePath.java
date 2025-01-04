@@ -9,9 +9,11 @@ import java.util.*;
 import java.util.stream.*;
 import lombok.*;
 
+import lombok.extern.log4j.*;
 import org.jetbrains.annotations.*;
 
 @Getter
+@Log4j2
 @RequiredArgsConstructor(access = AccessLevel.PRIVATE)
 public class ScenePath extends CoordinatePath {
 
@@ -83,13 +85,24 @@ public class ScenePath extends CoordinatePath {
             if (!scene.contains(start)) {
                 return null;
             }
-            int sceneStart = index(toScene(start));
+            Coordinate.SceneOffset offset = start.getSceneOffset(sceneBase);
+            if (!offset.isValid()) {
+                log.debug("ScenePath operating with non-standard scene size d={}x{} b={}", width, height, sceneBase);
+            }
+
+            int sceneStart = index(offset.getX(), offset.getY());
+            if (sceneStart > parents.length) {
+                log.warn("Index of start ([{}]{}) exceeds scene size ({})", sceneStart, offset, parents.length);
+                return null;
+            }
+
             Set<Integer> sceneDestinations = destinations.stream().filter(c -> c != null && c.getPlane() == plane && scene.contains(c))
                 .map(this::index)
                 .map(this::toScene).collect(Collectors.toCollection(LinkedHashSet::new));
             if (sceneDestinations.isEmpty()) {
                 return null;
             }
+
             Arrays.fill(parents, -1);
             parents[sceneStart] = -2;
             frontier[0] = sceneStart;
