@@ -15,6 +15,7 @@ import java.util.*;
 import java.util.concurrent.*;
 import java.util.function.*;
 import java.util.regex.*;
+import java.util.stream.*;
 
 public class InterfaceComponentQueryBuilder extends
     InteractableQueryBuilder<InterfaceComponent, InterfaceComponentQueryBuilder, InterfaceComponentQueryResults> {
@@ -526,7 +527,7 @@ public class InterfaceComponentQueryBuilder extends
                 );
             }
 
-            return loaded.stream().map(OSRSInterfaceComponent::new).toList();
+            return loaded.stream().map(OSRSInterfaceComponent::new).collect(Collectors.toList());
         };
     }
 

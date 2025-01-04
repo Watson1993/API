@@ -16,6 +16,7 @@ import java.util.List;
 import java.util.*;
 import java.util.concurrent.*;
 import java.util.function.*;
+import java.util.stream.*;
 import org.jetbrains.annotations.*;
 
 public final class Interfaces {
@@ -71,7 +72,7 @@ public final class Interfaces {
         final List<InterfaceComponent> components = OpenInterfaceComponentManager.getLoadedComponents()
             .stream()
             .map(ic -> (InterfaceComponent) new OSRSInterfaceComponent(ic))
-            .toList();
+            .collect(Collectors.toList());
         return Interfaces.newQuery().provider(() -> components).filter(predicate).results();
     }
 

@@ -13,7 +13,7 @@ plugins {
 }
 
 group = "com.runemate"
-version = "1.29.3"
+version = "1.29.4"
 
 val docs: Configuration by configurations.creating
 val runemate: Configuration by configurations.creating {
@@ -140,6 +140,14 @@ tasks {
                 sourceSets.main.get().output +
                 configurations.testRuntimeClasspath.get()
         mainClass = "com.runemate.test.cache.DataGenerator"
+    }
+
+    register<JavaExec>("translateWildernessCalculation") {
+        group = "other"
+        classpath = sourceSets.test.get().output +
+                sourceSets.main.get().output +
+                configurations.testRuntimeClasspath.get()
+        mainClass = "com.runemate.test.WildernessCS2Translator"
     }
 
     processResources {
