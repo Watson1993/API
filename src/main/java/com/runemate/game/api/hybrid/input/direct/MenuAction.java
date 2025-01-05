@@ -5,6 +5,8 @@ import com.runemate.game.api.hybrid.entities.*;
 import com.runemate.game.api.hybrid.entities.details.*;
 import com.runemate.game.api.hybrid.local.*;
 import com.runemate.game.api.hybrid.local.hud.interfaces.*;
+import com.runemate.game.api.hybrid.location.*;
+import com.runemate.game.api.osrs.local.*;
 import java.util.regex.*;
 import lombok.*;
 import lombok.extern.log4j.*;
@@ -77,7 +79,7 @@ public class MenuAction {
         if (opcode == null) {
             return null;
         }
-        final var index = OpenPlayer.indexOf(((Entity) player).uid);
+        final int index = OpenPlayer.indexOf(((Entity) player).uid);
         if (index == -1) {
             return null;
         }
@@ -110,7 +112,7 @@ public class MenuAction {
         if (opcode == null) {
             return null;
         }
-        final var index = OpenNpc.indexOf(((Entity) npc).uid);
+        final int index = OpenNpc.indexOf(((Entity) npc).uid);
         if (index == -1) {
             return null;
         }
@@ -143,12 +145,12 @@ public class MenuAction {
         if (opcode == null) {
             return null;
         }
-        final var area = obj.getArea();
+        final Area.Rectangular area = obj.getArea();
         if (area == null) {
             return null;
         }
-        final var position = area.getBottomLeft();
-        final var offset = position.getSceneOffset();
+        final Coordinate position = area.getBottomLeft();
+        final Coordinate.SceneOffset offset = position.getSceneOffset();
         return MenuAction.builder()
             .identifier(obj.getId())
             .opcode(opcode.getId())
@@ -178,11 +180,11 @@ public class MenuAction {
         if (opcode == null) {
             return null;
         }
-        final var position = item.getPosition();
+        final Coordinate position = item.getPosition();
         if (position == null) {
             return null;
         }
-        final var offset = position.getSceneOffset();
+        final Coordinate.SceneOffset offset = position.getSceneOffset();
         return MenuAction.builder()
             .identifier(item.getId())
             .opcode(opcode.getId())
@@ -216,8 +218,8 @@ public class MenuAction {
      */
     @Nullable
     public static MenuAction forBankWithdrawal(@NonNull SpriteItem item, int quantity) {
-        var defaultQuantity = Bank.getExactDefaultQuantity();
-        var customQuantity = VarbitID.BANK_CUSTOM_WITHDRAW_QUANTITY.getValue(0);
+        int defaultQuantity = Bank.getExactDefaultQuantity();
+        int customQuantity = VarbitID.BANK_CUSTOM_WITHDRAW_QUANTITY.getValue(0);
 
         if (defaultQuantity != 1 && customQuantity != quantity) {
             log.warn("Cannot build bank withdraw action for quantity {} when custom quantity is {}", quantity, customQuantity);
@@ -261,7 +263,7 @@ public class MenuAction {
             }
         }
 
-        final var component = getSpriteItemComponent(item);
+        final InterfaceComponent component = getSpriteItemComponent(item);
         if (component == null) {
             return null;
         }
@@ -281,7 +283,7 @@ public class MenuAction {
         if (opcode == null) {
             return null;
         }
-        var ma = MenuAction.builder()
+        MenuActionBuilder ma = MenuAction.builder()
             .identifier(action == 0 ? 0 : action + 1)
             .opcode(opcode.getId())
             .param1(component.getId())
@@ -299,9 +301,13 @@ public class MenuAction {
 
     @Nullable
     public static MenuAction forSpriteItem(@NonNull SpriteItem item, int action, MenuOpcode opcode) {
-        final var component = getSpriteItemComponent(item);
+        final InterfaceComponent component = getSpriteItemComponent(item);
         if (component == null) {
             return null;
+        }
+
+        if (item.getOrigin() == SpriteItem.Origin.QUIVER) {
+            return forInterfaceComponent(component, action);
         }
 
         return forSpriteItem(component, item, action, opcode);
@@ -309,9 +315,13 @@ public class MenuAction {
 
     @Nullable
     public static MenuAction forSpriteItem(@NonNull SpriteItem item, int action) {
-        final var component = getSpriteItemComponent(item);
+        final InterfaceComponent component = getSpriteItemComponent(item);
         if (component == null) {
             return null;
+        }
+
+        if (item.getOrigin() == SpriteItem.Origin.QUIVER) {
+            return forInterfaceComponent(component, action);
         }
 
         return forSpriteItem(component, item, action, MenuOpcode.getItemOpcode(component, action));
@@ -319,12 +329,16 @@ public class MenuAction {
 
     @Nullable
     public static MenuAction forSpriteItem(@NonNull SpriteItem item, @NonNull String action) {
-        final var component = getSpriteItemComponent(item);
+        final InterfaceComponent component = getSpriteItemComponent(item);
         if (component == null) {
             return null;
         }
 
-        final var index = MenuOpcode.getItemActionIndex(component, action);
+        if (item.getOrigin() == SpriteItem.Origin.QUIVER) {
+            return forInterfaceComponent(component, action);
+        }
+
+        final int index = MenuOpcode.getItemActionIndex(component, action);
         if (index == -1) {
             return null;
         }
@@ -334,12 +348,16 @@ public class MenuAction {
 
     @Nullable
     public static MenuAction forSpriteItem(@NonNull SpriteItem item, @NonNull Pattern action) {
-        final var component = getSpriteItemComponent(item);
+        final InterfaceComponent component = getSpriteItemComponent(item);
         if (component == null) {
             return null;
         }
 
-        final var index = MenuOpcode.getItemActionIndex(component, action);
+        if (item.getOrigin() == SpriteItem.Origin.QUIVER) {
+            return forInterfaceComponent(component, action);
+        }
+
+        final int index = MenuOpcode.getItemActionIndex(component, action);
         if (index == -1) {
             return null;
         }
@@ -360,6 +378,8 @@ public class MenuAction {
                 return Interfaces.getAt(12, 13, item.getIndex());
             case EQUIPMENT:
                 return Equipment.Slot.resolve(item.getIndex()).getComponent();
+            case QUIVER:
+                return Quiver.getEquipmentSlotComponent();
             default:
                 log.warn("MenuAction currently does not support item origin {}", item.getOrigin());
                 return null;

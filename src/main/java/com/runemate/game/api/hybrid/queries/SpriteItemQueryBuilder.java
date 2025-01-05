@@ -15,7 +15,7 @@ public class SpriteItemQueryBuilder
     private int[] ids, indices, modelIds, maleModelIds, femaleModelIds, maleHeadModelIds,
         femaleHeadModelIds;
     private Pattern[] names, actions;
-    private Boolean noted, placeholder = false, equipable, stacks;
+    private Boolean noted, placeholder = false, stacks;
 
     public SpriteItemQueryBuilder(final Inventories.Documented source) {
         this.source = source;
@@ -111,8 +111,11 @@ public class SpriteItemQueryBuilder
         return get();
     }
 
+    /**
+     * @deprecated {@link ItemDefinition#isEquipable()} is deprecated and marked for removal.
+     */
+    @Deprecated(forRemoval = true)
     public final SpriteItemQueryBuilder equipable(boolean yes) {
-        this.equipable = yes;
         return get();
     }
 
@@ -187,18 +190,6 @@ public class SpriteItemQueryBuilder
             }
             if (definition != null) {
                 condition = noted == definition.isNoted();
-            }
-            if (!condition) {
-                return false;
-            }
-        }
-        if (equipable != null) {
-            if (definition == null) {
-                definition = argument.getDefinition();
-            }
-            condition = false;
-            if (definition != null) {
-                condition = equipable == definition.isEquipable();
             }
             if (!condition) {
                 return false;
