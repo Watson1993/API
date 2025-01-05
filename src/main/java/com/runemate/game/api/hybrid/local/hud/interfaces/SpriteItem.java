@@ -8,6 +8,7 @@ import com.runemate.game.api.hybrid.input.*;
 import com.runemate.game.api.hybrid.local.hud.Menu;
 import com.runemate.game.api.hybrid.local.hud.*;
 import com.runemate.game.api.hybrid.util.*;
+import com.runemate.game.api.osrs.local.*;
 import com.runemate.game.api.osrs.local.hud.interfaces.*;
 import com.runemate.game.api.script.framework.core.*;
 import com.google.common.cache.*;
@@ -58,6 +59,8 @@ public class SpriteItem implements Item, Interactable, Validatable, Renderable {
                 return Bank.getBoundsOf(index);
             case EQUIPMENT:
                 return Equipment.getBoundsOf(Equipment.Slot.resolve(index));
+            case QUIVER:
+                return Quiver.getEquipmentSlotBounds();
             case INVENTORY:
                 return Inventory.getBoundsOf(index);
             case SHOP:
@@ -133,6 +136,7 @@ public class SpriteItem implements Item, Interactable, Validatable, Renderable {
         return switch (origin) {
             case BANK -> equals(Bank.getItemIn(index));
             case EQUIPMENT -> equals(Equipment.getItemIn(Equipment.Slot.resolve(index)));
+            case QUIVER -> equals(Quiver.getAmmunition());
             case INVENTORY -> equals(Inventory.getItemIn(index));
             case SHOP -> equals(Shop.getItemIn(index));
             case SEED_VAULT -> equals(SeedVault.getItemIn(index));
@@ -157,9 +161,8 @@ public class SpriteItem implements Item, Interactable, Validatable, Renderable {
                         && ((viewport = Bank.getViewport()) != null
                         && Interfaces.isVisibleInScrollpane(bounds, viewport))
                         && (currentTab == 0 || currentTab == Bank.getTabContaining(this));
-                case EQUIPMENT:
-                    return InterfaceWindows.getEquipment().isOpen()
-                        && ((viewport = Equipment.getViewport()) == null || viewport.contains(bounds));
+                case EQUIPMENT, QUIVER:
+                    return InterfaceWindows.getEquipment().isOpen();
                 case INVENTORY:
                     return InterfaceWindows.getInventory().isOpen();
                 case SHOP:
@@ -251,7 +254,7 @@ public class SpriteItem implements Item, Interactable, Validatable, Renderable {
                 OSRSBank.openTabContaining(this);
                 viewport = Bank.getViewport();
                 break;
-            case EQUIPMENT:
+            case EQUIPMENT, QUIVER:
                 InterfaceWindows.getEquipment().open();
                 viewport = Equipment.getViewport();
                 break;
@@ -369,6 +372,7 @@ public class SpriteItem implements Item, Interactable, Validatable, Renderable {
         PLAYER_APPEARANCE,
         @Deprecated(forRemoval = true)  MONEY_POUCH,
         TOA_RAID_SHOP,
-        TOA_RAID_SUPPLIES
+        TOA_RAID_SUPPLIES,
+        QUIVER
     }
 }

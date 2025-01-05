@@ -9,11 +9,11 @@ import com.runemate.game.api.osrs.local.hud.interfaces.*;
 import java.util.*;
 import java.util.function.*;
 import java.util.regex.*;
+import lombok.experimental.*;
 import org.jetbrains.annotations.*;
 
+@UtilityClass
 public final class Equipment {
-    private Equipment() {
-    }
 
     public static boolean contains(Predicate<SpriteItem> filter) {
         return Items.contains(getItems(), filter);

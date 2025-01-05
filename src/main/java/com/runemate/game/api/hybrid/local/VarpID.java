@@ -234,6 +234,9 @@ public enum VarpID {
      * The difference, measured in minutes, between the time minigame teleport was last used and midnight, January 1, 1970 UTC.
      */
     LAST_MINIGAME_TELEPORT(888),
+
+    QUIVER_AMMO_QUANTITY(4141),
+    QUIVER_AMMO_ITEM_ID(4142),
     ;
     private final int id;
 
