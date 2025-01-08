@@ -60,6 +60,7 @@ dependencies {
     implementation("org.jblas:jblas:1.2.5")
 
     testImplementation("commons-cli:commons-cli:1.9.0")
+    testImplementation("com.fasterxml.jackson.datatype:jackson-datatype-guava:2.18.2")
 }
 
 val javafxVersion = "22"
@@ -140,6 +141,14 @@ tasks {
                 sourceSets.main.get().output +
                 configurations.testRuntimeClasspath.get()
         mainClass = "com.runemate.test.cache.DataGenerator"
+    }
+
+    register<JavaExec>("generateItemVariations") {
+        group = "generate"
+        classpath = sourceSets.test.get().output +
+                sourceSets.main.get().output +
+                configurations.testRuntimeClasspath.get()
+        mainClass = "com.runemate.test.cache.GenerateItemVariations"
     }
 
     register<JavaExec>("translateWildernessCalculation") {
