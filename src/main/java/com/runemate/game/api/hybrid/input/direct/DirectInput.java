@@ -125,10 +125,15 @@ public class DirectInput {
      * it is selected.
      */
     public boolean setSelectedItem(SpriteItem item) {
+        if (item == null || item.getOrigin() != SpriteItem.Origin.INVENTORY) {
+            return false;
+        }
+
         final InterfaceComponent component = MenuAction.getSpriteItemComponent(item);
         if (component == null) {
             return false;
         }
+
         OpenClient.setSelectedItem(component.getId(), item.getIndex(), item.getId());
         return true;
     }

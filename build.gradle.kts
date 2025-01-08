@@ -13,7 +13,7 @@ plugins {
 }
 
 group = "com.runemate"
-version = "1.29.4"
+version = "1.29.5"
 
 val docs: Configuration by configurations.creating
 val runemate: Configuration by configurations.creating {
@@ -38,7 +38,7 @@ repositories {
 }
 
 dependencies {
-    val bom = platform("com.runemate:runemate-client-bom:4.9.0.0")
+    val bom = platform("com.runemate:runemate-client-bom:4.9.3.0")
     runemate(bom)
 
     runemate("com.runemate:runemate-client")
@@ -60,6 +60,7 @@ dependencies {
     implementation("org.jblas:jblas:1.2.5")
 
     testImplementation("commons-cli:commons-cli:1.9.0")
+    testImplementation("com.fasterxml.jackson.datatype:jackson-datatype-guava:2.18.2")
 }
 
 val javafxVersion = "22"
@@ -140,6 +141,14 @@ tasks {
                 sourceSets.main.get().output +
                 configurations.testRuntimeClasspath.get()
         mainClass = "com.runemate.test.cache.DataGenerator"
+    }
+
+    register<JavaExec>("generateItemVariations") {
+        group = "generate"
+        classpath = sourceSets.test.get().output +
+                sourceSets.main.get().output +
+                configurations.testRuntimeClasspath.get()
+        mainClass = "com.runemate.test.cache.GenerateItemVariations"
     }
 
     register<JavaExec>("translateWildernessCalculation") {
