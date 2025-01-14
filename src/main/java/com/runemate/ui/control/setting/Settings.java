@@ -1,5 +1,6 @@
 package com.runemate.ui.control.setting;
 
+import com.runemate.game.api.bot.data.*;
 import com.runemate.game.api.script.framework.*;
 import com.runemate.game.api.script.framework.listeners.*;
 import com.runemate.game.api.script.framework.listeners.events.*;
@@ -8,8 +9,10 @@ import com.runemate.ui.setting.descriptor.open.*;
 import com.runemate.ui.setting.open.*;
 import com.google.common.base.*;
 import com.google.common.collect.*;
+import java.text.*;
 import java.util.Objects;
 import java.util.*;
+import java.util.Optional;
 import java.util.regex.*;
 import java.util.stream.*;
 import javafx.application.Platform;
@@ -22,12 +25,14 @@ import lombok.extern.log4j.*;
 @Log4j2(topic = "Settings")
 public class Settings implements SettingsListener {
 
+    private final AbstractBot bot;
     private final SettingsManager manager;
 
     @Getter
     private final Map<Setting, Control> settings = new HashMap<>();
 
     public Settings(final AbstractBot bot) {
+        this.bot = bot;
         this.manager = bot.getSettingsManager();
 
         var groups = new ArrayList<>(manager.getSettingsDescriptors());
@@ -167,6 +172,8 @@ public class Settings implements SettingsListener {
 
         private class Dependency {
 
+            private static final DecimalFormat PRICE_FORMAT = new DecimalFormat("0.00");
+
             private final String group, key;
             private final Pattern value;
 
@@ -189,6 +196,25 @@ public class Settings implements SettingsListener {
             }
 
             public boolean validate() {
+                if ("$meta".equals(group)) {
+                    BotMetadata meta = bot.getMetadata();
+                    if (meta == null) {
+                        return false;
+                    }
+
+                    String value = switch (key) {
+                        case "name" -> meta.getName();
+                        case "author" -> meta.getAuthor();
+                        case "access" -> meta.getAccess().name();
+                        case "version" -> meta.getVersion();
+                        case "variant" -> meta.getVariantName();
+                        case "price" -> PRICE_FORMAT.format(meta.getPrice());
+                        case "trial" -> Boolean.toString(meta.isTrial());
+                        case "local" -> Boolean.toString(meta.isLocal());
+                        default -> null;
+                    };
+                    return accepts(value);
+                }
                 return accepts(manager.get(group, key));
             }
         }
