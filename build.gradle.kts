@@ -7,13 +7,12 @@ plugins {
     `java-library`
     `maven-publish`
     id("io.freefair.lombok") version "6.3.0"
-    id("org.jetbrains.dokka") version "1.6.10"
     id("com.github.johnrengelman.shadow") version "7.1.2"
     id("org.openjfx.javafxplugin") version "0.1.0"
 }
 
 group = "com.runemate"
-version = "1.29.5"
+version = "1.29.6"
 
 val docs: Configuration by configurations.creating
 val runemate: Configuration by configurations.creating {
