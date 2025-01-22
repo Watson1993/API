@@ -11,6 +11,7 @@ public final class OSRSInventory {
     private static final int REGULAR_WIDGET_INDEX = 149;
     private static final int BANK_OPEN_WIDGET_INDEX = 15;
     private static final int DEPOSIT_BOX_OPEN_WIDGET_INDEX = 192;
+    private static final int DEPOSIT_BOX_INVENTORY_WIDGET_INDEX = 23;
     private static final int EQUIP_YOUR_CHARACTER_INDEX = 85;
     private static final int GRAND_EXCHANGE_INVENTORY_INDEX = 467;
     private static final int TRADE_INDEX = 336;
@@ -43,10 +44,12 @@ public final class OSRSInventory {
             return bounds;
         } else if (DepositBox.isOpen()) {
             List<InteractableRectangle> bounds = new ArrayList<>(28);
-            for (InterfaceComponent child : Interfaces.newQuery()
-                .containers(DEPOSIT_BOX_OPEN_WIDGET_INDEX).widths(36).heights(32)
-                .types(InterfaceComponent.Type.SPRITE).results()) {
-                bounds.add(child.getBounds());
+            InterfaceComponent depositBoxInventoryWidget =
+                Interfaces.getAt(DEPOSIT_BOX_OPEN_WIDGET_INDEX, DEPOSIT_BOX_INVENTORY_WIDGET_INDEX);
+            if (depositBoxInventoryWidget != null) {
+                for (InterfaceComponent child : depositBoxInventoryWidget.getChildren()) {
+                    bounds.add(child.getBounds());
+                }
             }
             return bounds;
         } else if (Trade.isOpen()) {

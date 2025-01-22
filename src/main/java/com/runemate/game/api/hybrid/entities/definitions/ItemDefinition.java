@@ -10,9 +10,9 @@ import com.runemate.game.api.hybrid.cache.materials.*;
 import com.runemate.game.api.hybrid.entities.attributes.*;
 import com.runemate.game.api.hybrid.entities.details.*;
 import com.runemate.game.api.hybrid.local.hud.interfaces.*;
-import com.runemate.game.api.script.annotations.*;
 import com.runemate.game.cache.*;
 import com.runemate.game.internal.exception.*;
+import com.google.common.collect.*;
 import java.awt.*;
 import java.util.List;
 import java.util.*;
@@ -20,9 +20,7 @@ import java.util.concurrent.*;
 import java.util.function.*;
 import java.util.stream.*;
 import lombok.*;
-import org.jetbrains.annotations.*;
 import javax.annotation.Nullable;
-import org.jetbrains.annotations.*;
 
 /**
  * The definition of an item
@@ -336,4 +334,5 @@ public abstract class ItemDefinition implements Onymous, Identifiable {
     }
 
 
+    public abstract Multimap<String, String> getSubActions();
 }
