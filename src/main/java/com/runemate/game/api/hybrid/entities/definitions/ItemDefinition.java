@@ -248,12 +248,6 @@ public abstract class ItemDefinition implements Onymous, Identifiable {
 
     public abstract int getGroundModelId();
 
-    @Deprecated(forRemoval = true)
-    public boolean isEquipable() {
-        ClientUI.showDeprecationWarning(Environment.getBot(), "ItemDefinition#isEquipable()");
-        return false;
-    }
-
     /**
      * Gets the weight of the item in kg.
      * Weight-reducing items will have negative weight.

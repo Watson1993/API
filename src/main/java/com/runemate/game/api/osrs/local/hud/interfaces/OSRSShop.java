@@ -87,10 +87,10 @@ public final class OSRSShop {
         InterfaceComponent itemContainer = Interfaces.newQuery()
             .containers(GENERAL_SHOP_CONTAINER)
             .types(InterfaceComponent.Type.CONTAINER)
-            .filter(i -> i.getComponents().stream().anyMatch(inner -> inner.getContainedItemId() != -1))
+            .filter(i -> i.getChildren().stream().anyMatch(inner -> inner.getContainedItemId() != -1))
             .results()
             .first();
-        List<InterfaceComponent> items = itemContainer == null ? null : itemContainer.getComponents();
+        List<InterfaceComponent> items = itemContainer == null ? null : itemContainer.getChildren();
         List<InteractableRectangle> res;
         if (items != null) {
             res = items.stream().filter(i -> i.getContainedItemId() > 0).map(InterfaceComponent::getBounds).collect(Collectors.toList());

@@ -99,34 +99,4 @@ public final class Traversal {
     static boolean hasStaminaEnhancer() {
         return !getStaminaEnhancers().isEmpty();
     }
-
-    /**
-     * Gets the default web for the current game mode.
-     *
-     * @deprecated See {@link com.runemate.game.api.hybrid.web.WebPath#buildTo(Landmark)} and {@link com.runemate.game.api.hybrid.web.WebPathRequest}
-     */
-    @Nullable
-    @Deprecated(forRemoval = true)
-    public static Web getDefaultWeb() {
-        if (defaultWeb != null) {
-            return defaultWeb;
-        }
-        final ServiceLoader<IWeb> iweb = ServiceLoader.load(IWeb.class, Boot.getResourceClassLoader());
-        for (IWeb web : iweb) {
-            defaultWeb = (Web) web;
-        }
-        return defaultWeb;
-    }
-
-    @Deprecated(forRemoval = true)
-    public static boolean isResting() {
-        ClientUI.showDeprecationWarning(Environment.getBot(), "Traversal#isResting()");
-        return false;
-    }
-
-    @Deprecated(forRemoval = true)
-    public boolean rest() {
-        ClientUI.showDeprecationWarning(Environment.getBot(), "Traversal#isResting()");
-        return false;
-    }
 }

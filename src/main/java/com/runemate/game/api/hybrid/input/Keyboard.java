@@ -225,14 +225,6 @@ public final class Keyboard {
         return !OpenInput.isKeyboardInputBlocked();
     }
 
-    /**
-     * @deprecated toggling mouse and keyboard input is now exclusively controlled by the user, who can set a default value via user settings.
-     */
-    @Deprecated(forRemoval = true)
-    public static void toggleInput() {
-        ClientUI.showDeprecationWarning(Environment.getBot(), "Keyboard#toggleInput()");
-    }
-
     private static boolean isWindows() {
         return System.getProperty("os.name").startsWith("Windows");
     }

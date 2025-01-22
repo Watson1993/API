@@ -15,12 +15,6 @@ import lombok.extern.log4j.*;
 @Log4j2
 public enum ControlPanelTab implements Tab {
     COMBAT_OPTIONS(4675, 0, "Combat Options"),
-    /**
-     * @deprecated This tab no longer exists.
-     * Use {@link ControlPanelTab#SKILLS} instead.
-     */
-    @Deprecated(forRemoval = true)
-    STATS(4676, 1, "Skills"),
     SKILLS(4676, 1, "Skills"),
     CHARACTER_SUMMARY(4677, 2, 8168, 0, Actions.PROGRESS_TAB) {
         @Override
@@ -44,26 +38,6 @@ public enum ControlPanelTab implements Tab {
         public boolean isOpenable() {
             InterfaceComponent component = getComponent();
             return component != null && component.isVisible();
-        }
-    },
-    /**
-     * @deprecated This tab no longer exists.
-     * Use {@link ControlPanelTab#GROUPING} instead.
-     */
-    @Deprecated(forRemoval = true)
-    MINIGAMES(4677, 7, 13071, 3, Actions.SOCIAL_TAB),
-    /**
-     * @deprecated This tab no longer exists.
-     * Use {@link ControlPanelTab#ACHIEVEMENT_DIARIES} instead.
-     */
-    @Deprecated(forRemoval = true)
-    ACHEIVEMENT_DIARIES(4677, 2, 8168, 2, Actions.PROGRESS_TAB) {
-        @Override
-        public InterfaceComponent getComponent() {
-            if (isParentOpen()) {
-                return ControlPanelTab.getProgressTab(2);
-            }
-            return super.getComponent();
         }
     },
     ACHIEVEMENT_DIARIES(4677, 2, 8168, 2, Actions.PROGRESS_TAB) {
@@ -98,20 +72,6 @@ public enum ControlPanelTab implements Tab {
     EQUIPMENT(4679, 4, "Worn Equipment"),
     PRAYER(4680, 5, "Prayer"),
     MAGIC(4682, 6, "Magic"),
-    /**
-     * @deprecated This tab no longer exists.
-     * Use {@link ControlPanelTab#CHAT_CHANNEL} instead.
-     */
-    @Deprecated(forRemoval = true)
-    CLAN_CHAT(4683, 7, 13071, 0, Actions.SOCIAL_TAB) {
-        @Override
-        public InterfaceComponent getComponent() {
-            if (isParentOpen()) {
-                return ControlPanelTab.getSocialTab(0);
-            }
-            return super.getComponent();
-        }
-    },
     CHAT_CHANNEL(4683, 7, 13071, 0, Actions.SOCIAL_TAB) {
         @Override
         public InterfaceComponent getComponent() {
@@ -149,8 +109,6 @@ public enum ControlPanelTab implements Tab {
         }
     },
     FRIENDS_LIST(4684, 9, 6516, 0, "Friends List", "Ignore List"),
-    @Deprecated(forRemoval = true)
-    IGNORE_LIST(4685, 9, 6516, 1, "Ignore List"),
     ACCOUNT_MANAGEMENT(6517, 8, "Account Management"),
     LOGOUT(4689, 10, "Logout", "Close") {
         @Override

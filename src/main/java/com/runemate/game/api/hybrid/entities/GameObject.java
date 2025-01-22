@@ -80,11 +80,6 @@ public interface GameObject extends LocatableEntity, Identifiable, Modeled, Anim
             this.osrsOrientation = osrsOrientation;
         }
 
-        @Deprecated(forRemoval = true)
-        public int getHighPrecisionOrientation(boolean rs3) {
-            return osrsOrientation;
-        }
-
         public int getHighPrecisionOrientation() {
             return osrsOrientation;
         }
@@ -106,19 +101,5 @@ public interface GameObject extends LocatableEntity, Identifiable, Modeled, Anim
             }
             return finished.toString();
         }
-    }
-
-    /**
-     * @deprecated use {@link com.runemate.game.api.hybrid.entities.SpotAnimation}
-     * and {@link com.runemate.game.api.hybrid.region.SpotAnimations}.
-     * The implementation of this method was just a relatively accurate way of making it
-     * appear as if spot animations worked the same way for GameObjects as they do Npcs.
-     * That is not the case of the engine and this abstraction prevented several useful
-     * effects from being detected.
-     */
-    @Deprecated(forRemoval = true)
-    default Set<Integer> getSpotAnimationIds() {
-        ClientUI.showDeprecationWarning(Environment.getBot(), "GameObject#getSpotAnimationIds()");
-        throw new NotImplementedException();
     }
 }

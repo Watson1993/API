@@ -16,18 +16,6 @@ public interface EmittedSoundEffect {
 
     GameObjectDefinition getEmittingObject();
 
-    @Deprecated(forRemoval = true)
-    default Npc getEmittingNpc() {
-        ClientUI.showDeprecationWarning(Environment.getBot(), "EmittedSoundEffect#getEmittingNpc()");
-        throw new NotImplementedException();
-    }
-
-    @Deprecated(forRemoval = true)
-    default Player getEmittingPlayer() {
-        ClientUI.showDeprecationWarning(Environment.getBot(), "EmittedSoundEffect#getEmittingPlayer()");
-        throw new NotImplementedException();
-    }
-
     int getMinimumCyclesBeforeShuffle();
 
     int getMaximumCyclesBeforeShuffle();

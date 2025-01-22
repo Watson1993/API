@@ -10,7 +10,6 @@ import com.runemate.game.api.hybrid.location.navigation.web.requirements.*;
 import com.runemate.game.api.hybrid.location.navigation.web.vertex_types.*;
 import com.runemate.game.api.hybrid.region.*;
 import com.runemate.game.api.osrs.local.hud.interfaces.*;
-import com.runemate.game.api.rs3.local.hud.*;
 import com.runemate.game.api.script.*;
 import java.io.*;
 import java.util.*;
@@ -87,9 +86,6 @@ public class TeleportSpellVertex extends TeleportVertex implements SerializableV
         int spellbookId = stream.readInt();
         SpellBook book = Magic.Book.get(spellbookId);
         if (book == null) {
-            book = Powers.Magic.Book.get(spellbookId);
-        }
-        if (book == null) {
             return false;
         }
         String spellName = stream.readUTF();
@@ -101,14 +97,6 @@ public class TeleportSpellVertex extends TeleportVertex implements SerializableV
             teleport = Magic.Ancient.valueOf(spellName);
         } else if (book == Magic.Book.ARCEUUS) {
             teleport = Magic.Arceuus.valueOf(spellName);
-        } else if (book == Powers.Magic.Book.STANDARD) {
-            teleport = Powers.Magic.valueOf(spellName);
-        } else if (book == Powers.Magic.Book.LUNAR) {
-            teleport = Powers.Magic.Lunar.valueOf(spellName);
-        } else if (book == Powers.Magic.Book.ANCIENT) {
-            teleport = Powers.Magic.Ancient.valueOf(spellName);
-        } else if (book == Powers.Magic.Book.DUNGEONEERING) {
-            teleport = Powers.Magic.Dungeoneering.valueOf(spellName);
         } else {
             return false;
         }

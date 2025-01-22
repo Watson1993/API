@@ -22,10 +22,6 @@ public class CacheQuestDefinition implements QuestDefinition {
     Difficulty difficulty;
     @Nullable
     Length length;
-    /**
-     * @deprecated replaced with 3-part release year
-     */
-    @Deprecated(forRemoval = true)
     int releaseYear;
     Date releaseDate;
     @Nullable

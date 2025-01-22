@@ -31,13 +31,4 @@ public abstract class TreeTask {
      * @return boolean - Whether or not this node is a leaf.
      */
     public abstract boolean isLeaf();
-
-    /**
-     * @return the logger instance associated with this bot instance.
-     */
-    @Deprecated(forRemoval = true)
-    public final BotLogger getLogger() {
-        //noinspection removal
-        return Environment.getLogger();
-    }
 }

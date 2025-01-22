@@ -37,27 +37,6 @@ public interface Quest {
     @Deprecated
     boolean isMembersOnly();
 
-    /**
-     * @deprecated Use {@code getDefinition().getRewardPoints()}
-     */
-    @Deprecated(forRemoval = true)
-    default int getQuestPointsRewarded() {
-        ClientUI.showDeprecationWarning(Environment.getBot(), "Quest#getQuestPointsRewarded()");
-        throw new OSRSException();
-    }
-
-    @Deprecated(forRemoval = true)
-    default List<Attribute> getAttributes() {
-        ClientUI.showDeprecationWarning(Environment.getBot(), "Quest#getQuestPointsRewarded()");
-        throw new OSRSException();
-    }
-
-    @Deprecated(forRemoval = true)
-    default List<Quest> getPrerequisiteQuests() {
-        ClientUI.showDeprecationWarning(Environment.getBot(), "Quest#getQuestPointsRewarded()");
-        throw new OSRSException();
-    }
-
     enum Status {
         NOT_STARTED,
         IN_PROGRESS,
