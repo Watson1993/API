@@ -222,7 +222,7 @@ public final class DepositBox {
         }
         final String action = "Deposit inventory";
         final InterfaceComponent component =
-            Interfaces.newQuery().containers(OSRS_CONTAINER).types(InterfaceComponent.Type.SPRITE)
+            Interfaces.newQuery().containers(OSRS_CONTAINER).types(InterfaceComponent.Type.CONTAINER)
                 .actions(action).visible().results().first();
         return component != null && component.interact(action) && Execution.delayWhile(
             item::isValid, Random.nextInt(1800, 2400));
