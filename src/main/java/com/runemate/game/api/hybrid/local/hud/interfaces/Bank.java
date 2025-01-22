@@ -290,28 +290,6 @@ public final class Bank {
         return 0;
     }
 
-    @Deprecated(forRemoval = true)
-    public static boolean withdrawToBeastOfBurden(final String name, final int amount) {
-        return withdrawToBeastOfBurden(Items.getNamePredicate(name), amount);
-    }
-
-    @Deprecated(forRemoval = true)
-    public static boolean withdrawToBeastOfBurden(final Pattern name, final int amount) {
-        return withdrawToBeastOfBurden(Items.getNamePredicate(name), amount);
-    }
-
-    @Deprecated(forRemoval = true)
-    public static boolean withdrawToBeastOfBurden(final Predicate<SpriteItem> filter, final int amount) {
-        SpriteItem item = Bank.getItems(filter).first();
-        return item != null && withdrawToBeastOfBurden(item, amount);
-    }
-
-    @Deprecated(forRemoval = true)
-    public static boolean withdrawToBeastOfBurden(final SpriteItem item, final int amount) {
-        ClientUI.showDeprecationWarning(Environment.getBot(), "Bank#withdrawToBeastOfBurden");
-        return false;
-    }
-
     @Deprecated
     public static boolean isUsingCachedContents() {
         return false;
@@ -688,35 +666,6 @@ public final class Bank {
         return OSRSBank.getBoundsOf(index);
     }
 
-    @Deprecated(forRemoval = true)
-    public static boolean loadPreset(int number) {
-        return loadPreset(number, PlayerSense.getAsBoolean(PlayerSense.Key.USE_BANK_HOTKEYS));
-    }
-
-    /**
-     * Loads the specified preset from inside the bank using the method specified.
-     *
-     * @param number The number of the preset to load (1 or 2)
-     * @param keypad Use the keypad or click the button
-     * @return Whether or not we successfully performed the load action
-     */
-    @Deprecated(forRemoval = true)
-    public static boolean loadPreset(int number, boolean keypad) {
-        ClientUI.showDeprecationWarning(Environment.getBot(), "Bank#loadPreset()");
-        return false;
-    }
-
-    /**
-     * Equips the item directly from the bank (RS3 Only)
-     *
-     * @return true if the quantity of the specified item changed.
-     */
-    @Deprecated(forRemoval = true)
-    public static boolean equip(SpriteItem item) {
-        ClientUI.showDeprecationWarning(Environment.getBot(), "Bank#equip()");
-        return false;
-    }
-
     /**
      * Clicks the deposit inventory button and waits
      *
@@ -733,33 +682,6 @@ public final class Bank {
      */
     public static boolean depositEquipment() {
         return OSRSBank.depositWornItems();
-    }
-
-    /**
-     * Deposits the Beast of Burden Inventory
-     */
-    @Deprecated(forRemoval = true)
-    public static boolean depositInventoryOfBeastOfBurden() {
-        ClientUI.showDeprecationWarning(Environment.getBot(), "Bank#depositInventoryOfBeastOfBurden()");
-        return false;
-    }
-
-    /**
-     * Deposits the Beast of Burden Inventory
-     *
-     * @param keybind Use the keybind or click the button
-     * @return Whether or not we successfully deposited the Beast of Burden Inventory
-     */
-    @Deprecated(forRemoval = true)
-    public static boolean depositInventoryOfBeastOfBurden(boolean keybind) {
-        ClientUI.showDeprecationWarning(Environment.getBot(), "Bank#depositInventoryOfBeastOfBurden()");
-        return false;
-    }
-
-    @Deprecated(forRemoval = true)
-    public static boolean depositMoneyPouch() {
-        ClientUI.showDeprecationWarning(Environment.getBot(), "Bank#depositMoneyPouch()");
-        return false;
     }
 
     public static WithdrawMode getWithdrawMode() {
@@ -783,30 +705,6 @@ public final class Bank {
         return toggle != null && toggle.isVisible()
             && toggle.interact(WithdrawMode.ITEM.equals(mode) ? "Item" : "Note")
             && Execution.delayUntil(() -> mode.equals(getWithdrawMode()), 600, 1200);
-    }
-
-    /**
-     * Sets the "Default Withdraw Quantity" when left-clicking inside the OSRS bank.
-     * <p>
-     * It's recommended to use {@link #setDefaultWithdrawQuantity(int)} if you want to use a number other than 1, 5, 10 or All.
-     * <p>
-     * Currently only an OSRS feature.
-     *
-     * @param quantity - the DefaultWithdrawQuantity representing the quantity to be withdrawn.
-     * @return true if the DefaultWithdrawQuantity has been set, false otherwise.
-     * @deprecated use setDefaultQuantity instead
-     */
-    @Deprecated(forRemoval = true)
-    public static boolean setDefaultWithdrawQuantity(final DefaultWithdrawQuantity quantity) {
-        if (quantity == null || !Bank.isOpen()) {
-            return false;
-        }
-        if (quantity.isSelected()) {
-            return true;
-        }
-        final InterfaceComponent component = quantity.getComponent();
-        return component != null && component.click() &&
-            Execution.delayUntil(quantity::isSelected, 600, 1200);
     }
 
     public static boolean setDefaultQuantity(final DefaultQuantity quantity) {
@@ -858,41 +756,8 @@ public final class Bank {
         return false;
     }
 
-    /**
-     * Sets the "Default Withdraw Quantity" when left-clicking inside the OSRS bank.
-     *
-     * @param quantity - the DefaultWithdrawQuantity representing the quantity to be withdrawn.
-     * @return true if the DefaultWithdrawQuantity has been set, false otherwise.
-     * @deprecated use setDefaultQuantity
-     **/
-    @Deprecated(forRemoval = true)
-    public static boolean setDefaultWithdrawQuantity(final int quantity) {
-        return setDefaultQuantity(quantity);
-    }
-
-    /**
-     * @deprecated replaced by {@link #getDefaultQuantity}
-     */
-    @Deprecated(forRemoval = true)
-    public static DefaultWithdrawQuantity getDefaultWithdrawQuantity() {
-        return DefaultWithdrawQuantity.getSelected();
-    }
-
     public static DefaultQuantity getDefaultQuantity() {
         return DefaultQuantity.getSelected();
-    }
-
-    /**
-     * Returns the "actual" default withdraw quantity (1, 5, 14 etc..) rather than the {@link DefaultWithdrawQuantity}
-     * object representing the menu.
-     *
-     * @return the selected default withdraw quantity or Integer.MIN_VALUE if the Varbit cannot be loaded.
-     * @deprecated use {@link #getExactDefaultQuantity()} instead
-     */
-    @Deprecated(forRemoval = true)
-    public static int getDefaultWithdrawQuantityActual() {
-        final Varbit varbit = Varbits.load(OSRSBank.CUSTOM_DEFAULT_QUANTITY_VARBIT);
-        return varbit != null ? varbit.getValue() : Integer.MIN_VALUE;
     }
 
     public static int getExactDefaultQuantity() {
@@ -911,50 +776,6 @@ public final class Bank {
                 return varbit != null ? varbit.getValue() : Integer.MIN_VALUE;
             default:
                 throw new IllegalStateException("Unexpected value: " + defaultQuantity);
-        }
-    }
-
-    /**
-     * @deprecated use {@link DefaultQuantity} instead
-     */
-    @Deprecated(forRemoval = true)
-    public enum DefaultWithdrawQuantity {
-        ONE(0, "1"),
-        FIVE(1, "5"),
-        TEN(2, "10"),
-        X(3, "X"),
-        ALL(4, "All");
-
-        private final int id;
-        private final String icText;
-
-        DefaultWithdrawQuantity(int id, String icText) {
-            this.id = id;
-            this.icText = icText;
-        }
-
-        public static DefaultWithdrawQuantity getSelected() {
-            final int selected = getSelectedId();
-            for (DefaultWithdrawQuantity q : values()) {
-                if (q.id == selected) {
-                    return q;
-                }
-            }
-            return null;
-        }
-
-        private static int getSelectedId() {
-            final Varbit varbit = Varbits.load(OSRSBank.DEFAULT_QUANTITY_VARBIT);
-            return varbit == null ? 0 : varbit.getValue();
-        }
-
-        public boolean isSelected() {
-            return getSelectedId() == id;
-        }
-
-        private InterfaceComponent getComponent() {
-            return Interfaces.newQuery().containers(12).widths(25).heights(22)
-                .types(InterfaceComponent.Type.LABEL).texts(icText).results().first();
         }
     }
 

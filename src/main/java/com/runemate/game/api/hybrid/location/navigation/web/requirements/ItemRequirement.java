@@ -3,7 +3,6 @@ package com.runemate.game.api.hybrid.location.navigation.web.requirements;
 import com.runemate.game.api.hybrid.local.hud.interfaces.*;
 import com.runemate.game.api.hybrid.queries.*;
 import com.runemate.game.api.hybrid.util.*;
-import com.runemate.game.api.rs3.local.hud.interfaces.*;
 import java.io.*;
 import java.util.*;
 import java.util.regex.*;

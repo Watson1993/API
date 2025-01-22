@@ -23,15 +23,6 @@ public class ProjectileQueryBuilder
         return () -> Projectiles.getLoaded().asList();
     }
 
-    /**
-     * @see com.runemate.game.api.hybrid.entities.Projectile#getSource()
-     * @deprecated
-     */
-    @Deprecated
-    public ProjectileQueryBuilder source(final Actor source) {
-        return get();
-    }
-
     public ProjectileQueryBuilder target(final Actor target) {
         this.targetCallable = () -> target;
         return get();

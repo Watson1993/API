@@ -10,8 +10,6 @@ import com.runemate.game.api.hybrid.location.*;
 import com.runemate.game.api.hybrid.region.*;
 import com.runemate.game.api.osrs.local.hud.*;
 import com.runemate.game.api.osrs.region.*;
-import com.runemate.game.api.rs3.entities.*;
-import com.runemate.game.api.script.annotations.*;
 import java.util.*;
 import lombok.*;
 import javax.annotation.Nullable;

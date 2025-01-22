@@ -7,7 +7,6 @@ import com.runemate.game.api.hybrid.net.*;
 import com.runemate.game.api.hybrid.queries.*;
 import com.runemate.game.api.hybrid.region.*;
 import com.runemate.game.api.hybrid.util.*;
-import com.runemate.game.api.rs3.local.hud.interfaces.*;
 import com.runemate.game.api.script.*;
 import java.io.*;
 import java.util.*;

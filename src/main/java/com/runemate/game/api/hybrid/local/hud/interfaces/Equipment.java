@@ -183,18 +183,10 @@ public final class Equipment {
         HANDS(9, 164),
         FEET(10, 165),
         RING(12, 160),
-        AMMUNITION(13, 166),
-        @Deprecated(forRemoval = true)
-        AURA(14),
-        @Deprecated(forRemoval = true)
-        POCKET(17);
+        AMMUNITION(13, 166);
         private final int index;
         private final int cacheIndex;
         private final int textureId;
-
-        Slot(final int index) {
-            this(index, -1);
-        }
 
         Slot(final int index, final int textureId) {
             this(index, index, textureId);

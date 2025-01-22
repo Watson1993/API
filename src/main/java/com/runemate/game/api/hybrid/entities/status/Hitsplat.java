@@ -14,16 +14,6 @@ public class Hitsplat implements Validatable {
     int secondaryId;
     int secondaryDamage;
 
-    @Deprecated(forRemoval = true)
-    public int geId() {
-        return id;
-    }
-
-    @Deprecated(forRemoval = true)
-    public int getStartCycle() {
-        return -1;
-    }
-
     @NonNull
     public Classification getClassification() {
         return Arrays.stream(Classification.values())
@@ -79,35 +69,16 @@ public class Hitsplat implements Validatable {
         BURN(74),
         FREEZE(75),
         CORRUPTION(0),
-        @Deprecated(forRemoval = true) MISS(0),
-        @Deprecated(forRemoval = true) COMBAT(1),
 
-        UNCLASSIFIED(),
-
-        //RS3
-        @Deprecated(forRemoval = true) MELEE_AUTO_ATTACK(132),
-        @Deprecated(forRemoval = true) MELEE_ABILITY(133),
-        @Deprecated(forRemoval = true) MELEE_CRITICAL_HIT(134),
-        @Deprecated(forRemoval = true) RANGED_AUTO_ATTACK(135),
-        @Deprecated(forRemoval = true) RANGED_ABILITY(136),
-        @Deprecated(forRemoval = true) RANGED_CRITICAL_HIT(137),
-        @Deprecated(forRemoval = true) MAGIC_AUTO_ATTACK(138),
-        @Deprecated(forRemoval = true) MAGIC_ABILITY(139),
-        @Deprecated(forRemoval = true) MAGIC_CRITICAL_HIT(140),
-        @Deprecated(forRemoval = true) TYPELESS(144),
-        @Deprecated(forRemoval = true) BIG_GAME_HUNTER_BLUE(233),
-        @Deprecated(forRemoval = true) BIG_GAME_HUNTER_YELLOW(235),
-        @Deprecated(forRemoval = true) BIG_GAME_HUNTER_RED(250);
+        UNCLASSIFIED()
+        ;
 
         private final int id;
         private final boolean players;
-        @Deprecated(forRemoval = true)
-        private final int[] classifiers;
 
         Classification(int id, boolean players) {
             this.id = id;
             this.players = players;
-            this.classifiers = new int[] { id };
         }
 
         Classification(int id) {
