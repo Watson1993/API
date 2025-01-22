@@ -27,8 +27,22 @@ public final class Menu {
     }
 
     public static List<MenuItem> getItems() {
+        return getItems(true);
+    }
+
+    public static List<MenuItem> getItems(boolean includeSubItems) {
         final List<OpenMenuItem> items = OpenMenu.getItems();
-        return items.stream().map(MenuItem::new).collect(Collectors.toList());
+        if (!includeSubItems) {
+            return items.stream()
+                .map(MenuItem::new)
+                .collect(Collectors.toList());
+        }
+        return items.stream()
+            .flatMap(mi -> {
+                MenuItem parent = new MenuItem(mi, null);
+                return Stream.concat(Stream.of(parent), parent.getSubMenuItems().stream());
+            })
+            .collect(Collectors.toList());
     }
 
     public static int getItemCount() {
@@ -175,7 +189,6 @@ public final class Menu {
     public static boolean open() {
         return OpenMenu.isOpen() || Mouse.click(Mouse.Button.RIGHT) && Execution.delayUntil(OpenMenu::isOpen, 150, 300);
     }
-
 
     public static boolean close() {
         log.info("Closing menu");

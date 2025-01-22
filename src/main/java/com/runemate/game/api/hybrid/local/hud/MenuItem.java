@@ -1,5 +1,6 @@
 package com.runemate.game.api.hybrid.local.hud;
 
+import com.google.common.base.Strings;
 import com.runemate.client.framework.open.*;
 import com.runemate.client.game.open.*;
 import com.runemate.game.api.hybrid.*;
@@ -11,6 +12,7 @@ import com.runemate.game.api.hybrid.location.*;
 import com.runemate.game.api.hybrid.region.*;
 import com.runemate.game.api.hybrid.util.*;
 import com.runemate.game.api.osrs.local.hud.interfaces.*;
+import com.runemate.game.api.script.*;
 import java.awt.*;
 import java.util.List;
 import java.util.*;
@@ -73,6 +75,14 @@ public final class MenuItem implements Interactable, Renderable {
     private static final Set<Integer> OSRS_UNSUPPORTED_OPCODES = ConcurrentHashMap.newKeySet();
     private static final int HEADER_HEIGHT = 19;
 
+    private final OpenMenu menu;
+
+    @Getter
+    private final MenuItem parent;
+
+    @Getter
+    private final List<MenuItem> subMenuItems;
+
     @NonNull
     private final String action;
     @Nullable
@@ -89,55 +99,51 @@ public final class MenuItem implements Interactable, Renderable {
     @Getter(lazy = true)
     private final Type targetType = Type.getByOpcode(opcode);
 
-    @SuppressWarnings("NullableProblems")
-    public MenuItem(int index, String action, String target, int opcode, int identifier, int arg0, int arg1) {
-        this.index = index;
-        this.target = JagTags.remove(target);
+    public MenuItem(OpenMenuItem item) {
+        this(item, null);
+    }
 
+    public MenuItem(OpenMenuItem item, MenuItem parent) {
+        this.parent = parent;
+        this.menu = item.getMenu();
+        this.index = item.getIndex();
         //RuneLite deprioritizes increasing opcode by 2000
+        int opcode = item.getOpcode();
         if (opcode >= MENU_ACTION_DEPRIORITIZE_OFFSET) {
             opcode -= MENU_ACTION_DEPRIORITIZE_OFFSET;
         }
-
         this.opcode = opcode;
-        this.arg0 = arg0;
-        this.arg1 = arg1;
-        this.identifier = identifier;
-        this.arg2 = identifier;
-
-        //This can happen occasionally, since 'action' should never be null we will just give it an empty value
-        action = JagTags.remove(action);
-        if (action == null) {
-            log.debug("MenuItem has null 'action': {}", this);
-            this.action = "";
-        } else {
-            this.action = action;
-        }
-    }
-
-    @Deprecated
-    public MenuItem(int index, String action, String target, int opcode, int identifier, int arg0, int arg1, boolean rs3) {
-        this(index, action, target, opcode, identifier, arg0, arg1);
-    }
-
-    public MenuItem(final OpenMenuItem item) {
-        this(item.getIndex(), item.getAction(), item.getTarget(), item.getOpcode(), item.getArg0(), item.getArg1(), item.getArg2());
+        this.arg0 = item.getArg1();
+        this.arg1 = item.getArg2();
+        this.identifier = item.getArg0();
+        this.arg2 = item.getArg0();
+        this.action = Strings.nullToEmpty(JagTags.remove(item.getAction()));
+        this.target = Strings.nullToEmpty(JagTags.remove(item.getTarget()));
+        this.subMenuItems = item.getSubMenuItems().stream().map(mi -> new MenuItem(mi, this)).toList();
     }
 
     public InteractableRectangle getBounds() {
-        return getBounds(Menu.getItems());
-    }
-
-    private InteractableRectangle getBounds(List<MenuItem> items) {
-        final int index = items.indexOf(this);
-        OpenMenu menu = OpenClient.getMenu();
+        if (!isVisible()) {
+            return null;
+        }
+        int index;
+        if (parent == null) {
+            index = getIndex();
+        } else {
+            int indices = parent.getSubMenuItems().size();
+            //invert the index
+            index = indices - 1 - parent.getSubMenuItems().indexOf(this);
+        }
         if (index != -1) {
             int menuItemCount = menu.getSize();
             if (menuItemCount > 0) {
                 int itemHeight = (menu.getHeight() - HEADER_HEIGHT) / menuItemCount;
                 int itemWidth = menu.getWidth();
                 if (itemWidth > 0 && itemHeight > 1) {
-                    return new InteractableRectangle(menu.getX(), menu.getY() + HEADER_HEIGHT + (itemHeight * index), itemWidth,
+                    return new InteractableRectangle(
+                        menu.getX(),
+                        menu.getY() + HEADER_HEIGHT + (itemHeight * index),
+                        itemWidth,
                         itemHeight - 1
                     );
                 }
@@ -263,6 +269,9 @@ public final class MenuItem implements Interactable, Renderable {
 
     @Override
     public boolean isVisible() {
+        if (parent != null) {
+            return Menu.isOpen() && parent.isHovered();
+        }
         return index != -1 && (index == 0 || OpenMenu.isOpen());
     }
 
@@ -272,40 +281,50 @@ public final class MenuItem implements Interactable, Renderable {
         return bounds != null ? bounds.getInteractionPoint(origin) : null;
     }
 
-
     @Override
     public boolean contains(Point point) {
-        List<MenuItem> items = Menu.getItems();
-        final int index = items.indexOf(this);
-        if (index == -1) {
-            return false;
-        }
         boolean menuOpen = OpenMenu.isOpen();
-        if (index == 0 && !menuOpen) {
-            return true;
+        if (parent == null) {
+            List<MenuItem> items = Menu.getItems();
+            final int index = items.indexOf(this);
+            if (index == -1) {
+                return false;
+            }
+            if (index == 0 && !menuOpen) {
+                return true;
+            }
         }
+
         if (menuOpen) {
-            Rectangle bounds = getBounds(items);
+            Rectangle bounds = getBounds();
             return bounds != null && bounds.contains(point);
         }
         return false;
     }
 
+    @Override
+    public boolean hover() {
+        if (parent == null) {
+            return (Menu.isOpen() || Menu.open()) && Mouse.move(this);
+        }
+
+        return parent.hover()
+            && Execution.delay(50, 100) //TODO: adjust
+            && Mouse.move(this);
+    }
+
     public boolean click(Interactable interactable) {
-        final int index = getIndex();
+        int index = getIndex();
         if (index == -1) {
             return false;
         }
         if (interactable != null && !targets(interactable)) {
             return false;
         }
-        if (!OpenMenu.isOpen() && index == 0 && !Mouse.isMenuInteractionForced()) {
+        if (parent == null && index == 0 && !Mouse.isMenuInteractionForced()) {
             return Mouse.click(Mouse.Button.LEFT);
         }
-        if (OpenMenu.isOpen() || Menu.open()) {
-            return Mouse.click(this, Mouse.Button.LEFT);
-        }
-        return false;
+        return hover() && Mouse.click(Mouse.Button.LEFT);
     }
 
 
@@ -314,7 +333,6 @@ public final class MenuItem implements Interactable, Renderable {
         if (targets(null, action, target)) {
             return click();
         } else {
-            OpenMenu menu = OpenClient.getMenu();
             final int size = menu.getSize();
             if (size == 1 && OpenMenu.isOpen()) {
                 int height = menu.getHeight();
