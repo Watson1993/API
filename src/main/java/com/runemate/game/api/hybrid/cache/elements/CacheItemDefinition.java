@@ -1,18 +1,17 @@
 package com.runemate.game.api.hybrid.cache.elements;
 
 import com.runemate.client.game.open.*;
-import com.runemate.game.api.hybrid.cache.loaders.*;
 import com.runemate.game.api.hybrid.cache.materials.*;
 import com.runemate.game.api.hybrid.entities.attributes.*;
 import com.runemate.game.api.hybrid.entities.definitions.*;
 import com.runemate.game.api.hybrid.local.hud.interfaces.*;
 import com.runemate.game.api.hybrid.util.*;
 import com.runemate.game.api.hybrid.util.collections.*;
-import com.runemate.game.api.script.annotations.*;
 import com.runemate.game.api.script.framework.core.*;
 import com.runemate.game.cache.io.*;
 import com.runemate.game.cache.item.*;
 import com.runemate.game.internal.*;
+import com.google.common.collect.*;
 import java.awt.*;
 import java.io.*;
 import java.util.List;
@@ -913,6 +912,33 @@ public class CacheItemDefinition extends IncrementallyDecodedItem {
                 }
             }
             return substitution;
+        }
+
+        @Override
+        public Multimap<String, String> getSubActions() {
+            if (subops == null) {
+                return ImmutableMultimap.of();
+            }
+
+            Multimap<String, String> subActionsMap = MultimapBuilder.hashKeys().arrayListValues().build();
+            for (int i = 0; i < subops.length; i++) {
+                final String action = inventoryActions[i];
+                if (action == null) {
+                    continue;
+                }
+
+                final String[] subActions = subops[i];
+                if (subActions == null) {
+                    continue;
+                }
+
+                for (String subAction : subActions) {
+                    if (subAction != null) {
+                        subActionsMap.put(action, subAction);
+                    }
+                }
+            }
+            return subActionsMap;
         }
     }
 }
