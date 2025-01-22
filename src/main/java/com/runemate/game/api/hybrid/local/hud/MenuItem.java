@@ -25,8 +25,8 @@ import org.jetbrains.annotations.*;
 
 @Log4j2
 @Getter
-@ToString(of = { "index", "action", "target", "opcode", "arg0", "arg1", "arg2" })
-@EqualsAndHashCode(of = { "index", "action", "target", "opcode", "arg0", "arg1", "arg2" })
+@ToString(of = { "index", "action", "target", "opcode", "identifier", "arg0", "arg1" })
+@EqualsAndHashCode(of = { "index", "action", "target", "opcode", "identifier", "arg0", "arg1" })
 public final class MenuItem implements Interactable, Renderable {
 
     private static final int MENU_ACTION_DEPRIORITIZE_OFFSET = 2000;
@@ -89,8 +89,6 @@ public final class MenuItem implements Interactable, Renderable {
     private final String target;
     private final int index, opcode, arg0, arg1, identifier;
 
-    private final @Deprecated(forRemoval = true) int arg2;
-
     @Nullable
     @Getter(lazy = true)
     private final Interactable targetEntity = resolveTargetEntity();
@@ -116,7 +114,6 @@ public final class MenuItem implements Interactable, Renderable {
         this.arg0 = item.getArg1();
         this.arg1 = item.getArg2();
         this.identifier = item.getArg0();
-        this.arg2 = item.getArg0();
         this.action = Strings.nullToEmpty(JagTags.remove(item.getAction()));
         this.target = Strings.nullToEmpty(JagTags.remove(item.getTarget()));
         this.subMenuItems = item.getSubMenuItems().stream().map(mi -> new MenuItem(mi, this)).toList();

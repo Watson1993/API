@@ -5,7 +5,6 @@ import com.runemate.game.api.hybrid.location.navigation.*;
 import com.runemate.game.api.hybrid.location.navigation.web.requirements.*;
 import com.runemate.game.api.hybrid.region.*;
 import com.runemate.game.api.osrs.location.navigation.web.vertex_types.teleports.*;
-import com.runemate.game.api.rs3.location.navigation.web.vertex_types.teleports.*;
 import java.io.*;
 import java.util.*;
 import org.jetbrains.annotations.*;
@@ -135,9 +134,6 @@ public class WebPathBuilder {
             destinations.addAll(web.getTeleports());
             if (!minigameTeleports) {
                 destinations.removeIf(wv -> wv instanceof MinigameTeleportVertex);
-            }
-            if (!lodestoneTeleports) {
-                destinations.removeIf(wv -> wv instanceof LodestoneVertex);
             }
         }
         PriorityQueue<WebPath> paths = new PriorityQueue<>(new WebPathBuilder.PathComparator());

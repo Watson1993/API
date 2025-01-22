@@ -277,7 +277,7 @@ public final class OSRSGameObject extends OSRSEntity implements GameObject {
             orientationInset = 256;
         }
 
-        return direction != null ? direction.getHighPrecisionOrientation(false) + orientationInset : 0;
+        return direction != null ? direction.getHighPrecisionOrientation() + orientationInset : 0;
     }
 
     @Override

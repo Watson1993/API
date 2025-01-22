@@ -373,21 +373,6 @@ public class InterfaceComponentQueryBuilder extends
         return names(Arrays.asList(names));
     }
 
-    @Deprecated(forRemoval = true)
-    public InterfaceComponentQueryBuilder tooltips(String... tooltips) {
-        return get();
-    }
-
-    @Deprecated(forRemoval = true)
-    public InterfaceComponentQueryBuilder tooltips(Collection<Pattern> tooltips) {
-        return get();
-    }
-
-    @Deprecated(forRemoval = true)
-    public InterfaceComponentQueryBuilder tooltips(Pattern... tooltips) {
-        return get();
-    }
-
     public InterfaceComponentQueryBuilder projectedBufferId(int... ids) {
         Arrays.sort(ids);
         return projectedBufferId(integer -> Arrays.binarySearch(ids, integer) >= 0);
@@ -459,26 +444,6 @@ public class InterfaceComponentQueryBuilder extends
 
     public InterfaceComponentQueryBuilder texts(Pattern... texts) {
         return texts(Arrays.asList(texts));
-    }
-
-    /**
-     * Replaced by sprites(int[] textures)
-     *
-     * @param textures
-     */
-    @Deprecated(forRemoval = true)
-    public InterfaceComponentQueryBuilder textures(int... textures) {
-        return sprites(textures);
-    }
-
-    /**
-     * Replaced by sprites(Collection)
-     *
-     * @param textures
-     */
-    @Deprecated(forRemoval = true)
-    public InterfaceComponentQueryBuilder textures(Collection<Integer> textures) {
-        return sprites(textures);
     }
 
     public InterfaceComponentQueryBuilder types(InterfaceComponent.Type... types) {

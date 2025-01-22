@@ -47,11 +47,6 @@ public abstract class InterfaceComponent implements Validatable, Identifiable, I
         return component.getRawActions();
     }
 
-    @Deprecated(forRemoval = true)
-    public final int getBorderThickness() {
-        return getSpriteBorderInset();
-    }
-
     @Nullable
     public final String getSpellActionName() {
         return component.getSpellActionName();
@@ -372,13 +367,6 @@ public abstract class InterfaceComponent implements Validatable, Identifiable, I
         return new Color(component().getColor());
     }
 
-    @Deprecated(forRemoval = true)
-    public final int getTextureId() {
-        ClientUI.showDeprecationWarning(Environment.getBot(), "InterfaceComponent#getTextureId()");
-        return getSpriteId();
-    }
-
-
     public final Type getType() {
         if (cachedType == null) {
             int typeId = component.getType();
@@ -393,18 +381,6 @@ public abstract class InterfaceComponent implements Validatable, Identifiable, I
 
     public final int getWidth() {
         return component.getWidth();
-    }
-
-    @Deprecated(forRemoval = true)
-    public Attribute getAttribute(long id) {
-        ClientUI.showDeprecationWarning(Environment.getBot(), "InterfaceComponent#getAttribute()");
-        throw new NotImplementedException();
-    }
-
-    @Deprecated(forRemoval = true)
-    public List<Attribute> getAttributes() {
-        ClientUI.showDeprecationWarning(Environment.getBot(), "InterfaceComponent#getAttributes()");
-        throw new NotImplementedException();
     }
 
     @Override
@@ -566,11 +542,6 @@ public abstract class InterfaceComponent implements Validatable, Identifiable, I
          */
         CONTAINER(0),
         /**
-         * Removed in 09th March 2023 game update
-         */
-        @Deprecated(forRemoval = true)
-        SPRITE_GRID(2),
-        /**
          * Also known as a box
          */
         BOX(3),
@@ -605,40 +576,5 @@ public abstract class InterfaceComponent implements Validatable, Identifiable, I
             return UNDOCUMENTED;
         }
 
-    }
-
-    @Deprecated(forRemoval = true)
-    public final int getComponentQuantity() {
-        return getChildQuantity();
-    }
-
-    @Nullable
-    @Deprecated(forRemoval = true)
-    public final InterfaceComponent getComponent(int index) {
-        return getChild(index);
-    }
-
-    /**
-     * @deprecated use {@link #getChildren()} instead.
-     */
-    @Deprecated(forRemoval = true)
-    public final List<InterfaceComponent> getComponents() {
-        return getChildren();
-    }
-
-    @Deprecated(forRemoval = true)
-    public final List<InterfaceComponent> getComponents(final Predicate<InterfaceComponent> predicate) {
-        return getChildren(predicate);
-    }
-
-    /**
-     * Gets the text in the tooltip that appears after hovering the component for a moment
-     *
-     * @return null if the component doesn't have a tooltip, otherwise a {@link String}
-     */
-    @Deprecated(forRemoval = true)
-    public String getTooltip() {
-        ClientUI.showDeprecationWarning(Environment.getBot(), "InterfaceComponent#getTooltip()");
-        throw new NotImplementedException();
     }
 }

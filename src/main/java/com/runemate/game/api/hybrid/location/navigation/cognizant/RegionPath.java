@@ -149,15 +149,6 @@ public final class RegionPath extends CoordinatePath {
         return buildBetween(start, destinations, flags, Scene.getBase());
     }
 
-    /**
-     * Gets the amount of milliseconds that it took to generate this path.
-     */
-    @Deprecated(forRemoval = true)
-    public long getGenerationTime() {
-        ClientUI.showDeprecationWarning(Environment.getBot(), "RegionPath#getGenerationTime()");
-        return -1;
-    }
-
     @Override
     public List<Coordinate> getVertices() {
         return path;

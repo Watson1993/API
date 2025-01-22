@@ -587,11 +587,6 @@ public class CacheItemDefinition extends IncrementallyDecodedItem {
             return materialMapping;
         }
 
-        @Deprecated(forRemoval = true)
-        public String[] getGroundActionArray() {
-            return getRawGroundActions();
-        }
-
         @Override
         public String[] getRawGroundActions() {
             if (membersOnly && !isCurrentWorldMembersOnlyPlatformSafe()) {
@@ -608,11 +603,6 @@ public class CacheItemDefinition extends IncrementallyDecodedItem {
         @Override
         public String[] getRawInventoryActions() {
             return inventoryActions;
-        }
-
-        @Deprecated(forRemoval = true)
-        public String[] getInventoryActionArray() {
-            return getRawInventoryActions();
         }
 
         @Override

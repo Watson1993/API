@@ -111,14 +111,6 @@ public class SpriteItemQueryBuilder
         return get();
     }
 
-    /**
-     * @deprecated {@link ItemDefinition#isEquipable()} is deprecated and marked for removal.
-     */
-    @Deprecated(forRemoval = true)
-    public final SpriteItemQueryBuilder equipable(boolean yes) {
-        return get();
-    }
-
     public final SpriteItemQueryBuilder stacks(boolean yes) {
         this.stacks = yes;
         return get();

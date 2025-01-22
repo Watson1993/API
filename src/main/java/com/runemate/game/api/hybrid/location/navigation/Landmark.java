@@ -7,7 +7,6 @@ public enum Landmark {
     BANK(BankVertex.class),
     DEPOSIT_BOX(DepositBoxVertex.class),
     GRAND_EXCHANGE_CLERK(GrandExchangeVertex.class),
-    MUSICIAN(MusicianVertex.class),
     PRAYER_ALTAR(PrayerAltarVertex.class);
     private final Class<? extends WebVertex> vertexType;
 

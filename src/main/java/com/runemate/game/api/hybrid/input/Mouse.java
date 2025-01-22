@@ -276,14 +276,6 @@ public final class Mouse {
         }
     }
 
-    /**
-     * DEPRECATED - toggling mouse and keyboard input is now exclusively controlled by the user, who can set a default value via user settings.
-     */
-    @Deprecated(forRemoval = true)
-    public static void toggleInput() {
-        ClientUI.showDeprecationWarning(Environment.getBot(), "Mouse#toggleInput()");
-    }
-
     @Deprecated
     public static boolean wasClickSuccessful(Interactable target) {
         CrosshairState desiredCrosshair = Mouse.getOverlayCrosshairColorFor(target);
