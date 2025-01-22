@@ -44,9 +44,12 @@ public final class OSRSInventory {
             return bounds;
         } else if (DepositBox.isOpen()) {
             List<InteractableRectangle> bounds = new ArrayList<>(28);
-            for (InterfaceComponent child : Interfaces.getAt(DEPOSIT_BOX_OPEN_WIDGET_INDEX, DEPOSIT_BOX_INVENTORY_WIDGET_INDEX)
-                .getChildren()) {
-                bounds.add(child.getBounds());
+            InterfaceComponent depositBoxInventoryWidget =
+                Interfaces.getAt(DEPOSIT_BOX_OPEN_WIDGET_INDEX, DEPOSIT_BOX_INVENTORY_WIDGET_INDEX);
+            if (depositBoxInventoryWidget != null) {
+                for (InterfaceComponent child : depositBoxInventoryWidget.getChildren()) {
+                    bounds.add(child.getBounds());
+                }
             }
             return bounds;
         } else if (Trade.isOpen()) {
