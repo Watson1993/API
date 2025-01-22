@@ -150,7 +150,7 @@ public final class Chatbox {
                 return true;
             } else if (component != null) {
                 //click the selected thing
-                String action = getName(false, false) + ": ";
+                String action = getName() + ": ";
                 if (this == GAME) {
                     action += "Filter";
                 } else {
@@ -209,33 +209,6 @@ public final class Chatbox {
             return osrsName;
         }
 
-        /**
-         * @deprecated use {@link #getInteractionComponent()}
-         */
-        @Nullable
-        @Deprecated(forRemoval = true)
-        public InterfaceComponent getInteractionComponent(boolean rs3) {
-            return getInteractionComponent();
-        }
-
-        /**
-         * @deprecated use {@link #getName()}
-         */
-        @Nullable
-        @Deprecated(forRemoval = true)
-        public String getName(boolean rs3) {
-            return getName();
-        }
-
-        /**
-         * @deprecated use {@link #getName()}
-         */
-        @Nullable
-        @Deprecated(forRemoval = true)
-        public String getName(boolean rs3, boolean legacy) {
-            return getName();
-        }
-
         @Nullable
         public InterfaceComponent getNamedComponent() {
             if (osrsName == null) {
@@ -243,30 +216,12 @@ public final class Chatbox {
             }
             return Interfaces.newQuery()
                 .containers(OSRS_CONTAINERS)
-                .texts(getName(false, false))
+                .texts(getName())
                 .types(InterfaceComponent.Type.LABEL)
                 .visible()
                 .grandchildren(false)
                 .results()
                 .first();
-        }
-
-        /**
-         * @deprecated use {@link #getNamedComponent()}
-         */
-        @Nullable
-        @Deprecated
-        public InterfaceComponent getNamedComponent(boolean rs3) {
-            return getNamedComponent();
-        }
-
-        /**
-         * @deprecated use {@link #getNamedComponent()}
-         */
-        @Deprecated
-        @Nullable
-        public InterfaceComponent getNamedComponent(boolean rs3, boolean legacy) {
-            return getNamedComponent();
         }
 
         public State getState() {
@@ -295,8 +250,7 @@ public final class Chatbox {
 
         @Override
         public String toString() {
-            boolean rs3 = false;
-            return name() + "{name=" + getName(rs3) + ", state=" + getState() + "}";
+            return name() + "{name=" + getName() + ", state=" + getState() + "}";
         }
 
         public enum State {
@@ -306,8 +260,6 @@ public final class Chatbox {
             OFF,
             FRIENDS,
             TEAM,
-            @Deprecated(forRemoval = true)
-            UNAVALIABLE,
             UNAVAILABLE
         }
     }

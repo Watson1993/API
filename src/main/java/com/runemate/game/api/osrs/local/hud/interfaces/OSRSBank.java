@@ -228,12 +228,6 @@ public final class OSRSBank {
             .first();
     }
 
-    @Deprecated(forRemoval = true)
-    public static boolean withdrawToBeastOfBurden(final SpriteItem item, final int amount) {
-        ClientUI.showDeprecationWarning(Environment.getBot(), "Bank#withdrawToBeastOfBurden");
-        return false;
-    }
-
     public static boolean depositInventory() {
         if (!Inventory.getItems().isEmpty()) {
             log.info("Depositing inventory");

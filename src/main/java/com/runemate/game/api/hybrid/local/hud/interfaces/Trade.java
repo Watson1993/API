@@ -145,18 +145,6 @@ public final class Trade {
         return offer(Items.getIdPredicate(id), amount);
     }
 
-    @Deprecated(forRemoval = true)
-    public static boolean offerCoinsFromPouch(int amount) {
-        ClientUI.showDeprecationWarning(Environment.getBot(), "Trade#offerCoinsFromPouch()");
-        return false;
-    }
-
-    @Deprecated(forRemoval = true)
-    public static boolean offerInventory() {
-        ClientUI.showDeprecationWarning(Environment.getBot(), "Trade#offerInventory()");
-        return false;
-    }
-
     public static boolean remove(SpriteItem item, int amount) {
         return OSRSTrade.remove(item, amount);
     }

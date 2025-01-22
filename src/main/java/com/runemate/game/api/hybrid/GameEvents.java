@@ -25,11 +25,6 @@ public final class GameEvents {
                 return event;
             }
         }
-        for (GameEvent event : OSRS.values()) {
-            if (event.getName().equals(s)) {
-                return event;
-            }
-        }
         return null;
     }
 
@@ -48,79 +43,6 @@ public final class GameEvents {
         }
 
         Universal(String name) {
-            this.name = name;
-        }
-
-        @NonNull
-        @Override
-        public List<GameEvent> getChildren(AbstractBot bot) {
-            final GameEvent parent = ((GameEventControllerImpl) bot.getGameEventController()).getGameEvent(this);
-            return parent == null ? Collections.emptyList() : parent.getChildren(bot);
-        }
-
-        @Override
-        public String getName() {
-            if (name == null) {
-                return name = StringFormat.format(name(), "_", " ", StringFormat.FormatStyle.CAMEL_CASE);
-            }
-            return name;
-        }
-    }
-
-    @Deprecated(forRemoval = true)
-    public enum RS3 implements GameEvent {
-        LOGIN_HANDLER,
-        LOBBY_HANDLER,
-        BANK_PIN,
-        INTERFACE_CLOSER,
-        UNEXPECTED_ITEM_HANDLER,
-        GRIM_REAPERS_OFFICE {
-            @Override
-            public String getName() {
-                return "Grim Reaper's Office";
-            }
-        },
-        BARRICADE;
-        private String name;
-
-        RS3() {
-            this(null);
-        }
-
-        RS3(String name) {
-            this.name = name;
-        }
-
-        @NonNull
-        @Override
-        public List<GameEvent> getChildren(AbstractBot bot) {
-            final GameEvent parent = ((GameEventControllerImpl) bot.getGameEventController()).getGameEvent(this);
-            return parent == null ? Collections.emptyList() : parent.getChildren(bot);
-        }
-
-        @Override
-        public String getName() {
-            if (name == null) {
-                return name = StringFormat.format(name(), "_", " ", StringFormat.FormatStyle.CAMEL_CASE);
-            }
-            return name;
-        }
-    }
-
-    @Deprecated(forRemoval = true)
-    public enum OSRS implements GameEvent {
-        BANK_PIN,
-        INTERFACE_CLOSER,
-        LOBBY_HANDLER,
-        LOGIN_HANDLER,
-        NPC_DISMISSER;
-        private String name;
-
-        OSRS() {
-            this(null);
-        }
-
-        OSRS(String name) {
             this.name = name;
         }
 

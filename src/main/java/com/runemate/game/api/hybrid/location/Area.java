@@ -774,15 +774,6 @@ public abstract class Area implements Locatable, Interactable, Renderable, Seria
             return coordinates;
         }
 
-        /**
-         * Get the coordinates surrounding this rectangular area
-         */
-        @Deprecated(forRemoval = true)
-        public List<Coordinate> getSurrounding() {
-            ClientUI.showDeprecationWarning(Environment.getBot(), "Area#getSurrounding()");
-            return getSurroundingCoordinates();
-        }
-
         @Override
         public Coordinate getRandomCoordinate() {
             return bottomLeft.derive(Random.nextInt(getWidth()), Random.nextInt(getHeight()));

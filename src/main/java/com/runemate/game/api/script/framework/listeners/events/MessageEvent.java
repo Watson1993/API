@@ -10,11 +10,6 @@ public class MessageEvent implements Event {
     String sender;
     String message;
 
-    @Deprecated(forRemoval = true)
-    public String getSender() {
-        return getSpeaker();
-    }
-
     //In what world is this a better name than getSender()?
     public String getSpeaker() {
         return JagTags.remove(sender);

@@ -13,7 +13,6 @@ import com.runemate.game.api.hybrid.util.*;
 import com.runemate.game.api.hybrid.util.collections.*;
 import com.runemate.game.api.osrs.location.navigation.web.requirements.*;
 import com.runemate.game.api.osrs.location.navigation.web.vertex_types.teleports.*;
-import com.runemate.game.api.rs3.location.navigation.web.vertex_types.teleports.*;
 import java.io.*;
 import java.util.*;
 import java.util.function.*;
@@ -71,7 +70,6 @@ public class SerializableWeb extends Web implements Externalizable {
             predefined_functions = new HashMap<>(RESERVED_OPCODES);
         predefined_functions.put(0, CoordinateVertex::new);
         predefined_functions.put(1, BasicObjectVertex::new);
-        predefined_functions.put(2, LodestoneVertex::new);
         predefined_functions.put(3, BasicItemTeleportVertex::new);
         predefined_functions.put(4, ObjectBankVertex::new);
         predefined_functions.put(5, NpcBankVertex::new);
@@ -82,7 +80,6 @@ public class SerializableWeb extends Web implements Externalizable {
         predefined_functions.put(10, DialogItemTeleportVertex::new);
         predefined_functions.put(11, TeleportSpellVertex::new);
         predefined_functions.put(12, GrandExchangeVertex::new);
-        predefined_functions.put(13, MusicianVertex::new);
         predefined_functions.put(14, SpiritTreeVertex::new);
         predefined_functions.put(15, UseItemOnObjectVertex::new);
         predefined_functions.put(16, PrayerAltarVertex::new);

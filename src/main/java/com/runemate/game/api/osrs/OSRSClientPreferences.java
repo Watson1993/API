@@ -41,27 +41,6 @@ public final class OSRSClientPreferences {
         return OpenClientPreferences.getRememberedTwoFactorTokens();
     }
 
-    @Deprecated(forRemoval = true)
-    public static int getRememberedTwoFactorToken(final String username) {
-        ClientUI.showDeprecationWarning(Environment.getBot(), "OSRSClientPreferences#getRememberedTwoFactorToken()");
-        throw new NotImplementedException();
-    }
-
-    @Deprecated(forRemoval = true)
-    public static void putRememberedTwoFactorToken(final String username, final int value) {
-        ClientUI.showDeprecationWarning(Environment.getBot(), "OSRSClientPreferences#putRememberedTwoFactorToken()");
-    }
-
-    @Deprecated(forRemoval = true)
-    public static void setRememberedTwoFactorTokens(final Map<Integer, Integer> tokens) {
-        ClientUI.showDeprecationWarning(Environment.getBot(), "OSRSClientPreferences#setRememberedTwoFactorTokens()");
-    }
-
-    @Deprecated(forRemoval = true)
-    public static void putRememberedTwoFactorTokens(final Map<Integer, Integer> tokens) {
-        ClientUI.showDeprecationWarning(Environment.getBot(), "OSRSClientPreferences#putRememberedTwoFactorTokens()");
-    }
-
     private static int usernameToKey(CharSequence var0) {
         int var2 = var0.length();
         int var3 = 0;

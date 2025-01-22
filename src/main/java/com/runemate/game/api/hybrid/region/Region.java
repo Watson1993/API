@@ -84,7 +84,7 @@ public class Region {
     }
 
     /**
-     * By default, looks up the result of the last region update from {@link com.runemate.game.api.script.framework.listeners.RegionListener}.
+     * By default, looks up the result of the last region update from {@link com.runemate.game.api.script.framework.listeners.SceneListener}.
      * Otherwise, uses {@link #getCurrentBase()}.
      *
      * @return the base of the current loaded map (plane = local player's plane).

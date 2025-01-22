@@ -71,12 +71,6 @@ public class WebPathRequest {
 
         try {
             if (builder == null) {
-                builder = ServiceLoader.load(WebPathBuilder.class, Boot.getResourceClassLoader())
-                    .findFirst()
-                    .orElse(null);
-            }
-
-            if (builder == null) {
                 log.error("Failed to create WebPathBuilder");
                 return null;
             }

@@ -25,35 +25,23 @@ public enum Skill {
     FARMING(19, true),
     RUNECRAFTING(20, true),
     HUNTER(21, true),
-    CONSTRUCTION(22, true),
-    @Deprecated(forRemoval = true)
-    SUMMONING(-1),
-    @Deprecated(forRemoval = true)
-    DUNGEONEERING(-1, 120),
-    @Deprecated(forRemoval = true)
-    DIVINATION(-1),
-    @Deprecated(forRemoval = true)
-    INVENTION(-1, 120);
+    CONSTRUCTION(22, true);
+
     private final int index;
     private final int maxLevel;
-    private final boolean eliteSkill, members;
+    private final boolean members;
 
     Skill(int index) {
-        this(index, 99, false, false);
+        this(index, 99, false);
     }
 
     Skill(int index, boolean members) {
-        this(index, 99, false, members);
+        this(index, 99, members);
     }
 
-    Skill(int index, int maxLevel) {
-        this(index, maxLevel, false, false);
-    }
-
-    Skill(int index, int maxLevel, boolean eliteSkill, boolean members) {
+    Skill(int index, int maxLevel, boolean members) {
         this.index = index;
         this.maxLevel = maxLevel;
-        this.eliteSkill = eliteSkill;
         this.members = members;
     }
 
@@ -90,11 +78,6 @@ public enum Skill {
         return members;
     }
 
-    @Deprecated(forRemoval = true)
-    public final boolean isEliteSkill() {
-        return eliteSkill;
-    }
-
     public final int getExperienceAsPercent() {
         return 100 - getExperienceToNextLevelAsPercent();
     }
@@ -102,7 +85,7 @@ public enum Skill {
     public final int getExperienceToNextLevel() {
         final int nextLevel = getBaseLevel() + 1;
         if (nextLevel <= maxLevel) {
-            final int experienceAtNext = Skills.getExperienceAt(this, nextLevel);
+            final int experienceAtNext = Skills.getExperienceAt(nextLevel);
             if (experienceAtNext != -1) {
                 return experienceAtNext - getExperience();
             }
@@ -115,8 +98,7 @@ public enum Skill {
         if (baseLevel == 0) {
             return 0;
         }
-        final int expBetweenLevels =
-            Skills.getExperienceAt(this, baseLevel + 1) - Skills.getExperienceAt(this, baseLevel);
+        final int expBetweenLevels = Skills.getExperienceAt(baseLevel + 1) - Skills.getExperienceAt(baseLevel);
         if (expBetweenLevels == 0) {
             return 0;
         }

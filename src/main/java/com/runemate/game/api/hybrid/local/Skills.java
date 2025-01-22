@@ -54,14 +54,6 @@ public final class Skills {
         }
     }
 
-    /**
-     * Gets the experience at a given level for the given skill. If the data isn't loaded, returns -1
-     */
-    @Deprecated(forRemoval = true)
-    public static int getExperienceAt(Skill skill, int level) {
-        return getExperienceAt(level);
-    }
-
     public static int getLevelAtExperience(Skill skill, int experience) {
         int[] table = STANDARD_EXPERIENCE_TABLE;
         int level = 1;
