@@ -63,9 +63,9 @@ public class Wilderness {
             if (WILDERNESS_AREA_0.contains(position) & !WILDERNESS_AREA_1.contains(position)) {
                 level = 5;
             } else if (WILDERNESS_AREA_2.contains(position)) {
-                level = (position.getY() - 55 * 64) / 8 + 1;
+                level = ((position.getY() / 64) - 55 * 64) / 8 + 1;
             } else if (WILDERNESS_AREA_3.contains(position)) {
-                level = (position.getY() - 155 * 64) / 8 - 1;
+                level = ((position.getY() / 64) - 155 * 64) / 8 - 1;
             } else if (WILDERNESS_AREA_4.contains(position)) {
                 level = 35;
             } else if (WILDERNESS_AREA_5.contains(position)) {
@@ -79,9 +79,9 @@ public class Wilderness {
             } else if (WILDERNESS_AREA_9.contains(position)) {
                 level = 29;
             } else if (WILDERNESS_AREA_10.contains(position)) {
-                level = 33 + (position.getY() % 64 - 6) * 50 / 7;
+                level = 33 + ((position.getY() / 64) % 64 - 6) * 50 / 7;
             } else if (WILDERNESS_AREA_11.contains(position)) {
-                level = (position.getY() - 155 * 64) / 8 + 1;
+                level = ((position.getY() / 64) - 155 * 64) / 8 + 1;
             }
             return (short) level;
         }

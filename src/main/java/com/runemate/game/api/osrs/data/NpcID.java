@@ -10456,7 +10456,6 @@ public final class NpcID {
 	public static final int CAPTAIN_ERRDO_10473 = 10473;
 	public static final int NULL_10474 = 10474;
 	public static final int NULL_10475 = 10475;
-	public static final int LEAGUES_ASSISTANT = 10476;
 	public static final int THESSALIA = 10477;
 	public static final int THESSALIA_10478 = 10478;
 	public static final int CAPTAIN_KLEMFOODLE = 10479;
@@ -11214,7 +11213,7 @@ public final class NpcID {
 	public static final int GROUP_IRONMAN_TUTOR = 11231;
 	public static final int THE_SAGE = 11232;
 	public static final int LEAGUE_TUTOR = 11233;
-	public static final int LEAGUES_ASSISTANT_11234 = 11234;
+	public static final int LEAGUES_ASSISTANT = 11234;
 	public static final int NULL_11235 = 11235;
 	public static final int NULL_11236 = 11236;
 	public static final int NULL_11237 = 11237;
@@ -12571,11 +12570,7 @@ public final class NpcID {
 	public static final int NULL_12589 = 12589;
 	public static final int MUSPAH = 12590;
 	public static final int THE_LEVIATHAN_12591 = 12591;
-	public static final int THE_SAGE_12592 = 12592;
-	public static final int LEAGUES_ASSISTANT_12593 = 12593;
 	public static final int JALIMKOT_12594 = 12594;
-	public static final int NULL_12595 = 12595;
-	public static final int NULL_12596 = 12596;
 	public static final int GOOSE = 12597;
 	public static final int ANTISANTA = 12598;
 	public static final int KEY_MASTER = 12599;
@@ -14119,4 +14114,11 @@ public final class NpcID {
 	public static final int WEAPONSMASTER = 14137;
 	public static final int JONNY_THE_BEARD = 14138;
 	public static final int JONNY_THE_BEARD_14139 = 14139;
+	public static final int SPINOLYP_14140 = 14140;
+	public static final int SUSPICIOUS_WATER_14141 = 14141;
+	public static final int NULL_14142 = 14142;
+	public static final int NULL_14143 = 14143;
+	public static final int THE_SAGE_14144 = 14144;
+	public static final int LEAGUE_NAVIGATOR = 14145;
+	public static final int BLACK_DRAGON_14146 = 14146;
 }
