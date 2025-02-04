@@ -11,18 +11,36 @@ import java.util.regex.*;
 
 public class Wilderness {
 
+    //Bounty hunter
     private static final Area WILDERNESS_AREA_0 = new Area.Rectangular(new Coordinate(3328, 3968, 0), new Coordinate(3519, 4159, 3));
+
+    // Bounty hunter bank
     private static final Area WILDERNESS_AREA_1 = new Area.Rectangular(new Coordinate(3413, 4053, 0), new Coordinate(3434, 4074, 3));
+
+    // Wilderness main (reduce max-Y by 3 regions)
     private static final Area WILDERNESS_AREA_2 = new Area.Rectangular(new Coordinate(2944, 3520, 0), new Coordinate(3391, 4351, 3));
+
+    // God Wars Dungeon (wilderness)
     private static final Area WILDERNESS_AREA_3 = new Area.Rectangular(new Coordinate(3008, 10112, 0), new Coordinate(3071, 10175, 3));
+
+    // Ve'tion boss
     private static final Area WILDERNESS_AREA_4 = new Area.Rectangular(new Coordinate(3264, 10176, 0), new Coordinate(3327, 10239, 3));
-    private static final Area WILDERNESS_AREA_5 = new Area.Rectangular(new Coordinate(3392, 10176, 0), new Coordinate(3455, 10239, 3));
-    private static final Area WILDERNESS_AREA_6 = new Area.Rectangular(new Coordinate(3328, 10304, 0), new Coordinate(3391, 10367, 3));
-    private static final Area WILDERNESS_AREA_7 = new Area.Rectangular(new Coordinate(1728, 11520, 0), new Coordinate(1791, 11583, 3));
     private static final Area WILDERNESS_AREA_8 = new Area.Rectangular(new Coordinate(1856, 11520, 0), new Coordinate(1919, 11583, 3));
+
+    // Spider boss
+    private static final Area WILDERNESS_AREA_5 = new Area.Rectangular(new Coordinate(3392, 10176, 0), new Coordinate(3455, 10239, 3));
     private static final Area WILDERNESS_AREA_9 = new Area.Rectangular(new Coordinate(1600, 11520, 0), new Coordinate(1663, 11583, 3));
+
+    // Bear boss
+    private static final Area WILDERNESS_AREA_7 = new Area.Rectangular(new Coordinate(1728, 11520, 0), new Coordinate(1791, 11583, 3));
+    private static final Area WILDERNESS_AREA_6 = new Area.Rectangular(new Coordinate(3328, 10304, 0), new Coordinate(3391, 10367, 3));
     private static final Area WILDERNESS_AREA_10 = new Area.Rectangular(new Coordinate(3328, 10240, 0), new Coordinate(3391, 10303, 3));
-    private static final Area WILDERNESS_AREA_11 = new Area.Rectangular(new Coordinate(2944, 9920, 0), new Coordinate(3455, 10879, 3));
+
+    // Manually broke area 11 into 3 subsections to avoid misidentifying some non-wilderness zones
+//    private static final Area WILDERNESS_AREA_11 = new Area.Rectangular(new Coordinate(2944, 9920, 0), new Coordinate(3455, 10879, 3));
+    private static final Area WILDERNESS_AREA_11 = new Area.Rectangular(new Coordinate(3072, 9920, 0), new Coordinate(3135, 10047, 3));
+    private static final Area WILDERNESS_AREA_12 = new Area.Rectangular(new Coordinate(2944, 9984, 0), new Coordinate(3071, 10367, 3));
+    private static final Area WILDERNESS_AREA_13 = new Area.Rectangular(new Coordinate(3136, 10048, 0), new Coordinate(3455, 10367, 3));
 
     /**
      * Based on <a href="https://github.com/Joshua-F/cs2-scripts/blob/master/scripts/%5Bproc,wilderness_level%5D.cs2">script 384</a>
@@ -63,9 +81,9 @@ public class Wilderness {
             if (WILDERNESS_AREA_0.contains(position) & !WILDERNESS_AREA_1.contains(position)) {
                 level = 5;
             } else if (WILDERNESS_AREA_2.contains(position)) {
-                level = ((position.getY() / 64) - 55 * 64) / 8 + 1;
+                level = (position.getY() - 55 * 64) / 8 + 1;
             } else if (WILDERNESS_AREA_3.contains(position)) {
-                level = ((position.getY() / 64) - 155 * 64) / 8 - 1;
+                level = (position.getY() - 155 * 64) / 8 - 1;
             } else if (WILDERNESS_AREA_4.contains(position)) {
                 level = 35;
             } else if (WILDERNESS_AREA_5.contains(position)) {
@@ -79,9 +97,9 @@ public class Wilderness {
             } else if (WILDERNESS_AREA_9.contains(position)) {
                 level = 29;
             } else if (WILDERNESS_AREA_10.contains(position)) {
-                level = 33 + ((position.getY() / 64) % 64 - 6) * 50 / 7;
-            } else if (WILDERNESS_AREA_11.contains(position)) {
-                level = ((position.getY() / 64) - 155 * 64) / 8 + 1;
+                level = 33 + (position.getY() % 64 - 6) * 50 / 7;
+            } else if (WILDERNESS_AREA_11.contains(position) || WILDERNESS_AREA_12.contains(position) || WILDERNESS_AREA_13.contains(position)) {
+                level = (position.getY() - 155 * 64) / 8 + 1;
             }
             return (short) level;
         }

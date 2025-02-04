@@ -47,7 +47,7 @@ public class WildernessCS2Translator {
             String line = in.replaceAll("\\$int0", "level");
             line = replaceScale(line);
             line = removeAllCalcWrappers(line);
-            line = line.replaceAll("coordz\\(coord\\)", "(position.getY() / 64)");
+            line = line.replaceAll("coordz\\(coord\\)", "position.getY()");
             line = line.replaceAll("return\\(level\\)", "return (short) level");
             line = line.replaceAll("def_int level", "int level");
             line = line.replaceAll("calc", "");
