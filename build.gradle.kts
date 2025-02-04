@@ -60,6 +60,9 @@ dependencies {
 
     testImplementation("commons-cli:commons-cli:1.9.0")
     testImplementation("com.fasterxml.jackson.datatype:jackson-datatype-guava:2.18.2")
+
+    testImplementation("org.junit.jupiter:junit-jupiter:5.7.1")
+    testRuntimeOnly("org.junit.platform:junit-platform-launcher")
 }
 
 val javafxVersion = "22"
@@ -84,6 +87,10 @@ gradle.taskGraph.whenReady {
 }
 
 tasks {
+    withType<Test>() {
+        useJUnitPlatform()
+    }
+
     withType<JavaCompile> {
         options.encoding = "UTF-8"
     }
