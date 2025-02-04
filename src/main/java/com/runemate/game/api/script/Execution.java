@@ -136,7 +136,14 @@ public final class Execution {
         int timeout = (minTimeout == maxTimeout) ? minTimeout : (int) Random.nextGaussian(minTimeout, maxTimeout);
         while (!condition.call() && watch.getRuntime() < timeout) {
             delay(frequency);
-            if (reset != null && reset.call() && !RuneScape.isDisconnected()) {
+            if (reset == null) {
+                continue;
+            }
+            int state = RuneScape.getEngineState().getValue();
+            if (state < RuneScape.EngineState.LOADING_REGION.getValue()) {
+                continue;
+            }
+            if (reset.call()) {
                 watch.reset();
             }
         }
@@ -197,7 +204,14 @@ public final class Execution {
         int timeout = (minTimeout == maxTimeout) ? minTimeout : (int) Random.nextGaussian(minTimeout, maxTimeout);
         while (condition.call() && watch.getRuntime() < timeout) {
             delay(frequency);
-            if (reset != null && reset.call() && !RuneScape.isDisconnected()) {
+            if (reset == null) {
+                continue;
+            }
+            int state = RuneScape.getEngineState().getValue();
+            if (state < RuneScape.EngineState.LOADING_REGION.getValue()) {
+                continue;
+            }
+            if (reset.call()) {
                 watch.reset();
             }
         }
