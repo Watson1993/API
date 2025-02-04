@@ -35,7 +35,7 @@ public abstract class InterfaceCloser extends GameEventHandler {
         if (unwanted == null) {
             return false;
         }
-        return "Jagex Account Bank Space".equals(unwanted.getName()) || !Bank.isOpen();
+        return "Jagex Account Bank Space".equals(unwanted.getComment()) || !Bank.isOpen();
     }
 
     @Override
