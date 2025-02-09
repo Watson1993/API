@@ -6,6 +6,7 @@ import com.runemate.game.internal.*;
 import com.runemate.ui.*;
 import com.runemate.ui.binding.*;
 import com.runemate.ui.tracker.*;
+import java.awt.image.*;
 import java.net.*;
 import java.util.*;
 import javafx.application.*;
@@ -13,6 +14,7 @@ import javafx.beans.binding.*;
 import javafx.embed.swing.*;
 import javafx.fxml.*;
 import javafx.geometry.*;
+import javafx.scene.control.*;
 import javafx.scene.image.*;
 import javafx.scene.layout.*;
 import javafx.scene.text.*;
@@ -22,19 +24,19 @@ import lombok.*;
 public class ItemControl extends HBox implements Initializable {
 
     @FXML
-    private Text eachValueText;
+    private Label eachValueText;
 
     @FXML
     private ImageView imageView;
 
     @FXML
-    private Text itemNameText;
+    private Label itemNameText;
 
     @FXML
-    private Text itemQuantityText;
+    private Label itemQuantityText;
 
     @FXML
-    private Text totalValueText;
+    private Label totalValueText;
 
     private final DefaultUI parent;
 
@@ -54,17 +56,17 @@ public class ItemControl extends HBox implements Initializable {
         setPadding(new Insets(4));
         parent.bot().getPlatform().invokeLater(() -> {
             //Create a dummy SpriteItem so we can get the item image
-            final var item = new SpriteItem(tracker.getId(), 1);
-            final var image = item.getImage().get(10);
+            SpriteItem item = new SpriteItem(tracker.getId(), 1);
+            BufferedImage image = item.getImage().get(10);
             if (image != null) {
                 Platform.runLater(() -> imageView.setImage(SwingFXUtils.toFXImage(image, null)));
             }
         });
 
         itemNameText.setText(tracker.getName());
-        eachValueText.setText(StringFormat.metricFormat(tracker.getValue()));
         itemQuantityText.textProperty().bind(new MetricBinding(tracker.getQuantity()));
-        totalValueText.textProperty().bind(new MetricBinding(totalValueProperty()));
+        eachValueText.setText("Each: " + StringFormat.metricFormat(tracker.getValue()) + "gp");
+        totalValueText.textProperty().bind(new MetricBinding(totalValueProperty()).map(text -> "Total: " + text + "gp"));
 
         managedProperty().bind(visibleProperty());
         visibleProperty().bind(tracker.getShowing());
