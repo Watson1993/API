@@ -19,7 +19,6 @@ import com.runemate.rmi.*;
 import java.util.*;
 import java.util.concurrent.*;
 import java.util.function.*;
-import java.util.stream.*;
 import lombok.*;
 import lombok.extern.log4j.*;
 import org.jetbrains.annotations.*;
@@ -27,7 +26,7 @@ import org.jetbrains.annotations.*;
 /**
  * Processes and dispatches events to the registered listeners.
  */
-@Log4j2
+@Log4j2(topic = "EventDispatcher")
 public class EventDispatcherImpl extends EventDispatcher {
 
     private final HashSet<Class<? extends EventListener>> using = new HashSet<>();
@@ -168,6 +167,8 @@ public class EventDispatcherImpl extends EventDispatcher {
             forEach(GrandExchangeListener.class, l -> l.onSlotUpdated(e));
         } else if (event instanceof SceneUpdatedEvent e) {
             forEach(SceneListener.class, l -> l.onSceneUpdated(e));
+        } else if (event instanceof HoveredEntitiesEvent e) {
+            forEach(SceneListener.class, l -> l.onEntitiesHovered(e));
         } else if (event instanceof SettingChangedEvent e) {
             forEach(SettingsListener.class, l -> l.onSettingChanged(e));
         } else if (event instanceof SettingsConfirmedEvent) {
@@ -535,6 +536,15 @@ public class EventDispatcherImpl extends EventDispatcher {
     public void createNpcDespawnEvent(int index, int previousId, int sceneX, int sceneY) {
         NpcDefinition definition = bot.getPlatform().invoke(() -> NpcDefinition.get(previousId));
         dispatch(new NpcDespawnedEvent(index, getBase().derive(sceneX, sceneY), definition));
+    }
+
+    @Override
+    public void onEntityHovered(long uid) {
+        bot.getPlatform().invoke(() -> {
+            List<Entity> hovered = new ArrayList<>();
+            OSRSScene.resolveEntities(uid, hovered);
+            dispatch(new HoveredEntitiesEvent(hovered));
+        });
     }
 
     private Coordinate getBase() {
