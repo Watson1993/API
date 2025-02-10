@@ -74,7 +74,7 @@ public enum Prayer {
         List<Prayer> active = new ArrayList<>();
         Varp activated = Varps.getAt(ACTIVATED_PRAYERS);
         for (Prayer p : values()) {
-            if (activated.getValueOfBit(p.varpIndex) == 1) {
+            if (activated.getValueOfBit(p.varpIndex) == 1 && p.isUnlocked()) {
                 active.add(p);
             }
         }
@@ -219,6 +219,9 @@ public enum Prayer {
     }
 
     public boolean isActivatable() {
+        if (!isUnlocked()) {
+            return false;
+        }
         Varbit unidentifiedVarbit = Varbits.load(5314);
         if (unidentifiedVarbit == null) {
             return false;
@@ -247,18 +250,6 @@ public enum Prayer {
                     return false;
                 }
                 break;
-            case 22: // Deadeye and Eagle eye share the same index. Deadeye replaces eagle eye
-                int de = VarbitID.DEADEYE_UNLOCKED.getValue();
-                if (this == DEADEYE) {
-                    return de == 1;
-                }
-                return de != 1;
-            case 23:
-                int mv = VarbitID.MYSTIC_VIGOUR_UNLOCKED.getValue();
-                if (this == MYSTIC_VIGOUR) {
-                    return mv == 1;
-                }
-                return mv != 1;
             case 24:
                 Varbit rigourVarbit = Varbits.load(5451);
                 if ((unidentifiedVarbitValue == 0 && (rigourVarbit == null || rigourVarbit.getValue() == 0))
@@ -329,10 +320,16 @@ public enum Prayer {
     }
 
     public boolean isActivated() {
+        if (!isUnlocked()) {
+            return false;
+        }
         return Varps.getAt(ACTIVATED_PRAYERS).getValueOfBit(varpIndex) == 1;
     }
 
     public boolean isSelectedAsQuickPrayer() {
+        if (!isUnlocked()) {
+            return false;
+        }
         return Varps.getAt(SELECTED_QUICK_PRAYERS).getValueOfBit(varpIndex) == 1;
     }
 
@@ -357,6 +354,23 @@ public enum Prayer {
             }
         }
         return isActivated() != initial;
+    }
+
+    /**
+     * Jagex introduced prayers which replaced their weaker counterpart but did not change the varpIndex
+     *
+     * @return this prayer is unlocked for this player
+     */
+    private boolean isUnlocked() {
+        if (this == MYSTIC_MIGHT || this == MYSTIC_VIGOUR) {
+            int mv = VarbitID.MYSTIC_VIGOUR_UNLOCKED.getValue();
+            return (mv != 1 && this == MYSTIC_MIGHT) || (mv == 1 && this == MYSTIC_VIGOUR);
+        }
+        if (this == EAGLE_EYE || this == DEADEYE) {
+            int de = VarbitID.DEADEYE_UNLOCKED.getValue();
+            return (de != 1 && this == EAGLE_EYE) || (de == 1 && this == DEADEYE);
+        }
+        return true;
     }
 
     @RequiredArgsConstructor
