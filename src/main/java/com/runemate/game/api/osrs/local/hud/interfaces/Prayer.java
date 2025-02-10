@@ -248,15 +248,17 @@ public enum Prayer {
                 }
                 break;
             case 22: // Deadeye and Eagle eye share the same index. Deadeye replaces eagle eye
+                int de = VarbitID.DEADEYE_UNLOCKED.getValue();
                 if (this == DEADEYE) {
-                    return VarbitID.DEADEYE_UNLOCKED.getValue() == 1;
+                    return de == 1;
                 }
-                return true;
+                return de != 1;
             case 23:
+                int mv = VarbitID.MYSTIC_VIGOUR_UNLOCKED.getValue();
                 if (this == MYSTIC_VIGOUR) {
-                    return VarbitID.MYSTIC_VIGOUR_UNLOCKED.getValue() == 1;
+                    return mv == 1;
                 }
-                return true;
+                return mv != 1;
             case 24:
                 Varbit rigourVarbit = Varbits.load(5451);
                 if ((unidentifiedVarbitValue == 0 && (rigourVarbit == null || rigourVarbit.getValue() == 0))
