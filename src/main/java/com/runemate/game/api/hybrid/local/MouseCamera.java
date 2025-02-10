@@ -264,7 +264,7 @@ public class MouseCamera {
 
     @RequiredArgsConstructor
     private enum Variety {
-        CAM_RELEASE_DELAY("mcam_release_delay", () -> Random.nextGaussian(45, 90)),
+        CAM_RELEASE_DELAY("mcam_release_delay2", () -> Random.nextGaussian(45, 90)),
         CAM_SENSITIVITY("mcam_sensitivity", () -> Random.nextGaussian(0.6, 1.4)),
         CAM_PREF_PITCH("mcam_pitch", () -> Random.nextGaussian(0.85, 1)),
         CAM_YAW_TOLERANCE("mcam_tolerance_yaw", () -> Random.nextGaussian(4, 14)),
