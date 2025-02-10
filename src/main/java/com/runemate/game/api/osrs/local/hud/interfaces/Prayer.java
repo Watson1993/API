@@ -39,7 +39,9 @@ public enum Prayer {
     PIETY(946, 26, 70),
     RIGOUR(1420, 24, 74),
     AUGURY(1421, 27, 77),
-    PRESERVE(947, 28, 55);
+    PRESERVE(947, 28, 55),
+    DEADEYE(-1, 22, 62), // TODO: prayer spriteId is not used in game-api
+    MYSTIC_VIGOUR(-1, 23, 63);
     private static final int ACTIVATED_PRAYERS = 83;
     private static final int PRAYER_INTERFACE = 541;
     private static final int QUICK_PRAYERS_ACTIVATED = 375;
@@ -245,6 +247,18 @@ public enum Prayer {
                     return false;
                 }
                 break;
+            case 22: // Deadeye and Eagle eye share the same index. Deadeye replaces eagle eye
+                int de = VarbitID.DEADEYE_UNLOCKED.getValue();
+                if (this == DEADEYE) {
+                    return de == 1;
+                }
+                return de != 1;
+            case 23:
+                int mv = VarbitID.MYSTIC_VIGOUR_UNLOCKED.getValue();
+                if (this == MYSTIC_VIGOUR) {
+                    return mv == 1;
+                }
+                return mv != 1;
             case 24:
                 Varbit rigourVarbit = Varbits.load(5451);
                 if ((unidentifiedVarbitValue == 0 && (rigourVarbit == null || rigourVarbit.getValue() == 0))
