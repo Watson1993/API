@@ -5,4 +5,6 @@ import java.util.*;
 
 public interface SceneListener extends EventListener {
     void onSceneUpdated(SceneUpdatedEvent event);
+
+    void onEntitiesHovered(HoveredEntitiesEvent event);
 }

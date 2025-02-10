@@ -17,8 +17,7 @@ import org.jetbrains.annotations.*;
 public final class BotInputServiceImpl implements BotInputService {
 
     private final Point mouse_position = new Point();
-    private final List<Integer> pressed_mouse_buttons =
-        Collections.synchronizedList(new ArrayList<>(Mouse.Button.values().length));
+    private final List<Integer> pressed_mouse_buttons = Collections.synchronizedList(new ArrayList<>(Mouse.Button.values().length));
     private Interactable mouse_target, previous_mouse_target;
 
     @Override

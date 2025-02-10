@@ -40,7 +40,7 @@ public class LootPane extends TitledPane {
             }
         });
 
-        var parentContainer = new VBox(12);
+        VBox parentContainer = new VBox(12);
         parentContainer.setFillWidth(true);
         parentContainer.setPadding(new Insets(12));
 
