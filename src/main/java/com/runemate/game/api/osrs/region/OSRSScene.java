@@ -126,7 +126,6 @@ public final class OSRSScene {
         int entityIdentifier = (int) (uid >>> 17 & 4294967295L);
         int regionX = (int) (uid & 127L);
         int regionY = (int) (uid >>> 7 & 127L);
-        log.info("entityType: {}, entityIdentifier: {}, regionX: {}, regionY: {}", entityType, entityIdentifier, regionX, regionY);
                 /*
                 The entityIdentifier is _blank_ if the entityType is:
 
