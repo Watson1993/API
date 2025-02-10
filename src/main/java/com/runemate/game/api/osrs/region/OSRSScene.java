@@ -1,15 +1,18 @@
 package com.runemate.game.api.osrs.region;
 
 import com.runemate.client.game.open.*;
+import com.runemate.commons.internal.scene.locations.*;
 import com.runemate.game.api.hybrid.*;
 import com.runemate.game.api.hybrid.entities.*;
 import com.runemate.game.api.hybrid.location.*;
 import com.runemate.game.api.hybrid.region.*;
+import com.runemate.game.api.osrs.entities.*;
 import com.runemate.game.api.script.framework.*;
 import com.runemate.game.internal.*;
-import java.rmi.*;
 import java.util.*;
+import lombok.extern.log4j.*;
 
+@Log4j2(topic = "OSRSScene")
 @InternalAPI
 public final class OSRSScene {
     private OSRSScene() {
@@ -106,16 +109,24 @@ public final class OSRSScene {
             long hoveredEntityUid = hoveredEntityUids[index];
             if (hoveredEntityUid != previousHoveredEntityUID) {
                 previousHoveredEntityUID = hoveredEntityUid;
-                /*
-                 * 0 = Player
-                 * 1 = Npc
-                 * 2 = SceneObject
-                 * 3 = GroundItem
-                 */
-                int entityType = (int) (hoveredEntityUid >>> 14 & 3L);
-                int entityIdentifier = (int) (hoveredEntityUid >>> 17 & 4294967295L);
-                int regionX = (int) (hoveredEntityUid & 127L);
-                int regionY = (int) (hoveredEntityUid >>> 7 & 127L);
+                resolveEntities(hoveredEntityUid, hoveredEntities);
+            }
+        }
+        return hoveredEntities;
+    }
+
+    public static void resolveEntities(long uid, List<Entity> hoveredEntities) {
+        /*
+         * 0 = Player
+         * 1 = Npc
+         * 2 = SceneObject
+         * 3 = GroundItem
+         */
+        int entityType = (int) (uid >>> 14 & 3L);
+        int entityIdentifier = (int) (uid >>> 17 & 4294967295L);
+        int regionX = (int) (uid & 127L);
+        int regionY = (int) (uid >>> 7 & 127L);
+        log.info("entityType: {}, entityIdentifier: {}, regionX: {}, regionY: {}", entityType, entityIdentifier, regionX, regionY);
                 /*
                 The entityIdentifier is _blank_ if the entityType is:
 
@@ -124,30 +135,33 @@ public final class OSRSScene {
                 SceneObject = id
                 GroundItem = ?
                 */
-                if (entityType == 0) {
-                    hoveredEntities.add((Entity) Players.getAt(entityIdentifier));
-                } else if (entityType == 1) {
-                    hoveredEntities.add((Entity) Npcs.getAt(entityIdentifier));
-                } else if (entityType == 2) {
-                    Coordinate rbase = getBase();
-                    Coordinate global =
-                        new Coordinate(regionX + rbase.getX(), regionY + rbase.getY(),
-                            getCurrentPlane()
-                        );
-                    hoveredEntities.add(
-                        (Entity) GameObjects.getLoadedOn(global, entityIdentifier).first());
-                } else if (entityType == 3) {
-                    Coordinate rbase = getBase();
-                    Coordinate global =
-                        new Coordinate(regionX + rbase.getX(), regionY + rbase.getY(),
-                            getCurrentPlane()
-                        );
-                    for (GroundItem stackEntry : GroundItems.getLoadedOn(global)) {
-                        hoveredEntities.add((Entity) stackEntry);
-                    }
+        switch (entityType) {
+            case 0 -> {
+                OpenPlayer player = OpenPlayer.atIndex(entityIdentifier);
+                if (player != null) {
+                    hoveredEntities.add(new OSRSPlayer(player));
                 }
             }
+            case 1 -> {
+                OpenNpc npc = OpenNpc.atIndex(entityIdentifier);
+                if (npc != null) {
+                    hoveredEntities.add(new OSRSNpc(npc));
+                }
+            }
+            case 2 -> {
+                Coordinate base = getBase();
+                TileArea containment = new TileArea(new Tile(regionX, regionY, getCurrentPlane()));
+                OpenGameObject.getLoadedWithin(containment).stream()
+                    .filter(obj -> obj.getId() == entityIdentifier)
+                    .map(obj -> new OSRSGameObject(obj, base.derive(regionX, regionY)))
+                    .forEach(hoveredEntities::add);
+            }
+            case 3 -> {
+                Coordinate base = getBase();
+                OpenItemNode.getLoadedWithin(new TileArea(new Tile(regionX, regionY, getCurrentPlane()))).stream()
+                    .map(node -> new OSRSGroundItem(node, base.derive(regionX, regionY)))
+                    .forEach(hoveredEntities::add);
+            }
         }
-        return hoveredEntities;
     }
 }
