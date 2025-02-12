@@ -11,7 +11,7 @@ import lombok.*;
 import lombok.extern.log4j.*;
 import org.jetbrains.annotations.*;
 
-@Log4j2(topic = "FairyRing")
+@Log4j2
 @RequiredArgsConstructor
 public enum FairyRing {
 
