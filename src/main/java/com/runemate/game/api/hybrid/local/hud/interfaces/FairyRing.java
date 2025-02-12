@@ -91,7 +91,9 @@ public enum FairyRing {
             InterfaceComponent savedComponent = getSavedComponent();
             if (savedComponent != null) {
                 if (scrollToComponent()) {
-                    savedComponent.interact("Use code");
+                    if (!savedComponent.interact("Use code")) {
+                        return false;
+                    }
                 }
             } else {
                 for (int i = 0; i < 3; i++) {
