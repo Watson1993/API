@@ -88,10 +88,10 @@ public enum FairyRing {
         }
 
         if (isConfigurationOpen()) {
-            InterfaceComponent savedComponent = getSavedComponent();
-            if (savedComponent != null) {
+            InterfaceComponent component = getTravelLogChildComponent();
+            if (component != null) {
                 if (scrollToComponent()) {
-                    if (!savedComponent.interact("Use code")) {
+                    if (!component.interact("Use code")) {
                         return false;
                     }
                 }
@@ -164,7 +164,7 @@ public enum FairyRing {
     /**
      * Returns the InterfaceComponent that represents the fairy ring location in the Travel Log
      */
-    private InterfaceComponent getSavedComponent() {
+    private InterfaceComponent getTravelLogChildComponent() {
         return Interfaces.newQuery()
                 .containers(CONTAINER_INDEX)
                 .types(InterfaceComponent.Type.LABEL)
@@ -178,7 +178,7 @@ public enum FairyRing {
      * Returns the InterfaceComponent that represents the parent that contains all the Travel log
      * entries
      */
-    private static InterfaceComponent getContainerComponent() {
+    private static InterfaceComponent getTravelLogComponent() {
         return Interfaces.newQuery()
                 .containers(CONTAINER_INDEX)
                 .types(InterfaceComponent.Type.CONTAINER)
@@ -191,8 +191,8 @@ public enum FairyRing {
 
 
     private boolean scrollToComponent() {
-        final var component = getSavedComponent();
-        final var parentContainer = getContainerComponent();
+        final var component = getTravelLogChildComponent();
+        final var parentContainer = getTravelLogComponent();
         if (component == null || parentContainer == null) {
             return false;
         }
