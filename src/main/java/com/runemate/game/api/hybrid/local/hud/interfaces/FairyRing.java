@@ -94,6 +94,8 @@ public enum FairyRing {
                     if (!component.interact("Use code")) {
                         return false;
                     }
+                } else {
+                    return false;
                 }
             } else {
                 for (int i = 0; i < 3; i++) {
