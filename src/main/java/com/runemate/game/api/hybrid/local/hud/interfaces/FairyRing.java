@@ -11,7 +11,7 @@ import lombok.*;
 import lombok.extern.log4j.*;
 import org.jetbrains.annotations.*;
 
-@Log4j2
+@Log4j2(topic = "FairyRing")
 @RequiredArgsConstructor
 public enum FairyRing {
 
@@ -65,6 +65,7 @@ public enum FairyRing {
     private final Coordinate position;
     private final int transformId;
 
+    private static final int CONTAINER_INDEX = 381;
     private static final Pattern NAME = Pattern.compile("Spiritual Fairy Tree|Fairy ring", Pattern.CASE_INSENSITIVE);
     private static final Pattern OPEN_ACTION = Pattern.compile("(Ring-)?Configure", Pattern.CASE_INSENSITIVE);
 
@@ -77,7 +78,7 @@ public enum FairyRing {
      * @return true if the fairy ring teleport is successful.
      */
     public boolean select() {
-        if(getPosition().isLoaded()){
+        if(getPosition().isLoaded()) {
             return true;
         }
 
@@ -87,25 +88,38 @@ public enum FairyRing {
         }
 
         if (isConfigurationOpen()) {
-            for (int i = 0; i < 3; i++) {
-                Dial dial = Dial.values()[i];
-                if (!dial.select(name().charAt(i))) {
-                    return false;
+            InterfaceComponent savedComponent = getSavedComponent();
+            if (savedComponent != null) {
+                if (scrollToComponent()) {
+                    savedComponent.interact("Use code");
+                }
+            } else {
+                for (int i = 0; i < 3; i++) {
+                    Dial dial = Dial.values()[i];
+                    if (!dial.select(name().charAt(i))) {
+                        return false;
+                    }
                 }
             }
-            return confirm();
+
+            return confirm()
+                    && Execution.delayUntil(getPosition()::isLoaded, () -> local.isMoving() || !local.isIdle(), 2400);
         }
 
         final GameObject instance = getNearestObject();
-        if(instance == null){
+        if(instance == null) {
             return false;
         }
 
         if (instance.getVisibility() < 100) {
-            Camera.turnTo(instance);
+            if (MouseCamera.isEnabled()) {
+                MouseCamera.turnTo(instance);
+            } else {
+                Camera.turnTo(instance);
+            }
         }
 
-        if(isPreviousDestination()){
+        if (isPreviousDestination()) {
             Pattern action = Pattern.compile("(Ring-)?Last-destination \\(" + name() + "\\)", Pattern.CASE_INSENSITIVE);
             return instance.interact(action)
                 && Execution.delayUntil(getPosition()::isLoaded, () -> local.isMoving() || !local.isIdle(), 2400);
@@ -143,6 +157,49 @@ public enum FairyRing {
      */
     public static boolean isConfigurationOpen() {
         return getConfirmButton() != null;
+    }
+
+    /**
+     * Returns the InterfaceComponent that represents the fairy ring location in the Travel Log
+     */
+    private InterfaceComponent getSavedComponent() {
+        return Interfaces.newQuery()
+                .containers(CONTAINER_INDEX)
+                .types(InterfaceComponent.Type.LABEL)
+                .grandchildren(false)
+                .names(createInterfaceName())
+                .results()
+                .first();
+    }
+
+    /**
+     * Returns the InterfaceComponent that represents the parent that contains all the Travel log
+     * entries
+     */
+    private static InterfaceComponent getContainerComponent() {
+        return Interfaces.newQuery()
+                .containers(CONTAINER_INDEX)
+                .types(InterfaceComponent.Type.CONTAINER)
+                .grandchildren(false)
+                .widths(190)
+                .heights(261)
+                .results()
+                .first();
+    }
+
+
+    private boolean scrollToComponent() {
+        final var component = getSavedComponent();
+        final var parentContainer = getContainerComponent();
+        if (component == null || parentContainer == null) {
+            return false;
+        }
+
+        return Interfaces.scrollTo(component, parentContainer);
+    }
+
+    private String createInterfaceName() {
+        return name().charAt(0) + " " + name().charAt(1) + " " + name().charAt(2);
     }
 
     /**
