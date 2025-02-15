@@ -128,7 +128,7 @@ public final class OSRSLoginHandler extends GameEventHandler {
         if (screen == null) {
             screen = new Rectangle(765, 503);
         }
-        return new InteractableRectangle(((screen.width - 765) / 2) + 276, 252, 210, 60);
+        return new InteractableRectangle(((screen.width - 765) / 2) + 276, 232, 210, 55);
     }
 
     private static InteractableRectangle getDisconnectedFromTheServerButtonBounds() {
@@ -144,7 +144,7 @@ public final class OSRSLoginHandler extends GameEventHandler {
         if (screen == null) {
             screen = new Rectangle(765, 503);
         }
-        return new InteractableRectangle(((screen.width - 765) / 2) + 315, 315, 138, 32);
+        return new InteractableRectangle(((screen.width - 765) / 2) + 315, 258, 138, 32);
     }
 
     private static InteractableRectangle getBackButtonButtonBounds() {
@@ -387,6 +387,7 @@ public final class OSRSLoginHandler extends GameEventHandler {
         if (loginState == 9) {
             log.debug("Clicking Try Again button.");
             handleServerResponse();
+            // TODO: check if jagex account and get that try again bounds
             getTryAgainButtonBounds().click();
             return;
         }
