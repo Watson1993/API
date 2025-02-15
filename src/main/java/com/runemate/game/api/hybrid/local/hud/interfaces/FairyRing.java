@@ -111,8 +111,8 @@ public enum FairyRing {
                     }
                 }
             }
-            return Execution.delayUntil(this::isDestinationSelected, 1200) &&
-                    confirm()
+            return Execution.delayUntil(this::isDestinationSelected, 1200)
+                    && confirm()
                     && Execution.delayUntil(getPosition()::isLoaded, () -> local.isMoving() || !local.isIdle(), 2400);
         }
 
