@@ -5,8 +5,10 @@ import com.runemate.game.api.hybrid.local.*;
 import com.runemate.game.api.hybrid.location.*;
 import com.runemate.game.api.hybrid.region.*;
 import com.runemate.game.api.script.*;
+
 import java.util.regex.*;
 import java.util.*;
+
 import lombok.*;
 import lombok.extern.log4j.*;
 import org.jetbrains.annotations.*;
@@ -58,8 +60,7 @@ public enum FairyRing {
     DLQ(new Coordinate(3423, 3016, 0), 23),
     DLR(new Coordinate(2213, 3099, 0), 22),
     BLS(new Coordinate(1295, 3493, 0), 53),
-    ZANARIS(new Coordinate(2411, 4436, 0), Integer.MAX_VALUE)
-    ;
+    ZANARIS(new Coordinate(2411, 4436, 0), Integer.MAX_VALUE);
 
     @Getter
     private final Coordinate position;
@@ -77,7 +78,7 @@ public enum FairyRing {
      * @return true if the fairy ring teleport is successful.
      */
     public boolean select() {
-        if(getPosition().isLoaded()){
+        if (getPosition().isLoaded()) {
             return true;
         }
 
@@ -87,17 +88,23 @@ public enum FairyRing {
         }
 
         if (isConfigurationOpen()) {
-            for (int i = 0; i < 3; i++) {
-                Dial dial = Dial.values()[i];
-                if (!dial.select(name().charAt(i))) {
+            if (TravelLog.contains(this)) {
+                if (!TravelLog.select(this)) {
                     return false;
+                }
+            } else {
+                for (int i = 0; i < 3; i++) {
+                    Dial dial = Dial.values()[i];
+                    if (!dial.select(name().charAt(i))) {
+                        return false;
+                    }
                 }
             }
             return confirm();
         }
 
         final GameObject instance = getNearestObject();
-        if(instance == null){
+        if (instance == null) {
             return false;
         }
 
@@ -105,14 +112,14 @@ public enum FairyRing {
             Camera.turnTo(instance);
         }
 
-        if(isPreviousDestination()){
+        if (isPreviousDestination()) {
             Pattern action = Pattern.compile("(Ring-)?Last-destination \\(" + name() + "\\)", Pattern.CASE_INSENSITIVE);
             return instance.interact(action)
-                && Execution.delayUntil(getPosition()::isLoaded, () -> local.isMoving() || !local.isIdle(), 2400);
+                    && Execution.delayUntil(getPosition()::isLoaded, () -> local.isMoving() || !local.isIdle(), 2400);
         }
 
         return instance.interact(OPEN_ACTION)
-            && Execution.delayUntil(FairyRing::isConfigurationOpen, local::isMoving, 1200);
+                && Execution.delayUntil(FairyRing::isConfigurationOpen, local::isMoving, 1200);
     }
 
     /**
@@ -134,8 +141,8 @@ public enum FairyRing {
     public static boolean confirm() {
         final var component = getConfirmButton();
         return component != null
-            && component.interact("Confirm")
-            && Execution.delayWhile(() -> getConfirmButton() != null, 600);
+                && component.interact("Confirm")
+                && Execution.delayWhile(() -> getConfirmButton() != null, 600);
     }
 
     /**
@@ -151,23 +158,23 @@ public enum FairyRing {
     @Nullable
     public static GameObject getNearestObject() {
         return GameObjects.newQuery()
-            .names(NAME)
-            .types(GameObject.Type.PRIMARY)
-            .filter(g -> {
-                final var definition = g.getDefinition();
-                final var controller = definition != null ? definition.getStateVarbit() : null;
-                return controller != null && controller.getId() == VarbitID.FAIRY_RING_LAST_DESTINATION.getId();
-            })
-            .results()
-            .nearest();
+                .names(NAME)
+                .types(GameObject.Type.PRIMARY)
+                .filter(g -> {
+                    final var definition = g.getDefinition();
+                    final var controller = definition != null ? definition.getStateVarbit() : null;
+                    return controller != null && controller.getId() == VarbitID.FAIRY_RING_LAST_DESTINATION.getId();
+                })
+                .results()
+                .nearest();
     }
 
     private static InterfaceComponent getConfirmButton() {
         return Interfaces.newQuery()
-            .containers(398)
-            .actions("Confirm")
-            .results()
-            .first();
+                .containers(398)
+                .actions("Confirm")
+                .results()
+                .first();
     }
 
     @Override
@@ -178,9 +185,9 @@ public enum FairyRing {
 
     @RequiredArgsConstructor
     public enum Dial {
-        LEFT(VarbitID.FAIRY_RING_DIAL_ADCB, new Character[] { 'A', 'D', 'C', 'B' }),
-        MIDDLE(VarbitID.FAIRY_RING_DIAL_ILJK, new Character[] { 'I', 'L', 'K', 'J' }),
-        RIGHT(VarbitID.FAIRY_RING_DIAL_PSRQ, new Character[] { 'P', 'S', 'R', 'Q' });
+        LEFT(VarbitID.FAIRY_RING_DIAL_ADCB, new Character[]{'A', 'D', 'C', 'B'}),
+        MIDDLE(VarbitID.FAIRY_RING_DIAL_ILJK, new Character[]{'I', 'L', 'K', 'J'}),
+        RIGHT(VarbitID.FAIRY_RING_DIAL_PSRQ, new Character[]{'P', 'S', 'R', 'Q'});
 
         private static final String CLOCKWISE = "Rotate clockwise";
         private static final String COUNTER_CLOCKWISE = "Rotate counter-clockwise";
@@ -229,14 +236,77 @@ public enum FairyRing {
 
         private InterfaceComponent getComponent(String action) {
             final var results = Interfaces.newQuery()
-                .containers(398)
-                .types(InterfaceComponent.Type.BOX)
-                .grandchildren(false)
-                .actions(action)
-                .results();
+                    .containers(398)
+                    .types(InterfaceComponent.Type.BOX)
+                    .grandchildren(false)
+                    .actions(action)
+                    .results();
 
             return results.size() < 3 ? null : results.get(ordinal());
         }
     }
 
+    @RequiredArgsConstructor
+    public static class TravelLog {
+        private static final int CONTAINER_ID = 381;
+        private static final int BOUNDS_CHILD_ID = 7;
+
+        /**
+         * Checks if the provided fairy ring code is available in the travel log.
+         */
+        public static boolean contains(@NonNull FairyRing ring) {
+            return getComponent(ring) != null;
+        }
+
+        /**
+         * Attempts to select the provided fairy ring code using the travel log.
+         */
+        public static boolean select(@NonNull FairyRing ring) {
+            final InterfaceComponent component = getComponent(ring);
+
+            if (component == null) {
+                return false;
+            }
+
+            final InterfaceComponent bounds = Interfaces.getAt(CONTAINER_ID, BOUNDS_CHILD_ID);
+
+            if (bounds == null) {
+                return false;
+            }
+
+            if (!Interfaces.scrollTo(component, bounds)) {
+                return false;
+            }
+
+            return component.interact("Use code")
+                    && Execution.delayUntil(() ->
+                            Dial.LEFT.isSelected(ring.name().charAt(0))
+                                    && Dial.MIDDLE.isSelected(ring.name().charAt(1))
+                                    && Dial.RIGHT.isSelected(ring.name().charAt(2))
+                    , 2400);
+        }
+
+        /**
+         * Gets the interface component for the provided fairy ring code.
+         */
+        @Nullable
+        private static InterfaceComponent getComponent(@NonNull FairyRing ring) {
+            if (ring.name().length() != 3) {
+                return null;
+            }
+
+            String formattedCode = String.format("%s %s %s",
+                    ring.name().charAt(0),
+                    ring.name().charAt(1),
+                    ring.name().charAt(2));
+
+            return Interfaces.newQuery()
+                    .containers(CONTAINER_ID)
+                    .types(InterfaceComponent.Type.LABEL)
+                    .actions("Use code")
+                    .names(formattedCode)
+                    .results()
+                    .first();
+        }
+    }
 }
