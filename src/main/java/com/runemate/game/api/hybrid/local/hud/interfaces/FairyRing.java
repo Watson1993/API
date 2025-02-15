@@ -11,7 +11,7 @@ import lombok.*;
 import lombok.extern.log4j.*;
 import org.jetbrains.annotations.*;
 
-@Log4j2
+@Log4j2(topic = "FairyRing")
 @RequiredArgsConstructor
 public enum FairyRing {
 
@@ -78,7 +78,7 @@ public enum FairyRing {
      * @return true if the fairy ring teleport is successful.
      */
     public boolean select() {
-        if(getPosition().isLoaded()) {
+        if (getPosition().isLoaded()) {
             return true;
         }
 
@@ -88,9 +88,15 @@ public enum FairyRing {
         }
 
         if (isConfigurationOpen()) {
+            if (isDestinationSelected()) {
+                return confirm()
+                        && Execution.delayUntil(getPosition()::isLoaded, () -> local.isMoving() || !local.isIdle(), 2400);
+            }
+
             InterfaceComponent component = getTravelLogChildComponent();
             if (component != null) {
                 if (scrollToComponent()) {
+                    log.info("Selecting fairy ring destination: {} from the travel log", name());
                     if (!component.interact("Use code")) {
                         return false;
                     }
@@ -105,13 +111,11 @@ public enum FairyRing {
                     }
                 }
             }
-
-            return confirm()
-                    && Execution.delayUntil(getPosition()::isLoaded, () -> local.isMoving() || !local.isIdle(), 2400);
+            return Execution.delayUntil(this::isDestinationSelected, 1200);
         }
 
         final GameObject instance = getNearestObject();
-        if(instance == null) {
+        if (instance == null) {
             return false;
         }
 
@@ -131,6 +135,16 @@ public enum FairyRing {
 
         return instance.interact(OPEN_ACTION)
             && Execution.delayUntil(FairyRing::isConfigurationOpen, local::isMoving, 1200);
+    }
+
+    private boolean isDestinationSelected() {
+        for (int i = 0; i < 3; i++) {
+            Dial dial = Dial.values()[i];
+            if (!dial.isSelected(name().charAt(i))) {
+                return false;
+            }
+        }
+        return true;
     }
 
     /**
@@ -181,14 +195,7 @@ public enum FairyRing {
      * entries
      */
     private static InterfaceComponent getTravelLogComponent() {
-        return Interfaces.newQuery()
-                .containers(CONTAINER_INDEX)
-                .types(InterfaceComponent.Type.CONTAINER)
-                .grandchildren(false)
-                .widths(190)
-                .heights(261)
-                .results()
-                .first();
+        return Interfaces.getAt(CONTAINER_INDEX, 7);
     }
 
 
@@ -225,17 +232,17 @@ public enum FairyRing {
 
     private static InterfaceComponent getConfirmButton() {
         return Interfaces.newQuery()
-            .containers(398)
-            .actions("Confirm")
-            .results()
-            .first();
+                .containers(398)
+                .types(InterfaceComponent.Type.LABEL)
+                .actions("Confirm")
+                .results()
+                .first();
     }
 
     @Override
     public String toString() {
         return "FairyRing(" + name() + ")";
     }
-
 
     @RequiredArgsConstructor
     public enum Dial {
