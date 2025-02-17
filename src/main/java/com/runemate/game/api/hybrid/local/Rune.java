@@ -43,6 +43,7 @@ public enum Rune {
     private static final Pattern TOME_OF_WATER = Regex.getPatternForExactString("Tome of water");
     private static final Pattern TOME_OF_EARTH = Regex.getPatternForExactString("Tome of earth");
     private static final Pattern KODAI_WAND = Regex.getPatternForExactString("Kodai wand");
+    private static final Pattern TWINFLAME_STAFF = Regex.getPatternForExactString("Twinflame staff");
     private static final Pattern RUNE_POUCH = Pattern.compile("(Divine )?rune pouch( \\(l\\))?", Pattern.CASE_INSENSITIVE);
 
     public final int pouchType;
@@ -157,11 +158,11 @@ public enum Rune {
             }
 
             if (this == FIRE) {
-                return TOME_OF_FIRE.matcher(name).find();
+                return TOME_OF_FIRE.matcher(name).find() || TWINFLAME_STAFF.matcher(name).find();
             }
 
             if (this == WATER) {
-                return TOME_OF_WATER.matcher(name).find() || KODAI_WAND.matcher(name).find();
+                return TOME_OF_WATER.matcher(name).find() || KODAI_WAND.matcher(name).find() || TWINFLAME_STAFF.matcher(name).find();
             }
 
             if (this == EARTH) {
