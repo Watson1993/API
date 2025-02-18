@@ -41,11 +41,6 @@ public final class OSRSNpc extends OSRSActor implements Npc {
         return NpcDefinition.get(getId());
     }
 
-    @Override
-    public int getIndex() {
-        return ((OpenNpc) actor).getIndex();
-    }
-
     @NonNull
     @Override
     public List<OverheadIcon> getOverheadIcons() {
