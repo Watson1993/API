@@ -230,4 +230,9 @@ abstract class OSRSActor extends OSRSEntity implements Actor {
         wip += ')';
         return wip;
     }
+
+    @Override
+    public int getIndex() {
+        return actor.getIndex();
+    }
 }

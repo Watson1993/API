@@ -14,10 +14,8 @@ public final class OSRSPlayers {
 
 
     public static OSRSPlayer getAt(int index) {
-        OpenPlayer node = OpenPlayer.atIndex(index);
-        return node != null ? new OSRSPlayer(node) : null;
+        return (OSRSPlayer) getLoaded(player -> player.getIndex() == index).first();
     }
-
 
     public static LocatableEntityQueryResults<Player> getLoaded(Predicate<? super Player> predicate) {
         OpenWorldView world = OpenWorldView.getTopLevelWorldView();
