@@ -21,9 +21,7 @@ public final class OSRSNpcs {
     }
 
     public static OSRSNpc getByIndex(final int index) {
-        //The arrays size is 32768
-        final OpenNpc node = OpenNpc.atIndex(index);
-        return node != null ? new OSRSNpc(node) : null;
+        return (OSRSNpc) getLoaded(npc -> npc.getIndex() == index).first();
     }
 
 

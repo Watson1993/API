@@ -79,7 +79,7 @@ public class MenuAction {
         if (opcode == null) {
             return null;
         }
-        final int index = OpenPlayer.indexOf(((Entity) player).uid);
+        final int index = player.getIndex();
         if (index == -1) {
             return null;
         }
@@ -112,7 +112,7 @@ public class MenuAction {
         if (opcode == null) {
             return null;
         }
-        final int index = OpenNpc.indexOf(((Entity) npc).uid);
+        final int index = npc.getIndex();
         if (index == -1) {
             return null;
         }
