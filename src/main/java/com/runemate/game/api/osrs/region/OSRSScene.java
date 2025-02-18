@@ -136,15 +136,15 @@ public final class OSRSScene {
                 */
         switch (entityType) {
             case 0 -> {
-                OpenPlayer player = OpenPlayer.atIndex(entityIdentifier);
+                OSRSPlayer player = OSRSPlayers.getAt(entityIdentifier);
                 if (player != null) {
-                    hoveredEntities.add(new OSRSPlayer(player));
+                    hoveredEntities.add(player);
                 }
             }
             case 1 -> {
-                OpenNpc npc = OpenNpc.atIndex(entityIdentifier);
+                OSRSNpc npc = OSRSNpcs.getByIndex(entityIdentifier);
                 if (npc != null) {
-                    hoveredEntities.add(new OSRSNpc(npc));
+                    hoveredEntities.add(npc);
                 }
             }
             case 2 -> {

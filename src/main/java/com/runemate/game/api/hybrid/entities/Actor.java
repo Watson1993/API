@@ -97,4 +97,9 @@ public interface Actor extends LocatableEntity, Rotatable, Modeled, Animable, On
     int getIdlePoseId();
 
     boolean isIdle();
+
+    /**
+     * The index of this Actor.
+     */
+    int getIndex();
 }
