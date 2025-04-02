@@ -147,6 +147,14 @@ public final class OSRSLoginHandler extends GameEventHandler {
         return new InteractableRectangle(((screen.width - 765) / 2) + 315, 258, 138, 32);
     }
 
+    private static InteractableRectangle getLauncherTryAgainButtonBounds() {
+        Rectangle screen = Screen.getBounds();
+        if (screen == null) {
+            screen = new Rectangle(765, 503);
+        }
+        return new InteractableRectangle(((screen.width - 765) / 2) + 312, 292, 138, 37);
+    }
+
     private static InteractableRectangle getBackButtonButtonBounds() {
         Rectangle screen = Screen.getBounds();
         if (screen == null) {
@@ -186,9 +194,9 @@ public final class OSRSLoginHandler extends GameEventHandler {
                     handler.handle(GameEvents.LoginManager.Fail.SUSPECTED_STOLEN, ++fails);
                     log.warn("Unable to log in: " + response);
                     notify(response);
-                } else if (contains(response, "Please reload this page.")) {
+                } else if (contains(response, "Please reload this page.", "Please restart your client.", "is being updated")) {
                     handler.handle(GameEvents.LoginManager.Fail.RUNESCAPE_UPDATED, ++fails);
-                    log.warn("Unable to log in: " + response);
+                    log.info("Unable to log in: " + response);
                     notify(response);
                 } else if (contains(response, "Please choose yourself a display name via the website before logging in.")) {
                     handler.handle(GameEvents.LoginManager.Fail.MISSING_DISPLAY_NAME, ++fails);
@@ -214,9 +222,7 @@ public final class OSRSLoginHandler extends GameEventHandler {
                 } else if (contains(response, "can't play on this world as a Fresh Start Player")) {
                     log.debug("Fresh Start account, selecting fresh start world");
                     setNewWorld(false, true, true);
-
-                } else if (contains(
-                    response, "is already logged in", "account has not logged out from its last session", "Too many login attempts.")) {
+                } else if (contains(response, "is already logged in", "account has not logged out from its last session", "Too many login attempts.")) {
                     notify(response);
                     handler.handle(GameEvents.LoginManager.Fail.ALREADY_LOGGED_IN, ++fails);
                 }
@@ -252,6 +258,15 @@ public final class OSRSLoginHandler extends GameEventHandler {
         } else if (contains(response, "can't play on this world as a Fresh Start Player")) {
             log.debug("Fresh Start account, selecting fresh start world");
             setNewWorld(false, true, true);
+        } else if (contains(response, "Failed to login")) {
+            log.debug("Failed to login to server");
+            handler.handle(GameEvents.LoginManager.Fail.GENERIC, ++fails);
+        } else if (contains(response, "is still logged in", "is already logged in", "account has not logged out")) {
+            log.debug("Already logged in");
+            handler.handle(GameEvents.LoginManager.Fail.ALREADY_LOGGED_IN, ++fails);
+        } else if (contains(response, "Please reload this page.", "Please restart your client.", "is being updated")) {
+            log.info("Game updated: " + response);
+            handler.handle(GameEvents.LoginManager.Fail.RUNESCAPE_UPDATED, ++fails);
         }
     }
 
@@ -387,7 +402,10 @@ public final class OSRSLoginHandler extends GameEventHandler {
         if (loginState == 9) {
             log.debug("Clicking Try Again button.");
             handleServerResponse();
-            // TODO: check if jagex account and get that try again bounds
+            if (OpenAccountDetails.isJagexAccount()) {
+                getLauncherTryAgainButtonBounds().click();
+                return;
+            }
             getTryAgainButtonBounds().click();
             return;
         }
