@@ -167,9 +167,7 @@ public enum FairyRing {
      */
     public static boolean confirm() {
         final var component = getConfirmButton();
-        return component != null
-            && component.interact("Confirm")
-            && Execution.delayWhile(() -> getConfirmButton() != null, 600);
+        return component != null && component.interact("Confirm");
     }
 
     /**
