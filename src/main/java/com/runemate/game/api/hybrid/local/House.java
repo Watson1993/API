@@ -109,7 +109,8 @@ public final class House {
         BRIMHAVEN(new Coordinate(2758, 3718, 0), 5),
         YANILLE(new Coordinate(2544, 3095, 0), 6),
         KOUREND(new Coordinate(1743, 3518, 0), 8),
-        PRIFDDINAS(new Coordinate(3239, 6075, 0), 9);
+        PRIFDDINAS(new Coordinate(3239, 6075, 0), 9),
+        ALDARIN(new Coordinate(1422, 2964, 0), 13);
 
         private final Coordinate teleportDestination;
         private final int varbitValue;
