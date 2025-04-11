@@ -34,6 +34,23 @@ public class Controls {
 
     Control build(AbstractBot bot, SettingsManager manager, Settings.Setting setting) {
         Type type = setting.setting().type();
+
+        CustomSettingControlProducer<?, ? extends Control> producer = getProducer(setting);
+        if (producer != null) {
+            Control control = producer.produce(bot, manager, setting.setting());
+            if (control == null) {
+                log.warn("Producer for {} was unable to build a suitable control", type);
+                return null;
+            }
+
+            CustomSettingControl<?> custom = (CustomSettingControl<?>) control;
+            SettingConverter converter = manager.getConverter(setting.setting());
+            setInitialValue(custom.valueProperty(), manager, setting, converter);
+            Bindings.bindBidirectional(setting.settingProperty(), custom.valueProperty(), mapper(setting, converter));
+            custom.valueProperty().addListener(new SettingChangeListener<>(setting, converter));
+            return defaults(manager, setting, control);
+        }
+
         if (type == boolean.class) {
             return forBoolean(manager, setting);
         }
@@ -66,31 +83,13 @@ public class Controls {
             return forEnum(manager, setting);
         }
 
-        CustomSettingControlProducer<?, ? extends Control> producer = getProducer(setting);
-        if (producer != null) {
-            Control control = producer.produce(bot, manager, setting.setting());
-            if (control == null) {
-                log.warn("Producer for {} was unable to build a suitable control", type);
-                return null;
-            }
-
-            CustomSettingControl<?> custom = (CustomSettingControl<?>) control;
-            SettingConverter converter = manager.getConverter(setting.setting());
-            setInitialValue(custom.valueProperty(), manager, setting, converter);
-            Bindings.bindBidirectional(setting.settingProperty(), custom.valueProperty(), mapper(setting, converter));
-            custom.valueProperty().addListener(new SettingChangeListener<>(setting, converter));
-            return defaults(manager, setting, control);
-        }
-
-        log.warn("No producer available for {}", setting.setting().key());
-        return null;
+        throw new IllegalStateException("No control producer available for setting " + setting.setting().key() + " of type " + type);
     }
 
     private static CustomSettingControlProducer<?, ?> getProducer(Settings.Setting setting) {
         try {
             ControlProducer cp = setting.setting().getProperty(ControlProducer.class);
             if (cp == null) {
-                log.warn("Unable to build setting control for {}, no control producer found!", setting.setting().key());
                 return null;
             }
 
