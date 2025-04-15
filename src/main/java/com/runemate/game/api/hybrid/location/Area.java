@@ -1,6 +1,5 @@
 package com.runemate.game.api.hybrid.location;
 
-import com.runemate.game.api.client.*;
 import com.runemate.game.api.hybrid.*;
 import com.runemate.game.api.hybrid.entities.*;
 import com.runemate.game.api.hybrid.entities.details.*;
@@ -206,11 +205,13 @@ public abstract class Area implements Locatable, Interactable, Renderable, Seria
     public boolean isReachable() {
         List<Coordinate> coordinates = getCoordinates().stream().filter(Coordinate::isLoaded).toList();
         if (!coordinates.isEmpty()) {
-            Player local = Players.getLocal();
-            if (local == null) {
+            Coordinate localPosition = Optional.ofNullable(Players.getLocal())
+                .map(Actor::getServerPosition)
+                .orElse(null);
+            if (localPosition == null) {
                 return false;
             }
-            Set<Coordinate> reachable = local.getPosition().getReachableCoordinates();
+            Set<Coordinate> reachable = localPosition.getReachableCoordinates();
             for (final Coordinate coord : coordinates) {
                 if (reachable.contains(coord)) {
                     return true;
@@ -223,7 +224,7 @@ public abstract class Area implements Locatable, Interactable, Renderable, Seria
     @Override
     public boolean isVisible() {
         List<Coordinate> coordinates =
-            getCoordinates().stream().filter(Coordinate::isLoaded).collect(Collectors.toList());
+            getCoordinates().stream().filter(Coordinate::isLoaded).toList();
         if (!coordinates.isEmpty()) {
             Shape viewport = Projection.getViewport();
             for (final Coordinate c : coordinates) {
@@ -437,8 +438,7 @@ public abstract class Area implements Locatable, Interactable, Renderable, Seria
 
         @Override
         public boolean equals(Object obj) {
-            if (obj instanceof Absolute) {
-                Absolute that = (Absolute) obj;
+            if (obj instanceof final Absolute that) {
                 return Objects.equals(this.coordinates, that.coordinates);
             }
             return false;
@@ -452,6 +452,7 @@ public abstract class Area implements Locatable, Interactable, Renderable, Seria
 
     public static class Circular extends Area {
         private final Coordinate center;
+        @Getter
         private final double radius;
         private List<Coordinate> coordinates;
 
@@ -483,10 +484,6 @@ public abstract class Area implements Locatable, Interactable, Renderable, Seria
             return false;
         }
 
-        public double getRadius() {
-            return radius;
-        }
-
         @Override
         public List<Coordinate> getCoordinates() {
             if (this.coordinates == null) {
@@ -513,8 +510,7 @@ public abstract class Area implements Locatable, Interactable, Renderable, Seria
 
         @Override
         public boolean equals(Object obj) {
-            if (obj instanceof Circular) {
-                Circular that = (Circular) obj;
+            if (obj instanceof final Circular that) {
                 return Objects.equals(this.center, that.center) &&
                     Double.compare(this.radius, that.radius) == 0;
             }
@@ -524,10 +520,8 @@ public abstract class Area implements Locatable, Interactable, Renderable, Seria
         @Override
         public int hashCode() {
             int result;
-            long temp;
             result = center.hashCode();
-            temp = Double.doubleToLongBits(radius);
-            result = 31 * result + (int) (temp ^ (temp >>> 32));
+            result = 31 * result + Double.hashCode(radius);
             return result;
         }
 
@@ -644,8 +638,7 @@ public abstract class Area implements Locatable, Interactable, Renderable, Seria
 
         @Override
         public boolean equals(Object obj) {
-            if (obj instanceof Polygonal) {
-                Polygonal that = (Polygonal) obj;
+            if (obj instanceof final Polygonal that) {
                 if (this.plane == that.plane) {
                     if (bounds == null) {
                         return (that.bounds == null);
@@ -700,7 +693,9 @@ public abstract class Area implements Locatable, Interactable, Renderable, Seria
     }
 
     public static class Rectangular extends Area {
+        @Getter
         private final Coordinate bottomLeft;
+        @Getter
         private final Coordinate topRight;
         private Coordinate center;
 
@@ -749,10 +744,6 @@ public abstract class Area implements Locatable, Interactable, Renderable, Seria
             );
         }
 
-        public Coordinate getBottomLeft() {
-            return bottomLeft;
-        }
-
         public Coordinate getBottomRight() {
             return new Coordinate(topRight.getX(), bottomLeft.getY(), bottomLeft.getPlane());
         }
@@ -797,10 +788,6 @@ public abstract class Area implements Locatable, Interactable, Renderable, Seria
             return new Coordinate(bottomLeft.getX(), topRight.getY(), topRight.getPlane());
         }
 
-        public Coordinate getTopRight() {
-            return topRight;
-        }
-
         @Override
         public Rectangular toRectangular() {
             return this;
@@ -839,8 +826,7 @@ public abstract class Area implements Locatable, Interactable, Renderable, Seria
 
         @Override
         public boolean equals(Object obj) {
-            if (obj instanceof Rectangular) {
-                Rectangular that = (Rectangular) obj;
+            if (obj instanceof final Rectangular that) {
                 return Objects.equals(this.bottomLeft, that.bottomLeft) &&
                     Objects.equals(this.topRight, that.topRight);
             }
