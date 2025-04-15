@@ -17,7 +17,7 @@ import org.jetbrains.annotations.*;
 
 public class RunePouch {
 
-    private static final Pattern RUNE_POUCH_PATTERN = Pattern.compile("^(Divine )?rune pouch( ?\\(l\\))?$", Pattern.CASE_INSENSITIVE);
+    public static final Pattern NAME_PATTERN = Pattern.compile("^(Divine )?rune pouch( ?\\(l\\))?$", Pattern.CASE_INSENSITIVE);
     private static final int OPENED_POUCH_CONTAINER = 190;
     private static final int MAX_QUANTITY = 16000;
 
@@ -47,11 +47,11 @@ public class RunePouch {
     }
 
     public static int getEmptySlots() {
-        if(Slot.FOUR.isEmpty()) {
+        if (Slot.FOUR.isEmpty()) {
             SpriteItem pouchItem = getInventoryItem();
-            if(pouchItem != null){
+            if (pouchItem != null) {
                 ItemDefinition def = pouchItem.getDefinition();
-                if(def != null && !def.getName().contains("Divine")){
+                if (def != null && !def.getName().contains("Divine")) {
                     return (int) Arrays.stream(Slot.values()).filter(slot -> slot.getQuantity() == 0 && slot != Slot.FOUR).count();
                 }
             }
@@ -63,7 +63,7 @@ public class RunePouch {
      * @return true if Rune Pouch was completely emptied
      */
     public static boolean empty() {
-        if(RunePouch.isOpen()) {
+        if (RunePouch.isOpen()) {
             return false;
         }
         if (RunePouch.isEmpty()) {
@@ -72,7 +72,7 @@ public class RunePouch {
         SpriteItem pouch = getInventoryItem();
         return pouch != null
             && pouch.interact("Empty")
-            && Execution.delayUntil(RunePouch::isEmpty, 700);
+            && Execution.delayUntil(RunePouch::isEmpty, 800);
     }
 
     /**
@@ -95,7 +95,7 @@ public class RunePouch {
             .containers(OPENED_POUCH_CONTAINER)
             .grandchildren(true)
             .types(InterfaceComponent.Type.LABEL)
-            .texts(RUNE_POUCH_PATTERN)
+            .texts(NAME_PATTERN)
             .visible()
             .results()
             .isEmpty();
@@ -140,12 +140,16 @@ public class RunePouch {
      * @param rune The type of rune to fill
      * @return true if able to fill rune to slot
      */
-    private static boolean store(Rune rune) {
-        int initialQuantity = RunePouch.getQuantity(rune);
-        if (rune == null || initialQuantity == MAX_QUANTITY || (initialQuantity == 0 && RunePouch.getEmptySlots() == 0)) {
+    public static boolean store(Rune rune) {
+        if (rune == null) {
             return false;
         }
-        Slot slot = Arrays.stream(Slot.values())
+
+        if (!canFit(rune)) {
+            return false;
+        }
+
+        final Slot slot = Arrays.stream(Slot.values())
             .filter(slot1 -> slot1.getRune() == rune)
             .findFirst()
             .orElse(Arrays.stream(Slot.values())
@@ -155,8 +159,11 @@ public class RunePouch {
         if (slot == null) {
             return false;
         }
+
+        final int initialQuantity = RunePouch.getQuantity(rune);
+
         if (RunePouch.isOpen()) {
-            InterfaceComponent runePouchInventory = Interfaces.newQuery()
+            final InterfaceComponent runePouchInventory = Interfaces.newQuery()
                 .containers(190)
                 .grandchildren(true)
                 .grandchildren(28)
@@ -166,34 +173,43 @@ public class RunePouch {
             if (runePouchInventory == null || !runePouchInventory.isVisible()) {
                 return false;
             }
-            InterfaceComponent item = runePouchInventory.getChildren()
+
+            final InterfaceComponent item = runePouchInventory.getChildren()
                 .stream()
                 .filter(child -> child.getContainedItemId() == rune.getItemId())
                 .findFirst()
                 .orElse(null);
             return item != null
                 && item.interact("Store-All")
-                && Execution.delayUntil(() -> slot.getQuantity() > initialQuantity, 700);
+                && Execution.delayUntil(() -> slot.getQuantity() > initialQuantity, 800);
         } else {
-            SpriteItem pouch = RunePouch.getInventoryItem();
-            SpriteItem runeItem = Inventory.newQuery().names(rune.getName()).results().first();
-            SpriteItem selectedItem = Inventory.getSelectedItem();
-            if(selectedItem != null && !selectedItem.equals(runeItem)) {
-                if(!selectedItem.interact("Use") || !Execution.delayWhile(Inventory::isItemSelected, 2000)){
+            final SpriteItem pouch = RunePouch.getInventoryItem();
+            final SpriteItem runeItem = Inventory.newQuery().names(rune.getName()).results().first();
+            final SpriteItem selectedItem = Inventory.getSelectedItem();
+            if (selectedItem != null && !selectedItem.equals(runeItem)) {
+                if (!selectedItem.interact("Use") || !Execution.delayWhile(Inventory::isItemSelected, 2000)) {
                     return false;
                 }
             }
             return pouch != null
                 && runeItem != null
                 && (Inventory.isItemSelected() || runeItem.interact("Use"))
-                && Execution.delayUntil(Inventory::isItemSelected, 700)
-                && pouch.interact("Use", Pattern.compile("^" + rune.getName() + " -> " + RUNE_POUCH_PATTERN.toString().substring(1)))
-                && Execution.delayUntil(() -> slot.getQuantity() > initialQuantity, 700);
+                && Execution.delayUntil(Inventory::isItemSelected, 800)
+                && pouch.interact("Use", Pattern.compile("^" + rune.getName() + " -> " + NAME_PATTERN.toString().substring(1)))
+                && Execution.delayUntil(() -> slot.getQuantity() > initialQuantity, 800);
         }
     }
 
+    public static boolean canFit(Rune rune) {
+        final int quantity = RunePouch.getQuantity(rune);
+        if (quantity == MAX_QUANTITY) {
+            return false;
+        }
+        return quantity > 0 || RunePouch.getEmptySlots() > 0;
+    }
+
     public static SpriteItem getInventoryItem() {
-        return Inventory.newQuery().names(RUNE_POUCH_PATTERN).results().first();
+        return Inventory.newQuery().names(NAME_PATTERN).results().first();
     }
 
     @AllArgsConstructor
@@ -247,7 +263,7 @@ public class RunePouch {
                 .first();
             return slotInterface != null
                 && slotInterface.interact("Withdraw-All")
-                && Execution.delayUntil(() -> slotInterface.getActions().isEmpty(), 700);
+                && Execution.delayUntil(() -> slotInterface.getActions().isEmpty(), 800);
         }
 
         @Override

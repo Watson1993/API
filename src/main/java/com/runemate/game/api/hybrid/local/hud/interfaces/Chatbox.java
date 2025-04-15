@@ -266,6 +266,7 @@ public final class Chatbox {
 
     public static class Message implements Comparable<Message>, Interactable {
 
+        @Getter
         private final long cycle;
         private final String message;
         private final String sender;
