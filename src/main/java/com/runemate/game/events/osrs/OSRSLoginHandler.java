@@ -267,6 +267,9 @@ public final class OSRSLoginHandler extends GameEventHandler {
         } else if (contains(response, "Please reload this page.", "Please restart your client.", "is being updated")) {
             log.info("Game updated: " + response);
             handler.handle(GameEvents.LoginManager.Fail.RUNESCAPE_UPDATED, ++fails);
+        } else if (contains(response, "You were disconnected from the server.")) {
+            log.info("Disconnected from server");
+            getDisconnectedFromTheServerButtonBounds().click();
         }
     }
 
@@ -411,6 +414,8 @@ public final class OSRSLoginHandler extends GameEventHandler {
         }
 
         if (loginState == 10) {
+            // Both normal login and jagex login share this state when dced. Look for "disconnected from the server"
+            handleServerResponse();
             log.debug("Clicking Login Button On Launcher.");
             if (getLauncherLoginButton().click()) {
                 handleLoginResponse();
