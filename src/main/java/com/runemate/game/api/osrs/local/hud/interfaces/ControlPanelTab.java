@@ -422,6 +422,6 @@ public enum ControlPanelTab implements Tab {
         private final static String[] PROGRESS_TAB = new String[] {
                 "Character Summary", "Quest List", "Achievement Diaries", "Kourend Tasks", "Kourend Favour"
             };
-        private final static String[] SOCIAL_TAB = new String[] { "Chat-channel", "Your Clan", "View another clan", "Grouping" };
+        private final static String[] SOCIAL_TAB = new String[] { "Chat-channel", "Your Clan", "View another clan", "Grouping", "Ironman Group" };
     }
 }
