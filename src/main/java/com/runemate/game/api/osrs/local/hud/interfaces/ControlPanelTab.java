@@ -240,7 +240,7 @@ public enum ControlPanelTab implements Tab {
             return null;
         }
         final InterfaceComponentQueryResults results = Interfaces.newQuery()
-            .containers(707)
+            .containers(707, 727) // Container is 727 for GIM
             .types(InterfaceComponent.Type.CONTAINER)
             .actions(Actions.SOCIAL_TAB)
             .results()
