@@ -195,7 +195,7 @@ public enum ControlPanelTab implements Tab {
                     && button.interact("World Switcher")
                     && Execution.delayUntil(this::isOpen, 1200, 1800);
             }
-            return false;
+            return isOpen();
         }
     };
     private final String[] actions;
