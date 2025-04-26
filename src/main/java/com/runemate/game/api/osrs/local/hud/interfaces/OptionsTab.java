@@ -574,7 +574,10 @@ public class OptionsTab {
         ICE_PLATEAU_TABLET_WARNING("ice", 2323, 0),
         DROP_ITEM_WARNING("drop", 5411, 1),
         MOVE_FOLLOWER_OPTIONS_LOWER_DOWN("pet", 5599, 1),
-        MAKE_X_BOLTS_DARTS("darts", 10971, 1);
+        MAKE_X_BOLTS_DARTS("darts", 10971, 1),
+        DISABLE_LEVELUP_INTERFACE("level-up", 9452, 1),
+        EQUIP_ITEMS_FROM_GRAVESTONE("auto-eq", 9776, 1),
+        PK_SKULL_PREVENTION("pk", 13131,1);
 
         private final String searchTerm;
         private final int varbit;
