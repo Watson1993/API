@@ -27,4 +27,5 @@ public interface NpcListener extends EventListener {
     default void onNpcDefinitionChanged(NpcDefinitionChangedEvent event) {
     }
 
+    default void onNpcSpotAnimationAdded(SpotAnimationAddedEvent event) {}
 }

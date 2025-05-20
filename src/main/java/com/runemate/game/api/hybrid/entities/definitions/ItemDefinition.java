@@ -1,8 +1,6 @@
 package com.runemate.game.api.hybrid.entities.definitions;
 
 import com.google.common.cache.*;
-import com.runemate.game.api.client.*;
-import com.runemate.game.api.hybrid.*;
 import com.runemate.game.api.hybrid.cache.*;
 import com.runemate.game.api.hybrid.cache.elements.*;
 import com.runemate.game.api.hybrid.cache.loaders.*;
@@ -27,7 +25,7 @@ import javax.annotation.Nullable;
  */
 public abstract class ItemDefinition implements Onymous, Identifiable {
 
-    private static final ItemDefinitionLoader osrsDefLoader = new ItemDefinitionLoader(CacheIndex.CONFIGS.getId());
+    private static final ItemDefinitionLoader osrsDefLoader = new ItemDefinitionLoader();
     private static final Cache<Integer, ItemDefinition> osrs_cache =
         CacheBuilder.newBuilder().expireAfterAccess(1, TimeUnit.MINUTES).build();
 

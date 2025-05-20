@@ -10,7 +10,6 @@ import java.io.*;
 import java.util.*;
 
 public class CacheSpotAnimationDefinition extends IncrementallyDecodedItem {
-    private final boolean rs3;
     private final int id;
     public int modelId;
     private int animationId = -1;
@@ -32,25 +31,16 @@ public class CacheSpotAnimationDefinition extends IncrementallyDecodedItem {
     private byte[] aByteArray8534;
     private byte[] aByteArray8537;
 
-    public CacheSpotAnimationDefinition(boolean rs3, int id) {
-        this.rs3 = rs3;
+    public CacheSpotAnimationDefinition(int id) {
         this.id = id;
     }
 
     @Override
     protected void decode(Js5InputStream buffer, int opcode) throws IOException {
         if (opcode == 1) {
-            if (rs3) {
-                this.modelId = buffer.readDefaultableUnsignedSmart();
-            } else {
-                this.modelId = buffer.readUnsignedShort();
-            }
+            this.modelId = buffer.readUnsignedShort();
         } else if (opcode == 2) {
-            if (rs3) {
-                this.animationId = buffer.readDefaultableUnsignedSmart();
-            } else {
-                this.animationId = buffer.readUnsignedShort();
-            }
+            this.animationId = buffer.readUnsignedShort();
         } else if (opcode == 4) {
             this.scaleXZ = buffer.readUnsignedShort();
         } else if (opcode == 5) {

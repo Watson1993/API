@@ -106,8 +106,11 @@ abstract class OSRSActor extends OSRSEntity implements Actor {
     @Override
     @Nullable
     public final CombatGauge getHealthGauge() {
-        final long barUid = actor.getHealthbar();
-        return barUid == 0L ? null : new OSRSCombatGauge(barUid);
+        return actor.getCombatGauges()
+            .stream()
+            .findFirst()
+            .map(OSRSCombatGauge::new)
+            .orElse(null);
     }
 
 

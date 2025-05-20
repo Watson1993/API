@@ -1,13 +1,14 @@
 package com.runemate.game.api.hybrid.cache.loaders;
 
+import com.runemate.game.api.hybrid.cache.*;
 import com.runemate.game.api.hybrid.cache.elements.*;
 import com.runemate.game.cache.item.*;
 import java.util.*;
 
 public class ObjectDefinitionLoader extends SerializedFileLoader<CacheObjectDefinition> {
 
-    public ObjectDefinitionLoader(int file) {
-        super(file);
+    public ObjectDefinitionLoader() {
+        super(CacheIndex.CONFIGS.getId());
     }
 
     @Override

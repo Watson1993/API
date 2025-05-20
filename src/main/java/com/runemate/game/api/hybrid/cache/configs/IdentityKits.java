@@ -19,7 +19,7 @@ public class IdentityKits {
         .maximumSize(100)
         .expireAfterAccess(1, TimeUnit.MINUTES)
         .build();
-    private static final IdentityKitLoader LOADER = new IdentityKitLoader(CacheIndex.CONFIGS.getId(), false);
+    private static final IdentityKitLoader LOADER = new IdentityKitLoader();
 
     /**
      * Gets a list of identity kits within the range of [first, last]
