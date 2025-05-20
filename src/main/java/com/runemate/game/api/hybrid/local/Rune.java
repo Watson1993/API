@@ -31,7 +31,8 @@ public enum Rune {
     STEAM(19, 4694, WATER, FIRE),
     SMOKE(20, 4697, FIRE, AIR),
     WRATH(21, 21880),
-    SUNFIRE(22, 28929, FIRE);
+    SUNFIRE(22, 28929, FIRE),
+    AETHER(23, 30842, COSMIC, SOUL);
 
     private static final String[] DEFAULT_STAFF_PATTERNS = {
         "Staff of {}",
