@@ -1,12 +1,13 @@
 package com.runemate.game.api.hybrid.cache.loaders;
 
+import com.runemate.game.api.hybrid.cache.*;
 import com.runemate.game.api.hybrid.cache.elements.*;
 import com.runemate.game.cache.item.*;
 import java.util.*;
 
 public class IdentityKitLoader extends SerializedFileLoader<CacheIdentityKit> {
-    public IdentityKitLoader(int archive, boolean rs3) {
-        super(archive);
+    public IdentityKitLoader() {
+        super(CacheIndex.CONFIGS.getId());
     }
 
     @Override

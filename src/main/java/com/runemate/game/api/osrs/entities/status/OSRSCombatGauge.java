@@ -2,37 +2,21 @@ package com.runemate.game.api.osrs.entities.status;
 
 import com.runemate.client.game.open.*;
 import com.runemate.game.api.hybrid.entities.status.*;
-import com.runemate.game.api.hybrid.util.calculations.*;
+import lombok.*;
 
+@RequiredArgsConstructor
 public final class OSRSCombatGauge implements CombatGauge {
-    private final long uid;
 
-    private OpenHealthbar healthbar;
-
-    public OSRSCombatGauge(final long uid) {
-        this.uid = uid;
-    }
-
-    private OpenHealthbar healthbar() {
-        if (healthbar == null) {
-            healthbar = OpenHealthbar.create(uid);
-        }
-        return healthbar;
-    }
+    private final OpenCombatGauge gauge;
 
     @Override
     public int getMaxWidth() {
-        return healthbar().getMaxWidth();
+        return gauge.getMaxWidth();
     }
 
     @Override
     public int getCurrentWidth() {
-        return healthbar().getCurrentWidth();
-    }
-
-    @Override
-    public int getPercent() {
-        return CommonMath.fractionToPercent(getCurrentWidth(), getMaxWidth());
+        return gauge.getCurrentWidth();
     }
 
     @Override
@@ -42,6 +26,6 @@ public final class OSRSCombatGauge implements CombatGauge {
 
     @Override
     public String toString() {
-        return "StatusGauge(percent=" + getPercent() + ")";
+        return "CombatGauge(percent=" + getPercent() + ")";
     }
 }

@@ -19,7 +19,7 @@ public class SpotAnimationDefinitions {
         .maximumSize(100)
         .expireAfterAccess(1, TimeUnit.MINUTES)
         .build();
-    private static final SpotAnimationDefinitionLoader LOADER = new SpotAnimationDefinitionLoader(false, 2);
+    private static final SpotAnimationDefinitionLoader LOADER = new SpotAnimationDefinitionLoader();
 
     /**
      * Gets a list of definitions within the range of [first, last].
