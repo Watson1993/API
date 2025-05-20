@@ -9,7 +9,7 @@ import java.util.function.*;
 import org.jetbrains.annotations.*;
 
 public class EnumDefinitions {
-    private static final EnumDefinitionLoader LOADER = new EnumDefinitionLoader(CacheIndex.CONFIGS.getId());
+    private static final EnumDefinitionLoader LOADER = new EnumDefinitionLoader();
 
     @Nullable
     public static EnumDefinition load(int id) {

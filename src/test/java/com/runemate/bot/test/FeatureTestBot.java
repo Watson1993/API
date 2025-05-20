@@ -23,43 +23,37 @@ import org.apache.commons.lang3.*;
  * The following gradle command will build this bot and then launch the client:
  * testJar launch --args="--dev"
  */
-@Log4j2
-public class FeatureTestBot extends LoopingBot implements EngineListener {
+@Log4j2(topic = "FeatureTestBot")
+public class FeatureTestBot extends LoopingBot implements NpcListener, PlayerListener {
 
-    @SettingsProvider(updatable = true)
-    ExampleSettings settings;
+//    @SettingsProvider(updatable = true)
+//    ExampleSettings settings;
 
     Overlay overlay;
 
     @Override
     public void onStart(final String... arguments) {
-        overlay = new Overlay(this);
+//        overlay = new Overlay(this);
+        getEventDispatcher().addListener(this);
     }
 
     @Override
     public void onStop(final String reason) {
-        overlay.stop();
+//        overlay.stop();
     }
 
     @Override
     public void onLoop() {
-//        Coordinate pos = Optional.ofNullable(Players.getLocal()).map(Player::getServerPosition).orElse(null);
-//        if (pos == null) {
-//            return;
-//        }
-//
-//        Area area = pos.getArea().grow(10, 10);
-//        List<Coordinate> positions = area.getCoordinates().stream().filter(c -> c.getSceneOffset().isValid()).toList();
-//
-//        var results = GameObjects.newQuery().on(positions.toArray(new Coordinate[0]))
-//            .types(GameObject.Type.PRIMARY, GameObject.Type.BOUNDARY)
-//            .results();
-//
-//        log.info("Collected {} results", results.size());
+
     }
 
     @Override
-    public void onEngineEvent(final EngineEvent event) {
-//        log.info("{}", event);
+    public void onNpcSpotAnimationAdded(final SpotAnimationAddedEvent event) {
+        log.info("NPC SpotAnimation added: {}", event);
+    }
+
+    @Override
+    public void onPlayerSpotAnimationAdded(final SpotAnimationAddedEvent event) {
+        log.info("Player SpotAnimation added: {}", event);
     }
 }

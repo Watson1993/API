@@ -28,7 +28,7 @@ public abstract class NpcDefinition implements Onymous, Identifiable {
     private static final Cache<Integer, NpcDefinition> OSRS_CACHE = CacheBuilder.newBuilder()
         .expireAfterAccess(1, TimeUnit.MINUTES)
         .build();
-    private static final NpcDefinitionLoader osrsDefLoader = new NpcDefinitionLoader(CacheIndex.CONFIGS.getId());
+    private static final NpcDefinitionLoader osrsDefLoader = new NpcDefinitionLoader();
 
     /**
      * Gets a list of definitions within the range of [first, last]
