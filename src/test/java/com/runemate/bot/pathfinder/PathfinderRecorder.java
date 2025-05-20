@@ -18,7 +18,7 @@ import java.util.*;
 import lombok.*;
 import lombok.extern.log4j.*;
 
-@Log4j2
+@Log4j2(topic = "PathfinderRecorder")
 public class PathfinderRecorder extends LoopingBot implements MenuInteractionListener {
 
     private static final List<Integer> OBJECT_OPCODES = List.of(

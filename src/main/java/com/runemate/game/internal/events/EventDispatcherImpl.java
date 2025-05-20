@@ -80,6 +80,8 @@ public class EventDispatcherImpl extends EventDispatcher {
                         forEach(PlayerListener.class, l -> l.onPlayerMoved(e));
                     } else if (event instanceof HitsplatEvent e) {
                         forEach(PlayerListener.class, l -> l.onPlayerHitsplat(e));
+                    } else if (event instanceof SpotAnimationAddedEvent e) {
+                        forEach(PlayerListener.class, l -> l.onPlayerSpotAnimationAdded(e));
                     }
                     break;
                 }
@@ -98,6 +100,8 @@ public class EventDispatcherImpl extends EventDispatcher {
                         forEach(NpcListener.class, l -> l.onNpcDespawned(e));
                     } else if (event instanceof NpcDefinitionChangedEvent e) {
                         forEach(NpcListener.class, l -> l.onNpcDefinitionChanged(e));
+                    } else if (event instanceof SpotAnimationAddedEvent e) {
+                        forEach(NpcListener.class, l -> l.onNpcSpotAnimationAdded(e));
                     }
                     break;
                 }
@@ -417,6 +421,13 @@ public class EventDispatcherImpl extends EventDispatcher {
     public void createSpotAnimationEvent(OpenSpotAnimation node, int sceneX, int sceneY) {
         Coordinate pos = getBase().derive(sceneX, sceneY);
         dispatch(new SpotAnimationSpawnEvent(new OSRSSpotAnimation(node), pos));
+    }
+
+    @Override
+    public void createSpotAnimationEvent(final OpenActor actor, final int id, final int startCycle) {
+        Actor entity = actor instanceof OpenPlayer ? new OSRSPlayer((OpenPlayer) actor) : new OSRSNpc((OpenNpc) actor);
+        EntityEvent.EntityType entityType = actor instanceof OpenPlayer ? EntityEvent.EntityType.PLAYER : EntityEvent.EntityType.NPC;
+        dispatch(new SpotAnimationAddedEvent(entityType, entity, id, startCycle));
     }
 
     @Override

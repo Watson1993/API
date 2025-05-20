@@ -21,4 +21,6 @@ public interface PlayerListener extends EventListener {
     default void onPlayerTargetChanged(TargetEvent event) {
     }
 
+    default void onPlayerSpotAnimationAdded(SpotAnimationAddedEvent event) {
+    }
 }
