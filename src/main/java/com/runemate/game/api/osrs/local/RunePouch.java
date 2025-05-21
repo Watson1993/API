@@ -184,18 +184,25 @@ public class RunePouch {
                 && Execution.delayUntil(() -> slot.getQuantity() > initialQuantity, 800);
         } else {
             final SpriteItem pouch = RunePouch.getInventoryItem();
+            if (pouch == null) {
+                return false;
+            }
+
             final SpriteItem runeItem = Inventory.newQuery().names(rune.getName()).results().first();
+            if (runeItem == null) {
+                return false;
+            }
+
             final SpriteItem selectedItem = Inventory.getSelectedItem();
             if (selectedItem != null && !selectedItem.equals(runeItem)) {
-                if (!selectedItem.interact("Use") || !Execution.delayWhile(Inventory::isItemSelected, 2000)) {
+                if (!selectedItem.interact("Use") || !Execution.delayWhile(Inventory::isItemSelected, 800)) {
                     return false;
                 }
             }
-            return pouch != null
-                && runeItem != null
-                && (Inventory.isItemSelected() || runeItem.interact("Use"))
-                && Execution.delayUntil(Inventory::isItemSelected, 800)
-                && pouch.interact("Use", Pattern.compile("^" + rune.getName() + " -> " + NAME_PATTERN.toString().substring(1)))
+
+            return (runeItem.equals(Inventory.getSelectedItem())
+                || runeItem.interact("Use") && Execution.delayUntil(() -> runeItem.equals(Inventory.getSelectedItem()), 800))
+                && pouch.interact("Use", Pattern.compile("^" + rune.getName() + " -> " + NAME_PATTERN.toString().substring(1), Pattern.CASE_INSENSITIVE))
                 && Execution.delayUntil(() -> slot.getQuantity() > initialQuantity, 800);
         }
     }
