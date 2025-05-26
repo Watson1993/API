@@ -222,6 +222,9 @@ public final class OSRSLoginHandler extends GameEventHandler {
                 } else if (contains(response, "can't play on this world as a Fresh Start Player")) {
                     log.debug("Fresh Start account, selecting fresh start world");
                     setNewWorld(false, true, true);
+                } else if (contains(response, "may not login to this world")) {
+                    log.debug("World is locked, selecting different world");
+                    setNewWorld(false, true, false);
                 } else if (contains(response, "is already logged in", "account has not logged out from its last session", "Too many login attempts.")) {
                     notify(response);
                     handler.handle(GameEvents.LoginManager.Fail.ALREADY_LOGGED_IN, ++fails);
