@@ -202,7 +202,7 @@ public class RunePouch {
 
             return (runeItem.equals(Inventory.getSelectedItem())
                 || runeItem.interact("Use") && Execution.delayUntil(() -> runeItem.equals(Inventory.getSelectedItem()), 800))
-                && pouch.interact("Use", Pattern.compile("^" + rune.getName() + " -> " + NAME_PATTERN.toString().substring(1), Pattern.CASE_INSENSITIVE))
+                && pouch.interact("Use", Pattern.compile("^" + rune.getName() + " -> " + NAME_PATTERN.pattern().substring(1), Pattern.CASE_INSENSITIVE))
                 && Execution.delayUntil(() -> slot.getQuantity() > initialQuantity, 800);
         }
     }
