@@ -15,7 +15,7 @@ public class OSRSInterfaceCloser extends InterfaceCloser {
         ),
         new UnwantedInterface(
             "Report Abuse Interface",
-            Interfaces.newQuery().containers(553).types(InterfaceComponent.Type.SPRITE)
+            Interfaces.newQuery().containers(875).types(InterfaceComponent.Type.SPRITE)
                 .actions("Close"),
             OptionsTab.AllSettings.INTERFACES_CLOSABLE_WITH_ESCAPE.isEnabled()
         ),
