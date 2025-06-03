@@ -197,27 +197,24 @@ abstract class OSRSActor extends OSRSEntity implements Actor {
 
     @Override
     public Coordinate getServerPosition() {
-        final List<Coordinate> path = getPath();
-        return path.isEmpty() ? getPosition() : path.get(0);
+        return OSRSScene.getBase().derive(actor.getPathX()[0], actor.getPathY()[0]);
     }
 
     @NonNull
     @Override
     public List<Coordinate> getPath() {
-        final int[] pathX = actor.getPathX();
-        final int[] pathY = actor.getPathY();
-
-        final int length = Math.min(pathX.length, pathY.length);
-        if (length == 0) {
-            return Collections.emptyList();
+        final int speed = getSpeed();
+        if (speed > 0) {
+            final Coordinate base = OSRSScene.getBase();
+            final int[] pathX = actor.getPathX();
+            final int[] pathY = actor.getPathY();
+            final List<Coordinate> path = new ArrayList<>(speed);
+            for (int i = 0; i < speed; ++i) {
+                path.add(base.derive(pathX[i], pathY[i]));
+            }
+            return path;
         }
-
-        final Coordinate base = OSRSScene.getBase();
-        final List<Coordinate> path = new ArrayList<>(length);
-        for (int i = 0; i < length; ++i) {
-            path.add(base.derive(pathX[i], pathY[i]));
-        }
-        return path;
+        return Collections.emptyList();
     }
 
     @Override
@@ -240,4 +237,10 @@ abstract class OSRSActor extends OSRSEntity implements Actor {
     public int getIndex() {
         return actor.getIndex();
     }
+
+    @Override
+    public int getSpeed() {
+        return actor.getSpeed();
+    }
+
 }

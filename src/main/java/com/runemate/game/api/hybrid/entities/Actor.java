@@ -4,10 +4,8 @@ import com.runemate.game.api.hybrid.entities.details.*;
 import com.runemate.game.api.hybrid.entities.status.*;
 import com.runemate.game.api.hybrid.location.*;
 import java.util.*;
+import javax.annotation.*;
 import lombok.*;
-import org.jetbrains.annotations.*;
-import javax.annotation.Nullable;
-import org.jetbrains.annotations.*;
 
 /**
  * An in-game character (i.e. Npc, Player).
@@ -102,4 +100,9 @@ public interface Actor extends LocatableEntity, Rotatable, Modeled, Animable, On
      * The index of this Actor.
      */
     int getIndex();
+
+    /**
+     * The speed of this Actor.
+     */
+    int getSpeed();
 }
