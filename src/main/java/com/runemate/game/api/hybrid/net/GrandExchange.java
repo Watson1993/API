@@ -1,25 +1,36 @@
 package com.runemate.game.api.hybrid.net;
 
-import com.runemate.client.game.open.*;
-import com.runemate.game.api.hybrid.entities.*;
-import com.runemate.game.api.hybrid.entities.definitions.*;
-import com.runemate.game.api.hybrid.queries.*;
-import com.runemate.game.api.hybrid.queries.results.*;
-import com.runemate.game.api.hybrid.region.*;
-import com.runemate.game.api.osrs.local.hud.interfaces.*;
-import com.runemate.game.api.script.*;
-import com.google.common.cache.*;
-import com.google.common.primitives.*;
-import com.google.gson.*;
-import java.io.*;
-import java.net.*;
-import java.net.http.*;
-import java.util.*;
-import java.util.concurrent.*;
-import java.util.function.*;
-import org.jetbrains.annotations.*;
-import lombok.extern.log4j.*;
-import org.apache.commons.lang3.builder.*;
+import com.google.common.cache.Cache;
+import com.google.common.cache.CacheBuilder;
+import com.google.common.primitives.Ints;
+import com.google.gson.JsonObject;
+import com.google.gson.JsonParser;
+import com.google.gson.JsonSyntaxException;
+import com.runemate.client.game.open.OpenGrandExchangeOffer;
+import com.runemate.game.api.hybrid.entities.Npc;
+import com.runemate.game.api.hybrid.entities.Player;
+import com.runemate.game.api.hybrid.entities.definitions.ItemDefinition;
+import com.runemate.game.api.hybrid.queries.GrandExchangeQueryBuilder;
+import com.runemate.game.api.hybrid.queries.results.GrandExchangeQueryResults;
+import com.runemate.game.api.hybrid.region.Npcs;
+import com.runemate.game.api.hybrid.region.Players;
+import com.runemate.game.api.osrs.local.hud.interfaces.OSRSGrandExchange;
+import com.runemate.game.api.script.Execution;
+import lombok.extern.log4j.Log4j2;
+import org.apache.commons.lang3.builder.HashCodeBuilder;
+import org.jetbrains.annotations.Nullable;
+
+import java.io.IOException;
+import java.net.URI;
+import java.net.http.HttpClient;
+import java.net.http.HttpRequest;
+import java.net.http.HttpResponse;
+import java.util.ArrayList;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Objects;
+import java.util.concurrent.TimeUnit;
+import java.util.function.Predicate;
 
 /**
  * The newer grand exchange class which queries the correct GrandExchange based on the current game type.
@@ -87,12 +98,49 @@ public final class GrandExchange {
         return OSRSGrandExchange.newOffer(itemName, Offer.Type.SELL, quantity, price);
     }
 
+    /**
+     * Attempts to abort an offer within the GrandExchange.
+     *
+     * @param slot The GrandExchange slot containing the offer to abort
+     * @return true if the offer was successfully aborted, false otherwise
+     */
     public static boolean abortOffer(Slot slot) {
         if (!GrandExchange.isOpen()) {
             return false;
         }
         return OSRSGrandExchange.abortOffer(slot);
     }
+
+    /**
+     * Attempts to modify an offer in the Grand Exchange
+     *
+     * @param slot The Grand Exchange slot containing the offer to modify
+     * @return true if the offer was successfully opened for modification (screen changed to buy/sell setup), false otherwise
+     */
+    public static boolean modifySlotOffer(Slot slot){
+        if (!GrandExchange.isOpen()) {
+            return false;
+        }
+        return OSRSGrandExchange.modifyOffer(slot);
+    }
+
+    /**
+     * Attempts to repeat an existing offer in the Grand Exchange.
+     *
+     *
+     * @param confirmOffer indicates whether the offer should be confirmed after being repeated.
+     *                     If true, the method will attempt to confirm the offer after the setup screen opens.
+     * @return true if the repeat offer action was successfully completed and optionally confirmed,
+     *         false if any step in the process fails.
+     */
+    public static boolean repeatOffer(boolean confirmOffer){
+        if (!GrandExchange.isOpen()){
+            return false;
+        }
+
+        return OSRSGrandExchange.repeatOffer(confirmOffer);
+    }
+
 
     /**
      * @return the price of each item being purchased in the currently open offer

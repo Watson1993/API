@@ -1,28 +1,39 @@
 package com.runemate.game.api.osrs.local.hud.interfaces;
 
-import com.runemate.client.game.open.*;
-import com.runemate.game.api.hybrid.entities.definitions.*;
-import com.runemate.game.api.hybrid.input.*;
-import com.runemate.game.api.hybrid.local.*;
+import com.runemate.client.game.open.OpenGrandExchangeOffer;
+import com.runemate.game.api.hybrid.entities.definitions.ItemDefinition;
+import com.runemate.game.api.hybrid.input.Keyboard;
+import com.runemate.game.api.hybrid.local.Varbit;
+import com.runemate.game.api.hybrid.local.Varbits;
 import com.runemate.game.api.hybrid.local.hud.interfaces.*;
-import com.runemate.game.api.hybrid.net.*;
-import com.runemate.game.api.hybrid.queries.results.*;
-import com.runemate.game.api.hybrid.util.*;
+import com.runemate.game.api.hybrid.net.GrandExchange;
+import com.runemate.game.api.hybrid.queries.results.InterfaceComponentQueryResults;
 import com.runemate.game.api.hybrid.util.calculations.Random;
-import com.runemate.game.api.script.*;
-import java.awt.event.*;
-import java.util.*;
-import java.util.function.*;
-import java.util.regex.*;
-import lombok.extern.log4j.*;
+import com.runemate.game.api.script.Execution;
+import lombok.extern.log4j.Log4j2;
+
+import java.awt.event.KeyEvent;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Objects;
+import java.util.function.Predicate;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
+
+import static com.runemate.game.api.hybrid.net.GrandExchange.Screen.*;
 
 @Log4j2
 public final class OSRSGrandExchange {
 
     private static final int GE_CONTAINER = 465;
+    private static final int GE_PLEASE_WAIT_CONTAINER = 916;
 
     private static final String CREATE_BUY_OFFER = "Create Buy offer";
     private static final String CREATE_SELL_OFFER = "Create Sell offer";
+    private static final String ABORT_OFFER = "Abort offer";
+    private static final String MODIFY_OFFER = "Modify offer";
+
+    private static final Pattern PLEASE_WAIT_POP_UP = Pattern.compile("^Please wait.*$");
 
     private static final Pattern CREATE = Pattern.compile("^Create (Buy|Sell) offer$");
 
@@ -34,7 +45,7 @@ public final class OSRSGrandExchange {
     public static boolean collectToBank() {
         log.info("Collecting closing offers to bank");
         final GrandExchange.Screen screen = getOpenedScreen();
-        if (screen == GrandExchange.Screen.ACTIVE_BUY_OFFER || screen == GrandExchange.Screen.ACTIVE_SELL_OFFER) {
+        if (screen == ACTIVE_BUY_OFFER || screen == ACTIVE_SELL_OFFER) {
             final InterfaceComponent collect = Interfaces.newQuery()
                 .containers(GE_CONTAINER)
                 .types(InterfaceComponent.Type.SPRITE)
@@ -55,7 +66,7 @@ public final class OSRSGrandExchange {
     public static boolean collectToInventory() {
         log.info("Collecting closing offers to inventory");
         final GrandExchange.Screen screen = getOpenedScreen();
-        if (screen == GrandExchange.Screen.ACTIVE_BUY_OFFER || screen == GrandExchange.Screen.ACTIVE_SELL_OFFER) {
+        if (screen == ACTIVE_BUY_OFFER || screen == ACTIVE_SELL_OFFER) {
             final InterfaceComponent collect = Interfaces.newQuery()
                 .containers(GE_CONTAINER)
                 .types(InterfaceComponent.Type.SPRITE)
@@ -85,7 +96,7 @@ public final class OSRSGrandExchange {
     }
 
     public static boolean returnToOverview() {
-        if (getOpenedScreen() == GrandExchange.Screen.OVERVIEW) {
+        if (getOpenedScreen() == OVERVIEW) {
             return true;
         }
         log.info("Returning to overview screen");
@@ -96,19 +107,19 @@ public final class OSRSGrandExchange {
             .grandchildren(false)
             .results()
             .first();
-        return back != null && back.interact("Back") && Execution.delayUntil(() -> getOpenedScreen() == GrandExchange.Screen.OVERVIEW, 1200);
+        return back != null && back.interact("Back") && Execution.delayUntil(() -> getOpenedScreen() == OVERVIEW, 1200);
     }
 
     public static boolean abortOffer(GrandExchange.Slot slot) {
         log.info("Aborting offer in slot {}", slot);
         GrandExchange.Screen screen = getOpenedScreen();
-        if (!GrandExchange.Screen.OVERVIEW.equals(screen)) {
+        if (!OVERVIEW.equals(screen)) {
             returnToOverview();
         }
         screen = getOpenedScreen();
-        if (GrandExchange.Screen.OVERVIEW.equals(screen)) {
+        if (OVERVIEW.equals(screen)) {
             InterfaceComponent slotWindow = getComponentForSlot(slot);
-            if (slotWindow != null && slotWindow.interact("Abort offer")) {
+            if (slotWindow != null && slotWindow.interact(ABORT_OFFER)) {
                 return Execution.delayUntil(() -> slot.getOffer() == null, 1200, 1800);
             }
         }
@@ -126,7 +137,7 @@ public final class OSRSGrandExchange {
         }
         final boolean buyOffer = type == GrandExchange.Offer.Type.BUY;
         GrandExchange.Screen screen = getOpenedScreen();
-        if (screen == GrandExchange.Screen.ACTIVE_BUY_OFFER || screen == GrandExchange.Screen.ACTIVE_SELL_OFFER) {
+        if (screen == ACTIVE_BUY_OFFER || screen == ACTIVE_SELL_OFFER) {
             if (!returnToOverview()) {
                 return false;
             }
@@ -136,21 +147,21 @@ public final class OSRSGrandExchange {
 
     private static boolean newBuyOffer(GrandExchange.Slot slot, String itemName, int quantity, int price) {
         GrandExchange.Screen screen = getOpenedScreen();
-        if (screen == GrandExchange.Screen.SETUP_SELL_OFFER) {
+        if (screen == SETUP_SELL_OFFER) {
             if (!returnToOverview()) {
                 return false;
             }
-            screen = GrandExchange.Screen.OVERVIEW;
+            screen = OVERVIEW;
         }
-        if (screen == GrandExchange.Screen.OVERVIEW) {
+        if (screen == OVERVIEW) {
             final InterfaceComponent buy = getBuyButton(slot);
             if (buy == null || !buy.interact(CREATE) || !Execution.delayUntil(() -> getOpenedScreen()
-                == GrandExchange.Screen.SETUP_BUY_OFFER, 1200, 1800)) {
+                == SETUP_BUY_OFFER, 1200, 1800)) {
                 return false;
             }
-            screen = GrandExchange.Screen.SETUP_BUY_OFFER;
+            screen = SETUP_BUY_OFFER;
         }
-        if (screen == GrandExchange.Screen.SETUP_BUY_OFFER) {
+        if (screen == SETUP_BUY_OFFER) {
             if (!isSelected(itemName)) {
                 if (!isSearchBoxOpen()) {
                     final InterfaceComponent search = Interfaces.newQuery()
@@ -228,23 +239,23 @@ public final class OSRSGrandExchange {
     private static boolean newSellOffer(GrandExchange.Slot slot, String item, int quantity, int price) {
         GrandExchange.Screen screen = getOpenedScreen();
         log.info("Current screen: {}", screen);
-        if (screen == GrandExchange.Screen.SETUP_BUY_OFFER) {
+        if (screen == SETUP_BUY_OFFER) {
             log.info("Returning to overview");
             if (!returnToOverview()) {
                 return false;
             }
-            screen = GrandExchange.Screen.OVERVIEW;
+            screen = OVERVIEW;
         }
-        if (screen == GrandExchange.Screen.OVERVIEW) {
+        if (screen == OVERVIEW) {
             log.info("Opening SELL screen");
             final InterfaceComponent sell = getSellButton(slot);
             if (sell == null || !sell.interact(CREATE) || !Execution.delayUntil(() -> getOpenedScreen()
-                == GrandExchange.Screen.SETUP_SELL_OFFER, 1200)) {
+                == SETUP_SELL_OFFER, 1200)) {
                 return false;
             }
-            screen = GrandExchange.Screen.SETUP_SELL_OFFER;
+            screen = SETUP_SELL_OFFER;
         }
-        if (screen == GrandExchange.Screen.SETUP_SELL_OFFER) {
+        if (screen == SETUP_SELL_OFFER) {
             if (!isSelected(item)) {
                 log.info("Selecting SpriteItem to sell");
                 final SpriteItem offer = Inventory.newQuery().names(item).results().first();
@@ -324,7 +335,7 @@ public final class OSRSGrandExchange {
         return confirmButton != null
             && confirmButton.isVisible()
             && confirmButton.interact("Confirm")
-            && Execution.delayUntil(() -> getOpenedScreen() == GrandExchange.Screen.OVERVIEW, 1200);
+            && Execution.delayUntil(() -> getOpenedScreen() == OVERVIEW, 1200);
     }
 
     public static int getOfferedQuantity() {
@@ -470,12 +481,12 @@ public final class OSRSGrandExchange {
         }
         final boolean buyOffer = Objects.equals("Buy offer", getOfferType());
         if (title.contains("Set up")) {
-            return buyOffer ? GrandExchange.Screen.SETUP_BUY_OFFER : GrandExchange.Screen.SETUP_SELL_OFFER;
+            return buyOffer ? SETUP_BUY_OFFER : SETUP_SELL_OFFER;
         }
         if (title.contains("Offer status")) {
-            return buyOffer ? GrandExchange.Screen.ACTIVE_BUY_OFFER : GrandExchange.Screen.ACTIVE_SELL_OFFER;
+            return buyOffer ? ACTIVE_BUY_OFFER : ACTIVE_SELL_OFFER;
         }
-        return GrandExchange.Screen.OVERVIEW;
+        return OVERVIEW;
     }
 
     private static InterfaceComponent getBuyButton(GrandExchange.Slot slot) {
@@ -501,6 +512,34 @@ public final class OSRSGrandExchange {
         return null;
     }
 
+    private static InterfaceComponent getRepeatOfferButton(){
+        return Interfaces.newQuery()
+                .containers(GE_CONTAINER)
+                .types(InterfaceComponent.Type.SPRITE)
+                .actions(Pattern.compile("Buy|Sell"))
+                .results()
+                .first();
+    }
+
+
+    public static boolean modifyOffer(GrandExchange.Slot slot) {
+        if (slot.getOffer() == null) return false;
+        if (slot.getOffer().getState() != GrandExchange.Offer.State.IN_PROGRESS) return false;
+
+        final InterfaceComponent slotContainer = getComponentForSlot(slot);
+        if (slotContainer != null) {
+            final InterfaceComponent interactableContainer = slotContainer.getChild(2);
+            if (interactableContainer == null) return false;
+
+            interactableContainer.interact(MODIFY_OFFER);
+            Execution.delayUntil(
+                    () -> getOpenedScreen() == SETUP_BUY_OFFER || getOpenedScreen() == SETUP_SELL_OFFER,
+                    800,
+                    5_000 // Long timeout due to the "Please wait" pop-up"
+            );
+        }
+        return getOpenedScreen() == SETUP_BUY_OFFER || getOpenedScreen() == SETUP_SELL_OFFER;
+    }
 
     public static List<GrandExchange.Slot> getSlots(final Predicate<GrandExchange.Slot> predicate) {
         final long[] uids = OpenGrandExchangeOffer.getOffers();
@@ -516,5 +555,26 @@ public final class OSRSGrandExchange {
         }
         provider.trimToSize();
         return provider.stream().filter(slot -> predicate == null || predicate.test(slot)).toList();
+    }
+
+    public static boolean repeatOffer(boolean confirmOffer) {
+        if (!isOpen()) return false;
+        GrandExchange.Screen screen = getOpenedScreen();
+        if (!OVERVIEW.equals(screen)) return false;
+        if (getRepeatOfferButton() == null) return false;
+
+        if(getRepeatOfferButton().click()){
+            Execution.delayUntil(() -> getOpenedScreen() == SETUP_BUY_OFFER || getOpenedScreen() == SETUP_SELL_OFFER, 800, 2_000);
+
+            if(getOpenedScreen() == SETUP_BUY_OFFER || getOpenedScreen() == SETUP_SELL_OFFER){
+                return !confirmOffer || confirm();
+            } else {
+                log.info("Setup screen is not open, after clicking repeat offer button");
+                return false;
+            }
+        } else {
+            log.info("Repeat offer button was not clicked...");
+            return false;
+        }
     }
 }
