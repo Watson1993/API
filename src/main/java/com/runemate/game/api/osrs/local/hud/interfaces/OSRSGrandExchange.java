@@ -210,13 +210,11 @@ public final class OSRSGrandExchange {
                 return false;
             }
         }
-        return Execution.delayUntil(
-            () -> {
-                final GrandExchange.Offer offer = slot.getOffer();
-                final ItemDefinition definition;
-                return offer != null && (definition = offer.getItem()) != null && definition.getName().equals(itemName);
-            }, 1200, 1800
-        );
+        return Execution.delayUntil(() -> {
+            final GrandExchange.Offer offer = slot.getOffer();
+            final ItemDefinition definition;
+            return offer != null && (definition = offer.getItem()) != null && definition.getName().equals(itemName);
+        }, 1200, 1800);
     }
 
     private static InterfaceComponent getSearchedItemComponent(String item) {
