@@ -197,7 +197,15 @@ abstract class OSRSActor extends OSRSEntity implements Actor {
 
     @Override
     public Coordinate getServerPosition() {
-        return OSRSScene.getBase().derive(actor.getPathX()[0], actor.getPathY()[0]);
+        final int[] pathX = actor.getPathX();
+        if (pathX == null) {
+            return getPosition();
+        }
+        final int[] pathY = actor.getPathY();
+        if (pathY == null) {
+            return getPosition();
+        }
+        return OSRSScene.getBase().derive(pathX[0], pathY[0]);
     }
 
     @NonNull
@@ -205,9 +213,15 @@ abstract class OSRSActor extends OSRSEntity implements Actor {
     public List<Coordinate> getPath() {
         final int speed = getSpeed();
         if (speed > 0) {
-            final Coordinate base = OSRSScene.getBase();
             final int[] pathX = actor.getPathX();
+            if (pathX == null) {
+                return Collections.emptyList();
+            }
             final int[] pathY = actor.getPathY();
+            if (pathY == null) {
+                return Collections.emptyList();
+            }
+            final Coordinate base = OSRSScene.getBase();
             final List<Coordinate> path = new ArrayList<>(speed);
             for (int i = 0; i < speed; ++i) {
                 path.add(base.derive(pathX[i], pathY[i]));
