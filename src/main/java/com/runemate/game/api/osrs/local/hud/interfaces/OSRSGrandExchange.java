@@ -240,8 +240,7 @@ public final class OSRSGrandExchange {
             log.info("Opening SELL screen");
             final InterfaceComponent sell = getSellButton(slot);
             if (sell == null || !sell.interact(CREATE) || !Execution.delayUntil(() -> getOpenedScreen()
-                == GrandExchange.Screen.SETUP_SELL_OFFER, 1200
-            )) {
+                == GrandExchange.Screen.SETUP_SELL_OFFER, 1200)) {
                 return false;
             }
             screen = GrandExchange.Screen.SETUP_SELL_OFFER;
