@@ -26,6 +26,7 @@ public final class OSRSGrandExchange {
     private static final String MODIFY_OFFER = "Modify offer";
 
     private static final Pattern CREATE = Pattern.compile("^Create (Buy|Sell) offer$");
+    private static final Pattern REPEAT_OFFER = Pattern.compile("^(Buy|Sell): .*$");
 
     private static final Pattern SEARCH_TERM = Pattern.compile("^What would you like to buy\\? (?<term>.*)\\*$");
 
@@ -506,7 +507,7 @@ public final class OSRSGrandExchange {
         return Interfaces.newQuery()
             .containers(GE_CONTAINER)
             .types(InterfaceComponent.Type.SPRITE)
-            .actions(Pattern.compile("Buy|Sell"))
+            .actions(REPEAT_OFFER)
             .results()
             .first();
     }
