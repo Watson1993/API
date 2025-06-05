@@ -1,39 +1,31 @@
 package com.runemate.game.api.osrs.local.hud.interfaces;
 
-import com.runemate.client.game.open.OpenGrandExchangeOffer;
-import com.runemate.game.api.hybrid.entities.definitions.ItemDefinition;
-import com.runemate.game.api.hybrid.input.Keyboard;
-import com.runemate.game.api.hybrid.local.Varbit;
-import com.runemate.game.api.hybrid.local.Varbits;
-import com.runemate.game.api.hybrid.local.hud.interfaces.*;
-import com.runemate.game.api.hybrid.net.GrandExchange;
-import com.runemate.game.api.hybrid.queries.results.InterfaceComponentQueryResults;
-import com.runemate.game.api.hybrid.util.calculations.Random;
-import com.runemate.game.api.script.Execution;
-import lombok.extern.log4j.Log4j2;
-
-import java.awt.event.KeyEvent;
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Objects;
-import java.util.function.Predicate;
-import java.util.regex.Matcher;
-import java.util.regex.Pattern;
-
 import static com.runemate.game.api.hybrid.net.GrandExchange.Screen.*;
+
+import com.runemate.client.game.open.*;
+import com.runemate.game.api.hybrid.entities.definitions.*;
+import com.runemate.game.api.hybrid.input.*;
+import com.runemate.game.api.hybrid.local.*;
+import com.runemate.game.api.hybrid.local.hud.interfaces.*;
+import com.runemate.game.api.hybrid.net.*;
+import com.runemate.game.api.hybrid.queries.results.*;
+import com.runemate.game.api.hybrid.util.calculations.Random;
+import com.runemate.game.api.script.*;
+import java.awt.event.*;
+import java.util.*;
+import java.util.function.*;
+import java.util.regex.*;
+import lombok.extern.log4j.*;
 
 @Log4j2
 public final class OSRSGrandExchange {
 
     private static final int GE_CONTAINER = 465;
-    private static final int GE_PLEASE_WAIT_CONTAINER = 916;
 
     private static final String CREATE_BUY_OFFER = "Create Buy offer";
     private static final String CREATE_SELL_OFFER = "Create Sell offer";
     private static final String ABORT_OFFER = "Abort offer";
     private static final String MODIFY_OFFER = "Modify offer";
-
-    private static final Pattern PLEASE_WAIT_POP_UP = Pattern.compile("^Please wait.*$");
 
     private static final Pattern CREATE = Pattern.compile("^Create (Buy|Sell) offer$");
 
