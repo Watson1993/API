@@ -146,7 +146,7 @@ public final class OSRSGrandExchange {
         if (screen == GrandExchange.Screen.OVERVIEW) {
             final InterfaceComponent buy = getBuyButton(slot);
             if (buy == null || !buy.interact(CREATE) || !Execution.delayUntil(() -> getOpenedScreen()
-                    == GrandExchange.Screen.SETUP_BUY_OFFER, 1200, 1800)) {
+                == GrandExchange.Screen.SETUP_BUY_OFFER, 1200, 1800)) {
                 return false;
             }
             screen = GrandExchange.Screen.SETUP_BUY_OFFER;
@@ -214,7 +214,7 @@ public final class OSRSGrandExchange {
             final GrandExchange.Offer offer = slot.getOffer();
             final ItemDefinition definition;
             return offer != null && (definition = offer.getItem()) != null && definition.getName().equals(itemName);
-        }, 1200, 1800);
+            }, 1200, 1800);
     }
 
     private static InterfaceComponent getSearchedItemComponent(String item) {
@@ -240,7 +240,7 @@ public final class OSRSGrandExchange {
             log.info("Opening SELL screen");
             final InterfaceComponent sell = getSellButton(slot);
             if (sell == null || !sell.interact(CREATE) || !Execution.delayUntil(() -> getOpenedScreen()
-                    == GrandExchange.Screen.SETUP_SELL_OFFER, 1200
+                == GrandExchange.Screen.SETUP_SELL_OFFER, 1200
             )) {
                 return false;
             }
