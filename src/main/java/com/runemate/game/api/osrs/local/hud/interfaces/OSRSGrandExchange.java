@@ -97,7 +97,10 @@ public final class OSRSGrandExchange {
             .grandchildren(false)
             .results()
             .first();
-        return back != null && back.interact("Back") && Execution.delayUntil(() -> getOpenedScreen() == GrandExchange.Screen.OVERVIEW, 1200);
+        return back != null && back.interact("Back") && Execution.delayUntil(
+            () -> getOpenedScreen() == GrandExchange.Screen.OVERVIEW,
+            1200
+        );
     }
 
     public static boolean abortOffer(GrandExchange.Slot slot) {
@@ -145,8 +148,10 @@ public final class OSRSGrandExchange {
         }
         if (screen == GrandExchange.Screen.OVERVIEW) {
             final InterfaceComponent buy = getBuyButton(slot);
-            if (buy == null || !buy.interact(CREATE) || !Execution.delayUntil(() -> getOpenedScreen()
-                == GrandExchange.Screen.SETUP_BUY_OFFER, 1200, 1800)) {
+            if (buy == null || !buy.interact(CREATE) || !Execution.delayUntil(
+                () -> getOpenedScreen()
+                    == GrandExchange.Screen.SETUP_BUY_OFFER, 1200, 1800
+            )) {
                 return false;
             }
             screen = GrandExchange.Screen.SETUP_BUY_OFFER;
@@ -210,11 +215,13 @@ public final class OSRSGrandExchange {
                 return false;
             }
         }
-        return Execution.delayUntil(() -> {
-            final GrandExchange.Offer offer = slot.getOffer();
-            final ItemDefinition definition;
-            return offer != null && (definition = offer.getItem()) != null && definition.getName().equals(itemName);
-            }, 1200, 1800);
+        return Execution.delayUntil(
+            () -> {
+                final GrandExchange.Offer offer = slot.getOffer();
+                final ItemDefinition definition;
+                return offer != null && (definition = offer.getItem()) != null && definition.getName().equals(itemName);
+            }, 1200, 1800
+        );
     }
 
     private static InterfaceComponent getSearchedItemComponent(String item) {
@@ -239,8 +246,10 @@ public final class OSRSGrandExchange {
         if (screen == GrandExchange.Screen.OVERVIEW) {
             log.info("Opening SELL screen");
             final InterfaceComponent sell = getSellButton(slot);
-            if (sell == null || !sell.interact(CREATE) || !Execution.delayUntil(() -> getOpenedScreen()
-                == GrandExchange.Screen.SETUP_SELL_OFFER, 1200)) {
+            if (sell == null || !sell.interact(CREATE) || !Execution.delayUntil(
+                () -> getOpenedScreen()
+                    == GrandExchange.Screen.SETUP_SELL_OFFER, 1200
+            )) {
                 return false;
             }
             screen = GrandExchange.Screen.SETUP_SELL_OFFER;
@@ -259,11 +268,13 @@ public final class OSRSGrandExchange {
                 return false;
             }
         }
-        return Execution.delayUntil(() -> {
-            final GrandExchange.Offer offer = slot.getOffer();
-            final ItemDefinition definition;
-            return offer != null && (definition = offer.getItem()) != null && definition.getName().equals(item);
-        }, 1200);
+        return Execution.delayUntil(
+            () -> {
+                final GrandExchange.Offer offer = slot.getOffer();
+                final ItemDefinition definition;
+                return offer != null && (definition = offer.getItem()) != null && definition.getName().equals(item);
+            }, 1200
+        );
     }
 
     private static boolean configureValuesAndConfirm(int quantity, int price) {
@@ -284,7 +295,8 @@ public final class OSRSGrandExchange {
                 log.info("Failed to enter the quantity amount of {}", quantity);
                 return false;
             } else if (!Execution.delayUntil(() -> getOfferedQuantity() == quantity, 1800, 2400)) {
-                log.info("The quantity amount of {} didn't update in time, the offered quantity is still {}",
+                log.info(
+                    "The quantity amount of {} didn't update in time, the offered quantity is still {}",
                     quantity,
                     getOfferedQuantity()
                 );
@@ -502,30 +514,37 @@ public final class OSRSGrandExchange {
         return null;
     }
 
-    private static InterfaceComponent getRepeatOfferButton(){
+    private static InterfaceComponent getRepeatOfferButton() {
         return Interfaces.newQuery()
-                .containers(GE_CONTAINER)
-                .types(InterfaceComponent.Type.SPRITE)
-                .actions(Pattern.compile("Buy|Sell"))
-                .results()
-                .first();
+            .containers(GE_CONTAINER)
+            .types(InterfaceComponent.Type.SPRITE)
+            .actions(Pattern.compile("Buy|Sell"))
+            .results()
+            .first();
     }
 
 
     public static boolean modifyOffer(GrandExchange.Slot slot) {
-        if (slot.getOffer() == null) return false;
-        if (slot.getOffer().getState() != GrandExchange.Offer.State.IN_PROGRESS) return false;
+        if (slot.getOffer() == null) {
+            return false;
+        }
+        if (slot.getOffer().getState() != GrandExchange.Offer.State.IN_PROGRESS) {
+            return false;
+        }
 
         final InterfaceComponent slotContainer = getComponentForSlot(slot);
         if (slotContainer != null) {
             final InterfaceComponent interactableContainer = slotContainer.getChild(2);
-            if (interactableContainer == null) return false;
+            if (interactableContainer == null) {
+                return false;
+            }
 
             interactableContainer.interact(MODIFY_OFFER);
             Execution.delayUntil(
-                    () -> getOpenedScreen() == GrandExchange.Screen.SETUP_BUY_OFFER || getOpenedScreen() == GrandExchange.Screen.SETUP_SELL_OFFER,
-                    800,
-                    5_000 // Long timeout due to the "Please wait" pop-up"
+                () -> getOpenedScreen() == GrandExchange.Screen.SETUP_BUY_OFFER
+                    || getOpenedScreen() == GrandExchange.Screen.SETUP_SELL_OFFER,
+                800,
+                5_000 // Long timeout due to the "Please wait" pop-up"
             );
         }
         return getOpenedScreen() == GrandExchange.Screen.SETUP_BUY_OFFER || getOpenedScreen() == GrandExchange.Screen.SETUP_SELL_OFFER;
@@ -548,15 +567,24 @@ public final class OSRSGrandExchange {
     }
 
     public static boolean repeatOffer(boolean confirmOffer) {
-        if (!isOpen()) return false;
+        if (!isOpen()) {
+            return false;
+        }
         GrandExchange.Screen screen = getOpenedScreen();
-        if (!GrandExchange.Screen.OVERVIEW.equals(screen)) return false;
-        if (getRepeatOfferButton() == null) return false;
+        if (!GrandExchange.Screen.OVERVIEW.equals(screen)) {
+            return false;
+        }
+        if (getRepeatOfferButton() == null) {
+            return false;
+        }
 
-        if(getRepeatOfferButton().click()){
-            Execution.delayUntil(() -> getOpenedScreen() == GrandExchange.Screen.SETUP_BUY_OFFER || getOpenedScreen() == GrandExchange.Screen.SETUP_SELL_OFFER, 800, 2_000);
+        if (getRepeatOfferButton().click()) {
+            Execution.delayUntil(
+                () -> getOpenedScreen() == GrandExchange.Screen.SETUP_BUY_OFFER
+                    || getOpenedScreen() == GrandExchange.Screen.SETUP_SELL_OFFER, 800, 2_000
+            );
 
-            if(getOpenedScreen() == GrandExchange.Screen.SETUP_BUY_OFFER || getOpenedScreen() == GrandExchange.Screen.SETUP_SELL_OFFER){
+            if (getOpenedScreen() == GrandExchange.Screen.SETUP_BUY_OFFER || getOpenedScreen() == GrandExchange.Screen.SETUP_SELL_OFFER) {
                 return !confirmOffer || confirm();
             } else {
                 log.info("Setup screen is not open, after clicking repeat offer button");
