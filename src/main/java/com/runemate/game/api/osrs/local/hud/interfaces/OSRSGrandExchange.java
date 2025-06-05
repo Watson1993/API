@@ -97,10 +97,7 @@ public final class OSRSGrandExchange {
             .grandchildren(false)
             .results()
             .first();
-        return back != null && back.interact("Back") && Execution.delayUntil(
-            () -> getOpenedScreen() == GrandExchange.Screen.OVERVIEW,
-            1200
-        );
+        return back != null && back.interact("Back") && Execution.delayUntil(() -> getOpenedScreen() == GrandExchange.Screen.OVERVIEW, 1200);
     }
 
     public static boolean abortOffer(GrandExchange.Slot slot) {
@@ -148,10 +145,8 @@ public final class OSRSGrandExchange {
         }
         if (screen == GrandExchange.Screen.OVERVIEW) {
             final InterfaceComponent buy = getBuyButton(slot);
-            if (buy == null || !buy.interact(CREATE) || !Execution.delayUntil(
-                () -> getOpenedScreen()
-                    == GrandExchange.Screen.SETUP_BUY_OFFER, 1200, 1800
-            )) {
+            if (buy == null || !buy.interact(CREATE) || !Execution.delayUntil(() -> getOpenedScreen()
+                    == GrandExchange.Screen.SETUP_BUY_OFFER, 1200, 1800)) {
                 return false;
             }
             screen = GrandExchange.Screen.SETUP_BUY_OFFER;
@@ -246,8 +241,7 @@ public final class OSRSGrandExchange {
         if (screen == GrandExchange.Screen.OVERVIEW) {
             log.info("Opening SELL screen");
             final InterfaceComponent sell = getSellButton(slot);
-            if (sell == null || !sell.interact(CREATE) || !Execution.delayUntil(
-                () -> getOpenedScreen()
+            if (sell == null || !sell.interact(CREATE) || !Execution.delayUntil(() -> getOpenedScreen()
                     == GrandExchange.Screen.SETUP_SELL_OFFER, 1200
             )) {
                 return false;
@@ -268,13 +262,11 @@ public final class OSRSGrandExchange {
                 return false;
             }
         }
-        return Execution.delayUntil(
-            () -> {
-                final GrandExchange.Offer offer = slot.getOffer();
-                final ItemDefinition definition;
-                return offer != null && (definition = offer.getItem()) != null && definition.getName().equals(item);
-            }, 1200
-        );
+        return Execution.delayUntil(() -> {
+            final GrandExchange.Offer offer = slot.getOffer();
+            final ItemDefinition definition;
+            return offer != null && (definition = offer.getItem()) != null && definition.getName().equals(item);
+        }, 1200);
     }
 
     private static boolean configureValuesAndConfirm(int quantity, int price) {
@@ -295,8 +287,7 @@ public final class OSRSGrandExchange {
                 log.info("Failed to enter the quantity amount of {}", quantity);
                 return false;
             } else if (!Execution.delayUntil(() -> getOfferedQuantity() == quantity, 1800, 2400)) {
-                log.info(
-                    "The quantity amount of {} didn't update in time, the offered quantity is still {}",
+                log.info("The quantity amount of {} didn't update in time, the offered quantity is still {}",
                     quantity,
                     getOfferedQuantity()
                 );
