@@ -1,46 +1,40 @@
 package com.runemate.game.api.osrs.local.sound;
 
 import com.runemate.client.game.open.*;
-import com.runemate.game.api.hybrid.entities.*;
 import com.runemate.game.api.hybrid.entities.definitions.*;
 import com.runemate.game.api.hybrid.local.sound.*;
-import com.runemate.game.api.script.annotations.*;
 import java.util.*;
 
 public class OSRSEmittedSoundEffect implements EmittedSoundEffect {
-    private final long uid;
+    private OpenSoundEffect entity;
 
-    private OpenSoundEffect soundEffect;
-
+    @Deprecated(forRemoval = true)
     public OSRSEmittedSoundEffect(long uid) {
-        this.uid = uid;
+        
     }
 
-    private OpenSoundEffect soundEffect() {
-        if (soundEffect == null) {
-            soundEffect = OpenSoundEffect.create(uid);
-        }
-        return soundEffect;
+    public OSRSEmittedSoundEffect(OpenSoundEffect entity) {
+        this.entity = entity;
     }
 
     @Override
     public int getAmbientSoundId() {
-        return soundEffect().getAmbientSoundEffectId();
+        return entity.getAmbientSoundEffectId();
     }
 
     @Override
     public int[] getShufflingSoundIds() {
-        return soundEffect().getShufflingSoundIds();
+        return entity.getShufflingSoundIds();
     }
 
     @Override
     public int getAudibleRadius() {
-        return soundEffect().getAudibleRadius();
+        return entity.getAudibleRadius();
     }
 
     @Override
     public GameObjectDefinition getEmittingObject() {
-        int id = soundEffect().getObjectId();
+        int id = entity.getObjectId();
         if (id != -1) {
             return GameObjectDefinition.get(id);
         }
@@ -49,12 +43,12 @@ public class OSRSEmittedSoundEffect implements EmittedSoundEffect {
 
     @Override
     public int getMinimumCyclesBeforeShuffle() {
-        return soundEffect().getMinimumCyclesBeforeShuffle();
+        return entity.getMinimumCyclesBeforeShuffle();
     }
 
     @Override
     public int getMaximumCyclesBeforeShuffle() {
-        return soundEffect().getMaximumCyclesBeforeShuffle();
+        return entity.getMaximumCyclesBeforeShuffle();
     }
 
     @Override
