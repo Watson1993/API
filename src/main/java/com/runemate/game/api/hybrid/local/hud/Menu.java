@@ -13,14 +13,14 @@ import java.awt.*;
 import java.util.List;
 import java.util.regex.*;
 import java.util.stream.*;
+import javax.annotation.*;
 import lombok.*;
-import javax.annotation.Nullable;
 import lombok.extern.log4j.*;
 
 /**
  * Used for interacting with the game's right-click context menu
  */
-@Log4j2
+@Log4j2(topic = "Menu")
 public final class Menu {
 
     private Menu() {
