@@ -528,15 +528,15 @@ public final class OSRSGrandExchange {
                 return false;
             }
 
-            interactableContainer.interact(MODIFY_OFFER);
-            Execution.delayUntil(
-                () -> getOpenedScreen() == GrandExchange.Screen.SETUP_BUY_OFFER
-                    || getOpenedScreen() == GrandExchange.Screen.SETUP_SELL_OFFER,
-                800,
-                5_000 // Long timeout due to the "Please wait" pop-up"
-            );
+            return interactableContainer.interact(MODIFY_OFFER) &&
+                Execution.delayUntil(
+                    () -> getOpenedScreen() == GrandExchange.Screen.SETUP_BUY_OFFER
+                        || getOpenedScreen() == GrandExchange.Screen.SETUP_SELL_OFFER,
+                    800,
+                    5000 // Long timeout due to the "Please wait" pop-up"
+                );
         }
-        return getOpenedScreen() == GrandExchange.Screen.SETUP_BUY_OFFER || getOpenedScreen() == GrandExchange.Screen.SETUP_SELL_OFFER;
+        return false;
     }
 
     public static List<GrandExchange.Slot> getSlots(final Predicate<GrandExchange.Slot> predicate) {
@@ -559,29 +559,32 @@ public final class OSRSGrandExchange {
         if (!isOpen()) {
             return false;
         }
-        GrandExchange.Screen screen = getOpenedScreen();
-        if (!GrandExchange.Screen.OVERVIEW.equals(screen)) {
+
+        if (!GrandExchange.Screen.OVERVIEW.equals(getOpenedScreen())) {
             return false;
         }
         if (getRepeatOfferButton() == null) {
             return false;
         }
 
-        if (getRepeatOfferButton().click()) {
-            Execution.delayUntil(
-                () -> getOpenedScreen() == GrandExchange.Screen.SETUP_BUY_OFFER
-                    || getOpenedScreen() == GrandExchange.Screen.SETUP_SELL_OFFER, 800, 2_000
-            );
-
-            if (getOpenedScreen() == GrandExchange.Screen.SETUP_BUY_OFFER || getOpenedScreen() == GrandExchange.Screen.SETUP_SELL_OFFER) {
-                return !confirmOffer || confirm();
-            } else {
-                log.info("Setup screen is not open, after clicking repeat offer button");
-                return false;
-            }
-        } else {
+        if (!getRepeatOfferButton().click()) {
             log.info("Repeat offer button was not clicked...");
             return false;
         }
+
+        if (!Execution.delayUntil(
+            () -> getOpenedScreen() == GrandExchange.Screen.SETUP_BUY_OFFER
+                || getOpenedScreen() == GrandExchange.Screen.SETUP_SELL_OFFER, 800, 2000
+        )) {
+            return false;
+        }
+
+        var screen = getOpenedScreen();
+        if (screen == GrandExchange.Screen.SETUP_BUY_OFFER || screen == GrandExchange.Screen.SETUP_SELL_OFFER) {
+            return !confirmOffer || confirm();
+        }
+
+        log.info("Setup screen is not open, after clicking repeat offer button");
+        return false;
     }
 }
