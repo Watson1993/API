@@ -11,17 +11,15 @@ import com.runemate.game.api.hybrid.util.calculations.Random;
 import com.runemate.game.api.osrs.local.hud.interfaces.*;
 import com.runemate.game.api.script.*;
 import com.runemate.game.api.script.framework.*;
-import com.runemate.game.api.script.framework.logger.*;
 import com.runemate.game.events.*;
 import java.util.*;
 import java.util.regex.*;
 import lombok.*;
-import org.jetbrains.annotations.*;
 import lombok.extern.log4j.*;
-import org.jetbrains.annotations.*;
 
-@Log4j2
+@Log4j2(topic = "EventNpcDismisser")
 public class EventNpcDismisser extends GameEventHandler {
+
     private static final Pattern EVENT_NPCS = Regex.getPatternForExactStrings(
         "Evil Bob", "Postie Pete", "Frog", "Drunken Dwarf",
         "Dr Jekyll", "Capt' Arnav", "Rick Turpentine",
@@ -39,26 +37,25 @@ public class EventNpcDismisser extends GameEventHandler {
 
     @Override
     public boolean isValid() {
-        if (!PlayerSense.getAsBoolean(PlayerSense.Key.DISMISS_EVENT_NPCS)) {
-        return false;
-    }
-        Player local = Players.getLocal();
-        if (local == null || local.isMoving() || Bank.isOpen() || GrandExchange.isOpen()) {
+        if (Random.nextInt(1, 101) < PlayerSense.getAsInteger(PlayerSense.Key.EVENT_NPC_DISMISSAL_PERCENTAGE)) {
             return false;
         }
-        if (Random.nextInt(1, 101) >= PlayerSense.getAsInteger(PlayerSense.Key.EVENT_NPC_DISMISSAL_PERCENTAGE)) {
-            dismissable = Npcs.newQuery()
-                .levels(0)
-                .names(EVENT_NPCS)
-                .actions("Dismiss")
-                .reachableFrom(local)
-                .visible()
-                .targeting(local)
-                .results()
-                .nearestTo(local);
-            return dismissable != null;
+
+        final Player local = Players.getLocal();
+        if (local == null || local.isMoving() || Bank.isOpen() || GrandExchange.isOpen() || DepositBox.isOpen()) {
+            return false;
         }
-        return false;
+
+        dismissable = Npcs.newQuery()
+            .levels(0)
+            .names(EVENT_NPCS)
+            .actions("Dismiss")
+            .visible()
+            .targeting(local)
+            .results()
+            .first();
+
+        return dismissable != null;
     }
 
     @Override
@@ -70,22 +67,24 @@ public class EventNpcDismisser extends GameEventHandler {
     public void run() {
         final SpriteItem selected = Inventory.getSelectedItem();
         if (selected != null) {
-            log.debug("Deselecting the selected inventory: " + selected);
+            log.debug("Deselecting the inventory item: {}", selected);
             if (selected.click()) {
-                Execution.delayUntil(() -> Inventory.getSelectedItem() == null, 1200, 2400);
+                Execution.delayUntil(() -> Inventory.getSelectedItem() == null, 800);
             }
             return;
         }
+
         final Magic spell = Magic.getSelected();
         if (spell != null) {
-            log.debug("Deselecting the magic spell: " + spell);
+            log.debug("Deselecting the magic spell: {}", spell);
             if (spell.deactivate()) {
-                Execution.delayUntil(() -> Magic.getSelected() == null, 1200, 2400);
+                Execution.delayUntil(() -> Magic.getSelected() == null, 800);
             }
             return;
         }
-        log.debug("Dismissing the npc: " + dismissable);
-        if (dismissable != null && dismissable.interact("Dismiss")) {
+
+        log.debug("Dismissing the npc: {}", dismissable);
+        if (dismissable.interact("Dismiss")) {
             Execution.delayWhile(dismissable::isValid, 1800, 2400);
         }
     }
