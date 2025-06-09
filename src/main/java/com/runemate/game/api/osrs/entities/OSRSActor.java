@@ -197,27 +197,38 @@ abstract class OSRSActor extends OSRSEntity implements Actor {
 
     @Override
     public Coordinate getServerPosition() {
-        final List<Coordinate> path = getPath();
-        return path.isEmpty() ? getPosition() : path.get(0);
+        final int[] pathX = actor.getPathX();
+        if (pathX == null) {
+            return getPosition();
+        }
+        final int[] pathY = actor.getPathY();
+        if (pathY == null) {
+            return getPosition();
+        }
+        return OSRSScene.getBase().derive(pathX[0], pathY[0]);
     }
 
     @NonNull
     @Override
     public List<Coordinate> getPath() {
-        final int[] pathX = actor.getPathX();
-        final int[] pathY = actor.getPathY();
-
-        final int length = Math.min(pathX.length, pathY.length);
-        if (length == 0) {
-            return Collections.emptyList();
+        final int speed = getSpeed();
+        if (speed > 0) {
+            final int[] pathX = actor.getPathX();
+            if (pathX == null) {
+                return Collections.emptyList();
+            }
+            final int[] pathY = actor.getPathY();
+            if (pathY == null) {
+                return Collections.emptyList();
+            }
+            final Coordinate base = OSRSScene.getBase();
+            final List<Coordinate> path = new ArrayList<>(speed);
+            for (int i = 0; i < speed; ++i) {
+                path.add(base.derive(pathX[i], pathY[i]));
+            }
+            return path;
         }
-
-        final Coordinate base = OSRSScene.getBase();
-        final List<Coordinate> path = new ArrayList<>(length);
-        for (int i = 0; i < length; ++i) {
-            path.add(base.derive(pathX[i], pathY[i]));
-        }
-        return path;
+        return Collections.emptyList();
     }
 
     @Override
@@ -240,4 +251,10 @@ abstract class OSRSActor extends OSRSEntity implements Actor {
     public int getIndex() {
         return actor.getIndex();
     }
+
+    @Override
+    public int getSpeed() {
+        return actor.getSpeed();
+    }
+
 }

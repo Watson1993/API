@@ -1,6 +1,5 @@
 package com.runemate.game.api.hybrid.local.hud;
 
-import com.google.common.base.Strings;
 import com.runemate.client.framework.open.*;
 import com.runemate.client.game.open.*;
 import com.runemate.game.api.hybrid.*;
@@ -13,8 +12,11 @@ import com.runemate.game.api.hybrid.region.*;
 import com.runemate.game.api.hybrid.util.*;
 import com.runemate.game.api.osrs.local.hud.interfaces.*;
 import com.runemate.game.api.script.*;
+import com.google.common.base.*;
 import java.awt.*;
 import java.util.List;
+import java.util.Objects;
+import java.util.Optional;
 import java.util.*;
 import java.util.concurrent.*;
 import java.util.regex.*;
@@ -23,7 +25,7 @@ import lombok.*;
 import lombok.extern.log4j.*;
 import org.jetbrains.annotations.*;
 
-@Log4j2
+@Log4j2(topic = "MenuItem")
 @Getter
 @ToString(of = { "index", "action", "target", "opcode", "identifier", "arg0", "arg1" })
 @EqualsAndHashCode(of = { "index", "action", "target", "opcode", "identifier", "arg0", "arg1" })
@@ -299,28 +301,35 @@ public final class MenuItem implements Interactable, Renderable {
         return false;
     }
 
+    private MenuItem reload() {
+        return Menu.getItems().stream().filter(this::equals).findFirst().orElse(null);
+    }
+
     @Override
     public boolean hover() {
         if (parent == null) {
-            return (Menu.isOpen() || Menu.open()) && Mouse.move(this);
+            return Menu.open() && Mouse.move(this);
         }
 
         return parent.hover()
-            && Execution.delay(50, 100) //TODO: adjust
-            && Mouse.move(this);
+            && Execution.delay(100, 200, 120)
+            && Optional.ofNullable(reload()).map(Mouse::move).orElse(false);
     }
 
     public boolean click(Interactable interactable) {
-        int index = getIndex();
+        final int index = getIndex();
         if (index == -1) {
             return false;
         }
+
         if (interactable != null && !targets(interactable)) {
             return false;
         }
-        if (parent == null && index == 0 && !Mouse.isMenuInteractionForced()) {
+
+        if (parent == null && index == 0 && !OpenMenu.isOpen() && !Mouse.isMenuInteractionForced()) {
             return Mouse.click(Mouse.Button.LEFT);
         }
+
         return hover() && Mouse.click(Mouse.Button.LEFT);
     }
 
@@ -404,7 +413,7 @@ public final class MenuItem implements Interactable, Renderable {
             //arg1=id for opcodes 24, 28, 29
             //arg1=id, identifier=descendant || -1 for opcodes 25, 30
             (opcode, identifier, arg0, arg1) ->
-                opcode == 24 || opcode == 26 || opcode == 28 || opcode == 29 || arg0 == -1 
+                opcode == 24 || opcode == 26 || opcode == 28 || opcode == 29 || arg0 == -1
                     ? OSRSInterfaces.getAt(arg1 >> 16, arg1 & 0xffff)
                     : OSRSInterfaces.getAt(arg1 >> 16, arg1 & 0xffff, arg0)
         ),
