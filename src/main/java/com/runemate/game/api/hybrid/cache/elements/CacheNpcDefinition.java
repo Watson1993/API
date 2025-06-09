@@ -270,6 +270,8 @@ public class CacheNpcDefinition extends IncrementallyDecodedItem {
             stream.readUnsignedShort();
         } else if (opcode == 125) {
             respawnDirection = stream.readByte();
+        } else if (opcode == 126) {
+            /*footPrintSize = */stream.readUnsignedShort();
         } else if (opcode == 127) {
             stream.readUnsignedShort();
         } else if (opcode == 128) {
