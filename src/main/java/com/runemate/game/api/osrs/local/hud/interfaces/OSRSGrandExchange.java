@@ -514,10 +514,7 @@ public final class OSRSGrandExchange {
 
 
     public static boolean modifyOffer(GrandExchange.Slot slot) {
-        if (slot.getOffer() == null) {
-            return false;
-        }
-        if (slot.getOffer().getState() != GrandExchange.Offer.State.IN_PROGRESS) {
+        if (slot.getOffer() == null || slot.getOffer().getState() != GrandExchange.Offer.State.IN_PROGRESS) {
             return false;
         }
 
@@ -556,14 +553,7 @@ public final class OSRSGrandExchange {
     }
 
     public static boolean repeatOffer(boolean confirmOffer) {
-        if (!isOpen()) {
-            return false;
-        }
-
-        if (!GrandExchange.Screen.OVERVIEW.equals(getOpenedScreen())) {
-            return false;
-        }
-        if (getRepeatOfferButton() == null) {
+        if (!isOpen() || !GrandExchange.Screen.OVERVIEW.equals(getOpenedScreen()) || getRepeatOfferButton() == null) {
             return false;
         }
 
@@ -572,15 +562,10 @@ public final class OSRSGrandExchange {
             return false;
         }
 
-        if (!Execution.delayUntil(
+        if (Execution.delayUntil(
             () -> getOpenedScreen() == GrandExchange.Screen.SETUP_BUY_OFFER
                 || getOpenedScreen() == GrandExchange.Screen.SETUP_SELL_OFFER, 800, 2000
         )) {
-            return false;
-        }
-
-        var screen = getOpenedScreen();
-        if (screen == GrandExchange.Screen.SETUP_BUY_OFFER || screen == GrandExchange.Screen.SETUP_SELL_OFFER) {
             return !confirmOffer || confirm();
         }
 
