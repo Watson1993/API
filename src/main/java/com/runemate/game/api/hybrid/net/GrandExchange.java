@@ -17,9 +17,9 @@ import java.net.http.*;
 import java.util.*;
 import java.util.concurrent.*;
 import java.util.function.*;
-import org.jetbrains.annotations.*;
 import lombok.extern.log4j.*;
 import org.apache.commons.lang3.builder.*;
+import org.jetbrains.annotations.*;
 
 /**
  * The newer grand exchange class which queries the correct GrandExchange based on the current game type.
@@ -87,12 +87,48 @@ public final class GrandExchange {
         return OSRSGrandExchange.newOffer(itemName, Offer.Type.SELL, quantity, price);
     }
 
+    /**
+     * Attempts to abort an offer within the GrandExchange.
+     *
+     * @param slot The GrandExchange slot containing the offer to abort
+     * @return true if the offer was successfully aborted, false otherwise
+     */
     public static boolean abortOffer(Slot slot) {
         if (!GrandExchange.isOpen()) {
             return false;
         }
         return OSRSGrandExchange.abortOffer(slot);
     }
+
+    /**
+     * Attempts to modify an offer in the Grand Exchange
+     *
+     * @param slot The Grand Exchange slot containing the offer to modify
+     * @return true if the offer was successfully opened for modification (screen changed to buy/sell setup), false otherwise
+     */
+    public static boolean modifySlotOffer(Slot slot) {
+        if (!GrandExchange.isOpen()) {
+            return false;
+        }
+        return OSRSGrandExchange.modifyOffer(slot);
+    }
+
+    /**
+     * Attempts to repeat an existing offer in the Grand Exchange.
+     *
+     * @param confirmOffer indicates whether the offer should be confirmed after being repeated.
+     *                     If true, the method will attempt to confirm the offer after the setup screen opens.
+     * @return true if the repeat offer action was successfully completed and optionally confirmed,
+     * false if any step in the process fails.
+     */
+    public static boolean repeatOffer(boolean confirmOffer) {
+        if (!GrandExchange.isOpen()) {
+            return false;
+        }
+
+        return OSRSGrandExchange.repeatOffer(confirmOffer);
+    }
+
 
     /**
      * @return the price of each item being purchased in the currently open offer
