@@ -14,7 +14,7 @@ public final class OSRSProjectiles {
 
 
     public static LocatableEntityQueryResults<Projectile> getLoaded(final Predicate<? super Projectile> filter) {
-        List<OpenProjectile> projectiles = OpenWorldView.getTopLevelWorldView().getLoadedProjectiles();
+        List<OpenProjectile> projectiles = OpenClient.getLoadedProjectiles();
         return new LocatableEntityQueryResults<>(projectiles.stream()
             .map(OSRSProjectile::new)
             .filter(x -> filter == null || filter.test(x))

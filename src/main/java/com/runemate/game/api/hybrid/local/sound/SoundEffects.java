@@ -7,11 +7,10 @@ import java.util.*;
 public class SoundEffects {
 
     public static List<EmittedSoundEffect> getEmittingSoundEffects() {
-        List<Long> list = OpenSoundEffect.getLoaded();
-        List<EmittedSoundEffect> emittedSoundEffects = new ArrayList<>(list.size());
-        for (Long uid : list) {
-            emittedSoundEffects.add(new OSRSEmittedSoundEffect(uid));
-        }
-        return emittedSoundEffects;
+        return OpenWorldView.getTopLevelWorldView()
+            .getLoadedSoundEffects()
+            .stream()
+            .map(entity -> (EmittedSoundEffect) new OSRSEmittedSoundEffect(entity))
+            .toList();
     }
 }

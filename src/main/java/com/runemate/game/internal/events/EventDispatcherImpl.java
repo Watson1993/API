@@ -106,9 +106,7 @@ public class EventDispatcherImpl extends EventDispatcher {
                     break;
                 }
                 case PROJECTILE: {
-                    if (event instanceof ProjectileLaunchEvent e) {
-                        forEach(ProjectileListener.class, l -> l.onProjectileLaunched(e));
-                    } else if (event instanceof ProjectileMovedEvent e) {
+                    if (event instanceof ProjectileMovedEvent e) {
                         forEach(ProjectileListener.class, l -> l.onProjectileMoved(e));
                     }
                     break;
@@ -311,11 +309,6 @@ public class EventDispatcherImpl extends EventDispatcher {
     @Override
     public void createPlayerMovedEvent(OpenPlayer player) {
         dispatch(new PlayerMovementEvent(new OSRSPlayer(player)));
-    }
-
-    @Override
-    public void createProjectileLaunchEvent(OpenProjectile projectile) {
-        dispatch(new ProjectileLaunchEvent(new OSRSProjectile(projectile)));
     }
 
     @Override

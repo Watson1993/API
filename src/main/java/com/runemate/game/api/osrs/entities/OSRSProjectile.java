@@ -27,13 +27,6 @@ public final class OSRSProjectile extends OSRSCacheModelEntity implements Projec
         this.projectile = projectile;
     }
 
-    private OpenProjectile rmi() {
-        if (projectile == null) {
-            projectile = OpenProjectile.create(uid);
-        }
-        return projectile;
-    }
-
     @Override
     public int getHighPrecisionOrientation() {
         int orientation = projectile.getOrientation();
