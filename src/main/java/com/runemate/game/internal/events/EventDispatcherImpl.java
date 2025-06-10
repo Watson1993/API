@@ -405,9 +405,9 @@ public class EventDispatcherImpl extends EventDispatcher {
     }
 
     @Override
-    public void createProjectileMovedEvent(OpenProjectile projectile, int sceneX, int sceneY) {
-        Coordinate pos = getBase().derive(sceneX, sceneY);
-        dispatch(new ProjectileMovedEvent(new OSRSProjectile(projectile), pos));
+    public void createProjectileMovedEvent(OpenProjectile projectile, int x, int y) {
+        Coordinate position = bot.getPlatform().invoke(() -> new Coordinate(x, y, Scene.getCurrentPlane()));
+        dispatch(new ProjectileMovedEvent(new OSRSProjectile(projectile), position));
     }
 
     @Override
