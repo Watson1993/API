@@ -26,7 +26,7 @@ public interface Projectile extends Identifiable, LocatableEntity, Rotatable, Mo
     Actor getTarget();
 
     /**
-     * The character that this projectile is targeting/attacking
+     * The character that this projectile originated from
      *
      * @return The character if available, otherwise null
      */
