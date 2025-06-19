@@ -49,14 +49,14 @@ public final class OSRSProjectile extends OSRSCacheModelEntity implements Projec
     @Override
     public Actor getTarget() {
         return Optional.ofNullable(projectile.getTargetActor())
-            .map(actor -> actor instanceof OpenPlayer ? new OSRSPlayer((OpenPlayer) actor) : new OSRSNpc((OpenNpc) actor))
+            .map(actor -> actor instanceof OpenPlayer player ? new OSRSPlayer(player) : new OSRSNpc((OpenNpc) actor))
             .orElse(null);
     }
 
     @Override
     public Actor getSource() {
         return Optional.ofNullable(projectile.getSourceActor())
-            .map(actor -> actor instanceof OpenPlayer ? new OSRSPlayer((OpenPlayer) actor) : new OSRSNpc((OpenNpc) actor))
+            .map(actor -> actor instanceof OpenPlayer player ? new OSRSPlayer(player) : new OSRSNpc((OpenNpc) actor))
             .orElse(null);
     }
 
