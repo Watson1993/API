@@ -108,6 +108,8 @@ public class EventDispatcherImpl extends EventDispatcher {
                 case PROJECTILE: {
                     if (event instanceof ProjectileMovedEvent e) {
                         forEach(ProjectileListener.class, l -> l.onProjectileMoved(e));
+                    } else if (event instanceof ProjectileLaunchEvent e) {
+                        forEach(ProjectileListener.class, l -> l.onProjectileLaunched(e));
                     }
                     break;
                 }
@@ -405,9 +407,14 @@ public class EventDispatcherImpl extends EventDispatcher {
     }
 
     @Override
-    public void createProjectileMovedEvent(OpenProjectile projectile, int x, int y) {
-        Coordinate position = bot.getPlatform().invoke(() -> new Coordinate(x, y, Scene.getCurrentPlane()));
+    public void createProjectileMovedEvent(OpenProjectile projectile) {
+        Coordinate position = bot.getPlatform().invoke(() -> new Coordinate(projectile.getTargetRegionX(), projectile.getTargetRegionY(), Scene.getCurrentPlane()));
         dispatch(new ProjectileMovedEvent(new OSRSProjectile(projectile), position));
+    }
+
+    @Override
+    public void createProjectileLaunchedEvent(OpenProjectile projectile) {
+        dispatch(new ProjectileLaunchEvent(new OSRSProjectile(projectile)));
     }
 
     @Override
