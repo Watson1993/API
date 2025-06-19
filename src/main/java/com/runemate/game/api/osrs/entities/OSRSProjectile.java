@@ -48,18 +48,16 @@ public final class OSRSProjectile extends OSRSCacheModelEntity implements Projec
 
     @Override
     public Actor getTarget() {
-        int index = projectile.getTargetIndex();
-        if (index > 0) {
-            return OSRSNpcs.getByIndex(index - 1);
-        }
-        if (index < 0) {
-            int pindex = -index - 1;
-            if (OpenPlayer.getLocalIndex() == pindex) {
-                return OSRSPlayers.getLocal();
-            }
-            return OSRSPlayers.getAt(pindex);
-        }
-        return null;
+        return Optional.ofNullable(projectile.getTargetActor())
+            .map(actor -> actor instanceof OpenPlayer player ? new OSRSPlayer(player) : new OSRSNpc((OpenNpc) actor))
+            .orElse(null);
+    }
+
+    @Override
+    public Actor getSource() {
+        return Optional.ofNullable(projectile.getSourceActor())
+            .map(actor -> actor instanceof OpenPlayer player ? new OSRSPlayer(player) : new OSRSNpc((OpenNpc) actor))
+            .orElse(null);
     }
 
     @Override
@@ -83,9 +81,19 @@ public final class OSRSProjectile extends OSRSCacheModelEntity implements Projec
 
     @Override
     public Coordinate getLaunchPosition() {
-        Coordinate regionBase = Scene.getBase();
-        return new Coordinate(regionBase.getX() + (projectile.getStartRegionX() >> 7),
-            regionBase.getY() + (projectile.getStartRegionY() >> 7), regionBase.getPlane()
+        return new Coordinate(
+            projectile.getStartRegionX(),
+            projectile.getStartRegionY(),
+            Scene.getCurrentPlane()
+        );
+    }
+
+    @Override
+    public Coordinate getImpactPosition() {
+        return new Coordinate(
+            projectile.getTargetRegionX(),
+            projectile.getTargetRegionY(),
+            Scene.getCurrentPlane()
         );
     }
 
@@ -155,6 +163,8 @@ public final class OSRSProjectile extends OSRSCacheModelEntity implements Projec
         return new StringJoiner(", ", "Projectile(", ")")
             .add("id=" + getSpotAnimationId())
             .add("position=" + getPosition())
+            .add("launchPos=" + getLaunchPosition())
+            .add("targetPos=" + getImpactPosition())
             .toString();
     }
 

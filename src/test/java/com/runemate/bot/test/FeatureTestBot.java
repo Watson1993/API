@@ -1,18 +1,8 @@
 package com.runemate.bot.test;
 
-import com.runemate.game.api.hybrid.entities.*;
-import com.runemate.game.api.hybrid.entities.definitions.*;
-import com.runemate.game.api.hybrid.location.*;
-import com.runemate.game.api.hybrid.region.*;
 import com.runemate.game.api.script.framework.*;
 import com.runemate.game.api.script.framework.listeners.*;
-import com.runemate.game.api.script.framework.listeners.events.*;
-import com.runemate.ui.*;
-import com.runemate.ui.setting.annotation.open.*;
-import java.util.*;
-import javafx.scene.control.*;
 import lombok.extern.log4j.*;
-import org.apache.commons.lang3.*;
 
 /**
  * This bot can be used to test new features that you're working on.Recommend that you use this to make it obvious to the reviewer
@@ -23,7 +13,7 @@ import org.apache.commons.lang3.*;
  * The following gradle command will build this bot and then launch the client:
  * testJar launch --args="--dev"
  */
-@Log4j2(topic = "FeatureTestBot")
+@Log4j2
 public class FeatureTestBot extends LoopingBot implements NpcListener, PlayerListener {
 
 //    @SettingsProvider(updatable = true)
@@ -39,21 +29,13 @@ public class FeatureTestBot extends LoopingBot implements NpcListener, PlayerLis
 
     @Override
     public void onStop(final String reason) {
-//        overlay.stop();
+        if (overlay != null) {
+            overlay.stop();
+        }
     }
 
     @Override
     public void onLoop() {
-
-    }
-
-    @Override
-    public void onNpcSpotAnimationAdded(final SpotAnimationAddedEvent event) {
-        log.info("NPC SpotAnimation added: {}", event);
-    }
-
-    @Override
-    public void onPlayerSpotAnimationAdded(final SpotAnimationAddedEvent event) {
-        log.info("Player SpotAnimation added: {}", event);
+        log.info("Looping");
     }
 }

@@ -25,6 +25,14 @@ public interface Projectile extends Identifiable, LocatableEntity, Rotatable, Mo
     @Nullable
     Actor getTarget();
 
+    /**
+     * The character that this projectile originated from
+     *
+     * @return The character if available, otherwise null
+     */
+    @Nullable
+    Actor getSource();
+
     int getSpotAnimationId();
 
     @Nullable
@@ -35,6 +43,8 @@ public interface Projectile extends Identifiable, LocatableEntity, Rotatable, Mo
     int getImpactCycle();
 
     Coordinate getLaunchPosition();
+
+    Coordinate getImpactPosition();
 
     boolean hasLaunched();
 }
