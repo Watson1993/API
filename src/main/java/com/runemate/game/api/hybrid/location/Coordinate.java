@@ -45,8 +45,8 @@ public class Coordinate implements Serializable, Locatable, Interactable, Render
     }
 
     public Coordinate(int packed) {
-        this.x = packed & 0x3fff;
-        this.y = packed >> 14 & 0x3fff;
+        this.x = packed >> 14 & 0x3fff;
+        this.y = packed & 0x3fff;
         this.plane = packed >> 28 & 0x3;
     }
 
@@ -351,7 +351,7 @@ public class Coordinate implements Serializable, Locatable, Interactable, Render
 
     @Override
     public int hashCode() {
-        return plane << 28 | y << 14 | x;
+        return plane << 28 | x << 14 | y;
     }
 
     @Override
