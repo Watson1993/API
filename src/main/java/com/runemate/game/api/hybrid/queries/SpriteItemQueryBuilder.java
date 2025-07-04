@@ -1,21 +1,38 @@
 package com.runemate.game.api.hybrid.queries;
 
+import com.runemate.game.api.hybrid.*;
 import com.runemate.game.api.hybrid.entities.definitions.*;
 import com.runemate.game.api.hybrid.local.*;
 import com.runemate.game.api.hybrid.local.hud.interfaces.*;
 import com.runemate.game.api.hybrid.queries.results.*;
 import com.runemate.game.api.hybrid.util.*;
+import com.runemate.game.api.script.framework.*;
 import java.util.*;
 import java.util.concurrent.*;
+import java.util.function.*;
 import java.util.regex.*;
 
-public class SpriteItemQueryBuilder
-    extends InteractableQueryBuilder<SpriteItem, SpriteItemQueryBuilder, SpriteItemQueryResults> {
+public class SpriteItemQueryBuilder extends InteractableQueryBuilder<SpriteItem, SpriteItemQueryBuilder, SpriteItemQueryResults> {
+
+    private static final Map<AbstractBot, Function<Inventories.Documented, List<? extends SpriteItem>>> DEFAULT_PROVIDERS = new HashMap<>();
+
+    public static void setDefaultProviderFactory(AbstractBot bot, Function<Inventories.Documented, List<? extends SpriteItem>> provider) {
+        DEFAULT_PROVIDERS.put(bot, provider);
+    }
+
     private final Inventories.Documented source;
-    private int[] ids, indices, modelIds, maleModelIds, femaleModelIds, maleHeadModelIds,
-        femaleHeadModelIds;
-    private Pattern[] names, actions;
-    private Boolean noted, placeholder = false, stacks;
+    private int[] ids;
+    private int[] indices;
+    private int[] modelIds;
+    private int[] maleModelIds;
+    private int[] femaleModelIds;
+    private int[] maleHeadModelIds;
+    private int[] femaleHeadModelIds;
+    private Pattern[] names;
+    private Pattern[] actions;
+    private Boolean noted;
+    private Boolean placeholder = false;
+    private Boolean stacks;
 
     public SpriteItemQueryBuilder(final Inventories.Documented source) {
         this.source = source;
@@ -37,7 +54,12 @@ public class SpriteItemQueryBuilder
 
     @Override
     public Callable<List<? extends SpriteItem>> getDefaultProvider() {
-        return () -> Inventories.lookup(source).asList();
+        AbstractBot bot = Environment.getBot();
+        Function<Inventories.Documented, List<? extends SpriteItem>> function = DEFAULT_PROVIDERS.getOrDefault(
+            bot,
+            source -> Inventories.lookup(source).asList()
+        );
+        return () -> function.apply(source);
     }
 
     @Override

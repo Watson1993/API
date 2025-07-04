@@ -1,20 +1,31 @@
 package com.runemate.game.api.hybrid.queries;
 
+import com.runemate.game.api.hybrid.*;
 import com.runemate.game.api.hybrid.entities.*;
 import com.runemate.game.api.hybrid.entities.definitions.*;
 import com.runemate.game.api.hybrid.local.hud.interfaces.*;
 import com.runemate.game.api.hybrid.region.*;
 import com.runemate.game.api.hybrid.util.*;
+import com.runemate.game.api.script.framework.*;
 import java.util.*;
 import java.util.concurrent.*;
 import java.util.regex.*;
 
 public class PlayerQueryBuilder extends ActorQueryBuilder<Player, PlayerQueryBuilder> {
-    private Pattern[] wearingAnyOfItems, wearingAllOfItems;
-    private final EnumMap<Equipment.Slot, Pattern> wearingItemsInSlots =
-        new EnumMap<>(Equipment.Slot.class);
-    private Integer minCombatLevel, maxCombatLevel;
-    private Integer minTotalLevel, maxTotalLevel;
+
+    private static final Map<AbstractBot, Callable<List<? extends Player>>> DEFAULT_PROVIDERS = new HashMap<>();
+
+    public static void setDefaultProviderFactory(AbstractBot bot, Callable<List<? extends Player>> provider) {
+        DEFAULT_PROVIDERS.put(bot, provider);
+    }
+
+    private Pattern[] wearingAnyOfItems;
+    private Pattern[] wearingAllOfItems;
+    private final EnumMap<Equipment.Slot, Pattern> wearingItemsInSlots = new EnumMap<>(Equipment.Slot.class);
+    private Integer minCombatLevel;
+    private Integer maxCombatLevel;
+    private Integer minTotalLevel;
+    private Integer maxTotalLevel;
     private Integer teamId;
     private Boolean female;
 
@@ -82,7 +93,7 @@ public class PlayerQueryBuilder extends ActorQueryBuilder<Player, PlayerQueryBui
 
     @Override
     public Callable<List<? extends Player>> getDefaultProvider() {
-        return () -> Players.getLoaded().asList();
+        return DEFAULT_PROVIDERS.getOrDefault(Environment.getBot(), () -> Players.getLoaded().asList());
     }
 
     @Override

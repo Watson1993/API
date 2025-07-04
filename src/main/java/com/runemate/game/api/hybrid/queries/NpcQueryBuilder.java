@@ -1,17 +1,29 @@
 package com.runemate.game.api.hybrid.queries;
 
+import com.runemate.game.api.hybrid.*;
 import com.runemate.game.api.hybrid.entities.*;
 import com.runemate.game.api.hybrid.entities.definitions.*;
+import com.runemate.game.api.hybrid.local.*;
+import com.runemate.game.api.hybrid.local.hud.interfaces.*;
 import com.runemate.game.api.hybrid.region.*;
 import com.runemate.game.api.hybrid.util.*;
 import com.runemate.game.api.hybrid.util.collections.*;
+import com.runemate.game.api.script.framework.*;
 import java.awt.*;
 import java.util.List;
 import java.util.*;
 import java.util.concurrent.*;
+import java.util.function.*;
 import java.util.regex.*;
 
 public class NpcQueryBuilder extends ActorQueryBuilder<Npc, NpcQueryBuilder> {
+
+    private static final Map<AbstractBot, Callable<List<? extends Npc>>> DEFAULT_PROVIDERS = new HashMap<>();
+
+    public static void setDefaultProviderFactory(AbstractBot bot, Callable<List<? extends Npc>> provider) {
+        DEFAULT_PROVIDERS.put(bot, provider);
+    }
+
     private int[] ids, appearance, levels;
     private Integer minLevel, maxLevel;
     private Pattern[] actions;
@@ -34,7 +46,7 @@ public class NpcQueryBuilder extends ActorQueryBuilder<Npc, NpcQueryBuilder> {
 
     @Override
     public Callable<List<? extends Npc>> getDefaultProvider() {
-        return () -> Npcs.getLoaded().asList();
+        return DEFAULT_PROVIDERS.getOrDefault(Environment.getBot(), () -> Npcs.getLoaded().asList());
     }
 
     public NpcQueryBuilder appearance(final int... appearance) {

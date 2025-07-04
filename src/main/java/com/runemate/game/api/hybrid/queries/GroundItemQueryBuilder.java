@@ -10,12 +10,16 @@ import java.util.concurrent.*;
 import java.util.regex.*;
 import org.apache.commons.lang3.*;
 
-public class GroundItemQueryBuilder
-    extends LocatableEntityQueryBuilder<GroundItem, GroundItemQueryBuilder> {
+public class GroundItemQueryBuilder extends LocatableEntityQueryBuilder<GroundItem, GroundItemQueryBuilder> {
+
     private int[] ids;
-    private Boolean noted, stacks;
-    private Integer minQuantity, maxQuantity;
-    private Pattern[] names, actions, inventoryActions;
+    private Boolean noted;
+    private Boolean stacks;
+    private Integer minQuantity;
+    private Integer maxQuantity;
+    private Pattern[] names;
+    private Pattern[] actions;
+    private Pattern[] inventoryActions;
     private GroundItem.Ownership[] ownerships;
 
     public final GroundItemQueryBuilder names(final String... names) {

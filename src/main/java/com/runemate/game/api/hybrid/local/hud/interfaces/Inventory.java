@@ -11,6 +11,7 @@ import com.runemate.game.api.hybrid.util.*;
 import com.runemate.game.api.osrs.local.hud.interfaces.*;
 import com.runemate.game.api.script.*;
 import com.runemate.game.api.script.annotations.*;
+import com.runemate.game.api.script.framework.*;
 import java.util.*;
 import java.util.function.*;
 import java.util.regex.*;
@@ -415,5 +416,4 @@ public final class Inventory {
     public static SpriteItemQueryBuilder newQuery() {
         return new SpriteItemQueryBuilder(Inventories.Documented.INVENTORY);
     }
-
 }
