@@ -19,7 +19,7 @@ import java.util.function.*;
 
 public class SerializableWeb extends Web implements Externalizable {
 
-    private static final short LATEST_PROTOCOL = 14;
+    private static final short LATEST_PROTOCOL = 15;
     private static final int RESERVED_OPCODES = 1024;
     private SerializableWeb.ProgressListener progress_listener;
     private Map<Integer, BiFunction<Integer, ObjectInput, ? extends WebRequirement>>
@@ -295,8 +295,13 @@ public class SerializableWeb extends Web implements Externalizable {
         for (int vertexIndex = 0; vertexIndex < verticeCount; ++vertexIndex) {
             Coordinate position;
             if (protocol < 8) {
-                position =
-                    new Coordinate(stream.readShort(), stream.readShort(), stream.readByte());
+                position = new Coordinate(stream.readShort(), stream.readShort(), stream.readByte());
+            } else if (protocol <= 14) {
+                int packed = stream.readInt();
+                int y = packed >> 14 & 0x3fff;
+                int x = packed & 0x3fff;
+                int plane = packed >> 28 & 0x3;
+                position = new Coordinate(x, y, plane);
             } else {
                 position = new Coordinate(stream.readInt());
             }
