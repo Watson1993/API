@@ -239,7 +239,7 @@ public interface Quest {
 
 
         /* Miniquests */
-        ALFRED_GRIMHANDS_BARCRAWL(4, 23, "Alfred Grimhand's Barcrawl", 2, VarpID.QUEST_ALFRED_GRIMHANDS_BARCRAWL),
+        ALFRED_GRIMHANDS_BARCRAWL(4, 23, "Alfred Grimhand's Barcrawl", 2, VarbitID.QUEST_ALFRED_GRIMHANDS_BARCRAWL),
         /**
          * @deprecated removed as part of the 10th Jan 2024 update <a href="https://oldschool.runescape.wiki/w/Update:Children_of_the_Sun#Kourend_Changes">OSRS update</a>.
          */
