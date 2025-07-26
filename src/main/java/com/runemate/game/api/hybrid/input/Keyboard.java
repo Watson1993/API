@@ -5,6 +5,8 @@ import com.runemate.game.api.client.*;
 import com.runemate.game.api.hybrid.*;
 import com.runemate.game.api.hybrid.util.calculations.*;
 import com.runemate.game.api.script.*;
+
+import java.awt.*;
 import java.awt.event.*;
 import java.rmi.*;
 import lombok.*;
@@ -106,16 +108,23 @@ public final class Keyboard {
 
     @SneakyThrows(RemoteException.class)
     public static boolean pressKey(Key key) {
+        int modifiers = getModifiers();
+        switch (key.keycode) {
+            case KeyEvent.VK_SHIFT -> modifiers |= KeyEvent.SHIFT_DOWN_MASK;
+            case KeyEvent.VK_CONTROL -> modifiers |= KeyEvent.CTRL_DOWN_MASK;
+            case KeyEvent.VK_ALT -> modifiers |= KeyEvent.ALT_DOWN_MASK;
+            case KeyEvent.VK_META -> modifiers |= KeyEvent.META_DOWN_MASK;
+        }
         OpenInput.pressKey(key.keycode,
             key.keychar,
             key.default_location,
-            getModifiers(),
+            modifiers,
             key.rawCode,
             key.primaryLevelUnicode,
             isWindows() ? key.scancode : 0
         );
         if (!key.isModifierKey() && !key.isActionKey()) {
-            OpenInput.typeKey(key.keychar, getModifiers(), key.rawCode, key.primaryLevelUnicode, isWindows() ? key.scancode : 0);
+            OpenInput.typeKey(key.keychar, modifiers, key.rawCode, key.primaryLevelUnicode, isWindows() ? key.scancode : 0);
         }
         return true;
     }
