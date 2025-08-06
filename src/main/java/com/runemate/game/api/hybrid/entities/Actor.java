@@ -23,8 +23,12 @@ public interface Actor extends LocatableEntity, Rotatable, Modeled, Animable, On
      * Gets the current frame of the actors stance animation
      *
      * @return the current frame, otherwise -1
+     * @deprecated use {@link #getPoseFrame()}
      */
-    int getStanceFrame();
+    @Deprecated
+    default int getStanceFrame() {
+        return getPoseFrame();
+    }
 
     /**
      * Gets the current stance animation id
@@ -33,7 +37,9 @@ public interface Actor extends LocatableEntity, Rotatable, Modeled, Animable, On
      * @deprecated use {@link #getPoseId()}
      */
     @Deprecated
-    int getStanceId();
+    default int getStanceId() {
+        return getPoseId();
+    }
 
     /**
      * Gets whether or not the actor is moving across the world graph
@@ -91,6 +97,8 @@ public interface Actor extends LocatableEntity, Rotatable, Modeled, Animable, On
     List<Coordinate> getPath();
 
     int getPoseId();
+
+    int getPoseFrame();
 
     int getIdlePoseId();
 

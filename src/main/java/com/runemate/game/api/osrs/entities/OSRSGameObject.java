@@ -30,7 +30,7 @@ public final class OSRSGameObject extends OSRSEntity implements GameObject {
 
     @Override
     public int getAnimationId() {
-        return (int) object.getAnimationSequence();
+        return object.getAnimationId();
     }
 
     @Override
