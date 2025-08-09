@@ -11,27 +11,16 @@ import java.util.*;
 
 public class OSRSSpotAnimation extends OSRSCacheModelEntity implements SpotAnimation {
 
-    private OpenSpotAnimation spotAnimation;
-
-    public OSRSSpotAnimation(long uid) {
-        super(uid);
-    }
+    private OpenSpotAnimation entity;
 
     public OSRSSpotAnimation(OpenSpotAnimation spotAnimation) {
         super(spotAnimation.getUid());
-        this.spotAnimation = spotAnimation;
-    }
-
-    private OpenSpotAnimation spotAnimation() {
-        if (spotAnimation == null) {
-            spotAnimation = OpenSpotAnimation.create(uid);
-        }
-        return spotAnimation;
+        this.entity = spotAnimation;
     }
 
     @Override
     public int getId() {
-        return spotAnimation().getId();
+        return entity.getId();
     }
 
 
@@ -40,9 +29,9 @@ public class OSRSSpotAnimation extends OSRSCacheModelEntity implements SpotAnima
         if (regionBase == null) {
             regionBase = Scene.getBase();
         }
-        int regionX = spotAnimation().getRegionX() >> 7;
-        int regionY = spotAnimation().getRegionY() >> 7;
-        int plane = spotAnimation().getPlane();
+        int regionX = entity.getRegionX() >> 7;
+        int regionY = entity.getRegionY() >> 7;
+        int plane = entity.getPlane();
         return new Coordinate(
             regionBase.getX() + regionX,
             regionBase.getY() + regionY,
@@ -61,12 +50,12 @@ public class OSRSSpotAnimation extends OSRSCacheModelEntity implements SpotAnima
 
     @Override
     public int getStartCycle() {
-        return spotAnimation().getStartCycle();
+        return entity.getStartCycle();
     }
 
     @Override
     public boolean isFinishedAnimating() {
-        return spotAnimation().getFinishedAnimating();
+        return entity.getFinishedAnimating();
     }
 
     @Override
@@ -95,7 +84,7 @@ public class OSRSSpotAnimation extends OSRSCacheModelEntity implements SpotAnima
 
     @Override
     public int getAnimationId() {
-        if (spotAnimation().getFinishedAnimating()) {
+        if (entity.getFinishedAnimating()) {
             return -1;
         }
         SpotAnimationDefinition definition = getDefinition();
