@@ -126,6 +126,17 @@ public enum Rune {
             count += quantity;
         }
 
+        // Bryophyta's staff
+        if (this == Rune.NATURE && count == 0) {
+            var equipment = provider.stream()
+                .filter(item -> item.getOrigin() == SpriteItem.Origin.EQUIPMENT)
+                .collect(Collectors.toSet());
+            if (Items.contains(equipment, "Bryophyta's staff")) {
+                // TODO: Cannot find where charges value is stored
+                return 1;
+            }
+        }
+
         return count;
     }
 
