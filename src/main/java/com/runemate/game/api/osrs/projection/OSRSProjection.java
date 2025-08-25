@@ -12,6 +12,7 @@ import com.runemate.game.api.hybrid.local.hud.interfaces.*;
 import com.runemate.game.api.hybrid.location.*;
 import com.runemate.game.api.hybrid.region.*;
 import com.runemate.game.api.osrs.local.hud.interfaces.*;
+import com.runemate.game.api.osrs.local.hud.interfaces.OSRSInterfaceOptions.*;
 import java.awt.*;
 import java.awt.geom.Area;
 import java.util.*;
@@ -56,7 +57,8 @@ public final class OSRSProjection {
             minimapZoomSetting = 4d;
         }
 
-        final int render = MAX_MINIMAP_DISTANCE << 7;
+        final ViewportMode viewportMode = (ViewportMode) cache.get("ViewportMode");
+        final int render = (viewportMode == ViewportMode.STATIC ? MAX_MINIMAP_DISTANCE - 1 : MAX_MINIMAP_DISTANCE) << 7;
         final double scale = (4d / minimapZoomSetting);
         final int maxDistance = (int) (render * scale);
 
@@ -338,6 +340,14 @@ public final class OSRSProjection {
                 } else {
                     return false;
                 }
+            } else {
+                return false;
+            }
+        }
+        if (!cache.containsKey("ViewportMode")) {
+            ViewportMode mode = OSRSInterfaceOptions.getViewportMode();
+            if (mode != null) {
+                cache.put("ViewportMode", mode);
             } else {
                 return false;
             }
