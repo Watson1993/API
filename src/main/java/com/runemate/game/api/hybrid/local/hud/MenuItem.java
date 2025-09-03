@@ -10,14 +10,15 @@ import com.runemate.game.api.hybrid.local.hud.interfaces.*;
 import com.runemate.game.api.hybrid.location.*;
 import com.runemate.game.api.hybrid.region.*;
 import com.runemate.game.api.hybrid.util.*;
+import com.runemate.game.api.hybrid.util.calculations.Random;
 import com.runemate.game.api.osrs.local.hud.interfaces.*;
 import com.runemate.game.api.script.*;
 import com.google.common.base.*;
 import java.awt.*;
+import java.util.*;
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
-import java.util.*;
 import java.util.concurrent.*;
 import java.util.regex.*;
 import javafx.scene.canvas.*;
@@ -311,9 +312,33 @@ public final class MenuItem implements Interactable, Renderable {
             return Menu.open() && Mouse.move(this);
         }
 
-        return parent.hover()
-            && Execution.delay(100, 200, 120)
-            && Optional.ofNullable(reload()).map(Mouse::move).orElse(false);
+        if (!parent.hover()) {
+            return false;
+        }
+
+        Execution.delay(100, 200, 120); // Give the submenu time to pop up
+
+        final InteractableRectangle bounds = Optional.ofNullable(reload()).map(MenuItem::getBounds).orElse(null);
+        if (bounds == null) {
+            return false;
+        }
+
+        final Point mousePosition = Mouse.getPosition();
+        if (mousePosition == null) {
+            return false;
+        }
+
+        if (mousePosition.x < bounds.x || mousePosition.x > bounds.getMaxX()) {
+            // If the mouse is not within submenu bounds, move it into the submenu horizontally, hugging the right side to simulate human behavior
+            final int subWidth = bounds.width / 4;
+            final int tolerance = Random.nextInt(4, 9);
+            final InteractableRectangle subBounds = new InteractableRectangle((int) bounds.getMaxX() - subWidth - tolerance, mousePosition.y - tolerance, subWidth, tolerance * 2);
+            if (!Mouse.move(subBounds)) {
+                return false;
+            }
+        }
+
+        return Mouse.move(bounds);
     }
 
     public boolean click(Interactable interactable) {
