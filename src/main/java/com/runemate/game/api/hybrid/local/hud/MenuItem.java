@@ -328,17 +328,17 @@ public final class MenuItem implements Interactable, Renderable {
             return false;
         }
 
-        if (mousePosition.x < bounds.x || mousePosition.x > bounds.getMaxX()) {
-            // If the mouse is not within submenu bounds, move it into the submenu horizontally, hugging the right side to simulate human behavior
-            final int subWidth = bounds.width / 4;
-            final int tolerance = Random.nextInt(4, 9);
-            final InteractableRectangle subBounds = new InteractableRectangle((int) bounds.getMaxX() - subWidth - tolerance, mousePosition.y - tolerance, subWidth, tolerance * 2);
-            if (!Mouse.move(subBounds)) {
-                return false;
-            }
-        }
+        // Move the mouse into submenu bounds horizontally, hugging the right side to simulate human behavior
+        final int subWidth = bounds.width / 4;
+        final int tolerance = Random.nextInt(4, 9);
+        final InteractableRectangle subBounds = new InteractableRectangle(
+            (int) bounds.getMaxX() - subWidth - tolerance,
+            mousePosition.y - tolerance,
+            subWidth,
+            tolerance * 2
+        );
 
-        return Mouse.move(bounds);
+        return Mouse.move(subBounds) && Mouse.move(bounds);
     }
 
     public boolean click(Interactable interactable) {
@@ -392,17 +392,19 @@ public final class MenuItem implements Interactable, Renderable {
                 if (base == null) {
                     return null;
                 }
-                return GameObjects.getLoadedOn(base.derive(arg0, arg1), obj -> {
-                    long id = identifier;
-                    GameObjectDefinition def = obj.getDefinition();
-                    if (def == null) {
-                        return false;
-                    } else if (def.getId() == id) {
-                        return true;
+                return GameObjects.getLoadedOn(
+                    base.derive(arg0, arg1), obj -> {
+                        long id = identifier;
+                        GameObjectDefinition def = obj.getDefinition();
+                        if (def == null) {
+                            return false;
+                        } else if (def.getId() == id) {
+                            return true;
+                        }
+                        GameObjectDefinition local = def.getLocalState();
+                        return local != null && local.getId() == id;
                     }
-                    GameObjectDefinition local = def.getLocalState();
-                    return local != null && local.getId() == id;
-                }).first();
+                ).first();
             }
         ),
         NPC(
