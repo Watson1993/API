@@ -323,8 +323,8 @@ public final class MenuItem implements Interactable, Renderable {
             return false;
         }
 
-        final Point mousePosition = Mouse.getPosition();
-        if (mousePosition == null) {
+        final InteractableRectangle parentBounds = parent.getBounds();
+        if (parentBounds == null) {
             return false;
         }
 
@@ -333,9 +333,9 @@ public final class MenuItem implements Interactable, Renderable {
         final int tolerance = Random.nextInt(4, 9);
         final InteractableRectangle subBounds = new InteractableRectangle(
             (int) bounds.getMaxX() - subWidth - tolerance,
-            mousePosition.y - tolerance,
+            parentBounds.y,
             subWidth,
-            tolerance * 2
+            parentBounds.height
         );
 
         return Mouse.move(subBounds) && Mouse.move(bounds);
