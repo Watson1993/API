@@ -12,7 +12,7 @@ plugins {
 }
 
 group = "com.runemate"
-version = "1.35.6"
+version = "1.35.7"
 
 val docs: Configuration by configurations.creating
 val runemate: Configuration by configurations.creating {
@@ -37,7 +37,7 @@ repositories {
 }
 
 dependencies {
-    val bom = platform("com.runemate:runemate-client-bom:4.13.6.0")
+    val bom = platform("com.runemate:runemate-client-bom:4.13.7.0")
     runemate(bom)
 
     runemate("com.runemate:runemate-client")
