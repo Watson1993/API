@@ -180,13 +180,15 @@ public class Web implements Renderable, IWeb {
         int x_off = 1, y_off = 0, direction = 1, steps = 1;
         while (steps < 12) {
             while (2 * x_off * direction < steps) {
-                if ((vertex = getFirstVertexOn(center.derive(x_off, y_off), predicate)) != null) {
+                Coordinate derived = center.derive(x_off, y_off);
+                if (derived.isReachableFrom(locatable) && (vertex = getFirstVertexOn(derived, predicate)) != null) {
                     return vertex;
                 }
                 x_off += direction;
             }
             while (2 * y_off * direction < steps) {
-                if ((vertex = getFirstVertexOn(center.derive(x_off, y_off), predicate)) != null) {
+                Coordinate derived = center.derive(x_off, y_off);
+                if (derived.isReachableFrom(locatable) && (vertex = getFirstVertexOn(derived, predicate)) != null) {
                     return vertex;
                 }
                 y_off += direction;
