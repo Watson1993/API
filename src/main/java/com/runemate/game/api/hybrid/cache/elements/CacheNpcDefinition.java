@@ -226,8 +226,7 @@ public class CacheNpcDefinition extends IncrementallyDecodedItem {
         } else if (opcode == 109) {
             halfStep = false;
         } else if (opcode == 111) {
-            this.follower = true;
-            this.lowPriorityFollowerOps = true;
+            //renderPriority = 2;
         } else if (opcode == 112) {
             overheadGaugeWidth = stream.readUnsignedByte();
         } else if (opcode == 113) {
