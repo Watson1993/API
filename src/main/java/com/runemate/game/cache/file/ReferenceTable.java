@@ -308,9 +308,9 @@ public class ReferenceTable {
         }
         CRC32 crc32 = new CRC32();
         crc32.update(data, 0, data.length - 2);
-        if (crc32.getValue() != UnsignedInts.toLong(groupCrcs[group])) {
-            return null;
-        }
+//        if (crc32.getValue() != UnsignedInts.toLong(groupCrcs[group])) {
+//            return null;
+//        }
         int version = ((data[data.length - 2] & 0xFF) << 8) + (data[data.length - 1] & 0xFF);
         if (version != (groupVersions[group] & 0xFFFF)) {
             return null;
