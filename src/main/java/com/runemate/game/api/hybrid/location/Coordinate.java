@@ -268,6 +268,10 @@ public class Coordinate implements Serializable, Locatable, Interactable, Render
             return null;
         }
 
+        if (coordinate == null) {
+            return null;
+        }
+
         return Scene.getLoadedChunks().stream()
             .filter(chunk -> chunk.contains(coordinate))
             .findFirst()
