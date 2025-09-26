@@ -170,7 +170,7 @@ public interface Quest {
         ONE_SMALL_FAVOUR(107, 74, "One Small Favour", 285, VarpID.QUEST_ONE_SMALL_FAVOUR),
         PLAGUE_CITY(109, 36, "Plague City", 29, VarpID.QUEST_PLAGUE_CITY),
         A_PORCINE_OF_INTEREST(110, 160, "A Porcine of Interest", 40, VarbitID.QUEST_A_PORCINE_OF_INTEREST),
-        PRIEST_IN_PERIL(111, 56, "Priest in Peril", 60, VarpID.QUEST_PRIEST_IN_PERIL),
+        PRIEST_IN_PERIL(111, 56, "Priest in Peril", 61, VarpID.QUEST_PRIEST_IN_PERIL),
         THE_QUEEN_OF_THIEVES(113, 144, "The Queen of Thieves", 13, VarbitID.QUEST_THE_QUEEN_OF_THIEVES),
         RAG_AND_BONE_MAN_I(114, 109, "Rag and Bone Man I", 4, VarpID.QUEST_RAG_AND_BONE_MAN_I),
         RAG_AND_BONE_MAN_II(115, 110, "Rag and Bone Man II", 3, 6, VarpID.QUEST_RAG_AND_BONE_MAN_II),
