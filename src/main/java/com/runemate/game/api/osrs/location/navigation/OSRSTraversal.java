@@ -39,6 +39,16 @@ public final class OSRSTraversal {
             .actions("Toggle Run")
             .results()
             .first();
+        // Minimap may be minimised
+        if (button == null || !button.isVisible()) {
+            button = Interfaces.newQuery()
+                .containers(895)
+                .types(InterfaceComponent.Type.CONTAINER)
+                .grandchildren(false)
+                .actions("Toggle Run")
+                .results()
+                .first();
+        }
         if ((button == null || !button.isVisible()) && ControlPanelTab.SETTINGS.open()) {
             button = Interfaces.newQuery()
                 .containers(RemoteConstants.getAsInt("OSRS-Options-Tab-Widget"))
