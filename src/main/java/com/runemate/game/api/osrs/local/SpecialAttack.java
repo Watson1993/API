@@ -1,5 +1,6 @@
 package com.runemate.game.api.osrs.local;
 
+import com.runemate.client.framework.open.*;
 import com.runemate.game.api.hybrid.local.*;
 import com.runemate.game.api.hybrid.local.hud.interfaces.*;
 import com.runemate.game.api.hybrid.player_sense.*;
@@ -35,7 +36,7 @@ public final class SpecialAttack {
     }
 
     private static boolean toggleWithOrb() {
-        final InterfaceComponent component = Interfaces.newQuery()
+        InterfaceComponent component = Interfaces.newQuery()
             .containers(160)
             .types(InterfaceComponent.Type.CONTAINER)
             .actions("Use")
@@ -43,6 +44,16 @@ public final class SpecialAttack {
             .grandchildren(false)
             .results()
             .first();
+        // Minimap may be minimised
+        if (component == null || !component.isVisible()) {
+            component = Interfaces.newQuery()
+                .containers(895)
+                .types(InterfaceComponent.Type.CONTAINER)
+                .actions("Use")
+                .grandchildren(false)
+                .results()
+                .first();
+        }
         return component != null && component.interact("Use");
     }
 

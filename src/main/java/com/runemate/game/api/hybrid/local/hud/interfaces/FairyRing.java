@@ -203,7 +203,7 @@ public enum FairyRing {
      * entries
      */
     private static InterfaceComponent getTravelLogComponent() {
-        return Interfaces.getAt(CONTAINER_INDEX, 7);
+        return Interfaces.getAt(CONTAINER_INDEX, 8);
     }
 
 

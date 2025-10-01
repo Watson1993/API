@@ -46,6 +46,7 @@ public enum Prayer {
     private static final int PRAYER_INTERFACE = 541;
     private static final int QUICK_PRAYERS_ACTIVATED = 375;
     private static final int QUICK_PRAYER_BUTTON_CONTAINER = 160;
+    private static final int QUICK_PRAYER_MINIMAP_MINIMISED_BUTTON_CONTAINER = 895;
     private static final int SELECTED_QUICK_PRAYERS = 84;
     private static final Pattern TOGGLE_ACTION = Pattern.compile("^(Dea|A)ctivate$");
     private final String name;
@@ -102,8 +103,17 @@ public enum Prayer {
     }
 
     private static InterfaceComponent getQuickPrayerToggle() {
-        return Interfaces.newQuery()
+        InterfaceComponent component = Interfaces.newQuery()
             .containers(QUICK_PRAYER_BUTTON_CONTAINER)
+            .types(InterfaceComponent.Type.CONTAINER)
+            .actions(TOGGLE_ACTION)
+            .results()
+            .first();
+        if (component != null && component.isVisible()) {
+            return component;
+        }
+        return Interfaces.newQuery()
+            .containers(QUICK_PRAYER_MINIMAP_MINIMISED_BUTTON_CONTAINER)
             .types(InterfaceComponent.Type.CONTAINER)
             .actions(TOGGLE_ACTION)
             .results()
