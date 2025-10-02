@@ -51,4 +51,9 @@ public class Minimap {
         }
         OpenClient.setMinimapState(state);
     }
+
+    public static boolean isMinimapMinimised() {
+        Varbit mm = Varbits.load(12986);
+        return mm != null && mm.getValue() == 1;
+    }
 }
