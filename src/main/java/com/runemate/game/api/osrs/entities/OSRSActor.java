@@ -151,7 +151,7 @@ abstract class OSRSActor extends OSRSEntity implements Actor {
         return new Coordinate.HighPrecision(
             (regionBase.getX() << 7) + actor.getRegionX(),
             (regionBase.getY() << 7) + actor.getRegionY(),
-            regionBase.getPlane()
+            actor.getPlane()
         );
     }
 

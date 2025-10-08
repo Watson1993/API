@@ -291,7 +291,7 @@ public class CacheObjectDefinition extends IncrementallyDecodedItem {
             meshMergeType = 3;
             hillChange = stream.readUnsignedShort();//Missing a shift?
         } else if (opcode == 94) {
-            meshMergeType = 4;
+            //unknownBoolean = true
         } else if (opcode == 95) {
             meshMergeType = 5;
             hillChange = stream.readShort();//Missing a shift?, wrong read?
