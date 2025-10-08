@@ -275,6 +275,8 @@ public class CacheNpcDefinition extends IncrementallyDecodedItem {
             stream.readUnsignedShort();
         } else if (opcode == 128) {
             stream.readUnsignedByte();
+        } else if (opcode == 129) {
+            //unknownBoolean = true
         } else if (opcode == 134) {
             stream.readUnsignedShort();
             stream.readUnsignedShort();
