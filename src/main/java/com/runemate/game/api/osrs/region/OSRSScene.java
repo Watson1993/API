@@ -122,8 +122,8 @@ public final class OSRSScene {
          * 2 = SceneObject
          * 3 = GroundItem
          */
-        int entityType = (int) (uid >>> 14 & 3L);
-        int entityIdentifier = (int) (uid >>> 17 & 4294967295L);
+        int entityType = (int) (uid >>> 16 & 3L);
+        int entityIdentifier = (int) (uid >>> 20 & 0xffffffffL);
         int regionX = (int) (uid & 127L);
         int regionY = (int) (uid >>> 7 & 127L);
                 /*
