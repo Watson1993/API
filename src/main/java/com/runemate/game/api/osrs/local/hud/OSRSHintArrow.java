@@ -12,36 +12,33 @@ import javafx.scene.canvas.*;
 import org.jetbrains.annotations.*;
 
 public final class OSRSHintArrow implements HintArrow, Validatable {
-    private static final OSRSHintArrow instance = new OSRSHintArrow();
 
     // 1 = npc
-    // 10 = player
-    private OSRSHintArrow() {
-    }
+    // 3 = player
+    // 4 = world entity
+    private final OpenHintArrow arrow;
 
-    public static OSRSHintArrow getInstance() {
-        return instance;
+    public OSRSHintArrow(OpenHintArrow arrow) {
+        this.arrow = arrow;
     }
-
-    @Nullable
 
     @Override
     public Coordinate getPosition() {
-        int type = OpenHintArrow.getType();
-        if (type == 1 || type == 10) {
+        int type = arrow.getTypeId();
+        if (type == 1 || type == 3) {
             Actor target = getTarget(type);
             if (target != null) {
                 return target.getPosition();
             } else {
-                int x = OpenHintArrow.getX();
-                int y = OpenHintArrow.getY();
+                int x = arrow.getX();
+                int y = arrow.getY();
                 if (x > 0 && y > 0) {
                     return new Coordinate(x, y, 0);
                 }
             }
         } else if (type >= 2 && type <= 6) {
-            int x = OpenHintArrow.getX();
-            int y = OpenHintArrow.getY();
+            int x = arrow.getX();
+            int y = arrow.getY();
             if (x > 0 && y > 0) {
                 return new Coordinate(x, y, 0);
             }
@@ -68,12 +65,12 @@ public final class OSRSHintArrow implements HintArrow, Validatable {
 
     @Override
     public int getType() {
-        return OpenHintArrow.getType();
+        return arrow.getTypeId();
     }
 
     @Override
     public Actor getTarget() {
-        return getTarget(OpenHintArrow.getType());
+        return getTarget(arrow.getTypeId());
     }
 
     @Override
@@ -105,8 +102,7 @@ public final class OSRSHintArrow implements HintArrow, Validatable {
         } else {
             Coordinate position = getPosition();
             if (position != null) {
-                return "HintArrow{position=(" + position.getX() + ", " + position.getY() + ", " +
-                    position.getPlane() + ")}";
+                return "HintArrow{position=(" + position.getX() + ", " + position.getY() + ", " + position.getPlane() + ")}";
             }
         }
         return "HintArrow{type=" + getType() + "}";
@@ -115,12 +111,12 @@ public final class OSRSHintArrow implements HintArrow, Validatable {
 
     private Actor getTarget(int type) {
         if (type == 1) {
-            int index = OpenHintArrow.getNpcIndex();
+            int index = arrow.getTargetIndex();
             if (index >= 0) {
                 return OSRSNpcs.getByIndex(index);
             }
-        } else if (type == 10) {
-            int index = OpenHintArrow.getPlayerIndex();
+        } else if (type == 3) {
+            int index = arrow.getTargetIndex();
             if (index >= 0) {
                 return OSRSPlayers.getAt(index);
             }
