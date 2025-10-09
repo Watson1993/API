@@ -577,7 +577,8 @@ public class OptionsTab {
         MAKE_X_BOLTS_DARTS("darts", 10971, 1),
         DISABLE_LEVELUP_INTERFACE("level-up", 9452, 1),
         EQUIP_ITEMS_FROM_GRAVESTONE("auto-eq", 9776, 1),
-        PK_SKULL_PREVENTION("pk", 13131,1);
+        PK_SKULL_PREVENTION("pk", 13131,1),
+        VALUABLE_SEEDS_WARNING("valuable seed", 17869, 1);
 
         private final String searchTerm;
         private final int varbit;
