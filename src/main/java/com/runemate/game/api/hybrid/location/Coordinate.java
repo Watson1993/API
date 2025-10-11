@@ -35,6 +35,7 @@ import lombok.extern.log4j.*;
 public class Coordinate implements Serializable, Locatable, Interactable, Renderable {
 
     private static final int DATA_ORBS_VARBIT = 4084, DATA_ORBS_ENABLED_VALUE = 0;
+    private static final int CHUNK_SIZE = 8;
 
     private final int x, y, plane;
 
@@ -264,19 +265,77 @@ public class Coordinate implements Serializable, Locatable, Interactable, Render
      */
     @Nullable
     public static Coordinate instance(final Coordinate coordinate) {
-        if (!Region.isInstanced()) {
+        if (!Region.isInstanced() || coordinate == null) {
             return null;
         }
 
-        if (coordinate == null) {
+        // instanceCandidates is equivalent to the runelite `WorldPoint#toLocalInstance` method. That method returns a collection, while to
+        // maintain existing behavior we want to return a single Coordinate. None of my testing has shown multiple candidates, but to be
+        // safe we will select the nearest candidate if there are multiple.
+        Collection<Coordinate> candidates = instanceCandidates(coordinate);
+
+        if (candidates.isEmpty()) {
             return null;
+        } else if (candidates.size() == 1) {
+            return candidates.iterator().next();
         }
 
-        return Scene.getLoadedChunks().stream()
-            .filter(chunk -> chunk.contains(coordinate))
-            .findFirst()
-            .map(chunk -> chunk.instance(coordinate))
-            .orElse(null);
+        log.trace("Multiple instance candidates ({}) found for {}, selecting nearest.",
+            candidates.size(), coordinate);
+
+        List<Coordinate> sortedCandidates = Sort.byDistance(candidates);
+
+        return sortedCandidates.get(0);
+    }
+
+    /**
+     * Attempts to find all possible "instanced" {@link Coordinate} locations for the provided {@link Locatable}.
+     * Reference: https://github.com/runelite/runelite/blob/master/runelite-api/src/main/java/net/runelite/api/coords/WorldPoint.java#L359
+     */
+    public static Collection<Coordinate> instanceCandidates(Locatable locatable) {
+        if (locatable == null) {
+            return Collections.emptyList();
+        }
+
+        Coordinate position = locatable.getPosition();
+        if (position == null) {
+            return Collections.emptyList();
+        }
+
+        Coordinate base = Scene.getBase(position.getPlane());
+        int baseX = base.getX();
+        int baseY = base.getY();
+
+        List<Coordinate> candidates = new ArrayList<>();
+
+        int[][][] instanceTemplateChunks = Scene.getLoadedChunkIds();
+
+        for (int z = 0; z < instanceTemplateChunks.length; z++)
+        {
+            for (int x = 0; x < instanceTemplateChunks[z].length; ++x)
+            {
+                for (int y = 0; y < instanceTemplateChunks[z][x].length; ++y)
+                {
+                    int chunkData = instanceTemplateChunks[z][x][y];
+                    int rotation = chunkData >> 1 & 0x3;
+                    int templateChunkY = (chunkData >> 3 & 0x7FF) * CHUNK_SIZE;
+                    int templateChunkX = (chunkData >> 14 & 0x3FF) * CHUNK_SIZE;
+                    int plane = chunkData >> 24 & 0x3;
+                    if (position.getX() >= templateChunkX && position.getX() < templateChunkX + CHUNK_SIZE
+                        && position.getY() >= templateChunkY && position.getY() < templateChunkY + CHUNK_SIZE
+                        && plane == position.getPlane())
+                    {
+                        Coordinate p = new Coordinate(baseX + x * CHUNK_SIZE + (position.getX() & (CHUNK_SIZE - 1)),
+                            baseY + y * CHUNK_SIZE + (position.getY() & (CHUNK_SIZE - 1)),
+                            z);
+                        p = Chunk.rotate(p, rotation);
+                        candidates.add(p);
+                    }
+                }
+            }
+        }
+
+        return candidates;
     }
 
     @NonNull

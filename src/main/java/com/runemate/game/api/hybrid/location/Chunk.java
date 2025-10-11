@@ -144,6 +144,28 @@ public final class Chunk {
         return id;
     }
 
+    /**
+     * Rotate the coordinates in the chunk according to chunk rotation
+     * Reference: https://github.com/runelite/runelite/blob/master/runelite-api/src/main/java/net/runelite/api/coords/WorldPoint.java#L397
+     */
+    public static Coordinate rotate(Coordinate point, int rotation)
+    {
+        int chunkX = point.getX() & ~(WIDTH - 1);
+        int chunkY = point.getY() & ~(HEIGHT - 1);
+        int x = point.getX() & (WIDTH - 1);
+        int y = point.getY() & (HEIGHT - 1);
+        switch (rotation)
+        {
+            case 1:
+                return new Coordinate(chunkX + y, chunkY + (HEIGHT - 1 - x), point.getPlane());
+            case 2:
+                return new Coordinate(chunkX + (WIDTH - 1 - x), chunkY + (HEIGHT - 1 - y), point.getPlane());
+            case 3:
+                return new Coordinate(chunkX + (WIDTH - 1 - y), chunkY + x, point.getPlane());
+        }
+        return point;
+    }
+
     private static int rotateTemplateX(int chunkX, int chunkY, int rotation) {
         switch (rotation) {
             case 0:
