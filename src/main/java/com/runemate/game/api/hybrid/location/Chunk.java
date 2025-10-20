@@ -27,6 +27,88 @@ public final class Chunk {
     }
 
     /**
+     * Attempts to find a loaded {@link Chunk} that contains the provided {@link Locatable}.
+     */
+    @Nullable
+    public static Chunk containing(Locatable locatable) {
+        Coordinate position = locatable.getPosition();
+        if (position == null) {
+            return null;
+        }
+
+        Coordinate.SceneOffset offset = position.getSceneOffset();
+        if (!offset.isValid()) {
+            //If the offset isn't valid then we could be attempting to map a non-instanced position to an instance one, so we can do a deeper search
+            return Scene.getLoadedChunks().stream()
+                .filter(chunk -> chunk.contains(position))
+                .findFirst()
+                .orElse(null);
+        }
+
+        return containing(offset.getX(), offset.getY(), position.getPlane());
+    }
+
+    /**
+     * Attempts to find a loaded {@link Chunk} that contains a coordinate with the provided coordinates.
+     */
+    @Nullable
+    public static Chunk containing(int sceneX, int sceneY, int plane) {
+        if (!Region.isInstanced()) {
+            return null;
+        }
+
+        int[][][] templates = Scene.getLoadedChunkIds();
+        return new Chunk(templates[plane][sceneX / 8][sceneY / 8]);
+    }
+
+    /**
+     * Rotate the coordinates in the chunk according to chunk rotation
+     */
+    public static Coordinate rotate(Coordinate point, int rotation) {
+        int chunkX = point.getX() & ~(WIDTH - 1);
+        int chunkY = point.getY() & ~(HEIGHT - 1);
+        int x = point.getX() & (WIDTH - 1);
+        int y = point.getY() & (HEIGHT - 1);
+        switch (rotation) {
+            case 1:
+                return new Coordinate(chunkX + y, chunkY + (HEIGHT - 1 - x), point.getPlane());
+            case 2:
+                return new Coordinate(chunkX + (WIDTH - 1 - x), chunkY + (HEIGHT - 1 - y), point.getPlane());
+            case 3:
+                return new Coordinate(chunkX + (WIDTH - 1 - y), chunkY + x, point.getPlane());
+        }
+        return point;
+    }
+
+    private static int rotateTemplateX(int chunkX, int chunkY, int rotation) {
+        switch (rotation) {
+            case 0:
+                return chunkX;
+            case 1:
+                return chunkY;
+            case 2:
+                return (WIDTH - 1) - chunkX;
+            case 3:
+                return (HEIGHT - 1) - chunkY;
+        }
+        throw new IllegalStateException("Cannot rotate because the templates orientation is outside the bounds of [0,3]");
+    }
+
+    private static int rotateTemplateY(int chunkX, int chunkY, int rotation) {
+        switch (rotation) {
+            case 0:
+                return chunkY;
+            case 1:
+                return (WIDTH - 1) - chunkX;
+            case 2:
+                return (HEIGHT - 1) - chunkY;
+            case 3:
+                return chunkX;
+        }
+        throw new IllegalStateException("Cannot rotate because the templates orientation is outside the bounds of [0,3]");
+    }
+
+    /**
      * @return the "global" coordinate representing the bottom-left of this chunk
      */
     @NonNull
@@ -99,41 +181,6 @@ public final class Chunk {
         return null;
     }
 
-    /**
-     * Attempts to find a loaded {@link Chunk} that contains the provided {@link Locatable}.
-     */
-    @Nullable
-    public static Chunk containing(Locatable locatable) {
-        Coordinate position = locatable.getPosition();
-        if (position == null) {
-            return null;
-        }
-
-        Coordinate.SceneOffset offset = position.getSceneOffset();
-        if (!offset.isValid()) {
-            //If the offset isn't valid then we could be attempting to map a non-instanced position to an instance one, so we can do a deeper search
-            return Scene.getLoadedChunks().stream()
-                .filter(chunk -> chunk.contains(position))
-                .findFirst()
-                .orElse(null);
-        }
-
-        return containing(offset.getX(), offset.getY(), position.getPlane());
-    }
-
-    /**
-     * Attempts to find a loaded {@link Chunk} that contains a coordinate with the provided coordinates.
-     */
-    @Nullable
-    public static Chunk containing(int sceneX, int sceneY, int plane) {
-        if (!Region.isInstanced()) {
-            return null;
-        }
-
-        int[][][] templates = Scene.getLoadedChunkIds();
-        return new Chunk(templates[plane][sceneX / 8][sceneY / 8]);
-    }
-
     @Override
     public boolean equals(Object o) {
         return this == o || (o instanceof Chunk c && c.id == id);
@@ -142,54 +189,5 @@ public final class Chunk {
     @Override
     public int hashCode() {
         return id;
-    }
-
-    /**
-     * Rotate the coordinates in the chunk according to chunk rotation
-     */
-    public static Coordinate rotate(Coordinate point, int rotation)
-    {
-        int chunkX = point.getX() & ~(WIDTH - 1);
-        int chunkY = point.getY() & ~(HEIGHT - 1);
-        int x = point.getX() & (WIDTH - 1);
-        int y = point.getY() & (HEIGHT - 1);
-        switch (rotation)
-        {
-            case 1:
-                return new Coordinate(chunkX + y, chunkY + (HEIGHT - 1 - x), point.getPlane());
-            case 2:
-                return new Coordinate(chunkX + (WIDTH - 1 - x), chunkY + (HEIGHT - 1 - y), point.getPlane());
-            case 3:
-                return new Coordinate(chunkX + (WIDTH - 1 - y), chunkY + x, point.getPlane());
-        }
-        return point;
-    }
-
-    private static int rotateTemplateX(int chunkX, int chunkY, int rotation) {
-        switch (rotation) {
-            case 0:
-                return chunkX;
-            case 1:
-                return chunkY;
-            case 2:
-                return (WIDTH - 1) - chunkX;
-            case 3:
-                return (HEIGHT - 1) - chunkY;
-        }
-        throw new IllegalStateException("Cannot rotate because the templates orientation is outside the bounds of [0,3]");
-    }
-
-    private static int rotateTemplateY(int chunkX, int chunkY, int rotation) {
-        switch (rotation) {
-            case 0:
-                return chunkY;
-            case 1:
-                return (WIDTH - 1) - chunkX;
-            case 2:
-                return (HEIGHT - 1) - chunkY;
-            case 3:
-                return chunkX;
-        }
-        throw new IllegalStateException("Cannot rotate because the templates orientation is outside the bounds of [0,3]");
     }
 }
