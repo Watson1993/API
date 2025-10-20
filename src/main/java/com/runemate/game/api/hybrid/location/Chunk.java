@@ -15,6 +15,7 @@ public final class Chunk {
 
     public static final int WIDTH = 8;
     public static final int HEIGHT = 8;
+    public static final int SIZE = 8;
 
     private final int id, orientation, x, y, plane;
 

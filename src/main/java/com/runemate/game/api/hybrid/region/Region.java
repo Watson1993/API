@@ -19,7 +19,6 @@ public class Region {
 
     public final int WIDTH = 64;
     public final int HEIGHT = 64;
-    public static final int CHUNK_SIZE = 8;
 
     /**
      * Derives the ID of the 64x64 region containing the local player.

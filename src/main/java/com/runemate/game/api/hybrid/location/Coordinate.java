@@ -1,15 +1,13 @@
 package com.runemate.game.api.hybrid.location;
 
 import com.runemate.game.api.hybrid.*;
-import com.runemate.game.api.hybrid.entities.*;
 import com.runemate.game.api.hybrid.entities.details.*;
 import com.runemate.game.api.hybrid.input.*;
 import com.runemate.game.api.hybrid.local.*;
-import com.runemate.game.api.hybrid.local.hud.Menu;
 import com.runemate.game.api.hybrid.local.hud.*;
+import com.runemate.game.api.hybrid.local.hud.Menu;
 import com.runemate.game.api.hybrid.local.hud.interfaces.*;
 import com.runemate.game.api.hybrid.projection.*;
-import com.runemate.game.api.hybrid.queries.results.*;
 import com.runemate.game.api.hybrid.region.*;
 import com.runemate.game.api.hybrid.util.*;
 import com.runemate.game.api.hybrid.util.calculations.Random;
@@ -18,9 +16,9 @@ import com.runemate.game.incubating.util.*;
 import com.google.common.hash.*;
 import java.awt.*;
 import java.io.*;
+import java.util.*;
 import java.util.List;
 import java.util.Queue;
-import java.util.*;
 import java.util.regex.*;
 import javafx.scene.canvas.*;
 import javax.annotation.*;
@@ -136,15 +134,15 @@ public class Coordinate implements Serializable, Locatable, Interactable, Render
                 for (int y = 0; y < instanceTemplateChunks[z][x].length; ++y) {
                     int chunkData = instanceTemplateChunks[z][x][y];
                     int rotation = chunkData >> 1 & 0x3;
-                    int templateChunkY = (chunkData >> 3 & 0x7FF) * Region.CHUNK_SIZE;
-                    int templateChunkX = (chunkData >> 14 & 0x3FF) * Region.CHUNK_SIZE;
+                    int templateChunkY = (chunkData >> 3 & 0x7FF) * Chunk.SIZE;
+                    int templateChunkX = (chunkData >> 14 & 0x3FF) * Chunk.SIZE;
                     int plane = chunkData >> 24 & 0x3;
-                    if (position.getX() >= templateChunkX && position.getX() < templateChunkX + Region.CHUNK_SIZE
-                        && position.getY() >= templateChunkY && position.getY() < templateChunkY + Region.CHUNK_SIZE
+                    if (position.getX() >= templateChunkX && position.getX() < templateChunkX + Chunk.SIZE
+                        && position.getY() >= templateChunkY && position.getY() < templateChunkY + Chunk.SIZE
                         && plane == position.getPlane()) {
                         Coordinate p = new Coordinate(
-                            baseX + x * Region.CHUNK_SIZE + (position.getX() & (Region.CHUNK_SIZE - 1)),
-                            baseY + y * Region.CHUNK_SIZE + (position.getY() & (Region.CHUNK_SIZE - 1)),
+                            baseX + x * Chunk.SIZE + (position.getX() & (Chunk.SIZE - 1)),
+                            baseY + y * Chunk.SIZE + (position.getY() & (Chunk.SIZE - 1)),
                             z
                         );
                         p = Chunk.rotate(p, rotation);
