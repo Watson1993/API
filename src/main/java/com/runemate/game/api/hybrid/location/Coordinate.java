@@ -269,9 +269,8 @@ public class Coordinate implements Serializable, Locatable, Interactable, Render
             return null;
         }
 
-        // instanceCandidates is equivalent to the runelite `WorldPoint#toLocalInstance` method. That method returns a collection, while to
-        // maintain existing behavior we want to return a single Coordinate. None of my testing has shown multiple candidates, but to be
-        // safe we will select the nearest candidate if there are multiple.
+        // instanceCandidates can return multiple Coordinate. During testing I was unable to identify any example that returned multiple,
+        // but to be safe we will select the nearest candidate if there are multiple.
         Collection<Coordinate> candidates = instanceCandidates(coordinate);
 
         if (candidates.isEmpty()) {
