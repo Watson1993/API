@@ -279,9 +279,6 @@ public class Coordinate implements Serializable, Locatable, Interactable, Render
             return candidates.iterator().next();
         }
 
-        log.trace("Multiple instance candidates ({}) found for {}, selecting nearest.",
-            candidates.size(), coordinate);
-
         List<Coordinate> sortedCandidates = Sort.byDistance(candidates);
 
         return sortedCandidates.get(0);
