@@ -290,7 +290,6 @@ public class Coordinate implements Serializable, Locatable, Interactable, Render
 
     /**
      * Attempts to find all possible "instanced" {@link Coordinate} locations for the provided {@link Locatable}.
-     * Reference: https://github.com/runelite/runelite/blob/master/runelite-api/src/main/java/net/runelite/api/coords/WorldPoint.java#L359
      */
     public static Collection<Coordinate> instanceCandidates(Locatable locatable) {
         if (locatable == null) {

@@ -146,7 +146,6 @@ public final class Chunk {
 
     /**
      * Rotate the coordinates in the chunk according to chunk rotation
-     * Reference: https://github.com/runelite/runelite/blob/master/runelite-api/src/main/java/net/runelite/api/coords/WorldPoint.java#L397
      */
     public static Coordinate rotate(Coordinate point, int rotation)
     {
