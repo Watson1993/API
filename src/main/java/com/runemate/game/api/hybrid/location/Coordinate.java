@@ -35,7 +35,6 @@ import lombok.extern.log4j.*;
 public class Coordinate implements Serializable, Locatable, Interactable, Renderable {
 
     private static final int DATA_ORBS_VARBIT = 4084, DATA_ORBS_ENABLED_VALUE = 0;
-    private static final int CHUNK_SIZE = 8;
 
     private final int x, y, plane;
 
@@ -137,15 +136,15 @@ public class Coordinate implements Serializable, Locatable, Interactable, Render
                 for (int y = 0; y < instanceTemplateChunks[z][x].length; ++y) {
                     int chunkData = instanceTemplateChunks[z][x][y];
                     int rotation = chunkData >> 1 & 0x3;
-                    int templateChunkY = (chunkData >> 3 & 0x7FF) * CHUNK_SIZE;
-                    int templateChunkX = (chunkData >> 14 & 0x3FF) * CHUNK_SIZE;
+                    int templateChunkY = (chunkData >> 3 & 0x7FF) * Region.CHUNK_SIZE;
+                    int templateChunkX = (chunkData >> 14 & 0x3FF) * Region.CHUNK_SIZE;
                     int plane = chunkData >> 24 & 0x3;
-                    if (position.getX() >= templateChunkX && position.getX() < templateChunkX + CHUNK_SIZE
-                        && position.getY() >= templateChunkY && position.getY() < templateChunkY + CHUNK_SIZE
+                    if (position.getX() >= templateChunkX && position.getX() < templateChunkX + Region.CHUNK_SIZE
+                        && position.getY() >= templateChunkY && position.getY() < templateChunkY + Region.CHUNK_SIZE
                         && plane == position.getPlane()) {
                         Coordinate p = new Coordinate(
-                            baseX + x * CHUNK_SIZE + (position.getX() & (CHUNK_SIZE - 1)),
-                            baseY + y * CHUNK_SIZE + (position.getY() & (CHUNK_SIZE - 1)),
+                            baseX + x * Region.CHUNK_SIZE + (position.getX() & (Region.CHUNK_SIZE - 1)),
+                            baseY + y * Region.CHUNK_SIZE + (position.getY() & (Region.CHUNK_SIZE - 1)),
                             z
                         );
                         p = Chunk.rotate(p, rotation);
