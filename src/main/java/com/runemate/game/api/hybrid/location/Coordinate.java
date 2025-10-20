@@ -1,15 +1,13 @@
 package com.runemate.game.api.hybrid.location;
 
 import com.runemate.game.api.hybrid.*;
-import com.runemate.game.api.hybrid.entities.*;
 import com.runemate.game.api.hybrid.entities.details.*;
 import com.runemate.game.api.hybrid.input.*;
 import com.runemate.game.api.hybrid.local.*;
-import com.runemate.game.api.hybrid.local.hud.Menu;
 import com.runemate.game.api.hybrid.local.hud.*;
+import com.runemate.game.api.hybrid.local.hud.Menu;
 import com.runemate.game.api.hybrid.local.hud.interfaces.*;
 import com.runemate.game.api.hybrid.projection.*;
-import com.runemate.game.api.hybrid.queries.results.*;
 import com.runemate.game.api.hybrid.region.*;
 import com.runemate.game.api.hybrid.util.*;
 import com.runemate.game.api.hybrid.util.calculations.Random;
@@ -18,9 +16,9 @@ import com.runemate.game.incubating.util.*;
 import com.google.common.hash.*;
 import java.awt.*;
 import java.io.*;
+import java.util.*;
 import java.util.List;
 import java.util.Queue;
-import java.util.*;
 import java.util.regex.*;
 import javafx.scene.canvas.*;
 import javax.annotation.*;
@@ -64,6 +62,97 @@ public class Coordinate implements Serializable, Locatable, Interactable, Render
             }
         }
         return false;
+    }
+
+    /**
+     * Attempts to translate a {@link Coordinate} that is in an instance to the position of the Coordinate in the base game world.
+     *
+     * @return the uninstanced variant of the Coordinate, or null if not currently in an instance
+     * @see Chunk#uninstance(Locatable)
+     */
+    @Nullable
+    public static Coordinate uninstance(final Coordinate coordinate) {
+        if (!Region.isInstanced()) {
+            return null;
+        }
+
+        return Optional.ofNullable(Chunk.containing(coordinate))
+            .map(template -> template.uninstance(coordinate))
+            .orElse(coordinate);
+    }
+
+    /**
+     * Attempts to translate a {@link Coordinate} that is in the base game world to the position of the Coordinate in the current instance.
+     *
+     * @return the nearest candidate for the Coordinate in the current instance, or null if not currently in an instance
+     * @see Chunk#instance(Locatable)
+     */
+    @Nullable
+    public static Coordinate instance(final Coordinate coordinate) {
+        if (coordinate == null || !Region.isInstanced()) {
+            return null;
+        }
+
+        // instanceCandidates can return multiple Coordinate. During testing I was unable to identify any example that returned multiple,
+        // but to be safe we will select the nearest candidate if there are multiple.
+        Collection<Coordinate> candidates = instanceCandidates(coordinate);
+
+        if (candidates.isEmpty()) {
+            return null;
+        } else if (candidates.size() == 1) {
+            return candidates.iterator().next();
+        }
+
+        List<Coordinate> sortedCandidates = Sort.byDistance(candidates);
+
+        return sortedCandidates.get(0);
+    }
+
+    /**
+     * Attempts to find all possible "instanced" {@link Coordinate} locations for the provided {@link Locatable}.
+     */
+    public static Collection<Coordinate> instanceCandidates(Locatable locatable) {
+        if (locatable == null) {
+            return Collections.emptyList();
+        }
+
+        Coordinate position = locatable.getPosition();
+        if (position == null) {
+            return Collections.emptyList();
+        }
+
+        Coordinate base = Scene.getBase(position.getPlane());
+        int baseX = base.getX();
+        int baseY = base.getY();
+
+        List<Coordinate> candidates = new ArrayList<>();
+
+        int[][][] instanceTemplateChunks = Scene.getLoadedChunkIds();
+
+        for (int z = 0; z < instanceTemplateChunks.length; z++) {
+            for (int x = 0; x < instanceTemplateChunks[z].length; ++x) {
+                for (int y = 0; y < instanceTemplateChunks[z][x].length; ++y) {
+                    int chunkData = instanceTemplateChunks[z][x][y];
+                    int rotation = chunkData >> 1 & 0x3;
+                    int templateChunkY = (chunkData >> 3 & 0x7FF) * Chunk.SIZE;
+                    int templateChunkX = (chunkData >> 14 & 0x3FF) * Chunk.SIZE;
+                    int plane = chunkData >> 24 & 0x3;
+                    if (position.getX() >= templateChunkX && position.getX() < templateChunkX + Chunk.SIZE
+                        && position.getY() >= templateChunkY && position.getY() < templateChunkY + Chunk.SIZE
+                        && plane == position.getPlane()) {
+                        Coordinate p = new Coordinate(
+                            baseX + x * Chunk.SIZE + (position.getX() & (Chunk.SIZE - 1)),
+                            baseY + y * Chunk.SIZE + (position.getY() & (Chunk.SIZE - 1)),
+                            z
+                        );
+                        p = Chunk.rotate(p, rotation);
+                        candidates.add(p);
+                    }
+                }
+            }
+        }
+
+        return candidates;
     }
 
     public int getContainingRegionId() {
@@ -239,44 +328,6 @@ public class Coordinate implements Serializable, Locatable, Interactable, Render
     @Override
     public Coordinate getPosition() {
         return this;
-    }
-
-    /**
-     * Attempts to translate a {@link Coordinate} that is in an instance to the position of the Coordinate in the base game world.
-     * @return the uninstanced variant of the Coordinate, or null if not currently in an instance
-     * @see Chunk#uninstance(Locatable)
-     */
-    @Nullable
-    public static Coordinate uninstance(final Coordinate coordinate) {
-        if (!Region.isInstanced()) {
-            return null;
-        }
-
-        return Optional.ofNullable(Chunk.containing(coordinate))
-            .map(template -> template.uninstance(coordinate))
-            .orElse(coordinate);
-    }
-
-    /**
-     * Attempts to translate a {@link Coordinate} that is in the base game world to the position of the Coordinate in the current instance.
-     * @return the nearest candidate for the Coordinate in the current instance, or null if not currently in an instance
-     * @see Chunk#instance(Locatable)
-     */
-    @Nullable
-    public static Coordinate instance(final Coordinate coordinate) {
-        if (!Region.isInstanced()) {
-            return null;
-        }
-
-        if (coordinate == null) {
-            return null;
-        }
-
-        return Scene.getLoadedChunks().stream()
-            .filter(chunk -> chunk.contains(coordinate))
-            .findFirst()
-            .map(chunk -> chunk.instance(coordinate))
-            .orElse(null);
     }
 
     @NonNull
@@ -607,7 +658,8 @@ public class Coordinate implements Serializable, Locatable, Interactable, Render
     public void render(GraphicsContext gc, Shape viewport, Coordinate regionBase) {
         final Polygon bounds = getBounds(viewport, regionBase);
         if (bounds != null) {
-            gc.strokePolygon(Renderable.convert(bounds.xpoints), Renderable.convert(bounds.ypoints),
+            gc.strokePolygon(
+                Renderable.convert(bounds.xpoints), Renderable.convert(bounds.ypoints),
                 bounds.npoints
             );
         }
