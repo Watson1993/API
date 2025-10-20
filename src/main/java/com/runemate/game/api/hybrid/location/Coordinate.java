@@ -265,7 +265,7 @@ public class Coordinate implements Serializable, Locatable, Interactable, Render
      */
     @Nullable
     public static Coordinate instance(final Coordinate coordinate) {
-        if (!Region.isInstanced() || coordinate == null) {
+        if (coordinate == null || !Region.isInstanced()) {
             return null;
         }
 
