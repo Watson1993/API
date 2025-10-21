@@ -45,7 +45,7 @@ public abstract class LoopingBot extends AbstractBot {
                     + " from AbstractBot#onStart(String... args) when you override it.", listeners);
             }
         }
-        LoopingThread sdkTimeRegulator = (LoopingThread) getCache().get("SDK-3H Limiter");
+        Thread sdkTimeRegulator = (Thread) getCache().get("SDK-3H Limiter");
         while (getState() != STOPPED && getState() != RESTARTING) {
             if (sdkTimeRegulator != null && sdkTimeRegulator.isInterrupted()) {
                 ClientUI.showAlert(ClientUI.AlertLevel.ERROR, "The administration has been alerted to suspicious activities on your account.");
