@@ -116,7 +116,7 @@ public final class OSRSProjection {
 
     public static Shape getViewport() {
         if (OptionsTab.getCanvasMode() == OptionsTab.CanvasMode.FIXED) {
-            InterfaceComponent viewport = Interfaces.getAt(InterfaceContainers.getRootIndex(), 9);
+            InterfaceComponent viewport = Interfaces.getAt(InterfaceContainers.getRootIndex(), 10);
             return viewport != null ? viewport.getBounds() : null;
         }
         return dynamicViewport();
@@ -361,16 +361,18 @@ public final class OSRSProjection {
 
         //For paneled mode, exclude last 5 (minimap, chat, leftMenuButtons, rightMenuButtons, menu
         //Otherwise exclude last 3 (minimap, chat, menu)
-        Interfaces.newQuery().containers(paneled ? 164 : 161).grandchildren(false).results()
-            .stream()
-            .sorted(Comparator.comparingInt(InterfaceComponent::getIndex).reversed())
-            .limit(paneled ? 5 : 3)
-            .forEach(r -> {
-                Rectangle bounds = r.getBounds();
-                if (bounds != null) {
-                    area.subtract(new Area(bounds));
-                }
-            });
+        if (paneled) {
+            Set<Integer> children = Set.of(96, 95, 94, 93 ,92);
+            children.forEach(index -> Optional.ofNullable(Interfaces.getAt(161, index))
+                .map(InterfaceComponent::getBounds)
+                .ifPresent(r -> area.subtract(new Area(r))));
+        } else {
+            Set<Integer> children = Set.of(97, 96, 95);
+            children.forEach(index -> Optional.ofNullable(Interfaces.getAt(161, index))
+                .map(InterfaceComponent::getBounds)
+                .ifPresent(r -> area.subtract(new Area(r)))
+            );
+        }
 
         return area;
     }
