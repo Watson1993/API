@@ -25,7 +25,8 @@ public enum Skill {
     FARMING(19, true),
     RUNECRAFTING(20, true),
     HUNTER(21, true),
-    CONSTRUCTION(22, true);
+    CONSTRUCTION(22, true),
+    SAILING(23, true);
 
     private final int index;
     private final int maxLevel;

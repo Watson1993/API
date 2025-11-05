@@ -293,8 +293,8 @@ public class CacheObjectDefinition extends IncrementallyDecodedItem {
         } else if (opcode == 94) {
             //unknownBoolean = true
         } else if (opcode == 95) {
-            meshMergeType = 5;
-            hillChange = stream.readShort();//Missing a shift?, wrong read?
+//            meshMergeType = 5;
+            /*soundVisibility =*/ stream.readUnsignedByte();
         } else if (opcode == 97 || opcode == 98) {
         } else if (opcode == 99 || opcode == 100) {//Unused
             stream.readUnsignedByte();
