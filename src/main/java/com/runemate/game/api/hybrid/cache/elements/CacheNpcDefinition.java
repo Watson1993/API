@@ -297,6 +297,10 @@ public class CacheNpcDefinition extends IncrementallyDecodedItem {
         } else if (opcode == 142) {
             mapIcon = stream.readUnsignedShort();
         } else if (opcode == 143) {
+        } else if (opcode == 145) {
+            //canHideForOverlap = true;
+        } else if (opcode == 146) {
+            /*overlapTintHSL = */stream.readUnsignedShort();
         } else if (opcode >= 150 && opcode < 155) {
             this.actions[opcode - 150] = stream.readCStyleLatin1String();
         } else if (opcode == 155) {
