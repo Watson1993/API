@@ -134,7 +134,7 @@ public class GenieHandler extends GameEventHandler {
     }
 
     private InterfaceComponent getConfirmationButton() {
-        return Interfaces.getAt(240, 26, 0);
+        return Interfaces.getAt(240, 27, 0);
     }
 
     private boolean validateSelection(final InterfaceComponent component, final String skill) {
