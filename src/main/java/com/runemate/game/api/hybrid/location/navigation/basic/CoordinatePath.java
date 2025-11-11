@@ -3,6 +3,7 @@ package com.runemate.game.api.hybrid.location.navigation.basic;
 import static com.runemate.game.api.hybrid.player_sense.PlayerSense.Key.*;
 
 import com.runemate.game.api.hybrid.*;
+import com.runemate.game.api.hybrid.entities.details.*;
 import com.runemate.game.api.hybrid.input.direct.*;
 import com.runemate.game.api.hybrid.local.*;
 import com.runemate.game.api.hybrid.location.*;
@@ -12,6 +13,7 @@ import com.runemate.game.api.hybrid.projection.*;
 import com.runemate.game.api.hybrid.util.calculations.*;
 import com.google.common.collect.*;
 import java.awt.*;
+import java.util.*;
 import java.util.List;
 import lombok.*;
 import lombok.extern.log4j.*;
@@ -29,19 +31,21 @@ public abstract class CoordinatePath extends Path {
     }
 
     public Coordinate getNext(boolean preferViewportTraversal) {
-        var reversed = Lists.reverse(getVertices());
+        List<Coordinate> reversed = Lists.reverse(getVertices());
         if (!reversed.isEmpty()) {
             if (preferViewportTraversal) { //Gets the last coordinate in the path that is at least 95% visible.
                 Shape viewport = Projection.getViewport();
-                for (var coordinate : reversed) {
+                for (Coordinate coordinate : reversed) {
                     if (coordinate.getVisibility(viewport) >= 95 && Distance.to(coordinate) <= maxViewportStepDistance) {
                         return coordinate;
                     }
                 }
             }
             if (Minimap.isInteractable()) {
-                for (var coordinate : reversed) {
-                    if (coordinate.minimap().isVisible() && Distance.to(coordinate) <= maxMinimapStepDistance) {
+                Area.Rectangular area = Scene.getArea();
+                Map<String, Object> cache = new HashMap<>();
+                for (Coordinate coordinate : reversed) {
+                    if (coordinate.minimap().isVisible(area, cache) && Distance.to(coordinate) <= maxMinimapStepDistance) {
                         return coordinate;
                     }
                 }
@@ -67,13 +71,13 @@ public abstract class CoordinatePath extends Path {
             return false;
         }
 
-        var destination = Traversal.getDestination();
+        Coordinate destination = Traversal.getDestination();
         if (next.equals(destination)) {
             log.trace("Skipping {} since it is our destination", next);
             return true;
         }
 
-        var last = getLast();
+        Locatable last = getLast();
         if (destination != null && last != null) {
             //If next is close to our destination we don't want to step unless we're close to the end of the path
             if (Distance.between(destination, next, Distance.Algorithm.CHEBYSHEV) < 5
