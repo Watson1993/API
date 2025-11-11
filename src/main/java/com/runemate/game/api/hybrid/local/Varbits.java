@@ -1,6 +1,7 @@
 package com.runemate.game.api.hybrid.local;
 
 import com.google.common.cache.*;
+import com.runemate.client.game.open.*;
 import com.runemate.game.api.hybrid.cache.*;
 import com.runemate.game.api.hybrid.cache.elements.*;
 import com.runemate.game.api.hybrid.cache.loaders.*;
@@ -86,5 +87,12 @@ public class Varbits {
         } catch (ExecutionException e) {
             return Collections.emptyList();
         }
+    }
+
+    /**
+     * Gets the value of the varbit directly from the engine, returning -1 when this not possible.
+     */
+    public static int getValue(int index) {
+        return OpenClient.getVarbitValue(index);
     }
 }
